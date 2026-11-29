@@ -1,0 +1,2134 @@
+{
+ "lead": "L4107",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the per-vehicle and vehicle projectile graphs captured on 29 November store about guidance, weapon logic and special mechanics?",
+ "sourceFacts": {
+  "control": "SimEx_SpotOnSuppression d2bb4d51d6fd8337: 0.5 at file offset 356, 5.0 at 360.",
+  "counts": "237 bodies: 151 presentation, 43 Sim gameplay, 31 per-vehicle physics or control templates (75 to 117 kB), 10 Dice support, 2 empty. 24 read with every constant re-read at its offset; about 12 more surveyed in the census notes.",
+  "leadCheck": "The orchestrator confirmed that body 8e16725befd33171 (UH-60 flares) holds int 12 and float 400.0, body c7c07479e60e8467 (MH-47 flares) int 3 and float 200.0, and body 84d7d774f293e2f3 (HIMARS spotting) floats 2.0 and 9999.0.",
+  "L4107-readings.json": [
+   {
+    "graph": "Common/Hardware/Vehicles/Stationary/Phalanx/SimEx_Controller_PhalanxBaseAA",
+    "resourceId": "221949f15568012f",
+    "bytes": 93376,
+    "sha256": "b2534a58113fcde0a6554fc2d553b83be5b81652879574eaeeab2b8e0c901c3e",
+    "dataDelta": 144,
+    "pseudo": "state d9a8: 0 idle/scan, 1 firing burst, 2 other (SWITCH at 0x7f8: 0->0x820, 1->0x3ecc, 2->0xadd0).\ninit: s5d8=PhalanxAimRotationSpeed; s5c4=PhalanxBurstDuration; s5cc=PhalanxBurstCooldown; s5c8=PhalanxShortenedBurstDivisor; strafe Yaw/Pitch/Min/HighVelocityThreshold -> s5dc/s5e0/s5d4/s5e4; PhalanxAimEscalationTime -> tea04.\nburst timer: when firing and the ControlFiring child graph (SimEx_Phalanx_ControlFiring) or now>endTime says so, toggle cooling flag d9f8; endTime = now + (cooling ? cooldown : duration). Shortened case: if state==1 and now>deadline the comparison uses endTime - duration/divisor.\ntarget search (state 0): child SimEx_AutoAA_FindAndValidateTargets with channel MaximumRange (DiceEx_Phalanx_SetRanges sets MaximumRange and AttackOnlyOwnedTargets) and SimEx_AutoAA_FindMissileTargets; if KST_AutoAAShootdownHIMARS (stored False in KST_CH2_S01_B2) also HIMARS rockets; valid targets carry Affector_AutoAA_FlaggedAsTarget (set by SimEx_AutoAA_FlagValidTargets); allies Affector_AutoAA_FlaggedAsAlly.\naim: reads target LinearVelocity/LinearAcceleration (DQD_VehicleVelocity) for lead; strafe widening yaw 10 / pitch 4 deg, min 0.15, high-velocity threshold 85, escalating over 13 s; factor 1.1 applied at 0x1ef0 to an aim-time quantity.",
+    "constants": [
+     {
+      "name": "aim-time factor",
+      "slot": "0x10e8",
+      "fileOffset": 4472,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true,
+      "readBack": 1.100000023841858
+     },
+     {
+      "name": "min clamp",
+      "slot": "0x10e4",
+      "fileOffset": 4468,
+      "type": "float32",
+      "value": 0.01,
+      "verified": true,
+      "readBack": 0.009999999776482582
+     }
+    ],
+    "tunables": [
+     {
+      "name": "PhalanxAimRotationSpeed",
+      "stored": 270.0,
+      "min": 30.0,
+      "max": 720.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxBurstDuration",
+      "stored": 3.0,
+      "min": 0.0,
+      "max": 5.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxBurstCooldown",
+      "stored": 1.0,
+      "min": 0.0,
+      "max": 5.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxShortenedBurstDivisor",
+      "stored": 1.5,
+      "min": 1.0,
+      "max": 3.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxAimEscalationTime",
+      "stored": 13.0,
+      "min": 0.01,
+      "max": 30.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxAimStrafeYaw",
+      "stored": 10.0,
+      "min": 0.0,
+      "max": 30.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxAimStrafePitch",
+      "stored": 4.0,
+      "min": 0.0,
+      "max": 30.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxAimStrafeMinimum",
+      "stored": 0.15,
+      "min": 0.01,
+      "max": 1.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "PhalanxAimStrafeHighVelocityTargetThreshold",
+      "stored": 85.0,
+      "min": 50.0,
+      "max": 200.0,
+      "registry": "GRX_Vehicles"
+     }
+    ],
+    "affectors": [
+     "Affector_AutoAA_FlaggedAsTarget",
+     "Affector_AutoAA_FlaggedAsAlly"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (logic); CONFIRMS 3 tunable defaults",
+    "docsComparison": "VEHICLES.md lines 2379-2381 already store PhalanxAimEscalationTime 13, PhalanxAimRotationSpeed 270, PhalanxBurstDuration 3. NEW: cooldown 1.0, shortened-burst divisor 1.5, strafe yaw 10 / pitch 4 / min 0.15 / high-velocity 85, the duty cycle, the HIMARS-rocket shoot-down switch (False), the flag affectors.",
+    "inGameCheck": "Watch a Phalanx fire at a target: predicted 3.0 s of fire, 1.0 s pause, repeating; a burst cut short would last about 2.0 s (3.0/1.5).",
+    "assumptions": [
+     "exact condition behind the shortened burst (tf94a) read from the listing only",
+     "states 1 and 2 (0x3ecc, 0xadd0) not read in detail",
+     "s5c4=duration, s5cc=cooldown assumed from MOV order",
+     "FindAndValidateTargets / FindMissileTargets children are not in this slice (ranges, what is engaged, reaction time unread)"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Stationary/Phalanx/SimEx_AutoAA_FlagValidTargets",
+    "resourceId": "5bdc4e086bc6d913",
+    "bytes": 1344,
+    "sha256": "f12a732dc81bf108c4e9a39e0dc59756123b8ccb0e542c14f8ef587e33034d8b",
+    "dataDelta": 80,
+    "pseudo": "for each candidate entity: if it passes the validity test (9aa2430a) and flag da0=1: in enemy mode apply Affector_AutoAA_FlaggedAsTarget, in ally mode Affector_AutoAA_FlaggedAsAlly. No numeric constants beyond selectors 0/1/2.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [
+     "Affector_AutoAA_FlaggedAsTarget",
+     "Affector_AutoAA_FlaggedAsAlly"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in VEHICLES.md or GADGETS.md.",
+    "inGameCheck": "n/a (helper)",
+    "assumptions": [
+     "meaning of 9aa2430a / a1d70f8e / f8d13a7d(,0,2 | 0,1) assumed (enemy / ally selection)"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Car/HIMARS/SimEx_HIMARS_WeaponFireSpotting",
+    "resourceId": "84d7d774f293e2f3",
+    "bytes": 3728,
+    "sha256": "79764e1297b9f7ccec958f35b646f940820bbd69504b26894f7fdbb6e0d949d9",
+    "dataDelta": 192,
+    "pseudo": "Spots a HIMARS firing position.\nif KillSwitch HIMARS3DWeaponFireSpot (stored True in GRX_Vehicles_CH2): apply spot affector f3a3c2c1 to the vehicle for HIMARSSpotDuration (stored 9999 = no expiry, sentinel compared with FNE?) and send a 3D spot call (CALLX).\nEvery 2 s (d124=2): if distance from the spot position > HIMARSUnspotDistance (50 m) or a stop flag is set, remove the spot (apply affector 48a0b239).",
+    "constants": [
+     {
+      "name": "tick interval s",
+      "slot": "0x124",
+      "fileOffset": 484,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true,
+      "readBack": 2.0
+     },
+     {
+      "name": "no-expiry sentinel",
+      "slot": "0x120",
+      "fileOffset": 480,
+      "type": "float32",
+      "value": 9999.0,
+      "verified": true,
+      "readBack": 9999.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "HIMARSSpotDuration",
+      "stored": 9999.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "HIMARSUnspotDistance",
+      "stored": 50.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Vehicles_CH2"
+     }
+    ],
+    "affectors": [
+     "f3a3c2c1 (spot, unresolved)",
+     "48a0b239 (unspot, unresolved)"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md has neither tunable (grep finds no HIMARSSpot / HIMARSUnspot). Kill switch HIMARS3DWeaponFireSpot stored True.",
+    "inGameCheck": "Fire a HIMARS rocket and watch its spot on the enemy view: it should persist until the HIMARS moves more than 50 m from where it fired, not time out.",
+    "assumptions": [
+     "3D-spot target team and affector roles f3a3c2c1 / 48a0b239 assumed from use",
+     "tick interval from a 1/rate timer with MOV d124=2"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Stationary/SSMBattery/SimEx_SSMBattery_Aiming",
+    "resourceId": "07ba0322f9bd0751",
+    "bytes": 4960,
+    "sha256": "f165792a5f3f5c3ec4bb962cf458c0084eb3e4ff756187d2392dc6d30c19be03",
+    "dataDelta": 224,
+    "pseudo": "Carrier Strike (CS_) SSM battery only (channel CS_IsTiedToCapturePoint true).\nyaw: when aimed-at team id is 1 or 2 target yaw is that team's aim yaw; shortest-arc rotation (wrap +-360) clamped per frame to dt * CS_fSSMBattery_RotationSpeed_Yaw (stored 0.5).\nlaunch speed for a lob: v = sqrt( 9.8 * d^2 / (d - dh) ), d horizontal distance, dh height difference; written to CS_AimedAtTeam1Velo / CS_AimedAtTeam2Velo.",
+    "constants": [
+     {
+      "name": "g",
+      "slot": "0xd4",
+      "fileOffset": 436,
+      "type": "float32",
+      "value": 9.8,
+      "verified": true,
+      "readBack": 9.800000190734863
+     },
+     {
+      "name": "360",
+      "slot": "0xc8",
+      "fileOffset": 424,
+      "type": "float32",
+      "value": 360.0,
+      "verified": true,
+      "readBack": 360.0
+     },
+     {
+      "name": "180",
+      "slot": "0xcc",
+      "fileOffset": 428,
+      "type": "float32",
+      "value": 180.0,
+      "verified": true,
+      "readBack": 180.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "CS_fSSMBattery_RotationSpeed_Yaw",
+      "stored": 0.5,
+      "min": 0.1,
+      "max": 3.0,
+      "registry": "MUT_CarrierStrike"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (Carrier Strike only)",
+    "docsComparison": "VEHICLES.md line 195 lists only WF_Vehicles_SSMBattery_SecondaryWeapon_AntiAirMissile; no aiming rule stored. The tweak is registered in MUT_CarrierStrike, a Carrier Strike mode mutator, not a general registry.",
+    "inGameCheck": "Only checkable if Carrier Strike is playable: the battery slews at 0.5 (units unproved).",
+    "assumptions": [
+     "unit of the 0.5 rotation tweak unresolved",
+     "45 degree launch reading of the ballistic formula is from the arithmetic only"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Stationary/SSMBattery/SimEx_SSMBattery_Firing",
+    "resourceId": "dca959d0c9b49341",
+    "bytes": 2768,
+    "sha256": "bd7e5b87a2f67e8e8c02bad1e183b612ad67047df115cdc79f79fd60a5009a67",
+    "dataDelta": 144,
+    "pseudo": "Carrier Strike only. When slew is finished (Aim_RWS_0_Yaw/Pitch equal targets) and ready, fire the next of 6 hardpoints (SWITCH 1..6, counter modulo 6), spawn projectile with the team's velocity, start reload CS_fSSMBattery_ReloadTime (stored 15 s), counter +1 mod 6.",
+    "constants": [
+     {
+      "name": "hardpoint modulus",
+      "slot": "0x1c0",
+      "fileOffset": 592,
+      "type": "int32",
+      "value": 6,
+      "verified": true,
+      "readBack": 6
+     },
+     {
+      "name": "spawn sentinel",
+      "slot": "0x1b0",
+      "fileOffset": 576,
+      "type": "int32",
+      "value": 9999,
+      "verified": true,
+      "readBack": 9999
+     }
+    ],
+    "tunables": [
+     {
+      "name": "CS_fSSMBattery_ReloadTime",
+      "stored": 15.0,
+      "min": 0.0,
+      "max": 500.0,
+      "registry": "MUT_CarrierStrike"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (Carrier Strike only)",
+    "docsComparison": "Not in docs.",
+    "inGameCheck": "n/a (mode-specific)",
+    "assumptions": [
+     "6 hardpoints inferred from SWITCH 1..6 and modulus 6"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Bomb/BLU108/SimEx_BLU108_Submunition_SecondStage",
+    "resourceId": "494a257cafc0b2b1",
+    "bytes": 7088,
+    "sha256": "5f4a0250f32fcb23abff022ef900df6981c11fcedcbb48510c724a349f3f86b0",
+    "dataDelta": 128,
+    "pseudo": "Each BLU-108 canister: when its height is below a random pop-up height in [BLU108_PopUpDistance, +PopUpDistanceRange] = 30..50 m it releases 4 skeets (PB_PRJ_BLU108_Skeet) at yaw 0 / 90 / -90 / 180 degrees, pitch -85 degrees, small offsets (-0.153939 / 1.21455, 0.153939 / 1.22455, 1.01), outward speed random in [Skeet_VelocityMin, Max] = 10.88..15.36, each after random delay [Skeet_DelayMin, Max] = 0.15..0.6 s.",
+    "constants": [
+     {
+      "name": "skeet pitch deg",
+      "slot": "0x134",
+      "fileOffset": 436,
+      "type": "float32",
+      "value": -85.0,
+      "verified": true,
+      "readBack": -85.0
+     },
+     {
+      "name": "yaw 2",
+      "slot": "0x140",
+      "fileOffset": 448,
+      "type": "float32",
+      "value": 90.0,
+      "verified": true,
+      "readBack": 90.0
+     },
+     {
+      "name": "yaw 3",
+      "slot": "0x14c",
+      "fileOffset": 460,
+      "type": "float32",
+      "value": -90.0,
+      "verified": true,
+      "readBack": -90.0
+     },
+     {
+      "name": "yaw 4",
+      "slot": "0x150",
+      "fileOffset": 464,
+      "type": "float32",
+      "value": 180.0,
+      "verified": true,
+      "readBack": 180.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "BLU108_PopUpDistance",
+      "stored": 30.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_PopUpDistanceRange",
+      "stored": 20.0,
+      "min": 0.0,
+      "max": 50.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_DelayMin",
+      "stored": 0.15,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_DelayMax",
+      "stored": 0.6,
+      "min": 0.01,
+      "max": 1.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_VelocityMin",
+      "stored": 10.88,
+      "min": 0.1,
+      "max": 25.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_VelocityMax",
+      "stored": 15.36,
+      "min": 0.1,
+      "max": 25.0,
+      "registry": "GRX_Vehicles_CH2"
+     }
+    ],
+    "affectors": [
+     "PB_PRJ_BLU108_Skeet (projectile)"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No BLU108 / skeet rule in docs/frosty (grep finds nothing).",
+    "inGameCheck": "Drop a CBU-105 on open ground and count skeets per canister: predicted 4, in a cross.",
+    "assumptions": [
+     "distance quantity for the pop-up (ground ray vs fall distance) assumed from FGE?(t740,t750)",
+     "4 skeets from the four CALLX blocks"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Bomb/BLU108/SimEx_BLU108_Targeting",
+    "resourceId": "4d283dc35f849d9b",
+    "bytes": 5728,
+    "sha256": "8f1cb960bdc95bdf8fd0c852a0028a544ed4caa1a6a9132f267ef6c118bc010f",
+    "dataDelta": 176,
+    "pseudo": "Skeet seeker. Fades a search parameter over 0.5 s, wobbles with BLU108_Skeet_WobbleMulti (15) x factor, sweeps scan angle in steps of 0.523599 rad (30 deg) clamped +-350. Below a detonation height random in [DetHeightMin 10, DetHeightMax 20] it scans a cone of BLU108_Skeet_ScanFOV (11 deg) to a distance in [33, 55] m for enemy-team entities (TeamId compare), aims at the hit and detonates toward it; otherwise falls on.",
+    "constants": [
+     {
+      "name": "blend time s",
+      "slot": "0x284",
+      "fileOffset": 820,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readBack": 0.5
+     },
+     {
+      "name": "scan step rad",
+      "slot": "0x294",
+      "fileOffset": 836,
+      "type": "float32",
+      "value": 0.523599,
+      "verified": true,
+      "readBack": 0.5235987901687622
+     },
+     {
+      "name": "scan clamp lo",
+      "slot": "0x298",
+      "fileOffset": 840,
+      "type": "float32",
+      "value": -350.0,
+      "verified": true,
+      "readBack": -350.0
+     },
+     {
+      "name": "scan clamp hi",
+      "slot": "0x29c",
+      "fileOffset": 844,
+      "type": "float32",
+      "value": 350.0,
+      "verified": true,
+      "readBack": 350.0
+     },
+     {
+      "name": "scan pitch deg",
+      "slot": "0x2ac",
+      "fileOffset": 860,
+      "type": "float32",
+      "value": -60.0,
+      "verified": true,
+      "readBack": -60.0
+     },
+     {
+      "name": "min period",
+      "slot": "0x2a4",
+      "fileOffset": 852,
+      "type": "float32",
+      "value": 0.01,
+      "verified": true,
+      "readBack": 0.009999999776482582
+     }
+    ],
+    "tunables": [
+     {
+      "name": "BLU108_Skeet_WobbleMulti",
+      "stored": 15.0,
+      "min": 0.0,
+      "max": 180.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_DetHeightMin",
+      "stored": 10.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_DetHeightMax",
+      "stored": 20.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_ScanFOV",
+      "stored": 11.0,
+      "min": 0.0,
+      "max": 90.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_ScanDistanceMin",
+      "stored": 33.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_Skeet_ScanDistanceMax",
+      "stored": 55.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "GRX_Vehicles_CH2"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in docs.",
+    "inGameCheck": "Hard to check: a skeet should only engage within 33-55 m below 10-20 m altitude.",
+    "assumptions": [
+     "cone query b6d8d2c3 and raycast 85b133cd meanings assumed",
+     "team filter assumed from TeamId compare"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Bomb/CBU105/SimEx_CBU105_Submunitions",
+    "resourceId": "7ddb6173caf8ad0f",
+    "bytes": 5184,
+    "sha256": "84f7bbfed9cf188fb3e039c6e6bc0603d32b642039fa2750c6464a2fb8014084",
+    "dataDelta": 128,
+    "pseudo": "CBU-105 dispenser: stays closed until height is below a reference ground height + CBU105_TargetHeightOffset (190 m); then releases set A of 5 BLU-108 (PB_Submunition_BLU108) with speed factor 0.85..1.0, waits CBU105_DelayBetweenCanisterSets (0.1 s), releases set B of 5 at 0.75..0.95. Total 10 canisters.",
+    "constants": [
+     {
+      "name": "canisters per set",
+      "slot": "0x3d8",
+      "fileOffset": 1112,
+      "type": "int32",
+      "value": 5,
+      "verified": true,
+      "readBack": 5
+     },
+     {
+      "name": "set A speed min",
+      "slot": "0x3c0",
+      "fileOffset": 1088,
+      "type": "float32",
+      "value": 0.85,
+      "verified": true,
+      "readBack": 0.8500000238418579
+     },
+     {
+      "name": "set B speed min",
+      "slot": "0x3c4",
+      "fileOffset": 1092,
+      "type": "float32",
+      "value": 0.75,
+      "verified": true,
+      "readBack": 0.75
+     },
+     {
+      "name": "set B speed max",
+      "slot": "0x3c8",
+      "fileOffset": 1096,
+      "type": "float32",
+      "value": 0.95,
+      "verified": true,
+      "readBack": 0.949999988079071
+     }
+    ],
+    "tunables": [
+     {
+      "name": "CBU105_TargetHeightOffset",
+      "stored": 190.0,
+      "min": 0.0,
+      "max": 500.0,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "CBU105_DelayBetweenCanisterSets",
+      "stored": 0.1,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Vehicles_CH2"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in docs.",
+    "inGameCheck": "Drop a CBU-105: predicted opening about 190 m above the reference ground.",
+    "assumptions": [
+     "reference ground height (stored position fb6d0653) assumed"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Bomb/CBU105/SimEx_GatorSubmunitions",
+    "resourceId": "8d8ec5bdd531a193",
+    "bytes": 2768,
+    "sha256": "3364689b5c408309d1cc1379501e1ddd242c799ae909cb37076a4aa77608e242",
+    "dataDelta": 176,
+    "pseudo": "Gator: when its ground test passes it scatters PB_NS_Gator_Mines (U_VEH_AttackPlane_Weapon_ClusterMines) in 3 rings: ring 1 count 1, ring 2 count 4, ring 3 count 8 (4 * 2^|ring-2|, ring 1 = 1); ring k offset (k-1) x 2 degrees (0.0349066 rad); even spacing around 360. Total 13.",
+    "constants": [
+     {
+      "name": "ring offset rad (2 deg)",
+      "slot": "0xd8",
+      "fileOffset": 392,
+      "type": "float32",
+      "value": 0.0349066,
+      "verified": true,
+      "readBack": 0.03490658476948738
+     },
+     {
+      "name": "ring base count",
+      "slot": "0xd4",
+      "fileOffset": 388,
+      "type": "float32",
+      "value": 4.0,
+      "verified": true,
+      "readBack": 4.0
+     },
+     {
+      "name": "ring exponent base",
+      "slot": "0xd0",
+      "fileOffset": 384,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true,
+      "readBack": 2.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Gator appears in DATA_GRAPH.md / GADGETS.md only as a name; the 13-mine pattern is not stored.",
+    "inGameCheck": "Count mines from one Gator: predicted 13.",
+    "assumptions": [
+     "ring count formula read from POW(2,|i-2|)*4 with loop i=1..3"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Bomb/CBU105/SimEx_RockeyeSubmunitions",
+    "resourceId": "bed0c01b5c4d288d",
+    "bytes": 2800,
+    "sha256": "f7652009f2792c18a8d84c9cad6d01cf2c14d8f6396d634c52b3c9d3a2bdfe99",
+    "dataDelta": 176,
+    "pseudo": "Rockeye (U_VEH_MultirolePlane_Weapon_ClusterBomb): same 3-ring pattern (1+4+8 = 13 PB_Bomblet_Rockeye), speed factor 0.85..1.15, 2 degree ring step.",
+    "constants": [
+     {
+      "name": "speed min",
+      "slot": "0x98",
+      "fileOffset": 328,
+      "type": "float32",
+      "value": 0.85,
+      "verified": true,
+      "readBack": 0.8500000238418579
+     },
+     {
+      "name": "speed max",
+      "slot": "0x9c",
+      "fileOffset": 332,
+      "type": "float32",
+      "value": 1.15,
+      "verified": true,
+      "readBack": 1.149999976158142
+     },
+     {
+      "name": "ring offset rad",
+      "slot": "0xa0",
+      "fileOffset": 336,
+      "type": "float32",
+      "value": 0.0349066,
+      "verified": true,
+      "readBack": 0.03490658476948738
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md 124/1565 store the Rockeye bomb fire profile, not the bomblet count.",
+    "inGameCheck": "Count bomblets from one Rockeye: predicted 13.",
+    "assumptions": [
+     "as Gator"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Missile/ATACMS/SimEx_ATACMSSubmunitions",
+    "resourceId": "f7ef62605d7c151b",
+    "bytes": 2832,
+    "sha256": "ec309c938630052fe5447f3f53a02c3df4559f8e7501ec718969b97d7c98d0b5",
+    "dataDelta": 176,
+    "pseudo": "ATACMS (U_VEH_RocketArtillery_ATACMS): when a 200 m line along velocity (VSCALE 200) meets ground it spreads PB_Bomblet_ATACMS in the same 3 rings (13), speed factor 0.85..1.15, 2 degree step.",
+    "constants": [
+     {
+      "name": "ray length m",
+      "slot": "0x7c",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 200.0,
+      "verified": true,
+      "readBack": 200.0
+     },
+     {
+      "name": "speed min",
+      "slot": "0x8c",
+      "fileOffset": 316,
+      "type": "float32",
+      "value": 0.85,
+      "verified": true,
+      "readBack": 0.8500000238418579
+     },
+     {
+      "name": "speed max",
+      "slot": "0x90",
+      "fileOffset": 320,
+      "type": "float32",
+      "value": 1.15,
+      "verified": true,
+      "readBack": 1.149999976158142
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in docs (grep ATACMS finds nothing).",
+    "inGameCheck": "Fire an ATACMS: predicted airburst about 200 m above ground, 13 bomblets.",
+    "assumptions": [
+     "line test meaning (040f4924) assumed"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Bomb/SimEx_BunkerBuster_Projectile",
+    "resourceId": "b9e1ec8f8a1afc5d",
+    "bytes": 5664,
+    "sha256": "b562c27152f74f0f5a4565c6770e266e81e981e7b19063f661d393bc726952b3",
+    "dataDelta": 256,
+    "pseudo": "Bunker buster: each frame traces up to 7.5 m (d150) along the path; checks a table of hit surfaces against threshold 0.525 and min distance 3 m (d154); on pass it spawns PB_Bomb_BunkerBuster_Passthrough with 0.75 x current speed (d164).",
+    "constants": [
+     {
+      "name": "trace length m",
+      "slot": "0x150",
+      "fileOffset": 592,
+      "type": "float32",
+      "value": 7.5,
+      "verified": true,
+      "readBack": 7.5
+     },
+     {
+      "name": "min distance m",
+      "slot": "0x154",
+      "fileOffset": 596,
+      "type": "float32",
+      "value": 3.0,
+      "verified": true,
+      "readBack": 3.0
+     },
+     {
+      "name": "step",
+      "slot": "0x158",
+      "fileOffset": 600,
+      "type": "float32",
+      "value": 0.025,
+      "verified": true,
+      "readBack": 0.02500000037252903
+     },
+     {
+      "name": "surface threshold",
+      "slot": "0x15c",
+      "fileOffset": 604,
+      "type": "float32",
+      "value": 0.525,
+      "verified": true,
+      "readBack": 0.5249999761581421
+     },
+     {
+      "name": "speed carry",
+      "slot": "0x164",
+      "fileOffset": 612,
+      "type": "float32",
+      "value": 0.75,
+      "verified": true,
+      "readBack": 0.75
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (partial)",
+    "docsComparison": "VEHICLES.md 123/1562: bunker buster fire profile only.",
+    "inGameCheck": "Drop a bunker buster through a thin floor: predicted a passthrough projectile at 75% speed.",
+    "assumptions": [
+     "penetration loop read shallowly; what 0.525 compares to is assumed",
+     "partly read"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Missile/Twin120mmMortarAirburst/SimEx_120mmMortar_Airburst",
+    "resourceId": "3d7269b492b7558f",
+    "bytes": 1808,
+    "sha256": "28b57e56275b641b14bbc3a0c1d2f2418157e1a2c1acbd80c2b282c2a6ce89de",
+    "dataDelta": 176,
+    "pseudo": "After 0.5 s of flight each frame a sphere of radius 15 m (d64) is searched; if the distance squared < 225 (15^2) and within 10 (d6c) of the last distance, the shell airbursts; also airbursts when its ground-check ray passes.",
+    "constants": [
+     {
+      "name": "min flight s",
+      "slot": "0x60",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readBack": 0.5
+     },
+     {
+      "name": "scan radius m",
+      "slot": "0x64",
+      "fileOffset": 276,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true,
+      "readBack": 15.0
+     },
+     {
+      "name": "dist^2",
+      "slot": "0x68",
+      "fileOffset": 280,
+      "type": "float32",
+      "value": 225.0,
+      "verified": true,
+      "readBack": 225.0
+     },
+     {
+      "name": "approach delta",
+      "slot": "0x6c",
+      "fileOffset": 284,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true,
+      "readBack": 10.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md lists PB_120mmMortar_Airburst damage rows only.",
+    "inGameCheck": "CB90 airburst mortar: predicted detonation within 15 m of an enemy.",
+    "assumptions": [
+     "target filter assumed"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Missile/Twin120mmMortarAirburst/SimEx_IlluminationMortarSpotting",
+    "resourceId": "4ef545550b0756c7",
+    "bytes": 7552,
+    "sha256": "39de66bd060ab68f9e505a796fd7b61a57299316ae765dc1dfaa8a1e5377c460",
+    "dataDelta": 288,
+    "pseudo": "Illumination flare spots enemies in a cylinder radius 36 m, height 175 m for 7 s; moving or lit targets slower than ShadowSpeedThreshold (4.0) in shadow are handled specially; refresh 0.5 s (d2dc).",
+    "constants": [
+     {
+      "name": "refresh s",
+      "slot": "0x2dc",
+      "fileOffset": 1020,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readBack": 0.5
+     }
+    ],
+    "tunables": [
+     {
+      "name": "120mmILL_Radius",
+      "stored": 36.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "120mmILL_Height",
+      "stored": 175.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "120mmILL_SpotDuration",
+      "stored": 7.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "ShadowSpeedThreshold",
+      "stored": 4.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS tunable defaults",
+    "docsComparison": "VEHICLES.md 2368-2369 stores Radius 36 and SpotDuration 7; Height 175 and shadow rule NEW.",
+    "inGameCheck": "CB90 illumination: enemies within 36 m of the flare and 175 m high are spotted 7 s.",
+    "assumptions": [
+     "shadow-speed rule assumed from ShadowSpeedThreshold use"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Helicopter/UH60/abilities/SimEx_Ability_Flares_Air_UH60",
+    "resourceId": "8e16725befd33171",
+    "bytes": 7664,
+    "sha256": "01355a01eb9f7a36c1340b1a46bdb047565ecad09400807b31d81bd55496ec5f",
+    "dataDelta": 176,
+    "pseudo": "Flare ability: one use launches 12 salvos (d37c=12); period 60/400 = 0.15 s (d340=400 per minute); each salvo spawns 5 (d344) flares with speed random up to 32 x (1 - 0.3 x i/12) (d34c=32, d350=0.3, d348=4.5 floor); 12 x 0.15 = 1.8 s of launching. At the last salvo it applies affector Class_acdf1742 to the vehicle with duration = Vehicle_Ability_Flare_IsLockableTime (2.75) - min(lock time of LockingController_Vehicles_AA_AntiAirMissile_Painted, ..._Airplane_F22_SecondaryWeapon_AirToAirMissile). Kill switch 'TracerDart_Removed By Countermeasures' (False) would delete tracer darts within 10 m.",
+    "constants": [
+     {
+      "name": "salvo count",
+      "slot": "0x37c",
+      "fileOffset": 1068,
+      "type": "int32",
+      "value": 12,
+      "verified": true,
+      "readBack": 12
+     },
+     {
+      "name": "salvos per minute",
+      "slot": "0x340",
+      "fileOffset": 1008,
+      "type": "float32",
+      "value": 400.0,
+      "verified": true,
+      "readBack": 400.0
+     },
+     {
+      "name": "per salvo",
+      "slot": "0x344",
+      "fileOffset": 1012,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true,
+      "readBack": 5.0
+     },
+     {
+      "name": "speed floor",
+      "slot": "0x348",
+      "fileOffset": 1016,
+      "type": "float32",
+      "value": 4.5,
+      "verified": true,
+      "readBack": 4.5
+     },
+     {
+      "name": "speed base",
+      "slot": "0x34c",
+      "fileOffset": 1020,
+      "type": "float32",
+      "value": 32.0,
+      "verified": true,
+      "readBack": 32.0
+     },
+     {
+      "name": "fade",
+      "slot": "0x350",
+      "fileOffset": 1024,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true,
+      "readBack": 0.30000001192092896
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_Flare_IsLockableTime",
+      "stored": 2.75,
+      "min": 0.0,
+      "max": 7.0,
+      "registry": "GRX_Vehicles"
+     }
+    ],
+    "affectors": [
+     "Class_acdf1742 (unresolved)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS 1.8 s (arithmetic); NEW structure",
+    "docsComparison": "VEHICLES.md 2429: 'Flares: 1.8 s active, 15 s recharge on every aircraft'. 12 x (60/400) = 1.8 s reproduces it for the UH-60. The affector duration 2.75 - min(lock times) is NEW.",
+    "inGameCheck": "Press flares in the Black Hawk: ~1.8 s of launching; a missile that was locking should lose it for (2.75 - its lock time).",
+    "assumptions": [
+     "roles of 12 / 5 / 4.5 / 32 / 0.3 inferred from arithmetic position; the 5 may be a cone angle in degrees",
+     "Class_acdf1742 unresolved",
+     "lock times live in LockingController graphs not in this slice"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Helicopter/MH47/abilities/SimEx_Ability_Flares_Air_MH47",
+    "resourceId": "c7c07479e60e8467",
+    "bytes": 5840,
+    "sha256": "9134694b16eb87efb3eb0f515752e3efa345e3e47c6b0efd84c1edc089931e8a",
+    "dataDelta": 176,
+    "pseudo": "Same flare block with salvo count 3 (d490) at 200 per minute (0.3 s period): 3 x 0.3 = 0.9 s of launching, 5 per salvo, speed 5.6..44.2; same IsLockableTime affector.",
+    "constants": [
+     {
+      "name": "salvo count",
+      "slot": "0x490",
+      "fileOffset": 1344,
+      "type": "int32",
+      "value": 3,
+      "verified": true,
+      "readBack": 3
+     },
+     {
+      "name": "salvos per minute",
+      "slot": "0x458",
+      "fileOffset": 1288,
+      "type": "float32",
+      "value": 200.0,
+      "verified": true,
+      "readBack": 200.0
+     },
+     {
+      "name": "per salvo",
+      "slot": "0x45c",
+      "fileOffset": 1292,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true,
+      "readBack": 5.0
+     },
+     {
+      "name": "speed min",
+      "slot": "0x460",
+      "fileOffset": 1296,
+      "type": "float32",
+      "value": 5.6,
+      "verified": true,
+      "readBack": 5.599999904632568
+     },
+     {
+      "name": "speed max",
+      "slot": "0x464",
+      "fileOffset": 1300,
+      "type": "float32",
+      "value": 44.2,
+      "verified": true,
+      "readBack": 44.20000076293945
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_Flare_IsLockableTime",
+      "stored": 2.75,
+      "min": 0.0,
+      "max": 7.0,
+      "registry": "GRX_Vehicles"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONTRADICTS (if the stored 1.8 s is the launch window)",
+    "docsComparison": "VEHICLES.md 2429: 'Flares: 1.8 s active ... on every aircraft'. The MH-47 block gives 0.9 s on the same reading.",
+    "inGameCheck": "Fire flares in the Chinook and time the launch: predicted 0.9 s vs 1.8 s in the Black Hawk. If equal, the 3 is not a salvo count.",
+    "assumptions": [
+     "salvo-count role of d490=3 assumed from the UH-60 parallel",
+     "the 1.8 s in VEHICLES.md may be the ability duration, a different quantity"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/F16/SimEx_F16_AirStrike_Gameplay",
+    "resourceId": "93d87daa6748a2b9",
+    "bytes": 10672,
+    "sha256": "b4b7753377af807fd2ae0a88a019b1bd18ae17aaec89c8a1c21ff334d930f5b0",
+    "dataDelta": 224,
+    "pseudo": "F-16 airstrike call-in (U_AirStrike): autopilot run to AutoPilotTargetPosition; bomb release on TriggerBombDrop; PB_Bomb_Mk82_AirStrike (and _Delayed) at 1200 per minute (0.05 s), initial speed 349.998, 7 (d40c) releases; flare block (VEHPRJ_AirStrike_Flare) 0.2 s interval, speed 5.6..44.2, angle 40; run distances 2242.06 and 950.",
+    "constants": [
+     {
+      "name": "bomb rate per min",
+      "slot": "0x398",
+      "fileOffset": 1144,
+      "type": "float32",
+      "value": 1200.0,
+      "verified": true,
+      "readBack": 1200.0
+     },
+     {
+      "name": "bomb speed",
+      "slot": "0x3a0",
+      "fileOffset": 1152,
+      "type": "float32",
+      "value": 349.998,
+      "verified": true,
+      "readBack": 349.9977111816406
+     },
+     {
+      "name": "releases",
+      "slot": "0x40c",
+      "fileOffset": 1260,
+      "type": "int32",
+      "value": 7,
+      "verified": true,
+      "readBack": 7
+     },
+     {
+      "name": "run length a",
+      "slot": "0x390",
+      "fileOffset": 1136,
+      "type": "float32",
+      "value": 2242.06,
+      "verified": true,
+      "readBack": 2242.060791015625
+     },
+     {
+      "name": "run length b",
+      "slot": "0x394",
+      "fileOffset": 1140,
+      "type": "float32",
+      "value": 950.0,
+      "verified": true,
+      "readBack": 950.0
+     },
+     {
+      "name": "flare interval",
+      "slot": "0x3a8",
+      "fileOffset": 1160,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true,
+      "readBack": 0.20000000298023224
+     },
+     {
+      "name": "flare speed min",
+      "slot": "0x3ac",
+      "fileOffset": 1164,
+      "type": "float32",
+      "value": 5.6,
+      "verified": true,
+      "readBack": 5.599999904632568
+     },
+     {
+      "name": "flare speed max",
+      "slot": "0x3b0",
+      "fileOffset": 1168,
+      "type": "float32",
+      "value": 44.2,
+      "verified": true,
+      "readBack": 44.20000076293945
+     },
+     {
+      "name": "flare angle",
+      "slot": "0x3b4",
+      "fileOffset": 1172,
+      "type": "float32",
+      "value": 40.0,
+      "verified": true,
+      "readBack": 40.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (partial)",
+    "docsComparison": "VEHICLES.md has the Mk82 / airstrike fire profile only.",
+    "inGameCheck": "Call an F-16 airstrike and count bombs in the stick: predicted 7 at 0.05 s spacing.",
+    "assumptions": [
+     "role of 2242.06 and 950 assumed to be run distances",
+     "7 may be bombs or groups"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/MQ9/UAVOverwatch/SimEx_MQ9_UAVOverwatch_Gameplay",
+    "resourceId": "1198d53d8c4add51",
+    "bytes": 3216,
+    "sha256": "0da77b661acbe34711b70298bb3f9331fb9601b19f4b93dfef24d20699d326b5",
+    "dataDelta": 128,
+    "pseudo": "MQ-9 UAV overwatch. HasUpgrade?(id 3453019406) picks the parameter set (this id has no ability file in L4091 ability-ids.json: unidentified; also used in the MQ-9 SimEx, the Spot_Trigger graph and L4105 DestroyUAVCallInWeaponAbility): upgrade true -> tweaks MQ9_Overwatch_TimeToLive 45, AutopilotTargetUpdateInterval 45, OrbitRadius 250, TargetAltitude 205; upgrade false -> hardcoded TTL 60 s, retarget interval 10 s, orbit radius 100. All MQ9_Overwatch_* tweaks are stored in GRX_Granite (battle royale), so the false branch is the likely multiplayer one.\nEnds when remaining-time fraction < 0 or Vehicle Health Normalized < 0.3; lingers 40 s (upgrade) or 15 s (plain) after.",
+    "constants": [
+     {
+      "name": "hardcoded TTL s",
+      "slot": "0x120",
+      "fileOffset": 416,
+      "type": "float32",
+      "value": 60.0,
+      "verified": true,
+      "readBack": 60.0
+     },
+     {
+      "name": "hardcoded retarget s",
+      "slot": "0x11c",
+      "fileOffset": 412,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true,
+      "readBack": 10.0
+     },
+     {
+      "name": "health end fraction",
+      "slot": "0x128",
+      "fileOffset": 424,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true,
+      "readBack": 0.30000001192092896
+     },
+     {
+      "name": "linger upgrade s",
+      "slot": "0x12c",
+      "fileOffset": 428,
+      "type": "float32",
+      "value": 40.0,
+      "verified": true,
+      "readBack": 40.0
+     },
+     {
+      "name": "linger plain s",
+      "slot": "0x130",
+      "fileOffset": 432,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true,
+      "readBack": 15.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "MQ9_Overwatch_TimeToLive",
+      "stored": 45.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "MQ9_Overwatch_AutopilotTargetUpdateInterval",
+      "stored": 45.0,
+      "min": 0.0,
+      "max": 600.0,
+      "registry": "GRX_Granite"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     "3453019406 (unidentified)"
+    ],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md 2167/2218 store MQ9 health 1000 and 140/70 numbers, no overwatch duration.",
+    "inGameCheck": "Call in the MQ-9 in MP: predicted 60 s on station (Granite/BR: 45 s).",
+    "assumptions": [
+     "which branch is multiplayer rests on where the tweaks are registered",
+     "the unidentified id may be a REDSEC/Granite marker (not proved)"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/MQ9/UAVOverwatch/SimEx_UAVOverwatch_Spot_Trigger",
+    "resourceId": "f9aeade1e1948ed7",
+    "bytes": 4320,
+    "sha256": "996ab2a4c098e504e95ef5d68795ecff784d7592bba66c1f90b1efa41c36c9b3",
+    "dataDelta": 256,
+    "pseudo": "MQ-9 spotting: each tick a cone test (FOV MQ9_Overwatch_FOV 72 upgraded, hardcoded args 0.8 / 0.1 / 541 otherwise) at the ground point under AutoPilotTargetPosition with radius OrbitRadius (upgrade) or 100 m; spots enemies moving faster than ShadowSpeedThreshold (4) or lit.",
+    "constants": [
+     {
+      "name": "hardcoded radius m",
+      "slot": "0x1a8",
+      "fileOffset": 680,
+      "type": "float32",
+      "value": 100.0,
+      "verified": true,
+      "readBack": 100.0
+     },
+     {
+      "name": "cone arg a",
+      "slot": "0x19c",
+      "fileOffset": 668,
+      "type": "float32",
+      "value": 0.8,
+      "verified": true,
+      "readBack": 0.800000011920929
+     },
+     {
+      "name": "cone arg b",
+      "slot": "0x1a0",
+      "fileOffset": 672,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "readBack": 0.10000000149011612
+     }
+    ],
+    "tunables": [
+     {
+      "name": "MQ9_Overwatch_FOV",
+      "stored": 72.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "MQ9_Overwatch_OrbitRadius",
+      "stored": 250.0,
+      "min": 90.0,
+      "max": 400.0,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "ShadowSpeedThreshold",
+      "stored": 4.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     "3453019406 (unidentified)"
+    ],
+    "label": "NEW",
+    "docsComparison": "Not in docs.",
+    "inGameCheck": "MQ-9 spot radius: 100 m ground circle (MP).",
+    "assumptions": [
+     "cone argument meanings unresolved"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Car/Marauder/SimEx_VEH_Car_APC_Ownership",
+    "resourceId": "7c9d183ef679ef55",
+    "bytes": 2672,
+    "sha256": "1a2bac32d58c7ef823ac90f18b1cd043b76267311172aa8e22f0a794030b63de",
+    "dataDelta": 128,
+    "pseudo": "Every 0.5 s: an empty vehicle keeps its owner only while the owning player is within APC_RetainOwnership_Radius (25 m) of it; the driver's presence (EntryActive_Driver) keeps it.",
+    "constants": [
+     {
+      "name": "check period s",
+      "slot": "0xc8",
+      "fileOffset": 328,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readBack": 0.5
+     }
+    ],
+    "tunables": [
+     {
+      "name": "APC_RetainOwnership_Radius",
+      "stored": 25.0,
+      "min": 10.0,
+      "max": 40.0,
+      "registry": "GRX_Vehicles"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS tunable (25)",
+    "docsComparison": "VEHICLES.md 2370 stores 25 (10..40). NEW: 0.5 s check period.",
+    "inGameCheck": "Walk away from your empty Marauder: ownership should drop beyond 25 m.",
+    "assumptions": [
+     "what ownership controls (affector c0d5ac01) assumed"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Boat/CB90/SimEx_Boat_CB90",
+    "resourceId": "94eadf5392474a5b",
+    "bytes": 55392,
+    "sha256": "613fae5c19dac33fe3724bb1a61d2b18cad76bd3e681f3c99eeec628e3c5ca07",
+    "dataDelta": 352,
+    "pseudo": "Unoccupied boat: with KS_UnmannedBoatReducedSim (stored False) the reduced path is skipped; every BoatUnoccupiedCheckTimeInterval (2 s) a sphere UnoccupiedBoatRadius (10 m) checks for nearby players; tick interval UnoccupiedBoatUpdateTickInterval 5 (3..6) throttles the sim. RHIB identical.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "BoatUnoccupiedCheckTimeInterval",
+      "stored": 2.0,
+      "min": 1.0,
+      "max": 5.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "UnoccupiedBoatRadius",
+      "stored": 10.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "UnoccupiedBoatUpdateTickInterval",
+      "stored": null
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS tunables (radius 10)",
+    "docsComparison": "VEHICLES.md 2385 stores UnoccupiedBoatRadius 10.",
+    "inGameCheck": "Performance throttle only; no gameplay check.",
+    "assumptions": [
+     "throttle role assumed"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Motorcycle/DirtBike01/SimEx_Motorcycle_DirtBike01",
+    "resourceId": "6eeee5170a6a1a23",
+    "bytes": 81376,
+    "sha256": "7fb8d49ee181341a44a5ecd131815aaff03ade501ae6a84d1fd8b29bd435f189",
+    "dataDelta": 352,
+    "pseudo": "Wheelie persistence: every VehicleTimeSpentInWheelie_CheckInterval (1 s) report accumulated wheelie time (clamped 0..200) to the persistence graph when >= WheelieInterval (0.5 s). DirtBike02 identical.",
+    "constants": [
+     {
+      "name": "clamp max s",
+      "slot": "0x123c",
+      "fileOffset": 5020,
+      "type": "float32",
+      "value": 200.0,
+      "verified": true,
+      "readBack": 200.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "VehicleTimeSpentInWheelie_CheckInterval",
+      "stored": 1.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Persistence_Glacier"
+     },
+     {
+      "name": "VehicleTimeSpentInWheelie_WheelieInterval",
+      "stored": 0.5,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Persistence_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "VEHICLES.md 2790: dirt bike reports wheelie time to persistence.",
+    "inGameCheck": "n/a (stat)",
+    "assumptions": []
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/JAS39/SimEx_VEH_Airplane_JAS39",
+    "resourceId": "310491f444f24647",
+    "bytes": 78512,
+    "sha256": "99dd721fc42ce8447a1e4ec8c4498a9c100ef027f58c23cbdb655644b8535cb7",
+    "dataDelta": 576,
+    "pseudo": "Jet control template (F14 F16 F22 FA18F JAS39 SU57 B1 MQ9): aim assist JetAimAssist MinRange 50 / MaxRange 500 / MinInfluenceAngle 5 / MaxInfluenceAngle 3 / MaxInfluence 0.9; roll assist JetAssistRollCoef 750 (zoom 200, tracking 1000), inversion threshold 30; options OptionPlaneAssist, OptionPlaneTerrainAvoidance, AirplaneControlAssist_Killswitch (stored False); Affector_Spawn_FlyingAirplane (call-ins), Affector_CarrierCatapultLaunch. Per-airframe MOV constants differ (vehicle-template-constant-diffs.json).",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "JetAimAssistMinRange",
+      "stored": null
+     },
+     {
+      "name": "JetAimAssistMaxRange",
+      "stored": null
+     },
+     {
+      "name": "JetAimAssistMinInfluenceAngle",
+      "stored": null
+     },
+     {
+      "name": "JetAimAssistMaxInfluenceAngle",
+      "stored": null
+     },
+     {
+      "name": "JetAimAssistMaxInfluence",
+      "stored": null
+     },
+     {
+      "name": "JetAssistRollCoef",
+      "stored": 750.0,
+      "min": 0.0,
+      "max": 2000.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "JetAssistRollCoefZoom",
+      "stored": 200.0,
+      "min": 0.0,
+      "max": 2000.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "JetAssistRollCoefTracking",
+      "stored": 1000.0,
+      "min": 0.0,
+      "max": 2000.0,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "JetAssistInversionThreshold",
+      "stored": 30.0,
+      "min": 0.0,
+      "max": 90.0,
+      "registry": "GRX_Vehicles"
+     }
+    ],
+    "affectors": [
+     "Affector_Spawn_FlyingAirplane",
+     "Affector_CarrierCatapultLaunch"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS tunable defaults",
+    "docsComparison": "VEHICLES.md 2377-2378 stores JetAimAssistMaxRange 500 / MinRange 50. NEW: angles 5/3, influence 0.9, roll coefficients.",
+    "inGameCheck": "n/a",
+    "assumptions": [
+     "influence-angle roles assumed"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Tank/Bradley/SimEx_Tank_Bradley",
+    "resourceId": "3c616c023d5f9ef3",
+    "bytes": 85888,
+    "sha256": "6dfbd98edeac53b72eecb44cb39220d469582ef9b9b57091e00155496bfe32cb",
+    "dataDelta": 384,
+    "pseudo": "Tank control block of unnamed parameters. Bradley and CV90 are identical except one constant (45.0 vs 45.5, optionally x a multiplier); Leopard differs in 16 (1400/2100, 1400/2000, 2000/3500, 1300/2450, 8/8.75, 0.155/0.2, 45/43 ...). AAV7A1 has a different layout. The body does not name the curve assets, so the caveat 'does the Bradley use SimplifiedTank curves' is not answerable from it.",
+    "constants": [
+     {
+      "name": "speed const",
+      "slot": "0x11bc",
+      "fileOffset": 4924,
+      "type": "float32",
+      "value": 45.0,
+      "verified": true,
+      "readBack": 45.0
+     },
+     {
+      "name": "param 1400 a",
+      "slot": "0x1188",
+      "fileOffset": 4872,
+      "type": "float32",
+      "value": 1400.0,
+      "verified": true,
+      "readBack": 1400.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (structure); caveat NOT answered",
+    "docsComparison": "Bradley template = CV90 template bar one constant.",
+    "inGameCheck": "n/a",
+    "assumptions": [
+     "parameter roles unnamed"
+    ]
+   }
+  ],
+  "tweaks-resolved.json": {
+   "AirplaneControlAssist_Killswitch": [
+    [
+     "KST_Vehicles",
+     "Class_18d40008",
+     false,
+     null,
+     null
+    ]
+   ],
+   "HIMARS3DWeaponFireSpot": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_18d40008",
+     true,
+     null,
+     null
+    ]
+   ],
+   "KST_AutoAAShootdownHIMARS": [
+    [
+     "KST_CH2_S01_B2",
+     "Class_18d40008",
+     false,
+     null,
+     null
+    ]
+   ],
+   "KS_RBS70Pitbull": [
+    [
+     "GRX_Vehicles",
+     "Class_18d40008",
+     false,
+     null,
+     null
+    ]
+   ],
+   "KS_UnmannedBoatReducedSim": [
+    [
+     "KST_Vehicles",
+     "Class_18d40008",
+     false,
+     null,
+     null
+    ]
+   ],
+   "MQ9_Overwatch_FlaresEnabled": [
+    [
+     "GRX_Granite",
+     "Class_18d40008",
+     false,
+     null,
+     null
+    ]
+   ],
+   "RocketArtilleryCanFireFromHQ": [
+    [
+     "GRX_Vehicles",
+     "Class_18d40008",
+     true,
+     null,
+     null
+    ]
+   ],
+   "TracerDart_Removed By Countermeasures": [
+    [
+     "GRX_Gadgets_Glacier",
+     "Class_18d40008",
+     false,
+     null,
+     null
+    ]
+   ],
+   "120mmILL_Height": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     175.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "120mmILL_Radius": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     36.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "120mmILL_SpotDuration": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     7.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "APC_RetainOwnership_Radius": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     25.0,
+     10.0,
+     40.0
+    ]
+   ],
+   "AccessTerminal_DroneMaxRange": [
+    [
+     "MutatorDatabase_CH1",
+     "Class_d59e68b9",
+     350.0,
+     30.0,
+     500.0
+    ]
+   ],
+   "BLU108_PopUpDistance": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     30.0,
+     0.0,
+     100.0
+    ]
+   ],
+   "BLU108_PopUpDistanceRange": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     20.0,
+     0.0,
+     50.0
+    ]
+   ],
+   "BLU108_Skeet_DelayMax": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     0.6,
+     0.01,
+     1.0
+    ]
+   ],
+   "BLU108_Skeet_DelayMin": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     0.15,
+     0.0,
+     1.0
+    ]
+   ],
+   "BLU108_Skeet_DetHeightMax": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     20.0,
+     0.0,
+     100.0
+    ]
+   ],
+   "BLU108_Skeet_DetHeightMin": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     10.0,
+     0.0,
+     100.0
+    ]
+   ],
+   "BLU108_Skeet_ScanDistanceMax": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     55.0,
+     0.0,
+     100.0
+    ]
+   ],
+   "BLU108_Skeet_ScanDistanceMin": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     33.0,
+     0.0,
+     100.0
+    ]
+   ],
+   "BLU108_Skeet_ScanFOV": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     11.0,
+     0.0,
+     90.0
+    ]
+   ],
+   "BLU108_Skeet_VelocityMax": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     15.36,
+     0.1,
+     25.0
+    ]
+   ],
+   "BLU108_Skeet_VelocityMin": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     10.88,
+     0.1,
+     25.0
+    ]
+   ],
+   "BLU108_Skeet_WobbleMulti": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     15.0,
+     0.0,
+     180.0
+    ]
+   ],
+   "BLU108_TargetHeightOffset": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     13.0,
+     0.0,
+     50.0
+    ]
+   ],
+   "BLU108_TargetHeightRange": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     14.0,
+     0.0,
+     50.0
+    ]
+   ],
+   "BoatUnoccupiedCheckTimeInterval": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     2.0,
+     1.0,
+     5.0
+    ]
+   ],
+   "CBU105_DelayBetweenCanisterSets": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     0.1,
+     0.0,
+     1.0
+    ]
+   ],
+   "CBU105_TargetHeightOffset": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     190.0,
+     0.0,
+     500.0
+    ]
+   ],
+   "CS_fSSMBattery_ReloadTime": [
+    [
+     "MUT_CarrierStrike",
+     "Class_d59e68b9",
+     15.0,
+     0.0,
+     500.0
+    ]
+   ],
+   "CS_fSSMBattery_RotationSpeed_Yaw": [
+    [
+     "MUT_CarrierStrike",
+     "Class_d59e68b9",
+     0.5,
+     0.1,
+     3.0
+    ]
+   ],
+   "Drone_RangeFinder Max Distance": [
+    [
+     "GRX_Gadgets_Glacier",
+     "Class_d59e68b9",
+     1000.0,
+     0.0,
+     10000.0
+    ]
+   ],
+   "Gauntlet_RB_Relay_BoostMultiplier": [
+    [
+     "MutatorDatabase_CH1_S02",
+     "Class_d59e68b9",
+     1.0,
+     1.0,
+     10.0
+    ]
+   ],
+   "HIMARSSpotDuration": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     9999.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "HIMARSUnspotDistance": [
+    [
+     "GRX_Vehicles_CH2",
+     "Class_d59e68b9",
+     50.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "HUD_RangeFinderAbsoluteMaximumRange": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     2000.0,
+     0.0,
+     2000.0
+    ]
+   ],
+   "JetAssistInversionThreshold": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     30.0,
+     0.0,
+     90.0
+    ]
+   ],
+   "JetAssistRollCoef": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     750.0,
+     0.0,
+     2000.0
+    ]
+   ],
+   "JetAssistRollCoefTracking": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     1000.0,
+     0.0,
+     2000.0
+    ]
+   ],
+   "JetAssistRollCoefZoom": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     200.0,
+     0.0,
+     2000.0
+    ]
+   ],
+   "MQ9_Overwatch_AutopilotTargetUpdateInterval": [
+    [
+     "GRX_Granite",
+     "Class_d59e68b9",
+     45.0,
+     0.0,
+     600.0
+    ]
+   ],
+   "MQ9_Overwatch_FOV": [
+    [
+     "GRX_Granite",
+     "Class_d59e68b9",
+     72.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "MQ9_Overwatch_OrbitRadius": [
+    [
+     "GRX_Granite",
+     "Class_d59e68b9",
+     250.0,
+     90.0,
+     400.0
+    ]
+   ],
+   "MQ9_Overwatch_TargetAltitude": [
+    [
+     "GRX_Granite",
+     "Class_d59e68b9",
+     205.0,
+     0.0,
+     1000.0
+    ]
+   ],
+   "MQ9_Overwatch_TimeToLive": [
+    [
+     "GRX_Granite",
+     "Class_d59e68b9",
+     45.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "PhalanxAimEscalationTime": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     13.0,
+     0.01,
+     30.0
+    ]
+   ],
+   "PhalanxAimRotationSpeed": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     270.0,
+     30.0,
+     720.0
+    ]
+   ],
+   "PhalanxAimStrafeHighVelocityTargetThreshold": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     85.0,
+     50.0,
+     200.0
+    ]
+   ],
+   "PhalanxAimStrafeMinimum": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     0.15,
+     0.01,
+     1.0
+    ]
+   ],
+   "PhalanxAimStrafePitch": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     4.0,
+     0.0,
+     30.0
+    ]
+   ],
+   "PhalanxAimStrafeYaw": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     10.0,
+     0.0,
+     30.0
+    ]
+   ],
+   "PhalanxBurstCooldown": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     1.0,
+     0.0,
+     5.0
+    ]
+   ],
+   "PhalanxBurstDuration": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     3.0,
+     0.0,
+     5.0
+    ]
+   ],
+   "PhalanxShortenedBurstDivisor": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     1.5,
+     1.0,
+     3.0
+    ]
+   ],
+   "ShadowSpeedThreshold": [
+    [
+     "GRX_Glacier_Soldier",
+     "Class_d59e68b9",
+     4.0,
+     0.0,
+     10.0
+    ]
+   ],
+   "UnoccupiedBoatRadius": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     10.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "VehicleTimeSpentInWheelie_CheckInterval": [
+    [
+     "GRX_Persistence_Glacier",
+     "Class_d59e68b9",
+     1.0,
+     0.0,
+     10.0
+    ]
+   ],
+   "VehicleTimeSpentInWheelie_WheelieInterval": [
+    [
+     "GRX_Persistence_Glacier",
+     "Class_d59e68b9",
+     0.5,
+     0.0,
+     10.0
+    ]
+   ],
+   "Vehicle_Ability_Flare_IsLockableTime": [
+    [
+     "GRX_Vehicles",
+     "Class_d59e68b9",
+     2.75,
+     0.0,
+     7.0
+    ]
+   ]
+  }
+ },
+ "inference": [
+  "Flare launch length differs by aircraft: UH-60 12 salvos at 400 per minute (1.8 s), MH-47 3 at 200 per minute (0.9 s; the salvo role of the 3 is by parallel). After launch an affector lasts Vehicle_Ability_Flare_IsLockableTime 2.75 minus the smaller of two lock times.",
+  "Missile and bomb graphs are spawn stubs: seeker cone, lock time, turn rate, fuse and arming values are not in them; they must sit in the projectile files and the LockingController graphs.",
+  "MQ-9 overwatch uses hardcoded 60 s life, 10 s retarget and 100 m orbit unless an unidentified upgrade (3453019406, tweaks registered only in the battle-royale registry) is present."
+ ],
+ "unresolved": [
+  "What the Phalanx engages, its range and reaction time (AutoAA FindAndValidateTargets and FindMissileTargets graphs).",
+  "The 31 per-vehicle physics blocks: parameters unnamed, so the Bradley SimplifiedTank question is not answerable from them.",
+  "Upgrade id 3453019406.",
+  "In-game names were not resolved for this slice."
+ ],
+ "siteImpact": "None (vehicles are not on the site). Vehicle page caveat corrected: flares are not 1.8 s on every aircraft.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4107/L4107-readings.json",
+   "sha256": "893ba3f1f407631d2a533bf3ab7c2820596a4c15bb045b20d7cf8730c456680b"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4107/L4107-census.json",
+   "sha256": "19aacc155c801ff6a2391db83fde0584eaa1851d0a342edef303218a790fc3b7"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4107/tweaks-resolved.json",
+   "sha256": "ae81e3f0a24c61cb869046ec9dded214b19f7a0142c9e911e03f0c30a690592f"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4107/vehicle-template-constant-diffs.json",
+   "sha256": "2cafa5f638aa44bc0239a3440ec8c05c3235f59afbd37cf65abc731e6b4e983e"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4107/progress.md",
+   "sha256": "527b5b3956e80e47466eb298f1e0779323ed8871b25de39fae571ddc934a11b1"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4107",
+    "title": "Per-vehicle and vehicle projectile graphs: flare salvos, cluster munitions, Phalanx bursts, HIMARS spotting, MQ-9",
+    "status": "finding",
+    "summary": "Of 237 newly captured bodies 84 are gameplay graphs and 24 were read: helicopter flares are 12 salvos at 400 per minute on the UH-60 (1.8 s) but 3 at 200 per minute on the MH-47 (0.9 s), cluster munitions release 13 bomblets in rings of 1, 4 and 8, the Phalanx fires 3 s bursts with 1 s cooldown, a fired HIMARS stays spotted until it moves 50 m, and missile graphs hold no guidance values.",
+    "reopenWhen": "The LockingController and AutoAA target-finding graphs are read (lock time, cone, flare break, Phalanx targets), or the per-vehicle physics parameters gain names."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4107",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

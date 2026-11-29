@@ -1,0 +1,185 @@
+{
+ "lead": "L4096",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de); weapon raw files are byte-identical to 2.1.2.0.",
+ "question": "Do the roster-wide checks of September and October hold for the weapons and bolt or pump attachments added in 2.1.2.0, and does the site's NSW4 entry equal the source?",
+ "sourceFacts": {
+  "worker": {
+   "lead": "L4096",
+   "build": "2.1.2.5",
+   "status": "complete-with-gaps",
+   "readOnly": true,
+   "control": {
+    "passed": true,
+    "registryDifferingRows": 0,
+    "pairsEqual": 233,
+    "listRowsNoScalarPairing": 8,
+    "rawChecks": "452 of 462; other 10 are bool expect-type artefacts"
+   },
+   "taskA": {
+    "nsw4": {
+     "pairs": 258,
+     "equal": 258,
+     "different": 0,
+     "listRows": 8,
+     "rawChecks": "502 of 512 (10 bool artefacts)"
+    },
+    "mk1mod0": {
+     "grxWeaponsRows": 0,
+     "note": "112 KST kill-switch rows only; not on site"
+    },
+    "oldRoster": {
+     "owners": 134,
+     "mismatches": 0
+    },
+    "registryDifferences": [],
+    "note": "GRX_WeaponsTemp campaign-only registry excluded; differs from own on M4A1 velocity 630 vs 590, PD_556x45mmNATO_Carbine drag/TTL, PD_.300BLK_Carbine drag 0.0025 vs 0.0035 and TTL 3 vs 2"
+   },
+   "taskB": {
+    "weaponsJson": {
+     "equal": 73,
+     "precisionOnly": 1,
+     "different": 0,
+     "info": 16
+    },
+    "balanceBallisticsAmmo": {
+     "equal": 64,
+     "different": 0,
+     "info": 2
+    },
+    "siteDifferences": [],
+    "precisionOnly": [
+     {
+      "field": "recoilV",
+      "site": 0.7534212740740741,
+      "source": 0.7534212962962963
+     }
+    ],
+    "rawChecks": "102 reads 0 non-bool mismatches; ammo 13 reads",
+    "notReached": [
+     "ADS_SPD_TIERS, DRAW_TIME_TABLES, collateral table values",
+     "head 1.4 / limb 0.84 from stored 1.4.3.5 data",
+     "record-to-WME binding names from 2.1.2.0 report",
+     "no spot-range fields on site for NSW4"
+    ]
+   },
+   "taskC": {
+    "roster": 68,
+    "L15": "holds",
+    "L21": "holds",
+    "L23": "holds",
+    "L34": "holds",
+    "L36": "holds",
+    "L48": "holds",
+    "L1": "holds",
+    "L116": "holds with wording change: 7 WB files import WM_Killshot (CDX40, DesertTechHTI, L115A3, M2010ESR, MiniFix, MRAD, SV98M), old text says six",
+    "L120": "holds for old 63 (54 at 6/0.9); 68 roster gives 57; NSW4 and Mk 1 Mod 0 in existing outlier profile",
+    "breaks": [],
+    "rawChecks": "140 reads 0 mismatches"
+   },
+   "taskD": {
+    "FastBOLT02_W15": [
+     "GID_ADSTime_BTM_P10 add 1 x2",
+     "WME_ADSTime_Anim_P10 1",
+     "WME_ADSTime_FOV_P10 1",
+     "WME_Draw_Deploy_P05 1",
+     "WME_Draw_Sprint_P05 1"
+    ],
+    "FastBOLT01_unbound": [
+     "GDM_Array_ADSMoveDispersion_BTM_M10",
+     "WME_DynamicPivot_M10"
+    ],
+    "RailCover": [
+     "WME_Draw_Deploy_P05",
+     "WME_Draw_Sprint_P05"
+    ],
+    "L115_5Rnd_Fast_Mag": [
+     "WME_ReloadSpeedRegular_P10 Field_348b8cd1 1.13"
+    ],
+    "PA_SL": "optic/zoom classes and GCR_02x50_P00 camera recoil; no cycle, rechamber, ADS or reload operand",
+    "DB12_DualShot": "fire-object override MinAngle/MaxAngle 1.2, mag fields 30/6; unmodelled",
+    "590A1_MAG_Extended1": "capacity 9 incl chambered round",
+    "siteModelled": {
+     "FastBOLT02": "directional (slim_angled_sr adsTimeTierMod 1)",
+     "L115_5_Fast_Mag": "no",
+     "DualShot": "no",
+     "590A1_9": "unverified",
+     "PA_SL": "noEffect"
+    }
+   },
+   "notReached": [
+    "RailCover, Tungsten Bolt recoil, Magnus flash hider site comparison",
+    "DualShot field semantics",
+    "WME_ADSBoltRechamber_P25 current binding"
+   ]
+  },
+  "registry": "NSW4: 258 GRX_Weapons registry-against-own pairs equal, 0 differing (Devgru_WB 45, GS_Devgru 210, PD_.300BLK_Carbine 11). Old roster 134 owners, 0 mismatches. Mk 1 Mod 0 (MRGGS_WB, not on the site) has no GRX_Weapons rows, only 112 kill-switch rows. The campaign registry GRX_WeaponsTemp (1,821 rows, 135 differing) is excluded.",
+  "siteAgainstSource": "NSW4: weapons.json 73 equal, 1 precision-only (recoilV, same class as the M4A1 control), 0 different; balance tables, ballistics and ammo 64 equal, 0 different.",
+  "rosterClaims": {
+   "L15": "holds, 136 of 136 slots at 1.0",
+   "L21": "holds, 136 of 136 at 1.0",
+   "L23": "holds, 0 on 68 of 68",
+   "L34": "holds, 0 on all 70",
+   "L36": "holds, only the DRS-IAR stores HeatPerBullet (0.0025)",
+   "L48": "holds: -1 on 65, 99 on M87A1 and M1014, 2 on DB-12",
+   "L1": "holds; group counts change only with roster composition (ELR-40 joins the all-true group)",
+   "L116": "holds with a wording change: WM_Killshot is imported by seven WB files, the seven site sniper rifles",
+   "L120": "holds: 57 of 68 at 6 degrees / 0.9 s; NSW4 and Mk 1 Mod 0 share the outlier profile of Mk 24, SOR-300SC, L110 and DB-12 (CrouchToProne 7 / 0.6, StandToProne 7 / 0.9, ProneToStand 3 / 0.8 unzoomed; StandToProne 3 / 0.9, ProneToStand 2 / 0.8 zoomed)"
+  },
+  "attachments": {
+   "FastBOLT02_W15": "Replaced FastBOLT01_W05 on SV-98, PSR, Mini Scout, L115, Interdictor and ELR-40. Binds GID_ADSTime_BTM_P10 (+1, two entries), WME_ADSTime_Anim_P10, WME_ADSTime_FOV_P10, WME_Draw_Deploy_P05 and WME_Draw_Sprint_P05 (1 each); no longer binds GDM_Array_ADSMoveDispersion_BTM_M10 or WME_DynamicPivot_M10.",
+   "RailCover": "M2010 ESR and PSR: WME_Draw_Deploy_P05 and WME_Draw_Sprint_P05, 1 each.",
+   "L115 5 Rnd Fast Mag": "U_PRG_L115A3_MAG_Fast has no Attachment record and is in no equipment list; U_WPM_MAG_Fast_W10 binds WME_ReloadSpeedRegular_P10 (Field_348b8cd1 = 1.13 at offset 156).",
+   "PA-SL": "WPM_SCP_PAC25, identical on nine weapons: optic and zoom classes only (render FOV 40.0); SV-98, PSR, Mini Scout, M87A1 and DB-12 also bind GCR_02x50_P00. No cycle, rechamber, ADS-time or reload operand.",
+   "DB-12 Dual Shot": "U_PRG_DP12_ERG_DualShot / WPM_ERG_DualShot_W25, in no equipment list: a fire-object override (Field_ebd2880e 2, MinAngle and MaxAngle 1.2) with several unnamed numeric fields.",
+   "M87A1 Extended1": "WPM_MAG_009Ext1_590A1_W20: capacity field 9 (includes the chambered round).",
+   "changed": "L115 and Interdictor Tungsten Core bind GRM_Recoil_AMO_Bolt_M10 (-6) in place of GRM_Recoil_AMO_M10; the L115 QD Grip Pod gained GDM_Array_ADSMoveDispersion_BTM_M10."
+  }
+ },
+ "inference": [
+  "No roster-wide claim breaks on the 68-weapon roster and no NSW4 site value differs from the source.",
+  "Unoffered content with stored effects: L115 5 Rnd Fast Mag (reload x1.13) and DB-12 Dual Shot."
+ ],
+ "unresolved": [
+  "Whether the site's slim-angled sniper entries match the FastBOLT02 binding exactly (dropped ADS-move dispersion and DynamicPivot) was not compared.",
+  "Dual Shot field meanings; site comparison for RailCover, the bolt Tungsten recoil file and the Magnus flash hider.",
+  "Shared tables (ADS_SPD_TIERS, DRAW_TIME_TABLES, collateral) were not located by the byte scan; head 1.4 and limb 0.84 rest on the stored dataset."
+ ],
+ "siteImpact": "None found. Follow-up worth a short check: site slim_angled_sr / slim_angled_interdictor against the FastBOLT02 binding.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4096/l4096-result.json",
+   "sha256": "70149d0b6f77bbc7b1c54ececdda828b83ead7965bf8f508f2f410e81058e802"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4096/progress.md",
+   "sha256": "6a67d91a0385120e3a74eeaff4b2ff30b5514be4ca66c41d7e88a9703777bf9f"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4096",
+    "title": "NSW4 and the 2.1.2.0 bolt and pump attachments through the roster-wide checks",
+    "status": "finding",
+    "summary": "NSW4 has 0 differing registry rows of 258 and 0 site differences of 138 compared values; the L1, L15, L21, L23, L34, L36, L48, L116 and L120 roster claims hold on 68 weapons; the unoffered L115 5 Rnd Fast Mag stores a x1.13 reload operand and the unoffered DB-12 Dual Shot a fire-object override.",
+    "reopenWhen": "An update adds weapons (re-run the scripts in the run folder), or Dual Shot or the L115 Fast Mag enters an equipment list."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4096",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

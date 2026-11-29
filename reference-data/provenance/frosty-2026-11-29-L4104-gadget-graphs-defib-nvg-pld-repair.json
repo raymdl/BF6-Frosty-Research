@@ -1,0 +1,1929 @@
+{
+ "lead": "L4104",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the tool and deployable gadget graphs captured on 29 November store?",
+ "sourceFacts": {
+  "control": "SimEx_Ability_SwiftTriage b0ed7c680d66da15: reads SwiftTriageSuppressionThreshold 0.75 and SwiftTriageSpeedBoostDuration 1.0.",
+  "counts": "118 bodies: 61 gameplay, 51 presentation (listed only), 6 empty 128-byte stubs. 19 graphs recorded as read; 42 gameplay graphs skimmed or unread.",
+  "leadCheck": "The orchestrator re-read all 44 recorded constants from the body files with verify-readings.py: 44 equal, 0 mismatched.",
+  "readerNote": "The worker suggests function a04ff621 is a local-variable slot allocator, not game time as L4095 assumed; not proved.",
+  "L4104-readings.json": [
+   {
+    "graph": "SimEx_Ability_SwiftTriage",
+    "resourceId": "b0ed7c680d66da15",
+    "bytes": 608,
+    "sha256": "a3f97d178ee3e2ae224d3e2bf6869db92d493a4f372b14a15dc424595f3713cc",
+    "codeBase": 192,
+    "dataDelta": 80,
+    "section": "CONTROL",
+    "pseudo": "GetTweak(SwiftTriageSuppressionThreshold) at code 0x78 compared by FGE? at 0x94 to a suppression-like value; ApplyAffector(self,self,Affector_SwiftTriageSprint, GetTweak(SwiftTriageSpeedBoostDuration), ...) at 0xe4",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "SwiftTriageSuppressionThreshold",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "SwiftTriageSpeedBoostDuration",
+      "default": 1.0,
+      "min": 0.1,
+      "max": 0.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONTROL PASSED",
+    "docsComparison": "Matches L4095/L4099: threshold 0.75, duration 1.0.",
+    "inGameCheck": "n/a",
+    "assumptions": [
+     "Suppression source meaning assumed"
+    ]
+   },
+   {
+    "graph": "SimEx_Defib",
+    "resourceId": "a4ae2ea05efef2cf",
+    "bytes": 36736,
+    "sha256": "3a4f172a8dff16b05d0568f7cf78f945ca692d50b1a21bc74ab38130ab17849e",
+    "codeBase": 4264,
+    "dataDelta": 448,
+    "section": "Defibrillator charge tiers, effects",
+    "pseudo": "chargeTime = CLAMP(TimeToFullCharge 1.0 - (flag ? ActiveReviveTimeReduction 0.7 : 0), ChargeTimeMinimum 0.3, 1.0)   [0x5d34-0x5dfc]\nprogress = clamp(heldTime,0,chargeTime)/chargeTime\ntier = ef511eac( 9afb0561(progress, curve object 2 of SimEx_Defib.ebx) ) -> int local db0\ncurve (step): (0,0)(0.40,0)(0.40,1)(0.52,1)(0.52,2)(0.64,2)(0.64,3)(0.76,3)(0.76,4)(0.88,4)(0.88,5)(0.99,5)(1.0,6)\n => progress <0.40:0  <0.52:1  <0.64:2  <0.76:3  <0.88:4  <1.0:5  ==1.0:6\nenemy target:  ApplyAffector(T,self,Affector_Damage_Defibrillator,0.5,0,index=tier)\ngadget in cone (2.0 m, 45 deg): ApplyAffector(g,self,Affector_DestroyGadget)\nfriendly:      ApplyAffector(T,self,AffectorRevive_Defibrillator_Ranked,2.0,0,index = CurrentAction==24 ? 6 : tier)\n               if HasUpgrade?(2964503376): ApplyAffector(T,self,Affector_Supercharge,5.0)\nRevive_Ranked and Damage_Defibrillator both hold six entries 50,60,70,80,90,100 (index 6 is one past the end).",
+    "constants": [
+     {
+      "name": "Damage apply param",
+      "slot": "0x67c",
+      "fileOffset": 2108,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "Revive apply param",
+      "slot": "0x670",
+      "fileOffset": 2096,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "Supercharge param",
+      "slot": "0x680",
+      "fileOffset": 2112,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "CurrentAction compare",
+      "slot": "0x6e0",
+      "fileOffset": 2208,
+      "type": "int32",
+      "value": 24,
+      "verified": true
+     },
+     {
+      "name": "forced tier",
+      "slot": "0x6e4",
+      "fileOffset": 2212,
+      "type": "int32",
+      "value": 6,
+      "verified": true
+     },
+     {
+      "name": "neck scale",
+      "slot": "0x668",
+      "fileOffset": 2088,
+      "type": "float32",
+      "value": 0.15,
+      "verified": true
+     },
+     {
+      "name": "leg scale",
+      "slot": "0x66c",
+      "fileOffset": 2092,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     },
+     {
+      "name": "query angle?",
+      "slot": "0x660",
+      "fileOffset": 2080,
+      "type": "float32",
+      "value": 50.0,
+      "verified": true
+     },
+     {
+      "name": "min sample",
+      "slot": "0x684",
+      "fileOffset": 2116,
+      "type": "float32",
+      "value": 0.01,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Defibrillators_TimeToFullCharge",
+      "default": 1.0,
+      "min": 0.1,
+      "max": 3.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_ChargeTimeMinimum",
+      "default": 0.3,
+      "min": 0.1,
+      "max": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ActiveReviveTimeReduction",
+      "default": 0.7,
+      "min": 0.5,
+      "max": 1.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Defibrillators_Friendly_Max Range",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_Enemy_Max Range",
+      "default": 1.5,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_Friendly_CollisionRadius",
+      "default": 0.9,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_Enemy_CollisionRadius",
+      "default": 0.6,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_CollisionGroundOffset",
+      "default": 0.3,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_Gadget_Max Range",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_Gadget_MaxAngle",
+      "default": 45.0,
+      "min": 0.0,
+      "max": 90.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_SP_Max Range",
+      "default": 4.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "AffectorRevive_Defibrillator_Ranked",
+      "file": "Common/Hardware/Gadgets/Misc/Defibrillator/AffectorRevive_Defibrillator_Ranked",
+      "sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_0c2711f9",
+        50.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_0c2711f9",
+        60.0
+       ],
+       [
+        ".Field_95eed6ac[2].Field_0c2711f9",
+        70.0
+       ],
+       [
+        ".Field_95eed6ac[3].Field_0c2711f9",
+        80.0
+       ],
+       [
+        ".Field_95eed6ac[4].Field_0c2711f9",
+        90.0
+       ],
+       [
+        ".Field_95eed6ac[5].Field_0c2711f9",
+        100.0
+       ]
+      ]
+     },
+     {
+      "name": "Affector_Damage_Defibrillator",
+      "file": "Common/Hardware/Gadgets/Misc/Defibrillator/Affector_Damage_Defibrillator",
+      "sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_72380a66",
+        50.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_72380a66",
+        60.0
+       ],
+       [
+        ".Field_95eed6ac[2].Field_72380a66",
+        70.0
+       ],
+       [
+        ".Field_95eed6ac[3].Field_72380a66",
+        80.0
+       ],
+       [
+        ".Field_95eed6ac[4].Field_72380a66",
+        90.0
+       ],
+       [
+        ".Field_95eed6ac[5].Field_72380a66",
+        100.0
+       ]
+      ]
+     },
+     {
+      "name": "Affector_DestroyGadget",
+      "file": "Common/Hardware/Gadgets/_Logic/Affector_DestroyGadget",
+      "sha256": "0194ad339ff059d93da27f059072b9acbd0e497511c8ac45bc63a906452e7785",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_72380a66",
+        1000.0
+       ],
+       [
+        ".Field_95eed6ac[0].Field_093fdee2",
+        1000.0
+       ]
+      ]
+     },
+     {
+      "name": "Affector_Supercharge",
+      "file": "Common/Gameplay/InRoundProgression/Supercharge/Affector_Supercharge",
+      "sha256": "297973c9b6be00087a97e6f8a66eea404925ff9246cfd7027500cd0024291af0",
+      "nonzeroFloats": [
+       [
+        ".Field_8cf424e7",
+        1.2
+       ],
+       [
+        ".Field_bf5b20d1",
+        1.0
+       ]
+      ]
+     }
+    ],
+    "upgradeIds": [
+     {
+      "name": "Supercharge gate",
+      "type": "uint32 id",
+      "value": 2964503376,
+      "fileOffsets": [
+       3288
+      ],
+      "verified": true,
+      "perk": "unresolved in L4091 ability-ids.json"
+     }
+    ],
+    "label": "NEW (tier curve); CONFIRMS charge time, params, ranges",
+    "docsComparison": "GADGETS.md L4026 (~line 1035) gives 1.0-0.7 clamped to 0.3 and params 0.5/2.0/5.0 but treats the entry as an integer slot. NEW: it is the output of an embedded step curve of charge fraction, so revive health and enemy damage depend on hold time (50..100 in six steps).",
+    "inGameCheck": "Revive a squadmate with a stopwatch: a tap under 40% of the charge restores 50, about 45/58/70/82% give 60/70/80/90, a full charge gives 100. With the 0.3 s charge the breakpoints are 0.12, 0.156, 0.192, 0.228, 0.264 s.",
+    "assumptions": [
+     "ApplyAffector 4th arg = duration/param (assumed from SwiftTriage control)",
+     "ef511eac rounding unknown",
+     "index 6 on a 6-entry array: clamp behaviour not in graph",
+     "branch roles and CurrentAction 24 inferred (L4026)",
+     "perk 2964503376 unresolved"
+    ],
+    "curve": {
+     "ebx": "Common/Hardware/Gadgets/Misc/Defibrillator/SimEx_Defib.ebx",
+     "ebxSha256": "a9d51e512765825221c09966d0932bb01290be2f8bb60545242c8158b48f8e06",
+     "guid": "11a604d7-814c-4f20-87c7-ad513eab90ff"
+    }
+   },
+   {
+    "graph": "SimEx_Ability_GAD_Soldier_RepairTool",
+    "resourceId": "af0b63d814bcf113",
+    "bytes": 14976,
+    "sha256": "95280b1f778e11d7e671500366ead776ca165bc1da917a294fafba4e10a4033f",
+    "codeBase": 2632,
+    "dataDelta": 608,
+    "section": "Repair tool",
+    "pseudo": "range RepairTool_Range 2.0, interval 0.1; repairIndex = ActiveRepair affector on self ? 1 : 0 (Granite 3:2); +8 if target has Affector_AntiRepair\nfriendly vehicle: ApplyAffector(T,self,Affector_VehicleRepair,0.25,0,idx)\nenemy vehicle:    ApplyAffector(T,self,Affector_RepairToolDamageVehicle,0.1,0,rank=RepairTool_Damage Vehicle Rank 3) -> entries 10,5,7.5,12.5,15,17.5,20 => 12.5\ngadgets: DestroyGadget on enemy; GadgetOverrepair with HasUpgrade?(1759056871); RemoveVehicleRepair on stop; Heat_StatusEffect 0.5 only in winter mode\nper-second repair amounts (40/60/30/45) are NOT read here (sub-graph SimEx_Generic_Repair, outside slice)",
+    "constants": [
+     {
+      "name": "VehicleRepair param",
+      "slot": "0x478",
+      "fileOffset": 1752,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "DamageVehicle param",
+      "slot": "0x488",
+      "fileOffset": 1768,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "granite active idx",
+      "slot": "0x4a0",
+      "fileOffset": 1792,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "granite idx",
+      "slot": "0x4a4",
+      "fileOffset": 1796,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "active idx",
+      "slot": "0x49c",
+      "fileOffset": 1788,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "anti-repair add",
+      "slot": "0x4b4",
+      "fileOffset": 1812,
+      "type": "int32",
+      "value": 8,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "RepairTool_Range",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "RepairTool_Apply Damage/ Repair Interval",
+      "default": 0.1,
+      "min": 0.01,
+      "max": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "RepairTool_Damage Vehicle Rank",
+      "default": 3,
+      "min": 0,
+      "max": 6,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "RepairTool_BR_Damage Vehicle Rank",
+      "default": 5,
+      "min": 0,
+      "max": 6,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "TimeSpentInArea_TriggerThreshold",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Persistence_Glacier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_VehicleRepair",
+      "file": "Common/Hardware/Gadgets/Tools/Repair/Logic/Affector_VehicleRepair",
+      "sha256": "0383624d167b4bc5a3b911f1590c581be8d2cd6c05d1e51a7ced02391f93e9c0",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_9f3374a0",
+        1.0
+       ],
+       [
+        ".Field_95eed6ac[0].Field_0528bc34",
+        0.8
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[0].Field_6be2817d",
+        0.75
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[1].Field_6be2817d",
+        0.58
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[2].Field_6be2817d",
+        0.5
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[3].Field_6be2817d",
+        0.4
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[4].Field_6be2817d",
+        0.33
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[5].Field_6be2817d",
+        0.28
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[6].Field_6be2817d",
+        0.25
+       ],
+       [
+        ".Field_95eed6ac[1].Field_9f3374a0",
+        1.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_0528bc34",
+        1.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_73f7d2c4[0].Field_6be2817d",
+        0.75
+       ]
+      ]
+     },
+     {
+      "name": "Affector_RepairToolDamageVehicle",
+      "file": "Common/Hardware/Gadgets/Tools/Repair/Affector_RepairToolDamageVehicle",
+      "sha256": "7b858a32f3cf92c60b73581d323038c5deb70f4a8ca5e73bafe7f56809142638",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_72380a66",
+        10.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_72380a66",
+        5.0
+       ],
+       [
+        ".Field_95eed6ac[2].Field_72380a66",
+        7.5
+       ],
+       [
+        ".Field_95eed6ac[3].Field_72380a66",
+        12.5
+       ],
+       [
+        ".Field_95eed6ac[4].Field_72380a66",
+        15.0
+       ],
+       [
+        ".Field_95eed6ac[5].Field_72380a66",
+        17.5
+       ],
+       [
+        ".Field_95eed6ac[6].Field_72380a66",
+        20.0
+       ]
+      ]
+     },
+     {
+      "name": "Affector_DestroyGadget",
+      "file": "Common/Hardware/Gadgets/_Logic/Affector_DestroyGadget",
+      "sha256": "0194ad339ff059d93da27f059072b9acbd0e497511c8ac45bc63a906452e7785",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_72380a66",
+        1000.0
+       ],
+       [
+        ".Field_95eed6ac[0].Field_093fdee2",
+        1000.0
+       ]
+      ]
+     },
+     {
+      "name": "Affector_GadgetOverrepair",
+      "file": "Common/Gameplay/InRoundProgression/GadgetOverrepair/Affector_GadgetOverrepair",
+      "sha256": "495b914ae10a6d9b8505fa3b881700af74aff8598f8e9d307a6f9add5af93677",
+      "nonzeroFloats": []
+     },
+     {
+      "name": "Affector_RemoveVehicleRepair",
+      "file": "Common/Hardware/Gadgets/Tools/Repair/Logic/Affector_RemoveVehicleRepair",
+      "sha256": "60d26b929440d090c17fe7e1f1c09c4ddb30a887d1c653ee6a2d469453eaeae0",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [
+     {
+      "name": "GADGET FORTIFICATION",
+      "type": "uint32 id",
+      "value": 1759056871,
+      "fileOffsets": [
+       2356
+      ],
+      "verified": true,
+      "perk": "GADGET FORTIFICATION"
+     }
+    ],
+    "label": "CONFIRMS structure (L4026); NEW rank-to-entry resolution (rank 3 = 12.5)",
+    "docsComparison": "GADGETS.md ~1036 has range, interval and params. NEW: stored rank 3 selects 12.5 from a 7-entry table. Does not settle GADGETS.md L3386 (per tick vs per second).",
+    "inGameCheck": "Hold the tool on a full-health enemy tank for 5 s: 625 health lost if 12.5 applies each 0.1 s tick, 62.5 if per second.",
+    "assumptions": [
+     "arg order per SwiftTriage control",
+     "friendly/enemy branch polarity inferred from affector names",
+     "unit of 12.5 not stated"
+    ]
+   },
+   {
+    "graph": "SimEx_EoDBot_RepairTool",
+    "resourceId": "50db7bedcd7fb63d",
+    "bytes": 17168,
+    "sha256": "0652b0c3ebe3695f69f4f762ee40e4334d3226a5f391d34dc3ba8646b1eb1634",
+    "codeBase": 2904,
+    "dataDelta": 608,
+    "section": "EOD bot repair arm",
+    "pseudo": "range = EODBot_Repair_Range 3.2 if >0 else fallback 4.0; repairIndex 5 with Active Repair else 4; params 0.25 / 0.1; rank EODBot_Damage Vehicle Rank 3; same DestroyGadget / GadgetOverrepair (1759056871) / RemoveVehicleRepair.",
+    "constants": [
+     {
+      "name": "repair param",
+      "slot": "0x558",
+      "fileOffset": 1976,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "damage param",
+      "slot": "0x568",
+      "fileOffset": 1992,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "range fallback",
+      "slot": "0x554",
+      "fileOffset": 1972,
+      "type": "float32",
+      "value": 4.0,
+      "verified": true
+     },
+     {
+      "name": "cone angle?",
+      "slot": "0x550",
+      "fileOffset": 1968,
+      "type": "float32",
+      "value": 40.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "EODBot_Repair_Range",
+      "default": 3.2,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EODBot_Damage Vehicle Rank",
+      "default": 3,
+      "min": 0,
+      "max": 6,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EODBot_BR_Damage Vehicle Rank",
+      "default": 5,
+      "min": 0,
+      "max": 6,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EODBot_Repair_CanArmObjectives",
+      "default": true,
+      "min": null,
+      "max": null,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_VehicleRepair",
+      "file": "Common/Hardware/Gadgets/Tools/Repair/Logic/Affector_VehicleRepair",
+      "sha256": "0383624d167b4bc5a3b911f1590c581be8d2cd6c05d1e51a7ced02391f93e9c0",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_9f3374a0",
+        1.0
+       ],
+       [
+        ".Field_95eed6ac[0].Field_0528bc34",
+        0.8
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[0].Field_6be2817d",
+        0.75
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[1].Field_6be2817d",
+        0.58
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[2].Field_6be2817d",
+        0.5
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[3].Field_6be2817d",
+        0.4
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[4].Field_6be2817d",
+        0.33
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[5].Field_6be2817d",
+        0.28
+       ],
+       [
+        ".Field_95eed6ac[0].Field_73f7d2c4[6].Field_6be2817d",
+        0.25
+       ],
+       [
+        ".Field_95eed6ac[1].Field_9f3374a0",
+        1.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_0528bc34",
+        1.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_73f7d2c4[0].Field_6be2817d",
+        0.75
+       ]
+      ]
+     },
+     {
+      "name": "Affector_DestroyGadget",
+      "file": "Common/Hardware/Gadgets/_Logic/Affector_DestroyGadget",
+      "sha256": "0194ad339ff059d93da27f059072b9acbd0e497511c8ac45bc63a906452e7785",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_72380a66",
+        1000.0
+       ],
+       [
+        ".Field_95eed6ac[0].Field_093fdee2",
+        1000.0
+       ]
+      ]
+     }
+    ],
+    "upgradeIds": [
+     {
+      "name": "GADGET FORTIFICATION",
+      "type": "uint32 id",
+      "value": 1759056871,
+      "fileOffsets": [
+       2604
+      ],
+      "verified": true,
+      "perk": "GADGET FORTIFICATION"
+     }
+    ],
+    "label": "CONFIRMS (L4026); NEW fallback 4.0 and index 4/5",
+    "docsComparison": "L4026 lists range/params; fallback range and bot index offsets are new.",
+    "inGameCheck": "Park the bot 3 m then 3.5 m from a damaged friendly tank: stored range 3.2 predicts repair stops between.",
+    "assumptions": [
+     "range unit/measure point not stated"
+    ]
+   },
+   {
+    "graph": "SimEx_PLD",
+    "resourceId": "94df6ced4167a4d1",
+    "bytes": 9024,
+    "sha256": "0dbf67d744be1bbed4c1932bbb7027ec219e14f772832a49f92d2385f80440b0",
+    "codeBase": 1592,
+    "dataDelta": 272,
+    "section": "PLD paint-start spotting",
+    "pseudo": "vehicleSpotted = KS(PLD_SpotVehicleOnLaserPaintStarted) OR paintProgress >= PLD_SpotVehicleOnLaserPaintProgress (0.5), for either of two laser sources; stored kill switch default true.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "PLD_SpotVehicleOnLaserPaintProgress",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PLD_SpotVehicleOnLaserPaintStarted",
+      "default": true,
+      "min": null,
+      "max": null,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (kill-switch default resolved)",
+    "docsComparison": "GADGETS.md L3309 stores 0.5; L4026 12b gives the OR but not the default. Stored true means the marker is placed at paint start.",
+    "inGameCheck": "Paint an enemy vehicle with a PLD: marker should appear at paint start, not at half the lock time.",
+    "assumptions": [
+     "kill-switch polarity assumed (value used as stored, no NOT in the graph)",
+     "two progress sources assumed to be two laser users"
+    ]
+   },
+   {
+    "graph": "SimEx_PLD_Deployed_Spotting_Setup",
+    "resourceId": "2db9a33203c5cbc1",
+    "bytes": 13008,
+    "sha256": "50f33e9523fe978683bd1429071fcafe5cb46d2db5a94cb864872599433014f7",
+    "codeBase": 2096,
+    "dataDelta": 304,
+    "section": "PLD spotting ranges, angles, durations",
+    "pseudo": "distance by zoom 0-3: 80/180/360/540; angle 10/3.75/1.875/1.25 (controlled = uncontrolled)\nduration = (per-class PLD tunable if !=0 else default) + (HasUpgrade?(4093449804) ? AdvancedSpotDurationIncrease 3 : 0): soldier 5, vehicle 30, gadget 20\n4093449804: range x1.33, angle x1.1; 1949121316: MarkTarget_V2 on vehicles 15 s; 3940033551: Traceback within 30 m; 2950279720: extra spot list; DarkMode+Thermal: 5 m ping",
+    "constants": [
+     {
+      "name": "min tick",
+      "slot": "0x4d4",
+      "fileOffset": 1540,
+      "type": "float32",
+      "value": 0.01,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AdvancedSpotDurationIncrease",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 7.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "AdvancedSpotAngleMultiplier",
+      "default": 1.1,
+      "min": 1.05,
+      "max": 1.25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "AdvancedSpotRangeMultiplier",
+      "default": 1.33,
+      "min": 1.1,
+      "max": 1.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "MarkTargetDuration",
+      "default": 15.0,
+      "min": 10.0,
+      "max": 30.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "TracebackRange",
+      "default": 30.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "DarknessPingSpotDistance",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "DefaultSpotDuration",
+      "default": 5.0,
+      "min": 1.0,
+      "max": 60.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "VehicleSpotDuration",
+      "default": 30.0,
+      "min": 1.0,
+      "max": 60.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "GadgetSpotDuration",
+      "default": 20.0,
+      "min": 1.0,
+      "max": 9999.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_MarkTarget_V2",
+      "file": "Common/Gameplay/InRoundProgression/MarkTarget/Affector_MarkTarget_V2",
+      "sha256": "dc9b369337de925f5504b4a956c0a92da3f6da614e1f2f305cfa11b68738881c",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_e2280e0b",
+        1.34
+       ]
+      ]
+     }
+    ],
+    "upgradeIds": [
+     {
+      "name": "ENHANCED PERCEPTION",
+      "type": "uint32 id",
+      "value": 4093449804,
+      "fileOffsets": [
+       1600,
+       1912
+      ],
+      "verified": true,
+      "perk": "ENHANCED PERCEPTION"
+     },
+     {
+      "name": "by use",
+      "type": "uint32 id",
+      "value": 1949121316,
+      "fileOffsets": [
+       1992
+      ],
+      "verified": true,
+      "perk": "unresolved in L4091 ability-ids.json"
+     },
+     {
+      "name": "by use",
+      "type": "uint32 id",
+      "value": 3940033551,
+      "fileOffsets": [
+       2080
+      ],
+      "verified": true,
+      "perk": "unresolved in L4091 ability-ids.json"
+     },
+     {
+      "name": "by use",
+      "type": "uint32 id",
+      "value": 2950279720,
+      "fileOffsets": [
+       2092
+      ],
+      "verified": true,
+      "perk": "unresolved in L4091 ability-ids.json"
+     }
+    ],
+    "label": "CONFIRMS numbers (L4026 12a); NEW perk-id mapping and +3 s on all classes",
+    "docsComparison": "Same numbers as GADGETS.md rows; logic of the three perk branches is new.",
+    "inGameCheck": "Spot with a deployed PLD: soldier 5 s (8 with ENHANCED PERCEPTION), vehicle 30 (33), gadget 20 (23).",
+    "assumptions": [
+     "units m/deg/s by name",
+     "three perk ids unresolved in ability-ids.json"
+    ]
+   },
+   {
+    "graph": "SimEx_Drone",
+    "resourceId": "163cda428e57ed41",
+    "bytes": 11472,
+    "sha256": "ced70cf3ff6ec7c1b20b56079f66030b62927dcdbfbc84d4d67b439616ab7e8d",
+    "codeBase": 872,
+    "dataDelta": 144,
+    "section": "Drone flight",
+    "pseudo": "maxSpeed DroneMovement_MaxVelocity 8.5; lean 25 deg; yaw accel 8; initial upward momentum 1.5 s; down force with soldier on top -1.5; attached-projectile speed multipliers 0.85/0.75/0.70 for 1/2/3.",
+    "constants": [
+     {
+      "name": "sphere radius",
+      "slot": "0x210",
+      "fileOffset": 672,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "ground factor",
+      "slot": "0x224",
+      "fileOffset": 692,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true
+     },
+     {
+      "name": "lift factor",
+      "slot": "0x228",
+      "fileOffset": 696,
+      "type": "float32",
+      "value": -0.5,
+      "verified": true
+     },
+     {
+      "name": "blend",
+      "slot": "0x230",
+      "fileOffset": 704,
+      "type": "float32",
+      "value": 0.333,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DroneMovement_MaxVelocity",
+      "default": 8.5,
+      "min": 1.0,
+      "max": 50.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Max Pitch Angle Leaning",
+      "default": 25.0,
+      "min": 0.0,
+      "max": 45.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Max Roll Angle Leaning",
+      "default": 25.0,
+      "min": 0.0,
+      "max": 45.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Yaw Rotation Acceleration Multiplier",
+      "default": 8.0,
+      "min": 1.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Initial Upward Momentum Duration",
+      "default": 1.5,
+      "min": 0.0,
+      "max": 3.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Down Force When Soldier Ontop",
+      "default": -1.5,
+      "min": -2.0,
+      "max": 0.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Speed Loss Multiplier_01",
+      "default": 0.85,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Speed Loss Multiplier_02",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Speed Loss Multiplier_03",
+      "default": 0.7,
+      "min": 0.0,
+      "max": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_MinFlightHeight",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 4.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_MaxLifetime",
+      "default": 80.0,
+      "min": 1.0,
+      "max": 500.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_Max Time Out Of Bounds",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (values joined to graph)",
+    "docsComparison": "GADGETS.md stores only the upward-momentum row; values now joined.",
+    "inGameCheck": "Fly full stick over 85 m: 10 s predicted if 8.5 is m/s; with 1/2/3 stuck items 11.8/13.3/14.3 s if the multiplier caps top speed.",
+    "assumptions": [
+     "units of velocity not shown",
+     "multiplier acts via a min() cap"
+    ]
+   },
+   {
+    "graph": "SimEx_EODBot_Lifetime",
+    "resourceId": "acd241801e9d6c75",
+    "bytes": 2048,
+    "sha256": "5422366cc81099636c42f4eb474a1e9a0ce180abbcd0809cdb6d4f623c288afd",
+    "codeBase": 464,
+    "dataDelta": 128,
+    "section": "EOD bot lifetime",
+    "pseudo": "life = EODBot_MaxLifetime 120; drain multiplier 0.0 while Affector_EODBot_ArmingObjective query true else 1.0; despawn at remaining < 0; KS Gadget.Drone.InfiniteLifetime bypasses.",
+    "constants": [
+     {
+      "name": "drain while arming",
+      "slot": "0x68",
+      "fileOffset": 232,
+      "type": "float32",
+      "value": 0.0,
+      "verified": true
+     },
+     {
+      "name": "drain otherwise",
+      "slot": "0x6c",
+      "fileOffset": 236,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "EODBot_MaxLifetime",
+      "default": 120.0,
+      "min": 30.0,
+      "max": 360.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_EODBot_ArmingObjective",
+      "file": "Common/Hardware/Gadgets/Misc/EODBot/SecondaryWeapon/Affector_EODBot_ArmingObjective",
+      "sha256": "d4928d7b74a74fa7bf152cdd347c1ebcef57217e24a79d9431f8464577c14113",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW (condition resolved; L4026 left it undecoded)",
+    "docsComparison": "L4026: condition not decoded.",
+    "inGameCheck": "Arm an M-COM with the bot and watch the lifetime bar: it should pause during arming.",
+    "assumptions": [
+     "CALLX read as affector-present query (assumed)"
+    ]
+   },
+   {
+    "graph": "SimEx_EODBot_ArmObjectives",
+    "resourceId": "6b71ad2c2d91ae7d",
+    "bytes": 4672,
+    "sha256": "58452685761509db526121a128f1305707259a5112b688c436a693d0e50a98fc",
+    "codeBase": 904,
+    "dataDelta": 80,
+    "section": "EOD bot arming",
+    "pseudo": "arm only if bot-to-objective distance < 3.0; applies ArmingObjective + BlockEntryToEODBot, removes Resistances.",
+    "constants": [
+     {
+      "name": "cone",
+      "slot": "0x2bc",
+      "fileOffset": 780,
+      "type": "float32",
+      "value": 40.0,
+      "verified": true
+     },
+     {
+      "name": "distance",
+      "slot": "0x2c0",
+      "fileOffset": 784,
+      "type": "float32",
+      "value": 3.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "EODBot_Repair_CanArmObjectives",
+      "default": true,
+      "min": null,
+      "max": null,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_EODBot_ArmingObjective",
+      "file": "Common/Hardware/Gadgets/Misc/EODBot/SecondaryWeapon/Affector_EODBot_ArmingObjective",
+      "sha256": "d4928d7b74a74fa7bf152cdd347c1ebcef57217e24a79d9431f8464577c14113",
+      "nonzeroFloats": []
+     },
+     {
+      "name": "Affector_BlockEntryToEODBot",
+      "file": "Common/Hardware/Gadgets/Misc/EODBot/SecondaryWeapon/Affector_BlockEntryToEODBot",
+      "sha256": "0a7b0207c212ee040472c8ebca6b4e4aacf835a9b4c35ab9efd06a03da4057ee",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW (3.0 gate)",
+    "docsComparison": "Not in GADGETS.md.",
+    "inGameCheck": "Arm prompt appears within about 3 m of the objective, not at 4 m.",
+    "assumptions": [
+     "40 meaning unknown"
+    ]
+   },
+   {
+    "graph": "SimEx_Vehicle_EODBot",
+    "resourceId": "e0cf536eb4fa8b59",
+    "bytes": 17040,
+    "sha256": "9181b8b134b64f9f60558d9c55579ea82835470203e751c0ea0516f300e77498",
+    "codeBase": 1832,
+    "dataDelta": 256,
+    "section": "EOD bot drive constants",
+    "pseudo": "Same inline constants as the 1.4.3.0 body: 13.5, 5.28, 3.5, 0.75, slope clamp 0.461749-0.809017.",
+    "constants": [
+     {
+      "name": "c",
+      "slot": "0x3a4",
+      "fileOffset": 1188,
+      "type": "float32",
+      "value": 13.5,
+      "verified": true
+     },
+     {
+      "name": "c",
+      "slot": "0x3a8",
+      "fileOffset": 1192,
+      "type": "float32",
+      "value": 5.2800002,
+      "verified": true
+     },
+     {
+      "name": "c",
+      "slot": "0x3ac",
+      "fileOffset": 1196,
+      "type": "float32",
+      "value": 3.5,
+      "verified": true
+     },
+     {
+      "name": "c",
+      "slot": "0x3b0",
+      "fileOffset": 1200,
+      "type": "float32",
+      "value": 0.75,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "Same as L4026.",
+    "inGameCheck": "Drive 50 m: about 9.5 s if 5.28 is top speed.",
+    "assumptions": [
+     "roles inferred"
+    ]
+   },
+   {
+    "graph": "SimEx_MobileJammer",
+    "resourceId": "5646c689b5c7b173",
+    "bytes": 3168,
+    "sha256": "5e7ee72447dddd2f1c6978cc4f6020ec462057773166eb671b3701545194b2c4",
+    "codeBase": 1176,
+    "dataDelta": 192,
+    "section": "Mobile jammer pulse",
+    "pseudo": "radius = input * (HasUpgrade?(3453019406) ? ImprovedJammerRadiusMulti 2.0 : 1); sphere, team filter mode 2 (assumed enemy); ApplyAffector Jammed / vehicle-lock / ProjectileJammed with param 0.2.",
+    "constants": [
+     {
+      "name": "apply param",
+      "slot": "0xcc",
+      "fileOffset": 396,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ImprovedJammerRadiusMulti",
+      "default": 2.0,
+      "min": 1.1,
+      "max": 5.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_MobileJammer_Jammed",
+      "file": "Common/Hardware/Gadgets/Misc/MobileJammer/Affector_MobileJammer_Jammed",
+      "sha256": "827d1f603927cbfb13e9027eb579ce6cfecaba4c9be02324322ca90a0af2b71a",
+      "nonzeroFloats": []
+     },
+     {
+      "name": "Affector_MobileJammer_ProjectileJammed",
+      "file": "Common/Hardware/Gadgets/Misc/MobileJammer/Affector_MobileJammer_ProjectileJammed",
+      "sha256": "6dd521c8768f9a3a6a8d16a04c0a1f917434a5b68ff0c265e25f7c361e5fcc4c",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [
+     {
+      "name": "Improved Jammer",
+      "type": "uint32 id",
+      "value": 3453019406,
+      "fileOffsets": [
+       420
+      ],
+      "verified": true,
+      "perk": "unresolved in L4091 ability-ids.json"
+     }
+    ],
+    "label": "CONFIRMS",
+    "docsComparison": "Perk text \"Radius of the Handheld Jammer increased by 100%\" matches 2.0.",
+    "inGameCheck": "Measure jam radius with and without the perk: ratio 2.0.",
+    "assumptions": [
+     "mode 2 = enemy assumed",
+     "base radius is an input, not in graph"
+    ]
+   },
+   {
+    "graph": "SimEx_UAVJammer",
+    "resourceId": "1155f12ce08ad45f",
+    "bytes": 1056,
+    "sha256": "5da3a0ac770866b2d7044bb9b93a49d62d7df907616be9f3f17e0f6a40ec8823",
+    "codeBase": 312,
+    "dataDelta": 80,
+    "section": "Signal jammer pulse",
+    "pseudo": "radius UAVJammer_Radius_MP 21 (Granite 100); ApplyAffector Jammed and SpotSharing, each param 2.1.",
+    "constants": [
+     {
+      "name": "apply param",
+      "slot": "0xa0",
+      "fileOffset": 240,
+      "type": "float32",
+      "value": 2.0999999,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "UAVJammer_Radius_MP",
+      "default": 21.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "MUT_CH2_S01"
+     },
+     {
+      "name": "UAVJammer_Radius_Granite",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "MUT_CH2_S01"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_UAVJammer_Jammed",
+      "file": "Common/Hardware/Gadgets/Misc/UAVJammer/Affector_UAVJammer_Jammed",
+      "sha256": "28073cdf153a897f2be1222f9f7122c014b696d7de451bd55e3dfe88791a4096",
+      "nonzeroFloats": []
+     },
+     {
+      "name": "Affector_UAVJammer_SpotSharing",
+      "file": "Common/Hardware/Gadgets/Misc/UAVJammer/Affector_UAVJammer_SpotSharing",
+      "sha256": "6af7131094f753cbb6a597f5a420a35bb17878a56af39806d4b4ffab17713f82",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_1f174162",
+        10.0
+       ]
+      ]
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW (graph now captured; GADGETS.md ~1099 says not captured)",
+    "docsComparison": "Docs say the graph was not captured.",
+    "inGameCheck": "Jam effect starts inside 21 m and clears about 2 s after leaving.",
+    "assumptions": [
+     "mode 2 enemy assumed"
+    ]
+   },
+   {
+    "graph": "SimEx_MobileJammer_SpendSelfAmmo",
+    "resourceId": "26188c91a37bb7f9",
+    "bytes": 768,
+    "sha256": "a1b84049bc447c063e6558734fc9eeae444422fe7b1cf8d688aac9de7e2ea2da",
+    "codeBase": 200,
+    "dataDelta": 80,
+    "section": "Jammer self-use",
+    "pseudo": "ApplyAffector(self,self,SelfJammed, JammingDuration_Self 15) then RegenSpeedup.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "JammingDuration_Self",
+      "default": 15.0,
+      "min": 0.0,
+      "max": 60.0,
+      "registry": "MUT_RFJammer"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_MobileJammer_SelfJammed",
+      "file": "Common/Hardware/Gadgets/Misc/MobileJammer/Affector_MobileJammer_SelfJammed",
+      "sha256": "93cef1b651c6251c7a8c1c5b17385b5a56ff428a1e46b7b626697b23421f88e4",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW default 15 s",
+    "docsComparison": "L4026 names tunable only.",
+    "inGameCheck": "Self-jam lasts 15 s.",
+    "assumptions": [
+     "seconds by name"
+    ]
+   },
+   {
+    "graph": "SimEx_EIDOS_Logic_GameVolume",
+    "resourceId": "bdd8f985f9d82023",
+    "bytes": 4064,
+    "sha256": "ca1d5d98b6a4277e90eb7765c5f234e4d0db26c136f2dc6e03b6116f15cb1d02",
+    "codeBase": 584,
+    "dataDelta": 128,
+    "section": "EIDOS / GPDIS",
+    "pseudo": "alive = EIDOS_Alive Timer 5 + (HasUpgrade?(1070319097) ? PerimeterDefenseTimerExtension 3.0 : 0); intercepts = 3 + (perk ? 2 : 0); range 5.0; 0.1 s scan.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "EIDOS_Alive Timer",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 50.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EIDOS_Max Intercepts",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EIDOS_Max Intercept Range",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 20.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PerimeterDefenseTimerExtension",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "PerimeterDefenseProjectileAddition",
+      "default": 2,
+      "min": 1,
+      "max": 3,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     {
+      "name": "DEFENSE-FOCUSED",
+      "type": "uint32 id",
+      "value": 1070319097,
+      "fileOffsets": [
+       408
+      ],
+      "verified": true,
+      "perk": "DEFENSE-FOCUSED"
+     }
+    ],
+    "label": "CONTRADICTS perk text",
+    "docsComparison": "Text for DEFENSE-FOCUSED: \"intercept two more projectiles and tracking duration is extended by 5s\"; stored extension is 3.0 (intercepts +2 matches).",
+    "inGameCheck": "Time a GPDIS: 5 s plain, 8 s with the perk (not 10); intercepts 3 vs 5.",
+    "assumptions": [
+     "\"tracking duration\" may differ from alive timer",
+     "enemy filter assumed"
+    ]
+   },
+   {
+    "graph": "ProjSimEx_SniperDecoyGameplay",
+    "resourceId": "fa63e6a6bff8e62b",
+    "bytes": 2736,
+    "sha256": "d2c8399ec83e036b7bc3d65288d5adf2fb7d5dabf46723c1b8d8bbedc97e31a2",
+    "codeBase": 480,
+    "dataDelta": 176,
+    "section": "Sniper decoy",
+    "pseudo": "each tick: sphere 5.0 around decoy, friendly filter (mode 1), ApplyAffector(Affector_DecoyAntiGlint, 2.1); decoy flash event param 0.5 at random 1.5-6.0 s.",
+    "constants": [
+     {
+      "name": "radius",
+      "slot": "0xe8",
+      "fileOffset": 408,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "param",
+      "slot": "0xec",
+      "fileOffset": 412,
+      "type": "float32",
+      "value": 2.0999999,
+      "verified": true
+     },
+     {
+      "name": "flash",
+      "slot": "0xf0",
+      "fileOffset": 416,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "rand lo",
+      "slot": "0xf4",
+      "fileOffset": 420,
+      "type": "float32",
+      "value": 1.5,
+      "verified": true
+     },
+     {
+      "name": "rand hi",
+      "slot": "0xf8",
+      "fileOffset": 424,
+      "type": "float32",
+      "value": 6.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     {
+      "name": "Affector_DecoyAntiGlint",
+      "file": "Common/Hardware/Gadgets/Tools/SniperDecoy/Affector_DecoyAntiGlint",
+      "sha256": "a9fed5b550510f4660b7ba1e0b170edb5268c47f245e7e4f19a965a94d3f6252",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in GADGETS.md.",
+    "inGameCheck": "Scope within 5 m of a friendly decoy: glint hidden; at 6 m shown.",
+    "assumptions": [
+     "mode 1 friendly assumed from UI text",
+     "random-range reading assumed"
+    ]
+   },
+   {
+    "graph": "SimEx_NVG",
+    "resourceId": "b9f6e2cd95624733",
+    "bytes": 35232,
+    "sha256": "7346e2be1ef26df3207e0c5ba02a8b9309d4bf615bb29dcd3aa006a0a95b6891",
+    "codeBase": 2000,
+    "dataDelta": 288,
+    "section": "NVG reserve",
+    "pseudo": "on: extra reserve drains first at 0.5/s else base at 1.0/s from 51; off: base recharges 11/s; forced off at 0, usable again at base >= 20; extra pickup +15 (cap 75, cooldown 1.0).",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "NVG_BaseMask_MaxDuration",
+      "default": 51.0,
+      "min": 1.0,
+      "max": 99.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_BaseMask_Consumption",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_BaseMask_RechargeRate",
+      "default": 11.0,
+      "min": 0.0,
+      "max": 99.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_BaseMask_MinRechargeThreshold",
+      "default": 20.0,
+      "min": 0.0,
+      "max": 20.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_ExtraMask_DurationPerPickup",
+      "default": 15.0,
+      "min": 1.0,
+      "max": 100.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_ExtraMask_MaxDuration",
+      "default": 75.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_ExtraMask_PickupCooldown",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 100.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_ExtraMask_Consumption",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_SpecialMask_RemainingDuration",
+      "file": "Common/Hardware/Gadgets/Misc/SpecialMask/Affector_SpecialMask_RemainingDuration",
+      "sha256": "c84d03cf25057f152553a119cbd63282e7d78a32d3998ae697b0617a279991df",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW (docs say unknown whether NVG drains)",
+    "docsComparison": "GADGET_MECHANICS_OVERVIEW.md ~line 736 lists NVG drain as unknown.",
+    "inGameCheck": "NVG shuts off after about 51 s; reusable about 1.8 s after depletion; one extra pickup adds about 30 s.",
+    "assumptions": [
+     "default (non-BR) set assumed to be multiplayer",
+     "unit per-second by name"
+    ]
+   },
+   {
+    "graph": "SimEx_GasMask",
+    "resourceId": "c01416e1b1a6019f",
+    "bytes": 37952,
+    "sha256": "1cc1b3295d0d9bf0aba97c3963c11f71bc9dd36350a28cd14d82214a4c33f1e1",
+    "codeBase": 2312,
+    "dataDelta": 288,
+    "section": "Gas mask reserve",
+    "pseudo": "MP set 40 / drain 1.0 / recharge 3 / threshold 20 / pickup 11 up to 44; drains only in gas; Fumigator multipliers 1.2 applied only in the BR set.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "GasMask_BaseMask_MaxDuration",
+      "default": 40.0,
+      "min": 1.0,
+      "max": 99.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "GasMask_BaseMask_RechargeRate",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 10.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "GasMask_ExtraMask_DurationPerPickup",
+      "default": 11.0,
+      "min": 1.0,
+      "max": 100.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "GasMask_ExtraMask_MaxDuration",
+      "default": 44.0,
+      "min": 0.0,
+      "max": 100.0,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "FumigatorDurationMod",
+      "default": 1.2,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "FumigatorRechargeMod",
+      "default": 1.2,
+      "min": 0.0,
+      "max": 0.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "RemoveAffector_Debuffs_FumigatorMask",
+      "file": "Common/Hardware/Gadgets/Misc/GasMask/RemoveAffector_Debuffs_FumigatorMask",
+      "sha256": "09d251e08876f3842bd4649f0afc3719477d120a24cdbaf4f527539ff46ada40",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [
+     {
+      "name": "by use",
+      "type": "uint32 id",
+      "value": 1896226198,
+      "fileOffsets": [
+       1728
+      ],
+      "verified": true,
+      "perk": "unresolved in L4091 ability-ids.json"
+     },
+     {
+      "name": "by use",
+      "type": "uint32 id",
+      "value": 1748331426,
+      "fileOffsets": [
+       1740
+      ],
+      "verified": true,
+      "perk": "Common/Hardware/Gadgets/Misc/GasMask/GasMask_ClassGadget_Ability"
+     }
+    ],
+    "label": "NEW values; CONTRADICTS Fumigator text for MP",
+    "docsComparison": "In-game Fumigator text says +20% duration and recharge; in this body the multipliers sit in the BR branch.",
+    "inGameCheck": "In gas with Fumigator in MP the mask lasts 40 s, not 48.",
+    "assumptions": [
+     "reachability in MP not shown by graph"
+    ]
+   },
+   {
+    "graph": "SimEx_CeramicArmor",
+    "resourceId": "ebfa2517d8370d95",
+    "bytes": 4688,
+    "sha256": "e7d26be5c6a32b24e415ad4714e77a8ef30ffaa01650c04fd44c9816435e4e27",
+    "codeBase": 744,
+    "dataDelta": 144,
+    "section": "Ceramic armor",
+    "pseudo": "stat 35 = CLAMP(WFD_CeramicArmor field * (PointmanActive ? 1.76 : 2.34), 0.1, 10); ratio 0.752.",
+    "constants": [
+     {
+      "name": "Pointman mult",
+      "slot": "0x178",
+      "fileOffset": 520,
+      "type": "float32",
+      "value": 1.76,
+      "verified": true
+     },
+     {
+      "name": "base mult",
+      "slot": "0x17c",
+      "fileOffset": 524,
+      "type": "float32",
+      "value": 2.3399999,
+      "verified": true
+     },
+     {
+      "name": "clamp lo",
+      "slot": "0x170",
+      "fileOffset": 512,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "clamp hi",
+      "slot": "0x174",
+      "fileOffset": 516,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     {
+      "name": "Affector_Gadget_CeramicArmor",
+      "file": "Common/Hardware/Gadgets/Misc/CeramicArmor/Affector_Gadget_CeramicArmor",
+      "sha256": "88eca2a9e72d4fa6d5bd0406c54d119908b526e179a6948466d768801bbd6f12",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_8722eb07",
+        121.0
+       ],
+       [
+        ".Field_95eed6ac[0].Field_c5b7d700",
+        0.5
+       ],
+       [
+        ".Field_95eed6ac[1].Field_8722eb07",
+        242.0
+       ],
+       [
+        ".Field_95eed6ac[1].Field_c5b7d700",
+        0.5
+       ],
+       [
+        ".Field_95eed6ac[2].Field_8722eb07",
+        40.0
+       ],
+       [
+        ".Field_95eed6ac[2].Field_c5b7d700",
+        0.5
+       ],
+       [
+        ".Field_95eed6ac[3].Field_8722eb07",
+        80.0
+       ],
+       [
+        ".Field_95eed6ac[3].Field_c5b7d700",
+        0.5
+       ],
+       [
+        ".Field_95eed6ac[4].Field_8722eb07",
+        40.0
+       ],
+       [
+        ".Field_95eed6ac[4].Field_c5b7d700",
+        0.5
+       ],
+       [
+        ".Field_95eed6ac[5].Field_8722eb07",
+        80.0
+       ],
+       [
+        ".Field_95eed6ac[5].Field_c5b7d700",
+        0.5
+       ]
+      ]
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW (answers SOLDIER.md ~L326 open item)",
+    "docsComparison": "SOLDIER.md says text changed to 25% faster and where 25% is set is open; 1.76/2.34 = 0.752.",
+    "inGameCheck": "Time plate application with and without Quick Plating: ratio 0.75.",
+    "assumptions": [
+     "stat 35 meaning inferred from SOLDIER.md"
+    ]
+   },
+   {
+    "graph": "SimEx_Soldier_TracerDartRemove",
+    "resourceId": "e03e663e623dfba1",
+    "bytes": 2640,
+    "sha256": "e357e56273245edbe045ee81ba7c8b72700b08fdc57f35ad3f7375c75db27ab3",
+    "codeBase": 448,
+    "dataDelta": 144,
+    "section": "Tracer dart removal",
+    "pseudo": "AttachedToPlayer + not in vehicle + Interact: sphere 4.0, DestroyGadget on dart, Remove_TracerDart on self.",
+    "constants": [
+     {
+      "name": "radius",
+      "slot": "0xc8",
+      "fileOffset": 344,
+      "type": "float32",
+      "value": 4.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     {
+      "name": "Affector_Remove_TracerDart",
+      "file": "Common/Hardware/Gadgets/Misc/TracerDart/Affector_Remove_TracerDart",
+      "sha256": "8d5189992d6aace2c8ba981971e900afba5526e39daf35e3258f64c7399d0ebc",
+      "nonzeroFloats": []
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in GADGETS.md.",
+    "inGameCheck": "Press Interact while dart-tagged: dart removed.",
+    "assumptions": [
+     "input name by channel"
+    ]
+   },
+   {
+    "graph": "SimEx_TriggerAdrenalineShot",
+    "resourceId": "1dab0def09b7ee8f",
+    "bytes": 2560,
+    "sha256": "ab040f5dc4f41a82d88fb6541de6bf700898254fb660c1081a41cbe5050097c5",
+    "codeBase": 504,
+    "dataDelta": 176,
+    "section": "Adrenaline shot",
+    "pseudo": "ApplyAffector Flak / Suppression / RemoveDebuffs, each AdrenalineShot_Duration 8.0.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "AdrenalineShot_Duration",
+      "default": 8.0,
+      "min": 0.1,
+      "max": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_Flak_AdrenalineShot",
+      "file": "Common/Hardware/Gadgets/Misc/AdrenalineShot/Affector_Flak_AdrenalineShot",
+      "sha256": "5a0c5ca13b5718da9d80a189b0fe3f5d4904d1475c5e7baa55b65587a2faf23a",
+      "nonzeroFloats": [
+       [
+        ".Field_95eed6ac[0].Field_658381bd.Field_043d7a08",
+        0.8
+       ]
+      ]
+     }
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + default 8.0",
+    "docsComparison": "L4026 sec. 2.",
+    "inGameCheck": "Effect lasts 8 s.",
+    "assumptions": [
+     "seconds by name"
+    ]
+   }
+  ]
+ },
+ "inference": [
+  "Defibrillator: tier by charge progress (below 0.40 tier 0, then steps at 0.52, 0.64, 0.76, 0.88, full); both the revive and the enemy damage affectors hold 50, 60, 70, 80, 90, 100. Index 6 (full charge, or action 24) is one past the six entries.",
+  "Quick Plating: the plating stat is the field times 1.76 with the Pointman perk and 2.34 without, clamped 0.1 to 10: ratio 0.752, about 25% faster, which matches the game text and answers the earlier 25% against 1.5 conflict.",
+  "Perimeter Defense: lifetime 5 s plus PerimeterDefenseTimerExtension 3.0 with the perk (text says 5 s); intercepts 3 plus 2 (text matches).",
+  "Gas mask: multiplayer values 40 reserve, drain 1.0, recharge 3.0, usable at 20; the 1.2 Fumigator multipliers sit only in the battle-royale branch."
+ ],
+ "unresolved": [
+  "Perk ids 2964503376, 1949121316, 2950279720, 3940033551, 2211486645, 1896226198, 1748331426, 424427872.",
+  "Repair tool: whether 12.5 applies per 0.1 s tick or per second; the per-second repair rows are in SimEx_Generic_Repair.",
+  "PLD kill-switch polarity; the team-filter mode meaning.",
+  "What defibrillator index 6 resolves to."
+ ],
+ "siteImpact": "None (gadgets are not on the site).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4104/L4104-readings.json",
+   "sha256": "3fc3b4f7dd55408286fd0fefcc33b856f9b08b0651d5782393558db8a54ce29b"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4104/L4104-census.json",
+   "sha256": "4e6ab3b5221719944e6914560d8da678bc8e56475d7375af70f5cec7ebbb6648"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4104/progress.md",
+   "sha256": "c13236d78b9612da88dc53512ccc57db2fe3fe8f526c52d116cacb84237fad23"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4104",
+    "title": "Gadget graphs for tools and deployables: defibrillator charge tiers, NVG and gas mask reserves, Perimeter Defense, PLD, signal jammer, EOD bot, Quick Plating",
+    "status": "finding",
+    "summary": "Of 118 newly captured gadget bodies 61 are gameplay graphs and 19 were read: defibrillator revive health follows six charge tiers from 50 to 100, NVG has a 51 s reserve recharging at 11 per second, the gas mask lasts 40 s in multiplayer with the Fumigator bonus only in the battle-royale branch, Perimeter Defense lives 5 s plus a stored 3.0 with the perk whose text says 5, the signal jammer radius is 21 m, and Quick Plating divides by 1.76 against 2.34 (ratio 0.752, matching the 25% text).",
+    "reopenWhen": "The 42 skimmed or unread gameplay graphs of this slice are wanted (drone and EOD bot owner graphs, MP-APS, TUGS, revive values), or the unresolved perk ids gain owners."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4104",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

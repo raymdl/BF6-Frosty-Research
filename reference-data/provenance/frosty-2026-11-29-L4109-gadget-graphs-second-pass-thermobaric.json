@@ -1,0 +1,1451 @@
+{
+ "lead": "L4109",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "Which thermobaric graph is live, and what do the remaining launcher, mine, throwable and call-in gadget graphs store?",
+ "sourceFacts": {
+  "control": "M15 AT mine arming delay 2.0 at file offset 584 of body b56a519285216c81; PTKM-1R arming delay 1.5 at offset 136 of body 00a5df9146496501.",
+  "counts": "53 unread gameplay bodies in the slice: 9 are 128-byte stubs with no graph layout, 27 read (plus a re-read of the proximity graph), 17 listed as trivial with no gameplay number.",
+  "thermobaricRouting": "By source-file GUID search (both byte orders) over the raw tree: PB_NS_M320Thermobaric references SimEx_OverlapAndApplyThermobaricAffector and is referenced by WPM_UBL_M320TB and WB_M320; SimEx_Thermobaric is referenced only by PB_M320Thermobaric_SP_Enemy. No vehicle thermobaric exists.",
+  "L4109-readings.json": [
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/BreachingDart/ProjSimEx_BreachingDart.ebx",
+    "shortName": "ProjSimEx_BreachingDart",
+    "resourceId": "62d31972256c139b",
+    "sha256": "0820346f364db359a08aa8ad03e2259150a9fde469a79f60cdd3c9ca0928a7bb",
+    "bytes": 6576,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (Breaching Dart drill numbers)",
+    "pseudoCode": "Dart projectile graph. Gate: 62444429(...) -> t761 (collision/state fetch, meaning ASSUMED); false -> jump to clock check at 12ec.\nPhase 1 DRILL TEST (state bit de0 false, bit d110 true): depth = MaxDrillDepth 0.4, maxHits = MaxSurfaces 10, spacing = MinimumSpacing 0.1. Ray sweep 2a5e767a(radius 0.025, length 197.216) then a loop over the hits keeping a hit when dot(hit normal, stored dir) >= 0.525 and its distance < depth; gaps between kept hits must exceed spacing (GT(gap, spacing)). On success set de0 and store end time = now (87a692f4) + DrillTime 2.0 in df0.\nPhase 2 (de0 true): when now (e2eec2be) >= df0: if bit d100 false -> spawn StunDrill_Projectile (ability U_DrillGL, spawn arg 5) at a point offset 0.1 along the surface normal (second spawn site at 32c uses the entry point) and set d100; if d100 true -> wait StunCountdown 0.5 s after df0, then CALLX() (end of life call, ASSUMED despawn/detonate).\nThe flash is in ProjSimEx_StunDrill / SimEx_StunDrill_TriggerFlash (same rule as the flashbang).",
+    "constants": [
+     {
+      "name": "drill ray length",
+      "fileOffset": 744,
+      "type": "float32",
+      "value": 197.21627807617188,
+      "verified": true,
+      "readValue": 197.21627807617188
+     },
+     {
+      "name": "spawn call arg (5)",
+      "fileOffset": 752,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true,
+      "readValue": 5.0
+     },
+     {
+      "name": "offset along normal",
+      "fileOffset": 756,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "readValue": 0.10000000149011612
+     },
+     {
+      "name": "ray radius",
+      "fileOffset": 760,
+      "type": "float32",
+      "value": 0.025,
+      "verified": true,
+      "readValue": 0.02500000037252903
+     },
+     {
+      "name": "surface-normal dot threshold",
+      "fileOffset": 764,
+      "type": "float32",
+      "value": 0.525,
+      "verified": true,
+      "readValue": 0.5249999761581421
+     }
+    ],
+    "tunables": [
+     {
+      "name": "StunCountdown",
+      "default": 0.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MaxDrillDepth",
+      "default": 0.4,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MaxSurfaces",
+      "default": 10,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MinimumSpacing",
+      "default": 0.1,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DrillTime",
+      "default": 2.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md has the StunDrill flash rows (L4021) but no drill-through rule. NEW: MaxDrillDepth 0.4 / MaxSurfaces 10 / MinimumSpacing 0.1 / DrillTime 2.0 / StunCountdown 0.5.",
+    "inGameCheck": "Fire a Breaching Dart at a thin wall (door, plasterboard) and a thick one (1 m concrete). Predict: thin wall = drill-through about 2.0 s after sticking and the stun charge fires about 0.5 s later on the far side; thick wall = no drill-through.",
+    "assumptions": "62444429, 2a5e767a, 32d85324 meanings ASSUMED. State-bit roles inferred from jumps. 197.216 as ray length and 0.525 as a normal dot (about 58 degrees) ASSUMED from use as float args. Wall-thickness reading (distance < MaxDrillDepth) ASSUMED from LT at b8c."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/BreachingDart/ProjSimEx_BreachingDart_Gas.ebx",
+    "shortName": "ProjSimEx_BreachingDart_Gas",
+    "resourceId": "e24971298aeaf41d",
+    "sha256": "8105fe7de34f37f82f17f49c69414e8043e8640ddb3aaff0aa69b2e2bca18370",
+    "bytes": 6304,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "Same drilling test as ProjSimEx_BreachingDart (MaxDrillDepth 0.4, MaxSurfaces 10, MinimumSpacing 0.1, DrillTime 2.0) but the post-drill wait is a hard-coded 0.5 s (no StunCountdown row) and it spawns StunDrill_Projectile_Gas (U_DrillGL, spawn arg 5). Spawn offsets along the surface normal -0.1 x -1.0 (entry side) or +0.1 (far side).",
+    "constants": [
+     {
+      "name": "post-drill wait (s)",
+      "fileOffset": 648,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readValue": 0.5
+     },
+     {
+      "name": "spawn call arg (5)",
+      "fileOffset": 652,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true,
+      "readValue": 5.0
+     },
+     {
+      "name": "entry offset",
+      "fileOffset": 656,
+      "type": "float32",
+      "value": -0.1,
+      "verified": true,
+      "readValue": -0.10000000149011612
+     },
+     {
+      "name": "entry offset scale",
+      "fileOffset": 660,
+      "type": "float32",
+      "value": -1.0,
+      "verified": true,
+      "readValue": -1.0
+     },
+     {
+      "name": "far offset",
+      "fileOffset": 664,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "readValue": 0.10000000149011612
+     },
+     {
+      "name": "ray radius",
+      "fileOffset": 668,
+      "type": "float32",
+      "value": 0.025,
+      "verified": true,
+      "readValue": 0.02500000037252903
+     },
+     {
+      "name": "surface-normal dot threshold",
+      "fileOffset": 672,
+      "type": "float32",
+      "value": 0.525,
+      "verified": true,
+      "readValue": 0.5249999761581421
+     },
+     {
+      "name": "drill ray length",
+      "fileOffset": 640,
+      "type": "float32",
+      "value": 197.21627807617188,
+      "verified": true,
+      "readValue": 197.21627807617188
+     }
+    ],
+    "tunables": [
+     {
+      "name": "MaxDrillDepth",
+      "default": 0.4,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MaxSurfaces",
+      "default": 10,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MinimumSpacing",
+      "default": 0.1,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DrillTime",
+      "default": 2.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md has no Gas dart rule. NEW: gas variant drills with the same limits; its 0.5 s wait is hard-coded, so a StunCountdown change would not affect it.",
+    "inGameCheck": "Same wall test with the gas dart: gas projectile appears about 2.5 s after the dart sticks (2.0 drill + 0.5 wait).",
+    "assumptions": "Same ASSUMED helper functions as the stun dart. What the gas projectile does is data-side."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/BreachingDart/ProjSimEx_StunDrill.ebx",
+    "shortName": "ProjSimEx_StunDrill",
+    "resourceId": "d5feac7898ee1927",
+    "sha256": "8a38412ce90eb5af14787dfbb366a8f10a48ba23ab69bee42a67439bf11029db",
+    "bytes": 4352,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (identical rule and defaults to ProjSimEx_Flashbang, own StunDrill_* rows)",
+    "pseudoCode": "On StunDrill_Projectile detonation (CALLX gate te61): victims = sphere(position, StunDrill_Max Range 12), team filter fc69d4e9, visibility filter 85b133cd (args 1, 0.1) [ASSUMED functions]. Per victim: close = dist < Close Range 6; zone1 = angle(view, to drill) > Angle_Max Sides 90 ? 2 : < Angle_Max Infront 60 ? 0 : 1; zone2 likewise from a second vector when 49dd6e9b true; s = zone1+zone2. rank: close s0->0, s1->2, s2->4 else 5; far s0->1, s1->3 else 5. duration = [3.5,2.5,1.5,1.0,0.6,0.2][rank] + 0.2; ApplyAffector(v, projectile, Affector_Flashbang, duration, rank).",
+    "constants": [
+     {
+      "name": "duration add-on (s)",
+      "fileOffset": 520,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true,
+      "readValue": 0.20000000298023224
+     },
+     {
+      "name": "visibility arg",
+      "fileOffset": 516,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "readValue": 0.10000000149011612
+     },
+     {
+      "name": "rank code 2",
+      "fileOffset": 536,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     },
+     {
+      "name": "rank code 4",
+      "fileOffset": 544,
+      "type": "int32",
+      "value": 4,
+      "verified": true,
+      "readValue": 4
+     },
+     {
+      "name": "rank code 5",
+      "fileOffset": 548,
+      "type": "int32",
+      "value": 5,
+      "verified": true,
+      "readValue": 5
+     },
+     {
+      "name": "rank code 3",
+      "fileOffset": 552,
+      "type": "int32",
+      "value": 3,
+      "verified": true,
+      "readValue": 3
+     }
+    ],
+    "tunables": [
+     {
+      "name": "StunDrill_Max Range",
+      "default": 12.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill_Close Range",
+      "default": 6.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill_Angle_Max Infront",
+      "default": 60.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill_Angle_Max Sides",
+      "default": 90.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill _Duration_Infront_Close",
+      "default": 3.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill _Duration_Infront_Far",
+      "default": 2.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill _Duration_Sides_Close",
+      "default": 1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill _Duration_Sides_Far",
+      "default": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill _Duration_Behind_Close",
+      "default": 0.6,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill _Duration_Behind_Far",
+      "default": 0.2,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Flashbang (tag only; duration passed per victim)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L4105 Flashbang section: same structure and numbers (12/6/60/90, 3.5/2.5/1.5/1.0/0.6/0.2, +0.2).",
+    "inGameCheck": "Face a stun drill detonation 3 m away: expect 3.7 s; 8 m away: 2.7 s; facing away at 3 m: 0.8 s.",
+    "assumptions": "Same ASSUMED helper functions as L4105 Flashbang."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/BreachingDart/SimEx_StunDrill_TriggerFlash.ebx",
+    "shortName": "SimEx_StunDrill_TriggerFlash",
+    "resourceId": "600321164444e801",
+    "sha256": "9fb514d0761c221e1698acd60762611a63d5c0aa5d7a86bc19ec70b100a0bdf6",
+    "bytes": 3424,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (L4105 SimEx_Flashbang_TriggerFlash)",
+    "pseudoCode": "Inputs Position, TeamID. Reads the same ten StunDrill rows then calls shared sub-graph SimEx_CalculateFlashEffectAndApplyAffector_Shared (the flash zone/rank rule of ProjSimEx_StunDrill), ApplyAffector Affector_Flashbang at 860.",
+    "constants": [
+     {
+      "name": "visibility arg",
+      "fileOffset": 476,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "readValue": 0.10000000149011612
+     },
+     {
+      "name": "duration add-on (s)",
+      "fileOffset": 480,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true,
+      "readValue": 0.20000000298023224
+     },
+     {
+      "name": "rank code 2",
+      "fileOffset": 496,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     },
+     {
+      "name": "rank code 4",
+      "fileOffset": 504,
+      "type": "int32",
+      "value": 4,
+      "verified": true,
+      "readValue": 4
+     },
+     {
+      "name": "rank code 5",
+      "fileOffset": 508,
+      "type": "int32",
+      "value": 5,
+      "verified": true,
+      "readValue": 5
+     },
+     {
+      "name": "rank code 3",
+      "fileOffset": 512,
+      "type": "int32",
+      "value": 3,
+      "verified": true,
+      "readValue": 3
+     }
+    ],
+    "tunables": [
+     {
+      "name": "StunDrill_Max Range",
+      "default": 12.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill_Close Range",
+      "default": 6.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill_Angle_Max Infront",
+      "default": 60.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "StunDrill_Angle_Max Sides",
+      "default": 90.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Flashbang"
+    ],
+    "upgradeIds": [],
+    "docComparison": "Same numbers as the flashbang trigger.",
+    "inGameCheck": "As the stun drill check.",
+    "assumptions": "Shared sub-graph body not read here."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/AirDrop/Common/SimEx_CallInParachuteSupplyCrate.ebx",
+    "shortName": "SimEx_CallInParachuteSupplyCrate",
+    "resourceId": "9ea1cbf40dfadff5",
+    "sha256": "38633b858c8cc901002cce7f746028ecf2aed334a046ee89d26d55ba90e4139e",
+    "bytes": 1488,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "Parachute supply crate per tick: reads acceleration channels and RootTransform; dist = ground distance (c087cfcd cast then 88030f01 -> t130). If dist < 20: t13c += dt (time inside range). Cut flag when dist < 0.35 OR t13c > 6.0; flag sets bool at dc5 (parachute cut / landed).",
+    "constants": [
+     {
+      "name": "ground proximity range",
+      "fileOffset": 296,
+      "type": "float32",
+      "value": 20.0,
+      "verified": true,
+      "readValue": 20.0
+     },
+     {
+      "name": "landed distance",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 0.35,
+      "verified": true,
+      "readValue": 0.3499999940395355
+     },
+     {
+      "name": "max time inside range (s)",
+      "fileOffset": 304,
+      "type": "float32",
+      "value": 6.0,
+      "verified": true,
+      "readValue": 6.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No doc row for the call-in crate parachute.",
+    "inGameCheck": "Call in a supply crate: parachute is cut within 0.35 m of the ground, or after 6 s spent below 20 m, whichever is first.",
+    "assumptions": "c087cfcd/88030f01 as a downward distance cast ASSUMED; units metres ASSUMED; consumer of the flag is data-side."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/AirDrop/Common/SimExBasic_AirDrop_Descent.ebx",
+    "shortName": "SimExBasic_AirDrop_Descent",
+    "resourceId": "faf6e441abcd4705",
+    "sha256": "d40a9861a801daf44a1c681a041d03f8bf7efaf55396cd75fca582bc1a43f02e",
+    "bytes": 1728,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure only; distances come from the caller)",
+    "pseudoCode": "Airdrop descent state machine: inputs FallBeforeParachuteDist, FallBeforeCutawayDist, CrateTransform, HasLanded. Fall distance (start minus current height) >= FallBeforeParachuteDist -> ParachuteOpen; >= FallBeforeCutawayDist -> ParachuteCutaway; Speed = fall delta / dt; HasLanded latches OnGround. 599 is an int compare constant (state id).",
+    "constants": [
+     {
+      "name": "state id compare",
+      "fileOffset": 208,
+      "type": "float32",
+      "value": 599.0,
+      "verified": true,
+      "readValue": 599.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No doc row.",
+    "inGameCheck": "Not testable without the caller's values.",
+    "assumptions": "Distances supplied by caller; units ASSUMED metres."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/AirDrop/Common/SimEx_AirDrop_SpawnAirDrop.ebx",
+    "shortName": "SimEx_AirDrop_SpawnAirDrop",
+    "resourceId": "da95ce896195096f",
+    "sha256": "4158a1ad1e30211c94c806459b2bcbe3b969d0d64c75850cb430b17d2bbac933",
+    "bytes": 18432,
+    "captured": "missing-2026-11-29",
+    "label": "LISTED (battle royale only)",
+    "pseudoCode": "BATTLE ROYALE airdrop spawner (reads MutatorDatabase_CH1 BR_Airdrop_*): ring radius 50, ring offset 5, ring interval 4, crate drop height 400; ring points around RingCenter, spawns LootItem crates. Listed only (BR rule).",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "BR_Airdrop_Small_Ring_Radius",
+      "default": 50.0,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "BR_Airdrop_Small_Ring_Offset",
+      "default": 5.0,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "BR_Airdrop_Small_Ring_Interval",
+      "default": 4,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "BR_AirdropCrate_DropHeight",
+      "default": 400.0,
+      "registry": "MutatorDatabase_CH1"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "n/a",
+    "inGameCheck": "n/a",
+    "assumptions": "Not read beyond tunables."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/UAVOverwatch/SimEx_CallIns_UAVOverwatch.ebx",
+    "shortName": "SimEx_CallIns_UAVOverwatch",
+    "resourceId": "433bab8a3c5a936b",
+    "sha256": "c0bb7b5cb51eb45d447509a184efe830b1255da9dcbce0f6247c458aac8b7711",
+    "bytes": 1424,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (stored values only; what 999 and 0.75 control is NOT established)",
+    "pseudoCode": "UAV Overwatch ability state: CALLX outputs t48 + t4c; if the sum >= 1 write numeric ability value 999 (14229f7c(1) -> d2c). Else select by channel t1c (1/4/5 -> three stored ids; case 3998752238 CALLX; when t73 write 0.75 (14229f7c(1) -> d30); other cases set SoldierOnlyPublicChannels:BlockInteractions (c491cd96). 14229f7c is ASSUMED 'set numeric weapon-ability value'.",
+    "constants": [
+     {
+      "name": "value, counted case",
+      "fileOffset": 172,
+      "type": "float32",
+      "value": 999.0,
+      "verified": true,
+      "readValue": 999.0
+     },
+     {
+      "name": "value, active case",
+      "fileOffset": 176,
+      "type": "float32",
+      "value": 0.75,
+      "verified": true,
+      "readValue": 0.75
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "OVERVIEW has no UAV Overwatch row.",
+    "inGameCheck": "None possible until the 14229f7c index is identified.",
+    "assumptions": "14229f7c index 1 meaning unknown (cooldown, uses, UI progress?)."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/UAVOverwatch/SimEx_DestroyUAVCallInWeaponAbility.ebx",
+    "shortName": "SimEx_DestroyUAVCallInWeaponAbility",
+    "resourceId": "b2171832ad17c2d9",
+    "sha256": "88496a5fe94518644a05d92addc56c9b4e16df3f6018fb45ed65528cba218e9b",
+    "bytes": 1824,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "Input Destroyed. owner = 85a781a7(2) (ASSUMED owner lookup), valid check 461d4fde. If Destroyed: ApplyAffector(owner, owner, Affector_FieldUpgrade_Ulti_Consumed, 1.0). Else if owner valid: HasUpgrade?(3453019406, owner) (both arms end at the same 3.0, so the branch looks like a dropped select); progress += dt / 3.0 (clamp 0..1); at 1.0 call e3ef47b3(360595379 = UAVOverwatch_Ability, 0, owner) (ASSUMED remove/consume the ability upgrade).",
+    "constants": [
+     {
+      "name": "player index",
+      "fileOffset": 264,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     },
+     {
+      "name": "progress full",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true,
+      "readValue": 1.0
+     },
+     {
+      "name": "ramp duration (s)",
+      "fileOffset": 276,
+      "type": "float32",
+      "value": 3.0,
+      "verified": true,
+      "readValue": 3.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_FieldUpgrade_Ulti_Consumed (tag only: Class_6bbe0eba, ints 0,1,3; no payload floats)"
+    ],
+    "upgradeIds": [
+     [
+      "3453019406",
+      "unresolved (not in ability-ids.json; no EBX byte match; no fb() or first-four-bytes GUID match)"
+     ],
+     [
+      "360595379",
+      "UAVOverwatch_Ability (L4091 ability-ids)"
+     ]
+    ],
+    "docComparison": "No doc row.",
+    "inGameCheck": "After a UAV Overwatch ends (or is destroyed), the ability slot should vanish about 3 s later (consumed at once if destroyed).",
+    "assumptions": "What starts the ramp is unclear: the 3.0 s may be a post-use delay, not the UAV lifetime. e3ef47b3 semantics ASSUMED from the same call in SimEx_C4 and DestroyMobileRespawn."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/MobileRespawn/SimEx_DestroyMobileRespawnWeaponAbility.ebx",
+    "shortName": "SimEx_DestroyMobileRespawnWeaponAbility",
+    "resourceId": "d0ac58924970549d",
+    "sha256": "a7119217ca46b4710c99a20faed5027c6f706c75891602a0bc5e133a5bdab918",
+    "bytes": 544,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (destroy removes the Mobile Respawn ability from its owner; no timers)",
+    "pseudoCode": "owner = 85a781a7(2); valid check 461d4fde; t10c = 09635061(owner,1); if both valid e3ef47b3(3168258742 = MobileRespawn_Ability, 0, t10c) (ASSUMED remove the ability upgrade from the owner). No timer, no number except player index 2 and flag 1.",
+    "constants": [
+     {
+      "name": "player index",
+      "fileOffset": 136,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     },
+     {
+      "name": "flag",
+      "fileOffset": 140,
+      "type": "int32",
+      "value": 1,
+      "verified": true,
+      "readValue": 1
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "3168258742",
+      "MobileRespawn_Ability (L4091 ability-ids)"
+     ]
+    ],
+    "docComparison": "GADGETS.md L125-126 describes the Spawn Beacon (a different gadget family, Tools/SpawnBeacon, not in this slice). No numeric overlap.",
+    "inGameCheck": "Destroy your own mobile respawn call-in: expect it cannot be redeployed without regaining the ability.",
+    "assumptions": "Placement rules, spawn delay and maximum deployed are NOT in any captured MobileRespawn graph (only this 11-line graph and CheckFriendlyTeamAlive); they are data-side. PresEx_CallIns_MobileRespawn is presentation only."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/MobileRespawn/DiceEx_CheckFriendlyTeamAlive.ebx",
+    "shortName": "DiceEx_CheckFriendlyTeamAlive",
+    "resourceId": "0f0789667b5d44d3",
+    "sha256": "02e78793635a90bf2775e1d405c25bc164c03e03967c0712cd4ceb74cb6d7682",
+    "bytes": 672,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure only)",
+    "pseudoCode": "IsActive = NOT( 2ab3024c( 4a80b507( 1e6d7189(team list read from ModBuilderObjectList:Team, OwnerTeam), 0, 0 ), ...)) [functions ASSUMED: team set operations]: active only while the owner team is not in the portal team list set. No numbers.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "not testable",
+    "assumptions": "ModBuilder (Portal) driven; relation to standard modes not established."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Mines/M4SLAM/SimEx_M4SLAM.ebx",
+    "shortName": "SimEx_M4SLAM",
+    "resourceId": "1f28c67af18c256d",
+    "sha256": "7fe4a8bc58eeffda4ac5d48a9a15c6d1200143fb0cc6711025fb34c7bd8cce1c",
+    "bytes": 1872,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "M4 SLAM placement test while IsFiring held and HealthState == 1: ray 4a90523b from AimTransform along aim direction scaled by 2.5 (VSCALE d8c); accept if hit and GT(hit field, 0.001); on accept copy hit position/normal into d10/d20 and set the placed bit db4; else reset vars (a04ff621).",
+    "constants": [
+     {
+      "name": "placement ray length",
+      "fileOffset": 268,
+      "type": "float32",
+      "value": 2.5,
+      "verified": true,
+      "readValue": 2.5
+     },
+     {
+      "name": "normal dot threshold",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 0.001,
+      "verified": true,
+      "readValue": 0.0010000000474974513
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "OVERVIEW: SLAM placement distance not given.",
+    "inGameCheck": "Hold fire facing a wall: SLAM places only within 2.5 m of aim; at 3 m it should not.",
+    "assumptions": "4a90523b = ray cast and 88030f01 = hit-field readers ASSUMED; metres ASSUMED; what the 0.001 is applied to ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Mines/M4SLAM/ProjSimEx_M4SLAM.ebx",
+    "shortName": "ProjSimEx_M4SLAM",
+    "resourceId": "d9b86b9c91e6f81f",
+    "sha256": "f60704814247612a08a26076c3b0a95a78293b79dd37f9a8c02e8293a6afe0a4",
+    "bytes": 832,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure)",
+    "pseudoCode": "On trigger (4b44b997 te4 true, e7816655 ted true) spawn PB_M4SLAM_EFP (ability U_M4SLAM) at the SLAM transform with a forward offset; spawn arg 200 (ASSUMED speed).",
+    "constants": [
+     {
+      "name": "spawn call arg (200)",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 200.0,
+      "verified": true,
+      "readValue": 200.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "200 meaning unlabeled."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/Panzerfaust3/SimEx_Panzerfaust3.ebx",
+    "shortName": "SimEx_Panzerfaust3",
+    "resourceId": "e497ac4364b2c80d",
+    "sha256": "c5f0beaa004bb1be0fba6aa7c213c322343e88d2db3baffae2fa253862674356",
+    "bytes": 944,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure)",
+    "pseudoCode": "Panzerfaust 3: when gate (t1b8 AND t1c4) is true spawn PB_Panzerfaust3 (U_Panzerfaust3) from AimTransform with the direction negated (e1e2cfce(-1, t0)) and spawn arg 165; negation suggests a backblast carrier (ASSUMED).",
+    "constants": [
+     {
+      "name": "spawn call arg (165)",
+      "fileOffset": 176,
+      "type": "float32",
+      "value": 165.0,
+      "verified": true,
+      "readValue": 165.0
+     },
+     {
+      "name": "player index",
+      "fileOffset": 168,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Backblast reading ASSUMED. 165 meaning unknown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/AirburstIncendiary/ProjSimEx_AirburstIncendiary.ebx",
+    "shortName": "ProjSimEx_AirburstIncendiary",
+    "resourceId": "f5e88fbaadd2e6b3",
+    "sha256": "f8a1d347ba6cb8d9697f562be23a6380b405ca12ef1a7e3b277340002a5821d7",
+    "bytes": 1248,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS structure of the L4105 reading",
+    "pseudoCode": "Airburst incendiary: on burst event (t379) spawn PB_NS_AirburstIncendiary_LingeringAreaOfEffect (U_AirburstIncendiary) at the burst transform. No numbers; radius and fire duration are in SimEx_AirburstIncendiaryFireRadius (read L4105).",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "L4105 AirburstIncendiaryFireRadius holds the numbers.",
+    "inGameCheck": "none",
+    "assumptions": "none"
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/M320HE/ProjSimEx_M320HECluster.ebx",
+    "shortName": "ProjSimEx_M320HECluster",
+    "resourceId": "89fa6180c76edc33",
+    "sha256": "c29b64ee79eabbcf76580e0ac429fadbdde3f40c6624e8e888e35f49f8d9e955",
+    "bytes": 1424,
+    "captured": "missing-2026-11-29",
+    "label": "LISTED (BR only)",
+    "pseudoCode": "M320 HE cluster (BR only: PB_NS_M320_BR_Submunition): on fragment event spawn 3 submunitions (loop 0..2) at table-selected direction offsets, spawn arg 10.",
+    "constants": [
+     {
+      "name": "submunition count",
+      "fileOffset": 412,
+      "type": "int32",
+      "value": 3,
+      "verified": true,
+      "readValue": 3
+     },
+     {
+      "name": "spawn arg",
+      "fileOffset": 400,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true,
+      "readValue": 10.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "n/a",
+    "inGameCheck": "n/a",
+    "assumptions": "BR content per name."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/C4/SimEx_C4.ebx",
+    "shortName": "SimEx_C4",
+    "resourceId": "72a8fccd5b65fd75",
+    "sha256": "e47255804f7e7da681cfc1382d5a5c58a157ed9a81bf4aafe6e3b60aac44c95a",
+    "bytes": 1936,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure)",
+    "pseudoCode": "C4 state: reads C4_ThrowOrDetonateINT, selects int state 1/2 via SELECT. BR branch (Granite_IsGranite and not Granite_IsGauntlet): when the state test passes call e3ef47b3(3369313076 = Gadget_C4_Ability, 0, owner) (ASSUMED remove the ability). The EnumEQ block with 3 and 2 is the throw-vs-detonate toggle.",
+    "constants": [
+     {
+      "name": "hold epsilon",
+      "fileOffset": 136,
+      "type": "float32",
+      "value": 0.01,
+      "verified": true,
+      "readValue": 0.009999999776482582
+     },
+     {
+      "name": "state",
+      "fileOffset": 144,
+      "type": "int32",
+      "value": 3,
+      "verified": true,
+      "readValue": 3
+     },
+     {
+      "name": "state",
+      "fileOffset": 152,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "3369313076",
+      "Gadget_C4_Ability (L4091 ability-ids)"
+     ]
+    ],
+    "docComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "State names for 1 and 2 not labelled."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/Decoy/SimEx_Decoy_WrapperTemp.ebx",
+    "shortName": "SimEx_Decoy_WrapperTemp",
+    "resourceId": "7ea04049281a6f25",
+    "sha256": "a4924fc8e5e64fc0955756af83b7520fa792346ceb45b22631d5fe0266497015",
+    "bytes": 816,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "Decoy fire timer: TimeUntilNextFire = dede1ef5(index, 0, 0.5, 2.5, rand) (ASSUMED random in [0.5, 2.5] s); SpotOnFireDuration 0.4 (GRX_Glacier_Soldier) passed to the spot call at 88.",
+    "constants": [
+     {
+      "name": "min interval (s)",
+      "fileOffset": 240,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readValue": 0.5
+     },
+     {
+      "name": "max interval (s)",
+      "fileOffset": 244,
+      "type": "float32",
+      "value": 2.5,
+      "verified": true,
+      "readValue": 2.5
+     }
+    ],
+    "tunables": [
+     {
+      "name": "SpotOnFireDuration",
+      "default": 0.4,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No decoy fire-interval row in OVERVIEW.",
+    "inGameCheck": "Time a Decoy Grenade's fake shots: gaps between 0.5 and 2.5 s.",
+    "assumptions": "dede1ef5 meaning ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/_Logic/SimEx_TracerDartRemove_IncendiaryDisarm.ebx",
+    "shortName": "SimEx_TracerDartRemove_IncendiaryDisarm",
+    "resourceId": "8f88d9c68c238403",
+    "sha256": "04d4b957d369d01725badc1eff9c93f14d087ff2e609eb20927a139afd20331f",
+    "bytes": 1696,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "Inputs Transform, Radius, IsRPGprojectile. Query projectiles in sphere(Transform, Radius): ApplyAffector(Affector_Remove_TracerDart, 1.0 s) to dart hits; if IsRPGprojectile, ApplyAffector(Affector_Remove_IncendiaryGrenade, 0.1 s) to incendiary hits; else run state asset SimpleStateAsset_DefuseProjectiles. An explosion removes tracer darts and disarms incendiary grenades in its radius.",
+    "constants": [
+     {
+      "name": "remove incendiary duration (s)",
+      "fileOffset": 572,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "readValue": 0.10000000149011612
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Remove_TracerDart (tag only)",
+     "Affector_Remove_IncendiaryGrenade (tag only)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "No doc row.",
+    "inGameCheck": "Blow up an RPG next to a thrown incendiary grenade inside the blast radius: it should be removed. (Radius is caller-supplied.)",
+    "assumptions": "Which query is which ASSUMED from the order of ApplyAffector calls."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/PayloadDrone/Locomotion/SimEx_PayloadDrone_Locomotion.ebx",
+    "shortName": "SimEx_PayloadDrone_Locomotion",
+    "resourceId": "175395770fa4ea6b",
+    "sha256": "b3bc3dc64fbd8ef1f0a063432cdea0a8d35e1b256f6aba130216493e23b918ca",
+    "bytes": 13392,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (OVERVIEW: 'Any damage, radius or flight number for multiplayer: not known')",
+    "pseudoCode": "Payload drone (TRV150) locomotion: Strafe/Throttle/Jump (minus IsCrouching) inputs give the target velocity, scaled by DroneMovement_MaxVelocity 6.0; pitch/roll lean limited to 5.0/7.5 deg; yaw acceleration multiplier 5.5; keeps >= MinFlightHeight 1.0; down force -1.5 when a soldier stands on top; down force per attached projectile 0.0; target speed multiplied by min(loss, curve) where loss by NumberOfAttachedProjectiles: 0 -> 1.0, 1 -> 0.85, 2 -> 0.75, 3+ -> 0.7.",
+    "constants": [
+     {
+      "name": "cap",
+      "fileOffset": 736,
+      "type": "float32",
+      "value": 300.0,
+      "verified": true,
+      "readValue": 300.0
+     },
+     {
+      "name": "clamp",
+      "fileOffset": 748,
+      "type": "float32",
+      "value": 0.4,
+      "verified": true,
+      "readValue": 0.4000000059604645
+     },
+     {
+      "name": "lean pull",
+      "fileOffset": 752,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "readValue": 0.10000000149011612
+     },
+     {
+      "name": "contact range",
+      "fileOffset": 756,
+      "type": "float32",
+      "value": 0.05,
+      "verified": true,
+      "readValue": 0.05000000074505806
+     },
+     {
+      "name": "contact offset",
+      "fileOffset": 760,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true,
+      "readValue": 0.20000000298023224
+     },
+     {
+      "name": "half",
+      "fileOffset": 764,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readValue": 0.5
+     },
+     {
+      "name": "contact scale",
+      "fileOffset": 768,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true,
+      "readValue": 1.100000023841858
+     },
+     {
+      "name": "third",
+      "fileOffset": 772,
+      "type": "float32",
+      "value": 0.333,
+      "verified": true,
+      "readValue": 0.3330000042915344
+     }
+    ],
+    "tunables": [
+     {
+      "name": "TRV150 - DroneMovement_MaxVelocity",
+      "default": 6.0,
+      "registry": "GRX_F2P"
+     },
+     {
+      "name": "TRV150 - DroneMovement_MinFlightHeight",
+      "default": 1.0,
+      "registry": "GRX_F2P"
+     },
+     {
+      "name": "TRV150 - Max Pitch Angle Leaning",
+      "default": 5.0,
+      "registry": "GRX_F2P"
+     },
+     {
+      "name": "TRV150 - Max Roll Angle Leaning",
+      "default": 7.5,
+      "registry": "GRX_F2P"
+     },
+     {
+      "name": "TRV150 - Yaw Rotation Acceleration Multiplier",
+      "default": 5.5,
+      "registry": "GRX_F2P"
+     },
+     {
+      "name": "DroneMovement_Down Force When Soldier Ontop",
+      "default": -1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Down Force per Attached Projectile",
+      "default": 0.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Speed Loss Multiplier_01",
+      "default": 0.85,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Speed Loss Multiplier_02",
+      "default": 0.75,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Speed Loss Multiplier_03",
+      "default": 0.7,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "OVERVIEW Payload drone: 'Whether any multiplayer payload file exists'; this locomotion graph with stored flight numbers exists in 2.1.2.5 (registry GRX_F2P for the TRV150 rows).",
+    "inGameCheck": "Attach grenades to a payload drone: 1 -> 85 %, 2 -> 75 %, 3+ -> 70 % of top speed (6 per second with none, units ASSUMED).",
+    "assumptions": "GRX_F2P rows are a free-to-play registry; whether they apply in standard multiplayer is NOT established. Units and how the multiplier combines with the velocity curve ASSUMED. Only the main flow was read closely."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/PayloadDrone/Expressions/SimEx_Ability_PayloadDetonation.ebx",
+    "shortName": "SimEx_Ability_PayloadDetonation",
+    "resourceId": "cac387ea76e62169",
+    "sha256": "96daed6e6704ba8507e1e710310dead361bababba71c971aeff42b9db60011be",
+    "bytes": 1152,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure; no countdown number)",
+    "pseudoCode": "Payload drone detonation: DroneIndex channel read; when detonate flag d40: owner = entity 0; countdown var d50 -= dt (floor 0); when it falls below 0, ApplyAffector(owner, owner, Affector_PayloadDroneSelfDestruct, 0). The countdown's start value is not in this graph.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [
+     "Affector_PayloadDroneSelfDestruct (tag only: Class_6bbe0eba ints 0,2,3)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Start value is data-side or set elsewhere."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_CheckOwnerStates/SimEx_Gadget_RemoteControllable_CheckOwnerStates_Default.ebx",
+    "shortName": "SimEx_Gadget_RemoteControllable_CheckOwnerStates_Default",
+    "resourceId": "a20c54f2292540e1",
+    "sha256": "a64413cd5462382dba92ab035b2badd74ac0410681d4ce27190d5ad1e314789e",
+    "bytes": 2304,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure)",
+    "pseudoCode": "Remote-controllable owner-state check: owner = player 2; if the owner is not IsInRemoteVehicle, or HealthState != 1, or CurrentAction nonzero, call b08f64c1 (exit/kick) ; compares HealthState to 5. No timers.",
+    "constants": [
+     {
+      "name": "player index",
+      "fileOffset": 304,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     },
+     {
+      "name": "state compare",
+      "fileOffset": 328,
+      "type": "int32",
+      "value": 5,
+      "verified": true,
+      "readValue": 5
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "Get downed while piloting a drone: control should end.",
+    "assumptions": "HealthState enum meanings ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_Thermal/SimEx_Drone_Thermal.ebx",
+    "shortName": "SimEx_Drone_Thermal",
+    "resourceId": "adbe0702a5d11b27",
+    "sha256": "491f8871fb7130adc36dd8b43d320eb0c6f217218bf9975b2a5cef62cfa96545",
+    "bytes": 896,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "Drone thermal toggle: when the mode string equals 'granite' (BR) gated by kill switch BR_Drone_Thermal_Enabled (stored True); otherwise: with the driver entry active and InputToggleWeaponLight pressed toggle ThermalOptic_Active.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "BR_Drone_Thermal_Enabled",
+      "default": true,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "Recon drone: the weapon-light key toggles thermal.",
+    "assumptions": "Input naming ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/SimEx_SwitchEquipmentBasedOnInput.ebx",
+    "shortName": "SimEx_SwitchEquipmentBasedOnInput",
+    "resourceId": "5cf5ff59c131b833",
+    "sha256": "7616a64f9d843aacb41e2dd70ed2467077b0d112e411ed7875a1a67d63da7296",
+    "bytes": 1328,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "On drone exit: if kill switch 'Drone_Exit Input Outcome Toggle' (stored False) is false run SimEx_SwitchToPrimary_Shared and restore the owner's deploy-equipment id; else skip. No numbers.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Drone_Exit Input Outcome Toggle",
+      "default": false,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "Exit a drone: you return to the primary weapon.",
+    "assumptions": "Polarity ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/SmokeScreen/Vehicle/SimEx_SmokeScreen_SubMunitionsTrajectories.ebx",
+    "shortName": "SimEx_SmokeScreen_SubMunitionsTrajectories",
+    "resourceId": "6f11e2b977b2f92b",
+    "sha256": "a3da0a1c62bd5420fcf356cd01e41e90498737d547f72e359f6a2bccdcf031ac",
+    "bytes": 4352,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (launch geometry only)",
+    "pseudoCode": "Vehicle smoke launcher (M825A1 WP) submunition fan: 7 spawn calls: PB_M825A1_WP_Submunition x1, _VE x1, _FX x3, _FX_Extra x2, at fixed deflections (cos 0.998135 / 0.999534 and angles in radians -0.0898, +0.0898, -0.7236, -0.2094, -0.2745, +0.2745, -0.0873, 0.3314); scalars 290, 340, 0.6.",
+    "constants": [
+     {
+      "name": "cos 0.998135",
+      "fileOffset": 384,
+      "type": "float32",
+      "value": 0.998135,
+      "verified": true,
+      "readValue": 0.998134970664978
+     },
+     {
+      "name": "cos 0.999534",
+      "fileOffset": 512,
+      "type": "float32",
+      "value": 0.999534,
+      "verified": true,
+      "readValue": 0.9995335340499878
+     },
+     {
+      "name": "scalar A",
+      "fileOffset": 1072,
+      "type": "float32",
+      "value": 290.0,
+      "verified": true,
+      "readValue": 290.0
+     },
+     {
+      "name": "scalar B",
+      "fileOffset": 1076,
+      "type": "float32",
+      "value": 340.0,
+      "verified": true,
+      "readValue": 340.0
+     },
+     {
+      "name": "scalar C",
+      "fileOffset": 1080,
+      "type": "float32",
+      "value": 0.6,
+      "verified": true,
+      "readValue": 0.6000000238418579
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "290/340/0.6 labelled by position only; speed/range meaning ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/BattlePickups/SystemManager/SimEx_BattlePickupAbilitiesList.ebx",
+    "shortName": "SimEx_BattlePickupAbilitiesList",
+    "resourceId": "f3a905f0b79aaa3b",
+    "sha256": "caf49d92feeddf1197cbdf2c0999b796c7110f6d6cf9b0c314b405f50c4f7f30",
+    "bytes": 1088,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (structure)",
+    "pseudoCode": "Battle-pickup ability list: builds a table of 8 entries starting with Railgun_Ability, drops entries failing 46cfecac/357c2bb1 (validity check), outputs PickupAbilities.",
+    "constants": [
+     {
+      "name": "table size",
+      "fileOffset": 296,
+      "type": "int32",
+      "value": 8,
+      "verified": true,
+      "readValue": 8
+     },
+     {
+      "name": "stride",
+      "fileOffset": 308,
+      "type": "int32",
+      "value": 5,
+      "verified": true,
+      "readValue": 5
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Battle-pickup system (Granite): list only."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/_Shared/Expressions/SimEx_Granite_Callin_GetCallinType.ebx",
+    "shortName": "SimEx_Granite_Callin_GetCallinType",
+    "resourceId": "50081d8e687accaf",
+    "sha256": "73aac97cdea3db35237943168548755dcf508100d827b507459f8c519f83f8c9",
+    "bytes": 1200,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (id to call-in code map; Granite = BR)",
+    "pseudoCode": "BR call-in classifier: HasUpgrade? on ArtilleryStrikeMP, SmokeScreenMP, ArtilleryStrike, SmokeScreen, AirStrike, PsyGasStrike, JAGMStrike abilities -> CallInInt (JAGM 7, PsyGas 6, AirStrike 2, others 1/2); IsBattlePickup from the MP variants.",
+    "constants": [
+     {
+      "name": "JAGM code",
+      "fileOffset": 160,
+      "type": "int32",
+      "value": 7,
+      "verified": true,
+      "readValue": 7
+     },
+     {
+      "name": "PsyGas code",
+      "fileOffset": 156,
+      "type": "int32",
+      "value": 6,
+      "verified": true,
+      "readValue": 6
+     },
+     {
+      "name": "code 2",
+      "fileOffset": 152,
+      "type": "int32",
+      "value": 2,
+      "verified": true,
+      "readValue": 2
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "946887496",
+      "ArtilleryStrikeMP_Ability"
+     ],
+     [
+      "2272294644",
+      "SmokeScreenMP_Ability"
+     ],
+     [
+      "225213418",
+      "ArtilleryStrike_Ability"
+     ],
+     [
+      "996725896",
+      "SmokeScreen_Ability"
+     ],
+     [
+      "3385251399",
+      "AirStrike_Ability"
+     ],
+     [
+      "2642851595",
+      "PsyGasStrike_Ability"
+     ],
+     [
+      "52693812",
+      "JAGMStrike_Ability (L4108 owners-raw)"
+     ]
+    ],
+    "docComparison": "none",
+    "inGameCheck": "n/a",
+    "assumptions": "Granite-named; BR / battle pickup."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/Proximity/SimEx_Proximity.ebx",
+    "shortName": "SimEx_Proximity",
+    "resourceId": "c088bafa44cb72a9",
+    "sha256": "5d322bf9245b4b7aad810bd2e73ed1808e468c0119aab3a3b65f9f6984cf49ca",
+    "bytes": 8000,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (resolves L4105 'vehicle collect-or-remove branch ambiguous')",
+    "pseudoCode": "VEHICLE BRANCH, re-read from the existing listing (L4105 left it ambiguous). s30 = vehicles from the sphere query. For each vehicle v: speed = |LinearVelocity| (DQD_VehicleVelocity); if speed > 0.5 (d2fc) then a46470c2(v, s134) [ASSUMED set add], so s134 = moving vehicles. Then s30 = s30 minus s134 (6d97b892) and s238 = s134. The remaining s30 goes through the soldier class filter and the ShadowSpeedThreshold 4.0 test (f87c766a); the spotted list = soldiers passing UNION s238 (a46470c2 at ae0). Net: stationary vehicles are dropped, vehicles moving faster than 0.5 are spotted regardless of the 4.0 soldier threshold. Gated by Spot Vehicles (True); radius 7.0 (x1.5 with perk 424427872).",
+    "constants": [
+     {
+      "name": "vehicle moving threshold",
+      "fileOffset": 1084,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true,
+      "readValue": 0.5
+     },
+     {
+      "name": "spot duration",
+      "fileOffset": 1088,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true,
+      "readValue": 2.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ProximityGrenade_Spot Vehicles",
+      "default": true,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ProximityGrenade_Spotting Radius",
+      "default": 7.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ShadowSpeedThreshold",
+      "default": 4.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "424427872",
+      "selects IntelUpgradeProximityGrenadeRadiusMultiplier 1.5; owner asset NOT found (no EBX byte match; no fb() or first-four-bytes GUID match)"
+     ]
+    ],
+    "docComparison": "L4105: 'Vehicle collect-or-remove branch ambiguous'. Resolved here as collect-if-moving from the list flow.",
+    "inGameCheck": "Throw a Proximity Sensor beside (a) a parked enemy tank and (b) a tank moving above 0.5 m/s: predicted spotted only in (b), within 7 m (10.5 m with the Intel perk).",
+    "assumptions": "a46470c2 = set add and 6d97b892 = set subtract ASSUMED from the data flow; if a46470c2 is really 'remove', the result inverts. Verify in game."
+   }
+  ],
+  "thermobaric-routing.json": {
+   "question": "Which graph does the live M320 thermobaric call: SimEx_Thermobaric (3.0 s fire, 2.5 s concussion hard-coded) or SimEx_OverlapAndApplyThermobaricAffector (tunables 2.5 s / 1.0 s)?",
+   "method": "File GUIDs of the two graph source files taken from fileGuid in the asset catalog (reader/guidmap.json); both byte orders (bytes_le, bytes) searched in all 36,306 EBX under Hardware, Weapons, Gadgets and GameSetup, then in the whole raw tree (same hits).",
+   "guids": {
+    "SimEx_Thermobaric": "9d049b5e-a0b6-494e-9391-78e272b6ea33",
+    "SimEx_OverlapAndApplyThermobaricAffector": "ca0b1ed6-0593-49ad-b32e-0289dde4d232",
+    "PB_NS_M320Thermobaric": "3b2f84e8-3a89-461c-9933-5a1336f72aee",
+    "PB_M320Thermobaric_SP_Enemy": "32f822e1-135e-457c-9fa7-23329b89e61f"
+   },
+   "references": {
+    "SimEx_OverlapAndApplyThermobaricAffector": [
+     "M320Thermobaric/PB_NS_M320Thermobaric.ebx",
+     "M320Thermobaric/SimEx_Thermobaric.ebx (it is imported as a sub-graph: Class_55218314[3] in the SimEx_Thermobaric listing, f87c766a(...) call)"
+    ],
+    "SimEx_Thermobaric": [
+     "M320Thermobaric/PB_M320Thermobaric_SP_Enemy.ebx"
+    ],
+    "PB_NS_M320Thermobaric": [
+     "Weapons/_WeaponModifiers/_BottomRail/Gadgets/WPM_UBL_M320TB.ebx (the player's underbarrel modifier)",
+     "Gadgets/Launchers/M320HE/WB_M320.ebx"
+    ],
+    "PB_M320Thermobaric_SP_Enemy": [
+     "Gadgets/Launchers/M320HE/WB_M320.ebx"
+    ]
+   },
+   "vehicle_thermobaric": "No asset path or file with 'Thermobaric' exists outside Launchers/M320Thermobaric (catalog path search of 518,914 paths); no vehicle graph references either source file.",
+   "reading": "The multiplayer player projectile PB_NS_M320Thermobaric (reached from the underbarrel modifier WPM_UBL_M320TB) references the tunable-driven graph SimEx_OverlapAndApplyThermobaricAffector (fire 2.5 s, concussion 1.0 s, radius 1.0, rank 0). SimEx_Thermobaric (3.0 s / 2.5 s) is referenced only by PB_M320Thermobaric_SP_Enemy (name and sibling DiceAI/SP assets mark it as the single-player enemy projectile). The 3.0 / 2.5 hard-coded graph therefore belongs to the single-player enemy grenade, not the player grenade. Caveat: the reference is by import table presence; which instance in the PB actually runs the graph, and whether a kill switch (KST_Glacier:M320Thermobaric_Ability, stored false, polarity unproved) gates it, are not shown."
+  }
+ },
+ "inference": [
+  "Multiplayer thermobaric values are fire 2.5 s and concussion 1.0 s (the tunable rows); the conflict L4105 reported is settled by import reference, not by proof of which instance runs.",
+  "Proximity sensor: vehicles are spotted only when moving faster than 0.5, regardless of the soldier speed threshold of 4.0; the reading depends on two set-operation functions whose meaning is assumed.",
+  "Mobile respawn placement rules, spawn delay and maximum deployed are in no captured graph."
+ ],
+ "unresolved": [
+  "Perk ids 3318450748, 265749456, 424427872 and 3453019406: no GUID hash or prefix match.",
+  "Whether the free-to-play registry rows for the payload drone apply to standard multiplayer.",
+  "The M320 thermobaric kill-switch polarity."
+ ],
+ "siteImpact": "None (gadgets are not on the site).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4109/L4109-readings.json",
+   "sha256": "77b3583caa375e7e224d2430fb2906e946937f91db0da5b2f07af18ab3915acb"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4109/L4109-census.json",
+   "sha256": "ef148224b81d7b4d2868cb590c95048ef4219611dee7dc79b29208266590693f"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4109/thermobaric-routing.json",
+   "sha256": "7e9e16f313728d0a91d85986b2903350d47e99cacd0b5b6600a8d4225acd2c21"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4109/progress.md",
+   "sha256": "43bf4c72decb3aa8c9630bc40070a5cb190e2cbcc6cd7222e9b5e99094a30cc6"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4109",
+    "title": "Gadget graphs, second pass: the live thermobaric graph, proximity sensor vehicle rule, breaching dart drill, payload drone",
+    "status": "finding",
+    "summary": "The player's M320 thermobaric projectile references the tunable graph (fire 2.5 s, concussion 1.0 s); the hard-coded 3.0 s graph belongs to a single-player enemy projectile. The proximity sensor spots vehicles only above speed 0.5, the breaching dart drills surfaces thinner than 0.4 m in 2.0 s and stuns 0.5 s later, and 27 further gadget graphs were read with nine bodies confirmed empty.",
+    "reopenWhen": "The call-in target-position graphs, the shared flash sub-graph or the AT charge trigger are wanted, or the Spawn Beacon graphs (outside this slice) are read."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4109",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

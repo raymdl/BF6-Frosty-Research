@@ -378,7 +378,7 @@ Open: a stored UI-to-gameplay join; which UI path title is `_1` and which `_2`; 
 Open, with the test that would settle each:
 
 - Use and units: look at a stationary enemy from 90 m and 110 m while zoomed and note whether a marker appears (stored 100) and after how long (stored 0.5); then break line of sight and time the marker (stored 5, vehicles 30, gadgets 20).
-- Which trait or field upgrade applies the `AdvancedSpot`, `Tracker`, `Bloodhound`, `Ripple`, `Ruthless` and `Despicable` rows: no stored link was traced.
+- Which trait or field upgrade applies the `Tracker`, `Bloodhound`, `Ripple`, `Ruthless` and `Despicable` rows: no stored link was traced. `AdvancedSpot` is Enhanced Perception, read in [L4091](#l4091---perk-and-trait-checks-in-the-compiled-graphs-29-november-2026).
 - Seven `Q...Spot_Duration` rows store no readable default and are not recorded.
 
 ## L3311 - Soldier rule values in the soldier registry (9 October 2026)
@@ -434,7 +434,7 @@ Class and kit links: many rows are named after traits or field upgrades (Suppres
 
 Open, with the test that would settle each:
 
-- Which trait or upgrade reads each row: time a revive with and without Medical Triage (stored reduction 0.5 on a Support base of 2.2).
+- Which trait or upgrade reads each row: time a revive with and without Medical Triage. The revive graph picks 2.2 s with the perk and 4.72 s without, and never names the stored 0.5 reduction ([L4091](#l4091---perk-and-trait-checks-in-the-compiled-graphs-29-november-2026)).
 - Suppression resistance meaning (share removed or share kept): record sway or regeneration delay under fire with and without the upgrade whose row stores 0.75.
 - Mortar pattern: fire once, count shells and volleys and time the gaps (stored 2 volleys of 2 shells, 1.0 and 4.0).
 - Sprint multipliers: time a 50 m sprint with default and fast sprint (stored 1.857 and 2.05; no base speed is stored beside them).
@@ -915,6 +915,91 @@ target        = firingPenalty ? 0.8 : 1
 - **Firing multiplier is eased:** `prev = stored value; k = ffe1e419(60, frame time, 0.1); v = 2ae5ca1e(prev, firing ? 0.8 : 1, k); output = m * v; stored value = v`. Read as a linear blend with a frame-rate-normalised fraction, it moves 10% of the remaining gap per 1/60 s: half the change in about 0.11 s, 90% in about 0.36 s. The function meanings rest on their other uses (`2ae5ca1e` 12 times as end, end, variable; `ffe1e419` always with 60 first and the frame time second); the native bodies are unread, and whether `ffe1e419` is exponential or linear in frame time is open.
 - **Check without a recording:** walk and fire with and without the perk; the slowdown should be absent with it. Sprint with an LMG as Support and as another class; about 5% slower off-class.
 
+## L4091 - Perk and trait checks in the compiled graphs (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4091-upgrade-checks-in-graphs.json). The [L4083](#l4083---agile-shooter-the-commando-ability-gates-the-firing-movement-penalty-9-november-2026) method applied to all 300 graph bodies of 2.1.2.5. Perks and class traits act through `HasUpgrade?` calls: 44 calls in 17 bodies, 32 distinct ids, 23 matched to an ability file and 9 unidentified. This is the activation consumer that L404 lacked. Readings are of stored logic; none is checked in game.
+
+- **Id rule:** an ability's `Field_de6f63b3` equals the DJB-xor hash (`h = 5381; h = h * 33 ^ c`) of its instance GUID string (checked on `Ability_SupportTrait` only).
+- **Revive time is chosen by perk** (`SimEx_DragRevive_Team`):
+
+```
+perk = HasUpgrade(Medical Triage) OR HasUpgrade(Swift Triage)
+time = perk ? clamp(Support_ReviveTotalTime 2.2 - (Active Medic aura ? ActiveReviveTimeReduction 0.7 : 0), 0.1, 2.2)
+            : ReviveTotalTime 4.72
+```
+
+  The Urgent Aid text "revive them 2.5s quicker" is 4.72 - 2.2. `MedicalTriageTimeReduction` 0.5 is named by none of the 17 calling graphs.
+- **Revive health:** an upgrade test (id 652838367, unidentified; the "Swift Recovery" text fits) selects `Triage_ReviveHealthRank` 0 before the per-class ranks (Support 0, the other three classes 6). With the restored-health entries 100, 90, 80, 75, 70, 60, 50, rank 0 restores 100 and rank 6 restores 50. **Confirmed in game by the operator (29 November 2026): a revive by a Support restores 100 health, a revive by any other class 50.** The role of the unidentified upgrade test stays assumed.
+- **Soft Landing** (`Ability_Featherweight`, id 1330920292; `SimEx_FallDamage` section of `SimEx_SoldierMaster`): the fall quantity `(height^2 / 32) x FallDamageHeightMultiplier_PerTeam` is multiplied by 0.85 and the landing speed modifier is 1.0 instead of the table value (see L4095 below). That the scaled quantity is damage is inferred from the tunable names.
+- **Enhanced Perception** (AdvancedSpot): spot cone x1.1, range x1.33, spot time 0.25 instead of 0.5, spot duration +3 s (default 5, vehicle 30, gadget 20). Matches the game text.
+- **Resilient:** the parameter of `Affector_Deathflow_SkipMandownAfterRevive` is multiplied by `ResilientDownedDurationMultiplier` 0.5.
+- **Unidentified id 2501060622:** spotted duration x `TrackerBaseSpottedDurationMulti` 0.66, and it selects the quick spot time. Low Profile (id 3458223936) is checked by no graph.
+- **Confirmed Kill (Killshot):** acts only for category BoltActionRifle with one enum equal to 3 (assumed head zone); sets three unnamed channel booleans.
+- **Smaller:** Silent Movement applies `Affector_PathfinderSilence` with parameter 5; Overheat Control multiplies heat by 0.5; Urgent and Swift Triage dragging uses 1.2 in place of the other multipliers ("20% faster").
+- **Nine ids unidentified:** they match no ability id and no instance-GUID hash in any 2.1.2.5 raw file (the scan of the last chunk finished after the receipt was written: nothing found; only `SoldierMotionMachine.ebx` could not be decoded in time).
+- **Not read:** thirty bodies that call `HasUpgrade?` exist only in older captures (helicopters, defibrillator, adrenaline shot, gas mask, jammer, drones, deployable cover); the run folder lists them.
+- **Checks without a recording:** time a revive with and without Urgent Aid (about 2.2 s against 4.72 s; 1.5 s inside an Active Medic aura); health after a revive by a Support and by another class (100 against 50); the same drop with and without Soft Landing (15% less damage, no slowdown).
+
+## L4095 - Unread soldier graphs: aim spotting, fall slowdown, fire block, door barge (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4095-unread-soldier-graphs.json). Census of the 300 graph bodies on 2.1.2.5: 38 read before, 82 only listed, 180 unread (about 120 of those battle royale, contracts, XP or single-player). Eight unread graphs were read after re-deriving the L4016 constants from the current root body. Function meanings marked assumed are read from use.
+
+- **Aim spotting** (`ActSimEx__Spotting` `ace8e4f3692d75e1`):
+
+```
+z     = ZoomFOV / 55
+cone  = SpottingFoV 7.5 x z x (Enhanced Perception ? 1.1 : 1)
+range = zoomed ? SpottingDistanceZoom 100 / z + f x (75 - 100 / z)     f = own suppression level, 0 to 1
+        hip    ? SpottingDistanceHip 10, only if HipfireSpottingEnabled (stored false)
+range x 1.33 with the perk
+time  = 0.5 s (0.25 s with the perk);  mark lasts DefaultSpotDuration 5 s (+3 with the perk)
+```
+
+  Zoomed range is 100 m only at zoom FOV 55 and grows with magnification (200 m at 27.5). Being suppressed pulls the spotter's range toward 75 m. Crouch x2 and prone x4 target factors sit beside the time constant; how they combine is assumed.
+- **Spot on fire** (`SimEx_WeaponFireSpotting`): reads `SpotOnFireDuration` 0.4; the per-weapon range is combined with a tag query whose tag only the Unspottable affectors carry (psy gas, hallucination, underwater). Low Profile and suppressor factors are not applied in this graph.
+- **Spot on suppression** (`SimEx_SpotOnSuppression`): above suppression level 0.5 the suppressor is spotted for 5 s and receives `Affector_LockTypeSecretlyGuided` (parameter 5) unless `KS_DisableSuppressionSecretlyGuidesMunitions` (stored false) is on.
+- **Swift Triage trigger:** `Affector_SwiftTriageSprint` for 1.0 s when the suppression level reaches `SwiftTriageSuppressionThreshold` 0.75.
+- **Fire block** (`DiceEx_DisallowFireInfo`):
+
+```
+sprintBlock  = NOT IsFiring AND CurrentAction != 23 AND Sprint AND NOT weaponHas(3323056528)
+disallowFire = sprintBlock OR DisallowFire OR HealthState != 1 OR IsReloading
+               OR DoorBargeBlockFireZoomReload OR DisallowFireCancelHoldAndRelease
+```
+
+  Id 3323056528 is the Compact Handstop's ability (the site's "Fire while Sprinting" utility); the value is the first four bytes of the `U_ATT_EvoHandstop` GUID. It is not a built-in weapon trait. Nineteen weapons have the ability branch; fourteen also have the attachment record in their equipment list, and the site offers the handstop on the same fourteen. EF88, BROD 3, VSSM, M4A1 and SG 553R have the branch only, with no record, so nothing is offered there ([L4098](../../reference-data/provenance/frosty-2026-11-29-L4098-slim-angled-handstop-dual-shot.json)).
+- **Fall slowdown** (`SimEx_SoldierMaster`): a damaging fall sets a speed channel to `FallDamageSpeedMod.Value` [0.75, 0.6, 0.45, 0.225, 0, 0] for `.Duration` [0.25, 0.45, 0.6, 1.0, 1.25, 1.25] s by fall class (damage entries 0 / 25 / 50 / 75 / 100 / 999); with Soft Landing the value is 1. `FallDamageMinHeight` 3.0. The class-to-entry mapping of the first stage and the channel's consumer are unread.
+- **Door barge:** fire, zoom and reload are blocked until `DoorInteractionBlockFireAndZoom` 0.7 s has passed.
+- **Drowning:** progress falls by `dt / SoldierDivingBreathTime`; `Swimming_BreathResetTime` 1.0 s.
+- **Not in any graph:** regeneration timing (no graph imports `RegenerationDelay`, `RegenerationRate` or `RegenerationAmount`; graphs only apply or remove the regen affectors, and `Affector_AutoRegen_Resilient` carries the same 30 / 2.5 / 0 payload as `Affector_FasterRegen`), scoped breath hold (duration, cooldown, sway factor) and flinch. The graph route is closed for these three.
+- **Bodies never captured** (sources exist): `SimEx_TacticalWeaponMovement`, `SimEx_OnGround`, `SimEx_StanceTransitionLogic`, `SimEx_ProneLogic`, `SimEx_JumpAcceleration`, the current `SimEx_Melee`, `SimEx_SoftArmor`, `SimEx_CeramicArmor`; ids in the receipt. About 30 soldier-combat graphs remain unread (`SimEx_CheckStartVault_InAir`, the rest of the root graph, `SimEx_FreezeMechanic`, dragging, flashlight spotting).
+
+## L4099 - Soldier graphs, second pass: landing roll, Confirmed Kill, suppression, parachute and ladder (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4099-soldier-graphs-second-pass.json). Continues L4095 on the 2.1.2.5 bodies; 18 readings. Function meanings marked assumed are read from use.
+
+- **Landing roll** (`SimEx_SoldierMaster`; constants at file offsets 1592 to 1608):
+
+```
+AllowLandingRoll = alive AND roll requested AND CurrentAction in {1,8,9,15,16,17,27} AND NOT IsZooming
+                   AND DistanceToWaterSurface < -0.4
+                   AND ((vy >= -21 AND vy < (action in {1,27} ? -12 : -2)) OR horizontal speed > 12)
+stage = man down ? 3 : AllowLandingRoll ? 2 : in air ? 1 : 0
+entry = stage 1 ? fall class : stage 2 ? clamp(fall class - 2, 0, 5)        entries 0 / 25 / 50 / 75 / 100 / 999
+```
+
+  A roll lowers the damage entry by two classes: a 50-damage fall costs 0 and a 75-damage fall 25. Holding ADS refuses the roll. This fills the class-to-entry mapping L4095 left open; the stage integer is joined by register flow (assumed).
+- **Confirmed Kill** (`Ability_Killshot`, id 679624271; `SimEx_DamageReceived`): for a Recon (`SoldierClass` 3) with a bolt-action rifle and the perk, a kill flagged with the boolean that also sets `HeadShotKill` sets `Killshot_Killed` and `SkipMandown` on the victim: no downed state. This is the consumer the September Killshot lead (L116) did not find. **Confirmed in game by the operator (29 November 2026): when the attacker has the perk, the victim cannot be revived.** That settles the perk entity as the attacker.
+- **Suppression:** no graph writes a suppression level; only Spotting, SpotOnSuppression and Swift Triage read it. Rise, decay and delay are native. Eight tunables have no graph consumer (`SuppressionResistance` 0.75, `KillshotSuppressionResistance` 0.25, `SuppressionMasteryReduction` 0.75, `SuppressionInterruptsHoldBreath` false and others). `SuppressionSwayEnabled = NOT KS_SuppressionSway`, and the stored switch is true: suppression sway is off, which fits the site's chip-only sway. The Adrenaline Shot and Giga Shield affectors are one suppression-cleanse class (entry -100).
+- **Parachute:** fire, zoom or a weapon change during actions 8 or 14 latches `ParachuteCombaRequested` (ints 9, 8, 14 at offsets 716 to 724 of `SimEx_SimpleParachutePhysics`).
+- **Ladder:** auto-grab needs stance 0 or 1, not zooming and a 75 degree facing cone (0.258819 at offset 316); the interact path has no zoom test. A hold table by approach speed (35 / 25 / 13 / 10 / 5) is stored, unit unverified.
+- **Zoom block:** `ProhibitZoom` is set in action 6 unless the weapon type is 1 or 5, by `Disallow_Zoom`, while attaching to a zipline or rope, and after a concussion grenade until a remaining value falls below 40 (unit unknown).
+- **Not in any graph:** ADS, fire, reload, bipod, lean, peek, mount, weapon swap and stamina gating beyond `DisallowFire`, `Disallow_Zoom` and `ProhibitZoom`; the vault graph reads no weapon state. These are native.
+- **Freeze mechanic** (`SimEx_FreezeMechanic`, needs `Map.IsWinterMode`; whether any multiplayer map enables it is not established): cold rises per second by 2.5 standing still, 1.7 moving, 1.2 sprinting, 12 in water, out of 100; regeneration is blocked from 2.5; damage 5 every 4 s at full cold with health of 35 or more.
+- **Smaller:** Combat High heals 5 to 10 by stack with a 5 s window (confirms L4030); Resilient re-applies the 30 / 2.5 regen affector once a second; the dragger can only move backward; kill-cam gadget weights C-4 5, PTKM-1R 4, M4 SLAM 3, AT mine 2, Claymore 1; the flashlight time-to-spot affector has no graph consumer.
+- **Reader note:** bool channels with a 0x10000 index offset resolve by their low 16 bits (patched in the run folder's copy of the reader only).
+- **Checks without a recording:** drop about 10 m with a landing roll and without ADS (0 damage against 50); the same while holding ADS (50); walk into a ladder holding ADS (no auto-grab); a bolt-action headshot kill by a Recon with Confirmed Kill (victim not downed).
+
 ## L4018 - Melee damage entry selection (10 October 2026)
 
 [Receipt](../../reference-data/provenance/frosty-2026-10-10-L4018-melee-graph-damage-entry.json). Read from the compiled `SimEx_Melee` resource `25ca266bea810e41` (1.4.3.0 capture). Entries of `Affector_Melee_Damage` are 35, 60, 1500, 70 (L4013).
@@ -973,7 +1058,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 
 - `SimEx_IsInManDown`: `IsBledout` is set when `HealthValue` < -90. Drain = rate x frame time. Rate table 1.6667, 2.2222, 3.3333, 1.1111, selected by `ManDownExperienceType`; a fast case uses 200. Divided by a request-revive slowdown tunable (separate values for multiplayer, battle royale, Gauntlet and single player) and by `HemostaticSmoke_BleedoutMulti`.
 - `SimEx_DragRevive_Team`: total time from `ReviveTotalTime`, the Support and battle royale variants and `ActiveReviveTimeReduction`, floored at 0.1. Remaining time counts down by frame time x modifier; the modifier is `DraggingReviveTimeMovingModifier` when the reviver's speed is at least `Deathflow_MovingReviveSpeedThreashold` and the revive is past its first 0.75 s and before its last 0.7 s, otherwise 1.
-- Revive completion applies `AffectorRevive_HealthRestored` (entry chosen by a per-class health rank tunable), `AffectorRevive_Regen` (parameter `PostRevive_RegenerationDuration`), conditionally `Affector_Gadget_CeramicArmor` (parameter 0.1, entry 2), and removes the man-down damage modifier.
+- Revive completion applies `AffectorRevive_HealthRestored` (entry chosen by a per-class health rank tunable, after an upgrade test that selects the Triage rank first, [L4091](#l4091---perk-and-trait-checks-in-the-compiled-graphs-29-november-2026)), `AffectorRevive_Regen` (parameter `PostRevive_RegenerationDuration`), conditionally `Affector_Gadget_CeramicArmor` (parameter 0.1, entry 2), and removes the man-down damage modifier.
 - Defibrillator revive (`SimEx_GetRevive`) applies `AffectorRevive_Defibrillator_Revive` with parameter 0.5.
 - Redeploy and self-kill flags are set in `SimEx_DamageReceived` (L4019). No spawn-protection or friend/foe rule was found in these graphs.
 
@@ -1031,3 +1116,66 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 - Defibrillator charge time from L4026 therefore defaults to clamp(1.0 - 0.7, 0.3, 1.0) = 0.3 s when the active-revive reduction applies in full (the condition for the reduction is not read).
 
 18 raw-offset checks matched.
+
+## L4101 - Controller aim assist, stick curves and sensitivity options (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4101-aim-assist-values-and-sensitivity-options.json). Read on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4101`; every headline number has a raw check there). Field names are not recoverable, so readings of unnamed fields are inference.
+
+- **Not per weapon.** All 70 weapon bodies point to one shared soldier aim-assist object; all 49 aiming controllers (every optic) point to the no-assist object. Which wins at run time is not stored (as L118). Nothing varies by weapon, class or optic except two unnamed per-optic scalars.
+- **What assist changes.** The soldier object differs from the no-assist object in eight scalars (for example `Field_685887ea` 200 against 100, `Field_9e669a02` 0.2 against -1, `Field_899423a6` 0.1 against 2.0), two flags set true, and its distance keyframes (range 0 and 150 against a single keyframe). All other 45 fields are equal.
+- **Options and switches.** The three strength options (attract and slowdown, slowdown, snap zoom) run 0 to 1 with default 1.0. Mutators `AimAssistSlowdownEnabled` and `AimAssistSnapZoomEnabled` are true; `AimAssistSnapCapsuleRadiusMultiplier` is 0.0 and no aim-assist file reads it. The game's own text says snap zoom is not active in multiplayer.
+- **Two copies.** Each aim-assist file exists in two byte versions under one GUID (`AimAssistTypes/` and a campaign-only copy with slightly different numbers); the first is treated as the multiplayer one.
+- **Stick curves and acceleration.** Standard curve polynomial 0.2, 0, 0.45, 0, 0.35; the BF2042 curve passes 0.5 to 0.114 and 0.75 to 0.319; acceleration presets and the option `StickAimingAccelerationAmount` (default 0.7) are tabulated in the run folder.
+- **Sensitivity options (defaults):** `MouseSensitivity` 0.015 on a 0 to 0.15 range in steps of 0.00075 (step 20 of 200); `JoystickSensitivity` 1.75; `UniformSoldierAiming` true with coefficient 1.78 (0 to 3); base and per-zoom sliders 1.0 (0.1 to 2.0), each per-zoom slider multiplied by the base; `FieldOfViewScaleADS` false; vertical ratios mouse 1.0, stick 0.56, stick zoomed 0.8.
+- **Hipfire formula explained.** The confirmed constants are not stored anywhere, but 0.0017362342283 = K x 0.00075 and 0.002314981532 = K x 0.001 with K = 2.3149815: degrees per count = K x (stored option + 0.001).
+- **No ADS formula is stored.** The mouse options feed only the input graph `DiceEx_InputSensitivity_Default` (body `c0127bf82fd24e6f`), since read in L4112 below: it only clamps the stored option, and the -6.117019176 reported here as a constant is a function hash. Zoom levels store FOV in degrees and 1 / magnification; picture-in-picture FOV = 2 x atan(tan(27.5 degrees) x widening x 1 / magnification) holds on every level.
+- **Check without a recording:** the in-game 360-degree distance panel at hip, 4x and 10x with Uniform aiming on and off. A 4x-to-hip ratio of 0.3125 means the tangent rule, 0.25 the magnification rule, 0.5 the square-root rule.
+
+## L4103 - Newly captured soldier graphs: stance, jump, mount, squad revive, crosshair (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4103-new-soldier-graphs-stance-jump-mount.json). Read from the 193 soldier, weapon and miscellaneous bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4103`; all 151 recorded constants re-read by the lead). Stored logic; not checked in game.
+
+- **Stance input block** (`SimEx_StanceTransitionLogic`): any stance change involving prone blocks stance input until `TransitionInputBlockTime` 0.95 s has passed. A spam meter adds 0.3 per stand or crouch change and 0.4 per other change and drives `clamp(1 - 0.6 x max(m - 1, 0), 0, 1)`; what that channel drives, and whether the meter decays, is not found. The per-weapon stance-change spread penalties (6 degrees over 0.9 s, L120) have no trigger in this graph.
+- **Jump landing penalty** (`SimEx_OnGround`, `SimEx_JumpAcceleration`): on landing from a jump a scale falls by `Jump_LandingPenalty_Strength` 9 per unit time to a floor of `Jump_LandingPenalty_MinScaleClamp` 0.5, and recovers at 0.5 per second on the ground; the jump graph multiplies air acceleration by it. No jump-fatigue counter exists. The sub-graph that would apply it to ground speed was not captured.
+- **Squad revive** (`SimEx_DragRevive_Squad`): 2.2 s with the perk, 4.72 s without, and no Active Medic reduction (the team graph of L4091 subtracts 0.7 s). Which graph serves which target is assumed.
+- **Mounting** (`SimEx_TacticalWeaponMovement`): mount, peek and bipod state only. Yaw window plus or minus 75 degrees; look-down limit -30 degrees when the edge distance is under 1.2 and -20 otherwise; look-up 25 degrees. It holds no movement, ADS, lowering or lean number.
+- **Stance Flak** (Explosives Resistant): every 1.0 s, while prone, mounted or benefiting from a bipod, apply the x0.75 splash affector for 1.1 s; crouching does not qualify. **Low Profile**: only while prone; spot delay 1.2, spot duration factor 0.667 and a regeneration affector (the game text: 33% shorter spot, combat clears 1.5 s sooner).
+- **Prone analog remap** (`SimEx_ProneLogic`): forward input above 0.2 maps to (t + 0.3) / 1.3, backward to (t - 0.8) / 1.8, strafe to (s plus or minus 0.7) / 1.7.
+- **Crosshair size** (`PresEx_Crosshair_Soldier_Default`): radius = tan(spread x k / 2) / tan(FOV / 2), so the hip crosshair gap follows the spread value and shrinks with a wider field of view.
+- **Drowning:** breath time is the tunable `Swimming_UnderwaterBreathTime` 12.0 s.
+- **Shared weapon abilities** (`SimEx_SharedSoldierAbilityWeapon`): yields bipod-can-activate, benefiting-from-bipod and mounted-ADS-reload-allowed; the last is refused with canted iron sights or a canted red dot (tag mapping assumed).
+- **Melee:** the 2.1.2.5 `SimEx_Melee` body equals the 1.4.3.0 one in every float constant; L4018 and L4020 stand.
+- **Holds nothing (where not to look):** the 25 input filter graphs (enum routing only, no timers or buffering), `PresEx_HoldBreath`, `PresEx_DamageRecieved` (no flinch), `PresEx_Suppression` (one 0.05 threshold), the bolt-action and shotgun presentation graphs, swimming and ladder graphs (no weapon restriction).
+- **Checks without a recording:** go prone and press stance keys: ignored for about 0.95 s; jump again at once after landing against 1.5 s later: weaker, never below half; at a cover edge the mounted look-down stop is about -30 degrees.
+
+## L4108 - Perk checks across all graph bodies, the id rule and the perk-to-effect table (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4108-perk-checks-all-graphs-and-id-rule.json). Extends L4091 to the 968 bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4108`: `l4108-perk-table.json`, `l4108-upgrade-checks.json`, `l4108-id-owners.json`).
+
+- **Counts:** 159 `HasUpgrade?` call sites in 51 bodies, 68 distinct ids; 50 resolve to an ability, 18 do not.
+- **Id rule (established):** an ability's id is `h = 5381; h = (h x 33) xor c` over the lowercase hyphenated instance GUID text. `Field_de6f63b3` equals it on 14,895 objects and on every object of the ability classes. Attachment objects use the field differently (the Compact Handstop id is its GUID's first four bytes).
+- **Game text against stored logic:**
+
+| Perk | Text | Stored logic | Verdict |
+|---|---|---|---|
+| Enhanced Perception | spots quicker, further, longer | time 0.25 s against 0.5 s, range x1.33, angle x1.1, +3 s | matches; "quicker" is exactly half |
+| Urgent Aid | revive 2.5 s quicker, drag 20% faster | 2.2 s against 4.72 s; drag x1.2 | matches |
+| Soft Landing | reduced fall impact | fall quantity x0.85, landing slowdown removed | vaguer than logic |
+| Agile Shooter | reduced firing slowdown | the x0.8 firing movement factor is removed | vaguer than logic |
+| Confirmed Kill | sniper headshot kills cannot be revived | bolt-action category and a headshot flag | narrower than text (confirmed in game) |
+| Defense-Focused | tracking extended by 5 s, +2 intercepts | `PerimeterDefenseTimerExtension` 3.0 s, +2 | contradicts on the time |
+| Overheat Control | gadgets 50% slower, vehicle weapons 10% | 0.5 on a gadget graph; the 10% not found | partly verified |
+
+- **Ids named from what they gate (no hash proof):** Intel Gadget Upgrade (radius x1.5), Giga Shield, Supercharge (5 s after a defibrillator revive), Mark Target (15 s), Improved Jammer (radius x2.0), Improvisor, Triage / Swift Recovery (revive health rank 0).
+- **No graph tests it:** 91 of 102 perk texts have no `HasUpgrade?` site; 13 of those have their own ability graph (Quick Plating, Ripple, Combat High, Stance Flak, Low Profile and others, listed with resource ids in the table).
+- **Why 18 ids stay unresolved:** 25 of the 75 perk folders under `Common/Gameplay/InRoundProgression` hold no ability asset in the 2.1.2.5 catalog (Giga Shield, Supercharge, Intel Upgrade, Mark Target and others).
+- **Class kits:** `Game/GlacierMP/Kits` (135 assets, with `Ability_AssaultClass`, `EngineerClass`, `ReconClass`, `SupportClass`) was not in the raw collection; captured on 29 November as `reports/class-kits-2026-11-29` for a follow-up lead.
+
+## L4112 - Sensitivity input graphs: no hipfire conversion and no zoom rule (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4112-sensitivity-input-graphs.json). Both sensitivity graphs were listed in full on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4112`). **Correction to L4101 above:** the -6.117019176 it reported as a constant is a function hash in the call table, and the bodies hold no float constant but 1.0.
+
+- **Soldier graph:** mouse output = the stored option clamped to 0 to 0.15; joystick output = the stored option clamped to 0.25 to 4.0. Nothing else enters: no offset, scale, field of view, magnification, Uniform option or per-zoom slider. It is referenced only by remote-control gadgets (drones, EOD bot, PLD); soldier aiming controllers read the options directly.
+- **Vehicle graph:** mouse output = clamp(vehicle mouse option 0.3 x the seat category's option x a coefficient, 0, 3.0). The coefficient is 1.0 for plane pilot, helicopter pilot and insertion transport when not in freelook, and 0.05 for turret, tank, transport and jet and in freelook. Joystick output has no coefficient.
+- **Zoom rule:** no compiled graph reads the Uniform aiming, coefficient, zoom sensitivity or FOV-scale options; they sit in the aiming controllers and are read natively. The graph route is closed.
+- **Measurement that would settle it:** at sensitivity 15 and 800 DPI hipfire is 40.3 cm per 360 degrees; at 4x with Uniform aiming off the candidates predict 161.2 cm (1 / magnification), 80.6 cm (square root) and 129.0 cm (tangent rule).

@@ -1,0 +1,189 @@
+{
+ "lead": "L4094",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (26 November 2026; exe sha256 74cf094a..., descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). The record build is 'mixed' because the record schema has no 2.1.2.5 entry.",
+ "question": "What is the WB FireLogic field Field_440ed7fa, tested against every per-weapon timing sourced since September?",
+ "sourceFacts": {
+  "location": "f32 at +252 of Struct_30331789, embedded only in Class_35259f6b/Field_f8822efa; preceded by the bool 2d3be104 (always false), followed by the reload array d15a0c1c; the default-fire-mode enum 16e6fa59 (0 single, 1 manual action, 2 auto, 3 burst) sits earlier in the same block.",
+  "census": "70 weapon _WB blueprints, 15 distinct values, each a whole number of 1/60 s frames stored rounded up to the millisecond (0.067, 0.084, 0.117, 0.134 ...). 103 owners in all.",
+  "byClassFrames": {
+   "Assault Rifle": "4-7",
+   "Carbine": "4-6",
+   "SMG": "4-6",
+   "LMG": "5-7",
+   "DMR": "8, 10, 12, 14; SVK 24",
+   "Sidearm": "4, 8, 9, 10, 11, 16, 22",
+   "Shotgun": "12, 18, 24",
+   "Sniper Rifle": "24 on all six"
+  },
+  "nonSiteOwners": "All 89 vehicle weapon blocks, the launchers (RPG-7, AT4, Javelin, Stinger, M320), melee, the M26 underbarrel, grenades, mines and call-ins store 0. Non-zero outside the site: Interdictor 0.4, MRGGS 0.067, Lancet 0.067. KSG stores 0.",
+  "relations": [
+   {
+    "rank": 1,
+    "name": "A: enum Field_16e6fa59==1 (manual action) -> 24 frames else ceil(3600/rate of default mode, tol 1e-3); default mode rate = be31b12d(enum0), 14c4a054(enum2), 5bd8006c(enum3)",
+    "hits": 66,
+    "n": 67,
+    "exceptions": [
+     "Skorpion_WB"
+    ],
+    "detail": "Skorpion stores 4, rule gives 5 (4.4 frames). Beyond site: MRGGS 4 (rule 14), KSG 0 (rule 24), Lancet 4 (rule 20)."
+   },
+   {
+    "rank": 2,
+    "name": "B: min(24, ceil(3600/site default-mode rpm))",
+    "hits": 65,
+    "n": 67,
+    "exceptions": [
+     "vz61",
+     "db12"
+    ],
+    "detail": "db12 pump rate 360 gives 10, stored 24: cap does not explain pumps; mechanism does"
+   },
+   {
+    "rank": 3,
+    "name": "C: ceil(3600/Field_14c4a054) uncapped, no mode logic",
+    "hits": 57,
+    "n": 67,
+    "exceptions": [
+     "6 bolt rifles",
+     "vssm",
+     "vz61",
+     "m87a1",
+     "db12"
+    ],
+    "detail": "ceil with float-exact (no 1e-3 tolerance) only 26/67: nominal RPM, not float32 899.999, is what is quantised"
+   }
+  ],
+  "otherQuantities": "All other candidates (reload array fields, deploy/undeploy, sprint recovery, ADS-in tiers, spreadDyn times, bolt cycle B, camera idle switch, Kickback.Time, constants 0.1/0.067) score <=54/67 and are not exact relations; Kickback.Time 54 is coincidence of shared cadence quantisation.",
+  "cameraIdleSwitch": "switch frames == T+1 on 66-weapon subset: 45; on 44 auto/burst: 41 (exceptions mk24, z84m, nsw4); fails on bolt/pump/most semi. Separate field in GS roots.",
+  "buildHistory": "Only change 1.4.2.5->2.1.2.5 in any FireLogic scalar of the 63 older weapons: Skorpion_WB and ScorpionEvo3_WB 0 -> 0.067 at 1.4.3.0. RPM fields never changed, so no RPM-moves-with-field test exists. EA 1.4.3.0 notes (fetched) mention vz.61 only for a subsonic description; CZ3A1 absent.",
+  "modifiers": "Only Struct_30331789 (two layout variants) holds the field, embedded only in Class_35259f6b.Field_f8822efa. Firing-override Class_582cbe36 has no field for it. Binary scan of all 42,082 2.1.2.5 raw files finds no literal 440ed7fa. Two modifiers carry a full block: WPM_ERG_DualShot_W25 (identical scalars to DP12_WB, 0.4) and WPM_UBL_M26DB (0).",
+  "rawChecks": [
+   {
+    "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Weapons\\Carbine\\M4A1\\M4A1_WB.ebx",
+    "rawSha256": "15248f95294df0232ec61734726e16231c02e9982e3d1ae17e6b64a1330db08f",
+    "offset": 1692,
+    "type": "f32",
+    "bytesHex": "4c37893d",
+    "value": 0.06700000166893005,
+    "expect": 0.06700000166893005,
+    "matches": true
+   },
+   {
+    "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Weapons\\BoltAction\\M2010ESR\\M2010ESR_WB.ebx",
+    "rawSha256": "9f472e34ea4586372000d03701aafb6da02a4c382177ecf231dde596dace5d07",
+    "offset": 908,
+    "type": "f32",
+    "bytesHex": "cdcccc3e",
+    "value": 0.4000000059604645,
+    "expect": 0.4000000059604645,
+    "matches": true
+   },
+   {
+    "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Weapons\\Shotgun\\DP12\\DP12_WB.ebx",
+    "rawSha256": "ae8d279af54feedebcadbb99d9f67911b4de95568954b850cc5436f2101052bc",
+    "offset": 908,
+    "type": "f32",
+    "bytesHex": "cdcccc3e",
+    "value": 0.4000000059604645,
+    "expect": 0.4000000059604645,
+    "matches": true
+   },
+   {
+    "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Weapons\\Secondary\\RagingHunter\\RagingHunter_WB.ebx",
+    "rawSha256": "c3ce305fe419f4481ea5f89abb42df1bc69d056ebb1967dec092c9262dd71fce",
+    "offset": 908,
+    "type": "f32",
+    "bytesHex": "6de7bb3e",
+    "value": 0.367000013589859,
+    "expect": 0.367000013589859,
+    "matches": true
+   },
+   {
+    "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Weapons\\DMR\\ARADMR\\ARADMR_WB.ebx",
+    "rawSha256": "25ad3992545adbdae34085e618299b401199d8a395c4915ce1ff0d7728f30d2e",
+    "offset": 908,
+    "type": "f32",
+    "bytesHex": "4c37093e",
+    "value": 0.1340000033378601,
+    "expect": 0.1340000033378601,
+    "matches": true
+   },
+   {
+    "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Weapons\\Secondary\\Skorpion\\Skorpion_WB.ebx",
+    "rawSha256": "dfd789bce66f72a87b5006f1db5a579345c9f732002eb5ebfd338d8dff7b950f",
+    "offset": 908,
+    "type": "f32",
+    "bytesHex": "4c37893d",
+    "value": 0.06700000166893005,
+    "expect": 0.06700000166893005,
+    "matches": true
+   },
+   {
+    "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Intel\\Lancet\\Lancet_WB.ebx",
+    "rawSha256": "1cbd575b0196a5f8265c08aa4d35188c51c8931ad1633553111c1aee7ed41f33",
+    "offset": 1692,
+    "type": "f32",
+    "bytesHex": "4c37893d",
+    "value": 0.06700000166893005,
+    "expect": 0.06700000166893005,
+    "matches": true
+   }
+  ],
+  "leadReread": "The orchestrator re-read all seven sample offsets from the raw files: seven of seven equal."
+ },
+ "inference": [
+  "Field_440ed7fa is the shot interval of the weapon's default fire mode rounded up to whole 60 Hz frames, with a fixed 24 frames (0.4 s) where the default mode is manual action (bolt and pump). 66 of 67 site weapons fit; the vz. 61 stores 4 frames where the rule gives 5.",
+  "It is authored, not computed at run time: MRGGS, Lancet, KSG and the vz. 61 break the rule, and the stored rates need a 1e-3 tolerance (899.999 and the like).",
+  "The L4089 camera idle-switch time equals this value plus one frame on 41 of 44 automatic and burst weapons and is a separate stored field."
+ ],
+ "unresolved": [
+  "What reads the field. Candidate: a minimum time between accepted trigger pulls (a click-rate cap).",
+  "Why the Skorpion and Scorpion Evo values went from 0 to 0.067 at 1.4.3.0 with no patch-note line."
+ ],
+ "siteImpact": "None. If a recording shows a click-rate cap, the site could show 60 / frames as the maximum sustained semi-automatic rate. Test: M39 EMR (14 frames) clicked faster than 0.234 s at 120 fps caps near 4.3 shots per second; DB-12 pump gated at 0.4 s although its rate interval is 0.167 s.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4094/l4094-values.json",
+   "sha256": "8b35802c0a2dfa022a568867c628cd0af5c0b03ddb5173f0f134bd4c05ff3bb5"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4094/l4094-fits.json",
+   "sha256": "75de92f8bb04e48452e0584753ad891f1b25fadeb2aec6881a90704dc75fed9e"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4094/summary.md",
+   "sha256": "b2f207a01ad52512b5898b469c49038a7ea3c467ef22bb70611090ded74278a0"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4094/rawcheck_samples.json",
+   "sha256": "1c996e960be02c82819b626b7c5d2004ab6414c55d8ccf8e2b426cd6e40c2cba"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "mixed",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4094",
+    "title": "Field_440ed7fa is the default-mode shot interval in whole 60 Hz frames, 24 frames on manual-action weapons",
+    "status": "finding",
+    "summary": "Field_440ed7fa equals ceil(3600 / default-mode rate) frames, or 24 frames where the default fire mode is manual action, on 66 of 67 site weapons (vz. 61 stores 4 against 5); vehicle weapons, launchers and melee store 0, no attachment modifier can reach it, and no other sourced timing fits better than 54 of 67.",
+    "reopenWhen": "A recording tests a semi-automatic click-rate cap (M39 EMR near 4.3 shots per second) or a consumer of the field is identified."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4094",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

@@ -709,7 +709,7 @@ store 0.67 and 0.75 in the same unnamed affector field; these are not yet proven
 reductions for any particular damage category.
 
 `SimEx_Ability_DamageSpot` imports the named `DamageSpot_Duration` value 8. Its
-compiled evaluation remains unread. `Ability_SilentMovement` has no listed affector
+compiled evaluation remains unread. `Ability_SilentMovement` has no listed affector (the damage-received graph applies `Affector_PathfinderSilence` with parameter 5 for it, [L4091](SOLDIER.md#l4091---perk-and-trait-checks-in-the-compiled-graphs-29-november-2026))
 and a null feature reference in this source; its name does not prove a footstep
 effect. The ability families reference MP killswitch records, but a killswitch
 default does not establish whether a class selects the ability. A GUID-byte scan
@@ -1030,7 +1030,7 @@ range signs, relative to the two no-grip standing clips (126 px, agreeing to 0.2
 
 The deployed tiers compose as the site's exponent ladder predicts, within the clip-to-clip
 spread of about 8%; the deployed bipod and the deployed grip pods are indistinguishable,
-as the +10 totals predict; mounting without a bipod gives no deployed reduction. The standing grip-pod ratio (0.80 measured against 0.890 predicted from the +2 tiers) is the one row outside the clip spread and is now lead L4064 (30 October). The standing grip-pod ratio (0.80 measured against 0.890 predicted from the +2 tiers) is the one row outside the clip spread and is now lead L4064 (30 October). The
+as the +10 totals predict; mounting without a bipod gives no deployed reduction. The standing grip-pod ratio read 0.80 at shot 20 against 0.890 predicted from the +2 tiers, but the same clips read 0.895 at shot 15, and no stored operand acts on a fitted, undeployed pod beyond the +2 step it shares with the Alloy Vertical grip (137 pod pairings on 48 weapons read on 2.1.2.5; [L4092](../../reference-data/provenance/frosty-2026-11-29-L4092-grip-pod-standing-recoil-source.json)). The 0.80 is a last-checkpoint reading from two reference and three pod clips, not a further mechanic; the site's +2 stands.
 per-shot kick halves deployed (median 3.3 to 4.3 px against 7.0 to 9.6 px). The horizontal
 track is not usable (the wall texture repeats at the template search scale), so the −4
 variation tier is unmeasured on the M277.
@@ -2824,3 +2824,46 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 - `f`, `h`, `g` fit sine, tangent and square root; their hashes are not independently named.
 
 34 raw-offset checks matched.
+
+## L4094 - Field_440ed7fa is the default-mode shot interval in frames (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4094-field-440ed7fa-shot-interval-frames.json). Read on 2.1.2.5 from all 103 owners of the FireLogic block.
+
+- **Rule:** the value is `ceil(3600 / rate of the default fire mode)` whole 60 Hz frames, or 24 frames (0.4 s) where the default-mode enum `16e6fa59` is 1 (manual action: bolt and pump). It fits 66 of 67 site weapons; the vz. 61 stores 4 frames where the rule gives 5. The default mode matters: the M4A1 (automatic 900) stores 4, the VSSM (default single 450) stores 8.
+- **By class (frames):** assault rifles 4-7, carbines 4-6, SMGs 4-6, LMGs 5-7, DMRs 8 to 14 (SVK 24), sidearms 4 to 22, shotguns 12 / 18 / 24, all six sniper rifles 24.
+- **Elsewhere:** every vehicle weapon, launcher, melee block, grenade and mine stores 0. Interdictor 0.4; MRGGS and Lancet 0.067 against a rule value of 14 and 20 frames, so the field is authored, not computed.
+- **Nothing reaches it:** no attachment modifier class has a slot for it, and no other sourced timing (reload, deploy, sprint recovery, ADS tiers, spread timings, bolt cycle) fits better than 54 of 67. The L4089 camera idle-switch time is this value plus one frame on 41 of 44 automatic and burst weapons and is a separate field.
+- **History:** unchanged on every older weapon from 1.4.2.5 to 2.1.2.5 except the vz. 61 and CZ3A1 (0 to 0.067 at 1.4.3.0, no patch-note line).
+- **Meaning:** a frame-quantised shot interval. What reads it is unknown; a minimum time between accepted trigger pulls is the candidate. Test: click the M39 EMR (14 frames) faster than 0.234 s; a cap shows as about 4.3 shots per second.
+
+## L4096 - NSW4 and the 2.1.2.0 additions through the roster-wide checks (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4096-nsw4-roster-checks.json). The September and October roster checks predate the 2.1.2.0 weapons. Weapon raw files are byte-identical between 2.1.2.0 and 2.1.2.5.
+
+- **Registry against own value:** NSW4 258 pairs equal, 0 differing; old roster 0 mismatches over 134 owners. Mk 1 Mod 0 has no `GRX_Weapons` rows.
+- **Site against source (NSW4):** 137 values equal, one precision-only (`recoilV`), none different.
+- **Roster claims on 68 weapons:** L1, L15, L21, L23, L34, L36, L48 and L120 hold. L116 wording: `WM_Killshot` is imported by seven WB files, the seven site sniper rifles. Stance-change penalties are 6 degrees / 0.9 s on 57 of 68; NSW4 and Mk 1 Mod 0 share the outlier profile of Mk 24, SOR-300SC, L110 and DB-12.
+- **New bolt and pump attachments:** `FastBOLT02_W15` (replaced `FastBOLT01_W05` on six bolt rifles) binds an ADS-time step and deploy and sprint steps and no longer binds the moving-ADS dispersion step or DynamicPivot. PA-SL is optic-only (render FOV 40). Rail Cover binds deploy and sprint steps.
+- **Stored but unoffered:** L115 5 Rnd Fast Mag (reload multiplier 1.13) and DB-12 Dual Shot; neither is in an equipment list. Dual Shot (`WPM_ERG_DualShot_W25`, UI card name string "Placeholder"; [L4098](../../reference-data/provenance/frosty-2026-11-29-L4098-slim-angled-handstop-dual-shot.json)): its firing block equals the DB-12's own. It adds `Class_4498ea49`, a class found in no other file, with `Field_ebd2880e` = 2 (an integer that is 0 in all 33 instances of its parent and sibling classes; not the fire-mode enum), and a magazine-package object whose content is two 0.5 multipliers (capacity and reserve count, by comparison with InfiniteMags -1.0 and the CV90's 1.25); its 30 and 6 are class defaults shared by 47 instances. Reading: two discharges per trigger pull with capacity and reserve halved; the count reading rests on name fit only.
+- **Sniper grips against the site ([L4098](../../reference-data/provenance/frosty-2026-11-29-L4098-slim-angled-handstop-dual-shot.json)):** Slim Angled (15 points, `FastBOLT02_W15`), Full Angled (5 points, `FastBOLT01_W05`, still with the moving-ADS step and DynamicPivot) and Low-Profile Stubby (10 points) equal the site on seven bolt rifles: ADS, sprint, deploy, moving-ADS spread and points. The L115's stubby has no GS binding. Site `docs/ATTACHMENT_MODEL.md` lines 362-369 still describe the pre-2.1.2.0 Slim Angled package.
+
+## L4102 - Unnamed weapon fields that vary across the roster (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4102-unnamed-varying-weapon-fields.json). Method of L4094 applied to every scalar leaf of the 68 weapons' WB, GS and default projectile files on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4102`; 92 raw reads match).
+
+- **Filter:** 199,087 leaves; 2,448 unnamed identities on at least three weapons; 449 vary; 358 survive in 128 families.
+- **Result:** none of the 15 most promising is an exact function of a site value, and only one family changed in any build since 1.4.3.5. The site is not missing a stored number it could read directly.
+- **Candidates (low confidence unless stated; names are hypotheses):**
+
+| Field | Values | Candidate reading |
+|---|---|---|
+| `Field_8ff6f90f` (WB config head) | about 1.0 on most; sidearms 1.5 to 2.3, SMGs 2.2 to 2.25 | handling scale for light weapons |
+| `Field_79600a6a` | 0.2 sidearm, 0.3 SMG, 0.4 rifle and carbine, 0.5 shotgun, 0.8 LMG, DMR and sniper (frame-exact) | a weight-class time; not the ADS time |
+| `Field_bfc7eccf` (beside the firing logic) | 0.1 to 1.0 in whole frames; snipers 0.2 to 0.25, LMGs 0.3, shotguns 1.0 | a post-action delay |
+| `Field_5d05d9dc`, `Field_668292c7` | integers 7 to 20; 0 / 1 / 4 / 5 / 7 | weapon category and type ids (moderate) |
+| `Field_832e839f` (projectile) | buckshot 1 to 2, SMG 3.5 to 6, pistol 8, rifle 10, MG 15, sniper 20, .416 and .375 50, railgun 100 | projectile energy class (moderate); no consumer |
+| `Field_c30df0ef` (projectile) | 5 buckshot, 35 standard, 100 .416 and .375, 3500 APFSDS | penetration or destruction power |
+| `Field_18f6a79f`, `Field_987d381c`, `Field_38941f45` | selectors beside MinAngle and MaxAngle | track the ADS spread-increase model the site already has |
+
+- **Single-weapon outliers, unexplained:** the VSSM has seven gun-sway values zeroed that every other weapon sets (unchanged since 1.4.3.5); the Interdictor stores -0.0254 and -0.0762 (one and three inches in metres) in two recoil-struct fields beside its known 20 / 6 pair. Forty-two outliers are listed in the run folder; 21 follow from the projectile choice.
+- **Timing comparisons that would test the ladders:** sprint-exit to first shot on a P18, PW5A3, M4A1 and M60 (0.2 / 0.3 / 0.4 / 0.8 s if `Field_79600a6a` is that delay); ADS-exit to first shot on an L110, M2010 ESR and AK-205.

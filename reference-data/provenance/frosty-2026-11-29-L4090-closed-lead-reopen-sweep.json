@@ -1,0 +1,500 @@
+{
+ "lead": "L4090",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (26 November 2026; exe sha256 74cf094a..., descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). The record build is 'mixed' because the record schema has no 2.1.2.5 entry.",
+ "question": "Which closed, parked or stored-but-no-consumer leads now have their reopen condition met, or can be reached by a method that did not exist when they were closed?",
+ "sourceFacts": {
+  "counts": {
+   "STANDS": 70,
+   "CANDIDATE": 8,
+   "REOPEN": 9,
+   "OUT OF FOCUS": 22
+  },
+  "rowCount": 109,
+  "reopenAndCandidateRows": [
+   {
+    "id": "L15",
+    "status": "rejected",
+    "title": "Shooting recoil decay scale",
+    "claim": "Fresh raw verification: Both aim-state base values are 1 and captured Class_bb838ff6 operands are neutral; the missing direct consumer changes no number under these values.",
+    "reopenWhen": "Operator review: drop or document the unused neutral field below. Reopen mechanics only for non-unit selected values or a new consumer.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "2 routes in receipts; 1 raw-changed 2.1.1.0->2.1.2.0; 1 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/hardware/weapons/assaultrifle/6p67/gs_6p67"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "Scope grew: closure is over 63 release roots; NSW4 (GS_Devgru, new 2.1.2.0) and Mk 1 Mod 0 were never screened. Same applies to L21, L23, L33, L34, L36",
+    "cls": "CANDIDATE",
+    "evidence": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Weapons/.../GS_Devgru.ebx (present); 2.1.2.0 J-reg: 261 GS_Devgru rows not compared",
+    "nextStep": "Re-run the neutral/zero-base census (L15, L21, L23, L33, L34, L36 scripts) on GS_Devgru/Devgru_WB plus the Mk 1 Mod 0 GS: non-unit decay scale, non-zero speed variation/spawn delay, non-polar recoil, HeatPerBullet",
+    "siteImpact": "NSW4 recoil/spread rows"
+   },
+   {
+    "id": "L18",
+    "status": "exhausted",
+    "title": "Buffer animation context",
+    "claim": "Raw registry review: Same-class registry context names canted-optic firing animation, but not Buffer's two 0.75 vectors or their operation.",
+    "reopenWhen": "No numeric proposal; optional visual capture cannot establish a coefficient. Reopen with typed vector mapping or a consumer.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "2 routes in receipts; 2 raw-changed 2.1.1.0->2.1.2.0; 2 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/hardware/weapons/_weaponmodifiers/_ergo/recoilbuffer/wpm_erg_buffer_w05",
+     "common/hardware/weapons/boltaction/deserttechhti/deserttechhti_wb"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "L4088 names Class_bfd4f199 push/kick multipliers (Field_149939ab/e9129d03) = the typed vector mapping the lead asked for",
+    "cls": "REOPEN",
+    "evidence": "builds/2.1.2.0 U-unannounced/sem-changes.tsv: WPM_ERG_Buffer_W05 Field_149939ab and Field_e9129d03 0.525->0.725, 0.75 vectors -> 0.85 (checklist T1); docs/frosty/WEAPONS.md \"Visual firing animation (L4088)\"",
+    "nextStep": "Re-label L18 as answered: Buffer vectors are visual push/kick scale (0.525 -> 0.725 in 2.1.2.0). Update lead status/OPEN_QUESTIONS; no site change unless visual recoil is modelled",
+    "siteImpact": "none on any displayed stat (Buffer panels equal None on 27/27 weapons, L4061)"
+   },
+   {
+    "id": "L19",
+    "status": "needs-capture",
+    "title": "Controller recovery operand",
+    "claim": "Raw and named registry review: Controller modifier has separate vertical recovery multiply 0.8836 in both aims; horizontal operands are neutral.",
+    "reopenWhen": "Rank 10 capture must test vertical recovery separately from amount; do not apply a common axis multiplier or assume decFactor identity.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "2 routes in receipts; 1 raw-changed 2.1.1.0->2.1.2.0; 1 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/hardware/weapons/assaultrifle/6p67/gs_6p67"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "L4087 wall-burst clip method (120 fps AK-205 bursts) can measure a controller pull-down separately from amount; L4086 says controller and aim-assist input untested",
+    "cls": "CANDIDATE",
+    "evidence": "docs/frosty/WEAPONS.md L4086/L4087; site CONSOLE_RECOIL_MULT 0.95 (EA 2.1.1.0 weakened controller reduction)",
+    "nextStep": "Ask operator whether one controller wall-burst clip (same AK-205 string, controller vs mouse) is worth it; it decides amount-vs-recovery handling of the 0.95 factor",
+    "siteImpact": "console recoil multiplier"
+   },
+   {
+    "id": "L22",
+    "status": "needs-capture",
+    "title": "Projectile lifetime",
+    "claim": "Current direct GRX/raw check: Direct registry/raw checks name TimeToLive: standard 0.5 and Slug 2.0 on selected 185KSK projectiles.",
+    "reopenWhen": "Conditional site cutoffs are 151.61/381.35 m, not native range limits. Rank 13 tests reachability before implementation.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "3 routes in receipts; 3 raw-changed 2.1.1.0->2.1.2.0; 0 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/gamesetup/tweakables/gameremixer/grx_weapons",
+     "common/hardware/weapons/_bullets/pd_12gano01buck275_semi",
+     "common/hardware/weapons/_bullets/pd_12gaslug275_semi"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "Weak pattern: stored TimeToLive differs per ammo (0.5 s standard, 2.0 s Slug); no new method, but cheapest test is a firing-range hit/no-hit at 151/381 m",
+    "cls": "CANDIDATE",
+    "evidence": "L4061 table row L22; stat screen has no range-limit field; EA text only 1.0.1.0 slug despawn",
+    "nextStep": "Operator test: 185KSK slug and buckshot at 150, 250, 400 m target; record hit or no hit",
+    "siteImpact": "shotgun reach cutoffs (not modelled)"
+   },
+   {
+    "id": "L25",
+    "status": "needs-capture",
+    "title": "Selected projectile lifetimes",
+    "claim": "Exact GUID/raw and unchanged-site function checks: Exact-GUID checks cover 64 site projectiles and 328 ammo selections; conditional expiry falls within 300 m for 12 shotgun and 20 subsonic choices.",
+    "reopenWhen": "Extends L22 rank 13 capture; CZ3A1 Subsonic has a useful conditional boundary near 262.3 m. Native expiry remains unresolved.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "no asset routes extractable from receipts (path-less or registry-only)",
+    "a_routesChanged2120": [],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "Same as L22 with CZ3A1 Subsonic about 262.3 m (12 shotgun, 20 subsonic choices expire inside 300 m)",
+    "cls": "CANDIDATE",
+    "evidence": "L4061 table row L25",
+    "nextStep": "Same range test with CZ3A1 Subsonic at 250-280 m (one extra test)",
+    "siteImpact": "subsonic reach cutoffs (not modelled)"
+   },
+   {
+    "id": "L117",
+    "status": "rejected",
+    "title": "Attachment effects on the bolt and pump cycle",
+    "claim": "All 282 site choices of the six Sniper Rifles and two pump shotguns were resolved on release 1.4.3.0: only the DLC Bolt (ads_bolt) boolean rechamber modifier appears (M2010 ESR, SV-98, PSR, L115) and no choice carries a numeric modifier on the bolt or pump cyc",
+    "reopenWhen": "Reopen if a release-pinned selector trace adds a numeric target on a scoped weapon cycle field, or a runtime capture changes the activation or composition of the DLC Bolt boolean.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "41 routes in receipts; 26 raw-changed 2.1.1.0->2.1.2.0; 25 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/gamesetup/tweakables/gameremixer/grx_weapons",
+     "common/hardware/weapons/boltaction/deserttechhti/deserttechhti_ability",
+     "common/hardware/weapons/boltaction/deserttechhti/deserttechhti_wb",
+     "common/hardware/weapons/boltaction/deserttechhti/gs_deserttechhti",
+     "common/hardware/weapons/boltaction/l115a3/gs_l115a3",
+     "common/hardware/weapons/boltaction/l115a3/l115a3_ability",
+     "common/hardware/weapons/boltaction/l115a3/l115a3_wb",
+     "common/hardware/weapons/boltaction/m2010esr/m2010esr_ability",
+     "common/hardware/weapons/boltaction/m2010esr/m2010esr_wb",
+     "common/hardware/weapons/boltaction/minifix/gs_minifix",
+     "common/hardware/weapons/boltaction/minifix/minifix_ability",
+     "common/hardware/weapons/boltaction/minifix/minifix_wb"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "2.1.2.0 added new selectors on bolt snipers (FastBOLT02_W15 on 6 of 7; L115 5rnd Fast Mag and Magnus Flash Hider; PA-SL sight on 62 weapons) after the 282-choice trace on 1.4.3.0",
+    "cls": "CANDIDATE",
+    "evidence": "builds/2.1.2.0 post U-unannounced/summary.txt groups 1, 4, 5",
+    "nextStep": "Re-run the L117 selector trace (numeric target on cycle fields) for the new choices only",
+    "siteImpact": "displayed RPM on bolt/pump weapons with new attachments"
+   },
+   {
+    "id": "L129",
+    "status": "exhausted",
+    "title": "Absolute aim-sway baselines",
+    "claim": "Twelve selected WB/GS root pairs resolve local selector-owned sway candidates, not an absolute baseline; sight-state context duplicates L94.",
+    "reopenWhen": "Reopen when a pinned-release source route identifies and raw-verifies an absolute sway baseline, its selector, and an explicit operation or base relationship.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "26 routes in receipts; 23 raw-changed 2.1.1.0->2.1.2.0; 23 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/hardware/weapons/boltaction/deserttechhti/deserttechhti_wb",
+     "common/hardware/weapons/boltaction/deserttechhti/gs_deserttechhti",
+     "common/hardware/weapons/boltaction/l115a3/gs_l115a3",
+     "common/hardware/weapons/boltaction/l115a3/l115a3_wb",
+     "common/hardware/weapons/boltaction/m2010esr/m2010esr_wb",
+     "common/hardware/weapons/boltaction/minifix/gs_minifix",
+     "common/hardware/weapons/boltaction/minifix/minifix_wb",
+     "common/hardware/weapons/boltaction/mrad/gs_mrad",
+     "common/hardware/weapons/boltaction/mrad/mrad_wb",
+     "common/hardware/weapons/boltaction/sv98m/gs_sv98m",
+     "common/hardware/weapons/boltaction/sv98m/sv98m_wb",
+     "common/hardware/weapons/dmr/aradmr/aradmr_wb"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "Registry modifier labels \"ZL2 Sway: Aim +x, Camera -y, Pivot -z\" (9-10 weapon owners) state designer sway components; recorded 13 Sep (frosty-global-operands-2026-09-13.json) but I found no comparison of those numbers against stored sway modifier values (prior-work search)",
+    "cls": "CANDIDATE",
+    "evidence": "reference-data/provenance/frosty-global-operands-2026-09-13.json (labels); builds/2.1.2.0 post J-reg/regs-new.json (Devgru_WB adds one)",
+    "nextStep": "For the 10 owners, parse Aim/Camera/Pivot from the label and look for matching float32s in the WB sway modifier (WME/WPM) of the same weapon; a match names the components (also helps L97, L94)",
+    "siteImpact": "sway chips (site models sway as chips only)"
+   },
+   {
+    "id": "L404",
+    "status": "parked",
+    "title": "Class-trait activation and missing-operand control preflight",
+    "claim": "No end-to-end class-path-perk control was established; missing-operand leads were skipped without qualified same-owner controls.",
+    "reopenWhen": "Provide an exact class/path/perk selection consumer or a named same-owner control for one missing perk.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "9 routes in receipts; 0 raw-changed 2.1.1.0->2.1.2.0; 0 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "L4083 slot-binding table = an exact serialized perk consumer: movement graph checks four upgrade ids (Support trait, Commando, Medical Triage, Swift Triage) paired to Ability files",
+    "cls": "REOPEN",
+    "evidence": "docs/frosty/SOLDIER.md L4083 section; receipts frosty-2026-11-09-L4083-upgrade-slot-binding-and-firing-smoothing.json and ...-move-speed-upgrade-ids-identified.json",
+    "nextStep": "Run the slot-binding table reader (exdis.py tab8) over all 300 bodies in builds/2.1.2.5/capture/graph-bodies/resources; list every HasUpgrade id and pair each with an Ability file via the L4083 order rule. Gives a class-trait to effect map",
+    "siteImpact": "class perks / soldier mechanics display (data/class-perks.json proposed, not built)"
+   },
+   {
+    "id": "L1004",
+    "status": "exhausted",
+    "title": "Compiled-expression differential reader qualification",
+    "claim": "Nine current bodies and authored EBX metadata pass identity checks; no independent compiled result validates operation grammar. Zero semantic promotions.",
+    "reopenWhen": "A static opcode/container specification and confirmed input/output control validates the reader on a held-out current body.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "10 routes in receipts; 10 raw-changed 2.1.1.0->2.1.2.0; 0 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/fx/soldiers/logic/presex_suppression",
+     "common/fx/weapons/attachments/presex_lasersightdata_nvgfilter",
+     "common/gameplay/soldier/expressionfunctions/presex_soldier_overlaypicker",
+     "common/gameplay/soldier/expressions/presex_holdbreath",
+     "common/gameplay/soldier/traversal/onground/sliding/simex_slidinglogic",
+     "common/gameplay/soldier/traversal/simex_legacy_underwaterswimmingphysics",
+     "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+     "common/gameplay/soldier/traversal/simex_underwaterswimming",
+     "common/gamesetup/tweakables/mutators/simex_setsoldiermodesettings",
+     "common/gamesetup/tweakables/mutators/simex_setsoldiermutators"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "Reader reopen condition (I/O control on a held-out body) is met in practice: exdis.py/exgraph.py outputs for WeaponAttributes graphs reproduce the site Control and Mobility formulas that match stat panels; hipfire sign test matched verified cases",
+    "cls": "REOPEN",
+    "evidence": "docs/frosty/TOOLS.md L4019, L4036; docs/frosty/WEAPONS.md L4017. Caveat: function names are still \"with a question mark\" (L4036), no static opcode specification",
+    "nextStep": "Re-record L1004 as qualified-by-control (not by spec); no further work needed unless a native decision rests on an unnamed function",
+    "siteImpact": "none"
+   },
+   {
+    "id": "L1104",
+    "status": "exhausted",
+    "title": "Hit registration suppression and flinch named-route limit audit",
+    "claim": "Three named route groups have no qualifying same-owner semantic control; current owner hashes and site contracts are pinned without numeric trace or absence claims.",
+    "reopenWhen": "Exact network/health or typed suppression/flinch gameplay caller and same-owner known-answer semantic operation control becomes available.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "7 routes in receipts; 3 raw-changed 2.1.1.0->2.1.2.0; 0 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/fx/soldiers/logic/presex_suppression",
+     "common/gameplay/expressions/interactions/soldier/soldierinteractions_ammohealthcallbackcondition",
+     "common/gameplay/soldier/glacier_soldier"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "PresEx_Suppression and Glacier_Soldier raw-changed in 2.1.2.0 and SOLDIER.md L4028 states \"suppression above 0.5 spots the suppressor for 5 s\"; a named graph caller for suppression now partly exists",
+    "cls": "CANDIDATE",
+    "evidence": "builds/2.1.2.0 post changed-routes.tsv (Common/FX/Soldiers/Logic/PresEx_Suppression); docs/frosty/SOLDIER.md L4028",
+    "nextStep": "List PresEx_Suppression with exgraph.py on 2.1.2.5 and read which inputs feed suppression and flinch; check KillshotSuppressionResistance 0.25 (GRX_Glacier_Soldier) as the same-owner control",
+    "siteImpact": "suppression/flinch (not on site)"
+   },
+   {
+    "id": "L4002",
+    "status": "exhausted",
+    "title": "Dead end: registry row names give no new names for weapon, firing-data or bullet fields, and none for the hashes cited by 116 negative closures",
+    "claim": "Registry rows name 102 weapon, firing-data and bullet fields by value match; 101 were already in FIELD_MAP.md. None of the 15 open-question hashes and none of the 399 hashes cited by 116 negative closures gains a name. Field_440ed7fa is in the FireLogic block ",
+    "reopenWhen": "A game update adds registry rows for these owners, or a field-name hash function is found.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "1 routes in receipts; 1 raw-changed 2.1.1.0->2.1.2.0; 1 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/hardware/weapons/assaultrifle/hk433/hk433_wb"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "Reopen condition \"a game update adds registry rows for these owners\" met: 2.1.2.0 adds owners Devgru_WB and GS_Devgru (NSW4) with 333 GRX_Weapons rows and 261 GS_Devgru rows",
+    "cls": "REOPEN",
+    "evidence": "builds/2.1.2.0 post run R-registry/registry-diff-new.tsv (GRX_Weapons added 333); J-reg/regs-new.json vs regs-old.json: new owners Devgru_WB, GS_Devgru; 10 new row suffixes, all WeaponModifierDataAssets Priority rows. 30 Oct run noted the 261 GS_Devgru rows were not compared",
+    "nextStep": "Run the L4000/L4003 registry-default-against-own comparison on GS_Devgru and Devgru_WB (weapon-registry-own-comparison.json method) and the 332-suffix name check; expect no new field names",
+    "siteImpact": "NSW4 stored values vs site (NSW4 is on the site)"
+   },
+   {
+    "id": "L4053",
+    "status": "exhausted",
+    "title": "L4002 repeated on 2.1.1.0: 1,836 value rows added (2,150 in GRX_Weapons by the tsv; the 1,846 figure does not reproduce), row suffixes unchanged (332), 106 value-matched names all in FIELD_MAP.md, none for the open-question or negative-closure hashes",
+    "claim": "allrows.py finds 1,836 value rows added and 8 removed over the GRX_* registries; the 1,086 rows on site-weapon owners (four Season 5 weapons, five new bullets, M240L stance rows) all equal their own values; the row-suffix set is the same 332, value-matching na",
+    "reopenWhen": "A later build adds a row suffix on a weapon, firing-data or bullet owner, or a typed consumer names one of the open-question or negative-closure hashes.",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "2 routes in receipts; 1 raw-changed 2.1.1.0->2.1.2.0; 0 of those in the semantic diff (wiring/import-list rows unless named in evidence); 0 raw-changed in 2.1.2.5",
+    "a_routesChanged2120": [
+     "common/gamesetup/tweakables/gameremixer/grx_weapons"
+    ],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "none named missing / none found by scans in this run",
+    "c_method": "Same trigger as L4002: new owners and 10 new row suffixes on a weapon owner in 2.1.2.0 (GRX_Weapons.ebx raw changed)",
+    "cls": "REOPEN",
+    "evidence": "builds/2.1.2.0 post run J-reg/regs-new.json; a-changed.json lists GRX_Weapons raw-changed",
+    "nextStep": "Fold into the L4002 re-run (one script, one receipt)",
+    "siteImpact": "as L4002"
+   },
+   {
+    "id": "W3",
+    "status": "parked question (queue)",
+    "title": "M4A1 Magwell, BROD3 Cryo, SubsonicFrangible availability",
+    "claim": "see docs/working/FROSTY_RESEARCH_QUEUE.md Parked questions",
+    "reopenWhen": "live-menu evidence",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "see evidence",
+    "a_routesChanged2120": [],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "see evidence",
+    "c_method": "Availability: 2.1.2.0 registry diff adds kill-switch row U_PRG_Devgru_BRL_TreatedBarrel (false) and removes ten KST_GLA_Weapons false rows; BROD 3 TreatedBarrel and SubsonicFrangible rows not in the diff",
+    "cls": "CANDIDATE",
+    "evidence": "builds/2.1.2.0 post R-registry/registry-diff-new.tsv; J-reg/summary.txt NEW-2",
+    "nextStep": "Read KST_GLA_Weapons/KST_CH2_S1_Weapons in 2.1.2.5 for U_PRG_BROD3_BRL_TreatedBarrel and the 15 AMO_SubsonicFrangible rows (true = switched off?); settles whether Cryo / SubsonicFrangible are offered",
+    "siteImpact": "site option availability (Cryo barrel, Subsonic Frangible)"
+   },
+   {
+    "id": "W6",
+    "status": "parked question (queue)",
+    "title": "Burst recoil, controller activation, lights, modifier order, unused recoil bounds, class traits, Slim Angled double ADS",
+    "claim": "see docs/working/FROSTY_RESEARCH_QUEUE.md Parked questions",
+    "reopenWhen": "native execution or controlled gameplay",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "see evidence",
+    "a_routesChanged2120": [],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "see evidence",
+    "c_method": "Part \"Slim Angled double ADS\" is moot: 2.1.2.0 changed the Slim Angled action on PSR, SV-98, L115, Mini Scout, Interdictor and ELR-40 to select only U_WPM_BTM_FastBOLT02_W15 (bug 1 Resolved)",
+    "cls": "REOPEN",
+    "evidence": "docs/updates/2.1.2.0-checklist.md lines 206-207 and row U4; post run F-bugs/summary.txt entry 1 [asset-changed]",
+    "nextStep": "Close that part in OPEN_QUESTIONS (row \"Slim Angled on L115, Mini Scout, Interdictor\"); other W6 parts (burst recoil, lights, class traits) unchanged",
+    "siteImpact": "bolt-sniper ADS tier (already applied in the 2.1.2.0 update)"
+   },
+   {
+    "id": "W7",
+    "status": "parked question (queue)",
+    "title": "Weapon Attributes native provider, sine/conditional rules, Field_b30a73ed",
+    "claim": "see docs/working/FROSTY_RESEARCH_QUEUE.md Parked questions",
+    "reopenWhen": "native provider evidence",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "see evidence",
+    "a_routesChanged2120": [],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "see evidence",
+    "c_method": "Native provider evidence now exists: L4017 disassembled the seven WeaponAttributesConfig graphs; Control/Mobility equal the site formulas term for term; hipfire/sine/conditional rules read (f,h,g fitted to sin/tan/sqrt)",
+    "cls": "REOPEN",
+    "evidence": "docs/frosty/WEAPONS.md \"L4017 - Weapon attribute graphs disassembled\" (line ~2793) and docs/frosty/TOOLS.md L4036",
+    "nextStep": "Mark the provider part of W7 answered; remaining: Field_b30a73ed/Struct_a92e7ee4 runtime target and f/h/g function identity",
+    "siteImpact": "none (site formulas already match)"
+   },
+   {
+    "id": "O2",
+    "status": "parked question (queue)",
+    "title": "Riser fields, inline/shared model precedence, render FOV",
+    "claim": "see docs/working/FROSTY_RESEARCH_QUEUE.md Parked questions",
+    "reopenWhen": "consumer/precedence evidence",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "see evidence",
+    "a_routesChanged2120": [],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "see evidence",
+    "c_method": "L4088 identifies Field_149939ab / Field_e9129d03 (the non-unit riser samples 1.2-1.4) as visual push/kick multipliers; riser part answered; inline/shared model precedence and render FOV still open",
+    "cls": "REOPEN",
+    "evidence": "docs/frosty/WEAPONS.md L4088 \"Multipliers\" bullet; docs/frosty/OPEN_QUESTIONS.md row on Field_149939ab/Field_e9129d03; site data/sim/ui contain no \"riser\" use (grep)",
+    "nextStep": "Close the riser half of O2 in OPEN_QUESTIONS (riser = visual recoil scale, not optic height); keep model-precedence half open",
+    "siteImpact": "none (site uses no riser value)"
+   },
+   {
+    "id": "M2",
+    "status": "parked question (queue)",
+    "title": "Soldier settings, abilities, LowProfile, suppression, movement",
+    "claim": "see docs/working/FROSTY_RESEARCH_QUEUE.md Parked questions",
+    "reopenWhen": "activation and native equations",
+    "focus": "weapon/attachment/soldier",
+    "a_assetChanged": "see evidence",
+    "a_routesChanged2120": [],
+    "a_routesChanged2125": [],
+    "b_missingNowPresent": "see evidence",
+    "c_method": "Soldier settings/abilities/movement now have native equations: L4016 movement, L4018-L4028 melee, revive, traversal, root graph; \"named configuration only\" no longer holds for those",
+    "cls": "REOPEN",
+    "evidence": "docs/frosty/SOLDIER.md L4016, L4018, L4022-L4028, L4034; note SimEx_RootLayerLogic and SimEx_SoldierMaster re-baked \"changed in substance\" in 2.1.2.0 (2.1.2.0 post run GB-diff/classes-final.tsv), so those listings need a 2.1.2.x re-read",
+    "nextStep": "Re-list SimEx_RootLayerLogic and SimEx_SoldierMaster on 2.1.2.5 bodies with exgraph.py and diff against 1.4.3.5/2.1.1.0 listings; keep LowProfile/suppression rows open",
+    "siteImpact": "soldier-state numbers if ever shown (none on site now)"
+   }
+  ],
+  "weakPattern": [
+   {
+    "id": "L22",
+    "differs": "TimeToLive 0.5 s standard vs 2.0 s Slug (185KSK)",
+    "stat_screen": "no range-limit field",
+    "ea": "only 1.0.1.0 slug despawn line",
+    "screenable": false,
+    "verdict": "needs firing-range hit/no-hit test (see CANDIDATE)"
+   },
+   {
+    "id": "L25",
+    "differs": "64 projectiles; 12 shotgun and 20 subsonic choices expire inside 300 m (CZ3A1 Subsonic about 262.3 m)",
+    "stat_screen": "muzzle velocity shown, no range limit",
+    "ea": "none",
+    "screenable": false,
+    "verdict": "same range test"
+   },
+   {
+    "id": "L72",
+    "differs": "DB-12 pellet count field 16 base, 1 Slug",
+    "stat_screen": "damage row cannot isolate pellets",
+    "ea": "none",
+    "screenable": false,
+    "verdict": "site already uses the stored counts; nothing left alone"
+   },
+   {
+    "id": "L109/L115",
+    "differs": "WeaponSwap +1 step on 60-64 weapons, exempt CZ3A1, DB-12, vz. 61",
+    "stat_screen": "sprintRecoveryMs shown (draw); no swap time",
+    "ea": "inventory (summary level) has no swap line",
+    "screenable": false,
+    "verdict": "timed swap test only; WM_WeaponSwap selector owner still uncaptured"
+   },
+   {
+    "id": "L119 / L4089",
+    "differs": "CameraRecoilAmount -1.4/-0.625 on 64 of 71; pistols -0.25, revolvers +0.25; idle switch time per shot interval, VZ61/MK24/NSW4 one frame less",
+    "stat_screen": "recoilAmountDegrees displayed but site already equals panel",
+    "ea": "2.1.1.0 SU-230 visual recoil fix only",
+    "screenable": false,
+    "verdict": "visual layer; no displayed number"
+   },
+   {
+    "id": "L122",
+    "differs": "24 per-weapon StanceChangePenalties leaves",
+    "stat_screen": "none",
+    "ea": "none",
+    "screenable": false,
+    "verdict": "no consumer in 300 graph bodies; transient capture only"
+   },
+   {
+    "id": "L16",
+    "differs": "M250 selected bipod two 1.0375 operands",
+    "stat_screen": "panel shows undeployed state",
+    "ea": "1.1.3.5 bipod display (qualitative)",
+    "screenable": false,
+    "verdict": "needs deployed-bipod reading"
+   },
+   {
+    "id": "L97",
+    "differs": "OffsetRedDot sway 0.999004 and inline optic settings 16/24",
+    "stat_screen": "no sway row",
+    "ea": "none",
+    "screenable": false,
+    "verdict": "see L129 candidate (label numbers)"
+   },
+   {
+    "id": "L129",
+    "differs": "local selector-owned sway candidates on 12 weapons",
+    "stat_screen": "no sway row",
+    "ea": "none",
+    "screenable": false,
+    "verdict": "CANDIDATE via registry label numbers"
+   },
+   {
+    "id": "L36",
+    "differs": "HeatPerBullet 0.0025 on DRS-IAR only",
+    "stat_screen": "no heat row",
+    "ea": "heat lines are vehicle-only",
+    "screenable": false,
+    "verdict": "operator closed (L35); re-check only for NSW4/Mk 1 Mod 0"
+   }
+  ],
+  "tests": [
+   "2.1.2.5 changed four routes (EntryInputBindings_Default, GRX_Gadgets_Glacier, SupplyPouch_WB, DataVersion); only the Supply Pouch lead cites one.",
+   "2.1.2.0: for nearly every weapon closure the cited assets changed only as import lists; real hits are WPM_ERG_Buffer_W05, the Slim Angled / FastBOLT action files and the new owners Devgru_WB and GS_Devgru.",
+   "Now on disk: raw EBX for SimEx_BR_ApplyProgressionWeapon, SimEx_CeramicArmor, SimEx_SoftArmor and Ability_ArmorGrant; the movement resource 0550f387167b0bdd only under the 2.1.1.0 report folder.",
+   "Still missing: plain WPM_MAG_100Cpt1_PKM_W05, the owner of WeaponSwap selector 7727fe65, the four soldier file GUIDs, five L10 string ids.",
+   "No graph body on 2.1.2.5 names StanceChangePenalties, Killshot, WeaponSwap, ricochet, penetration, TimeToLive, HeatPerBullet or Recoil: the graph reader does not reach L122, L4078, L4081 or L116."
+  ],
+  "notChecked": "W1, W2, W4, W8, W9, O1, O3, M1 and G1 were classed from titles and docs only; 22 gadget, vehicle and underbarrel rows were left out of focus; ten receipts hold no extractable routes."
+ },
+ "inference": [
+  "Six of the nine reopen rows are stale statuses (L18, O2, W6 Slim Angled part, W7 provider part, L1004, M2): later work answered them and the rows were never updated.",
+  "The real gap is the 2.1.2.0 roster additions (NSW4, Mk 1 Mod 0 and the new bolt attachments), which the roster-wide checks never covered; L4096 takes it up. Class-trait activation (L404) is reopened by the L4083 method; L4091 takes it up."
+ ],
+ "unresolved": [
+  "Candidates left for later: controller recovery by the wall-burst method (needs a clip), projectile lifetime range test, PresEx_Suppression listing."
+ ],
+ "siteImpact": "None directly.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4090/l4090-table.json",
+   "sha256": "c5196be4f83bfd26f1638346a1bf5d1be476868dd536195959c8889287644dd0"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4090/summary.md",
+   "sha256": "3593a2d1733f00684fd0c8cfb943bda43c3257cd646cf095a5ff79580130d98f"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4090/progress.md",
+   "sha256": "877b932599b4b26b48c95c64c00a4c4ad6fbb7349e91edcdd09a068d28a76316"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "mixed",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4090",
+    "title": "Sweep of 109 closed leads and parked questions for met reopen conditions",
+    "status": "finding",
+    "summary": "Nine reopen conditions are met (six are stale statuses), eight more rows are reachable by newer methods, 70 stand and 22 are out of focus; the substantive gaps are the unscreened 2.1.2.0 weapons and class-trait activation.",
+    "reopenWhen": "After the next game update or a new reading method: re-run the sweep scripts in the run folder."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4090",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

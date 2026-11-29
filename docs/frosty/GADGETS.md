@@ -466,7 +466,7 @@ Effect rules (flat rows):
 | Grenade fuse | Frag and default: minimum time before detonation 1.1, delay after bounce 1.4 (2.1.1.0, frag: 1.1). Concussion: 0.7 and 0.4. Flashbang: 1.1 and 1.4. |
 | Flash and stun | Flashbang, M320 flash and stun drill store the same rows: duration in front 3.5 close / 2.5 far, sides 1.5 / 1.0, behind 0.6 / 0.2; close range 6, max range 12; angle in front 60, sides 90. |
 | Concussion grenade | Duration 3.5 within 5, 2.5 within 7, 1.5 within 9. |
-| Incendiary | Grenade radius 1.7, height 1.0; `Fire damage duration` 2.5; thermobaric fire damage duration 4.0. |
+| Incendiary | Grenade radius 1.7, height 1.0; `Fire damage duration` 2.5; thermobaric fire damage duration 4.0 (the live player graph reads 2.5 s fire and 1.0 s concussion, L4109 below). |
 | Repair tool | Repair 40 per second (active 60), anti-repair 30 (active 45), interval 0.1, range 2. EOD bot: repair 40 (active 75), anti-repair 30 (active 45), range 3.2. |
 | Defibrillator | Charge time minimum 0.3, time to full charge 1.0; max range friendly 2.0, enemy 1.5. |
 | Supply | Supply pouch health regeneration 25 for 4; supply crate open 0.4; vehicle supply crate 15 supplies, resupply interval 5, construct 0.6. |
@@ -1207,3 +1207,49 @@ file has `DSPulse_Ability` and four `…M320AT…` rows, all false. `M320AT` has
 Card check for the mechanics overview: four Haiku 5.5 readers compared each card's numbers with the guide text
 (about 720 numbers, 25 flagged); every flag was traced by hand: 24 are values from this page that the readers did
 not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
+
+## L4105 - Gadget graphs: mines, Claymore, throwables, drones, call-ins (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4105-gadget-graphs-mines-throwables-callins.json). Read from 35 of the 87 gameplay graphs among 148 gadget bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4105`; all 99 recorded constants re-read by the lead). Stored logic; not checked in game.
+
+- **Launchers:** the graphs in this slice are presentation only (the Javelin locking-rate graph holds UI thresholds). Lock rules stay with the locking-controller objects above.
+- **Mine arming (new):** the M15 AT mine arms 2.0 s after placement, the PTKM-1R 1.5 s.
+- **PTKM-1R scan (corrects the line above about a 180 half-angle owner-state branch):** without the perk (id 3318450748, unresolved) the scan uses `SearchHalfAngle` 180, range 50 and minimum range 5; with it the half-angle is 90 and the range `MaximumRange` x 1.5 = 75. Scan every 0.1 s; vehicles slower than 4.5 are ignored. Its civilian-vehicle dispersion runs 4 to 12 over speeds 10 to 30.
+- **Claymore (formula completed):** `Range` 15, `BaseDamage` 2, `PelletCount` 700, `PelletLimit` 25, stance factors 1.19 standing and 0.79 crouched, armour 0.67, rounded to 5, and `SprintModifier` 2 for a sprinting target. Result: 50 against a standing target and 100 against a sprinter (35 and 65 with armour). No range falloff in this graph.
+- **Concussion:** rings confirmed (3.5 s within 5 m, 2.5 s within 7, 1.5 s within 9). The ADS block (L4099) compares remaining **ticks** with 40, not seconds.
+- **Thermobaric (conflict, settled by L4109 below: the tunable graph is the player's):** `SimEx_Thermobaric` hard-codes fire 3.0 s and concussion 2.5 s; `SimEx_OverlapAndApplyThermobaricAffector` reads `Fire damage duration` 2.5 and `Concussion effect duration` 1.0. Which graph is live is not shown; the 4.0 s in the table above is in neither.
+- **Incendiary:** fire radius 2.2 against the grenade radius 1.7; exit burn 4.0 s; update every 0.25 s.
+- **Flashbang:** durations confirmed (3.5 / 2.5 / 1.5 / 1.0 / 0.6 / 0.2 s plus 0.2, ranges 6 and 12 m, angles 60 and 90); screen intensity by rank 1.0 / 0.8 / 0.6 / 0.3 / 0.2 / 0.1.
+- **Supply Pouch:** effect lasts 10.1 s (15.1 s with perk id 265749456, unresolved), 1 s tick.
+- **Drones:** battery drain x7 per attached explosive (about 11.4 s of flight with one); maximum range 350 m with signal glitch from 300 m; out-of-bounds timer 3.0 s; drone spotting 60 or 160 m by zoom level, with the Enhanced Perception factors.
+- **Call-ins:** nine call-in ability ids mapped; a call-in is removed 0.3 s after use; artillery 18 shells 0.57 s apart over 45 m and smoke 6 shells over 50 m (rows registered in the battle-royale registry; multiplayer use not shown); air-drop landing rule 20 m / 0.35 m / 6 s.
+- **Smaller:** smoke puts out fire gadgets (0.5 s tick); proximity sensor radius 7.0 (x1.5 with perk id 424427872), 2.0 s; ammo crate tick 5 s.
+- **Checks without a recording:** drive over a fresh AT mine within 2 s (no detonation); Claymore 50 at 1 m standing and 100 sprinting; healing continues about 10 s after leaving a Supply Pouch.
+
+## L4104 - Gadget graphs: defibrillator, NVG, gas mask, Perimeter Defense, PLD, jammers, EOD bot (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4104-gadget-graphs-defib-nvg-pld-repair.json). Read from 19 of the 61 gameplay graphs among 118 gadget bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4104`; all 44 recorded constants re-read by the lead). Stored logic; not checked in game.
+
+- **Defibrillator charge tiers (new):** charge time 0.3 s; progress below 0.40 gives tier 0, then tiers step at 0.52, 0.64, 0.76 and 0.88, with full charge the top. Both the revive affector and the enemy damage affector hold 50, 60, 70, 80, 90, 100, so a tap revives for 50 and a full charge for 100 (the full-charge index is one past the six entries: what it resolves to is open). A perk (id 2964503376, unresolved) changes one parameter from 2.0 to 5.0.
+- **Quick Plating (answers the 25% against 1.5 question):** `SimEx_CeramicArmor` multiplies the plating stat by 1.76 with the Pointman perk and 2.34 without: ratio 0.752, about 25% faster, as the text says. Battle royale only.
+- **NVG:** reserve 51, drain 1.0 per second, recharge 11 per second, usable again at 20; each extra goggle pickup adds 15 (cap 75) and drains first at 0.5 per second.
+- **Gas mask:** multiplayer values reserve 40, drain 1.0 (only in gas), recharge 3.0, usable at 20. The Fumigator 1.2 multipliers are only in the battle-royale branch, so the text's +20% is not applied in the multiplayer branch.
+- **Perimeter Defense (conflict with text):** lifetime 5 s plus `PerimeterDefenseTimerExtension` 3.0 with the Defense-Focused perk; the text says extended by 5 s. Intercepts 3 plus 2 match the text.
+- **PLD:** a painted vehicle is spotted at paint start when `PLD_SpotVehicleOnLaserPaintStarted` is on (stored true; polarity assumed), otherwise at half the lock. Enhanced Perception adds 3 s to the soldier 5 s, vehicle 30 s and gadget 20 s spot durations, with range x1.33 and angle x1.1.
+- **Signal (UAV) jammer:** radius 21 m; the jammed state is re-applied with a 2.1 s parameter, so it clears about 2 s after leaving. Handheld jammer self-use 15 s.
+- **EOD bot:** the 120 s lifetime stops draining while it is arming an objective; arm distance 3.0; repair range falls back to 4.0.
+- **Repair tool:** rank 3 selects 12.5 from the damage table; parameters 0.1 (damage) and 0.25 (repair). Per tick or per second is not settled here.
+- **Drone:** top speed 8.5, slowed to 0.85 / 0.75 / 0.70 with one, two or three stuck items. **Sniper Decoy:** hides scope glint for friendlies within 5 m. **Tracer dart:** Interact within 4 m removes an attached dart.
+- **Checks without a recording:** tap-revive against a full-charge revive (50 against 100 health); NVG shuts off after about 51 s; in gas with Fumigator the mask lasts 40 s, not 48; Perimeter Defense lasts 8 s with the perk, not 10.
+
+## L4109 - Gadget graphs, second pass: live thermobaric values, proximity sensor, breaching dart, payload drone (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4109-gadget-graphs-second-pass-thermobaric.json). Continues L4105 (run folder `2026-11-29-reopen-sweep/L4109`; 27 more graphs read, every recorded constant re-read from the body). Stored logic; not checked in game.
+
+- **Thermobaric, settled:** the player projectile `PB_NS_M320Thermobaric` references the tunable graph: **fire 2.5 s, concussion 1.0 s**, radius 1.0. The hard-coded 3.0 s / 2.5 s graph is referenced only by a single-player enemy projectile. The 4.0 s in the table above is in neither. No vehicle thermobaric exists.
+- **Proximity sensor, vehicle rule:** vehicles in the sphere are spotted only when moving faster than 0.5, whatever the soldier threshold of 4.0; parked vehicles are dropped. Radius 7.0 (10.5 with the Intel upgrade), spot 2.0 s. Rests on two assumed set operations.
+- **Breaching and gas dart:** drills a surface thinner than `MaxDrillDepth` 0.4 m (up to 10 surfaces, 0.1 m apart), taking `DrillTime` 2.0 s, then stuns after 0.5 s; surface angle threshold about 58 degrees. The gas dart hard-codes its 0.5 s. The stun flash reuses the flashbang rule with its own rows.
+- **Payload drone (TRV-150):** maximum velocity 6.0, minimum height 1.0 (rows in the free-to-play registry; multiplayer use not shown); speed x0.85 / 0.75 / 0.7 with one, two or three attached projectiles.
+- **Smaller:** M4 SLAM placement ray 2.5 m; supply crate parachute cut 0.35 above ground or after 6.0 s below 20; decoy fake shots every 0.5 to 2.5 s; an explosion removes tracer darts in its radius and disarms incendiary grenades; destroying a UAV call-in starts a 3.0 s ramp before the ability is removed.
+- **Not in any graph:** mobile respawn placement rules, spawn delay and maximum deployed. Nine projectile bodies (C-4, supply crate and pouch, AT mine, Claymore and others) are empty graphs.
+- **Checks without a recording:** throw a proximity sensor beside a parked and a slowly moving tank (only the moving one is spotted); a breaching dart on a thin wall drills through about 2.0 s after sticking.

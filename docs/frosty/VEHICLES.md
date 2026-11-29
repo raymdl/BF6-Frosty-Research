@@ -2426,7 +2426,7 @@ Rows matching `Radius / Duration / Damage / Time / Speed / Health / Range / Mult
 | `Ability_Vehicle_SmokeScreen` | 8.1 | 16 (own 20) |
 | `Ability_Vehicle_ThermalSmoke` | 10 (own 7) | 16 (own 20) |
 
-- Flares: 1.8 s active, 15 s recharge on every aircraft.
+- Flares: 1.8 s active, 15 s recharge (the UH-60 graph launches 12 salvos over 1.8 s; the MH-47 graph 3 over 0.9 s, L4107 below).
 - Disputed pairs are marked "(own ...)"; the registry default is the likely value in use (L3327, L3339) but that is not verified for abilities.
 - Thermal smoke damage to infantry (multiplayer rows): DamageInterval 0.5, DamageToDealPerSecond 12, InitialDamage 25.
 - EA's smoke screen cooldown of 16 s is the `RechargeTime` row (L3344).
@@ -2836,3 +2836,35 @@ Tests: time a full turret turn with and without the gun handling upgrade; lock-o
 - Vehicle health and critical-health thresholds are not in expression graphs; they remain as recorded in L3347 and L3348.
 
 2 raw-offset checks matched.
+
+## L4107 - Per-vehicle and projectile graphs: flares, cluster munitions, Phalanx, HIMARS spotting (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4107-per-vehicle-and-projectile-graphs.json). Read from 24 of the 84 gameplay graphs among 237 bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4107`). Stored logic; not checked in game.
+
+- **Flares differ by aircraft.** UH-60: 12 salvos at 400 per minute, 1.8 s. MH-47: 3 at 200 per minute, 0.9 s (the salvo role of the 3 is by parallel with the UH-60). The earlier line "1.8 s on every aircraft" holds for the UH-60 graph only. After launch an affector lasts `Vehicle_Ability_Flare_IsLockableTime` 2.75 minus the smaller of two lock times. Kill switch `TracerDart_Removed By Countermeasures` is stored false.
+- **Missile and bomb graphs hold no guidance.** AIM-54, AIM-120, RBS-70 and torpedo graphs are 1 to 2 kB stubs that spawn a child projectile: no seeker cone, lock time, turn rate, fuse or arming value. Those sit in the projectile files and the `LockingController_*` graphs.
+- **Cluster munitions.** CBU-105 opens about 190 m up and drops 2 sets of 5 BLU-108 canisters 0.1 s apart; each canister pops at 30 to 50 m and releases 4 skeets; each skeet scans an 11 degree cone to 33 to 55 m for enemy targets. Gator mines, Rockeye and ATACMS bomblets are 13 each, in rings of 1, 4 and 8.
+- **Phalanx:** 3.0 s bursts with 1.0 s cooldown (`PhalanxBurstDuration`, `PhalanxBurstCooldown`), a cut burst about 2.0 s; rotation 270, aim escalation 13 s. HIMARS rockets are engaged only if `KST_AutoAAShootdownHIMARS` is on (stored false). What it engages and at what range is in the AutoAA target-finding graphs, not read.
+- **HIMARS spotting:** firing spots the vehicle (`HIMARS3DWeaponFireSpot` true) with `HIMARSSpotDuration` 9999; the spot clears when it is more than `HIMARSUnspotDistance` 50 m from the spot position, checked every 2 s.
+- **MQ-9 overwatch:** 60 s on station, 10 s retarget, 100 m orbit by the hardcoded branch; an unidentified upgrade (id 3453019406, tweaks registered only in the battle-royale registry) switches to 45 s, 45 s, 250 m. It ends below 0.3 health.
+- **Other constants:** F-16 airstrike 7 Mk 82 releases 0.05 s apart; mortar airburst 15 m sphere with 0.5 s arming; bunker buster keeps 0.75 of its speed through a surface; illumination flare spot height 175 m; jet aim assist angles 5 and 3 with maximum influence 0.9; Carrier Strike SSM battery reload 15 s over 6 hardpoints.
+- **Per-vehicle templates:** the Bradley and CV90 control blocks differ in one constant (45.0 against 45.5); the Leopard differs in 16. The parameters are unnamed, so the SimplifiedTank question stays open.
+- **Checks without a recording:** time the flare launch in a Chinook and a Black Hawk (0.9 s against 1.8 s); after firing a HIMARS rocket the spot should last until you move 50 m; MQ-9 on station 60 s.
+
+## L4106 - Shared vehicle ability graphs: regeneration, repair exhaustion, mobility hit, cookoff, countermeasures (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4106-shared-vehicle-ability-graphs.json). Read from about 42 of the 90 gameplay graphs among 272 shared vehicle bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4106`). Stored logic; not checked in game. **The graphs are thin:** they hold activation and switching rules and which affector is applied; most durations, cooldowns and multipliers are registry rows read natively.
+
+- **Regeneration delay** (`SimEx_Vehicles_MPExperienceFeatures`): a timer runs for `Passives_Vehicles_MBT/IFV_Base_RegenDelay` 12 s, or 9.5 s with Field Maintenance, then applies the regeneration affector. A weapon-fire event resets the timer while `Passive_Vehicles_ResetHealthRegenOnFire` is true (stored true). This traces how the delay reaches regeneration, an open row of the 2.1.1.0 checklist.
+- **Repair exhaustion** (same graph; `Is Repair Exhaustion Enabled` true): `E += repaired health / max health x 100`, capped at 500. Levels at 80, 295, 395 and 495 select `Affector_Vehicles_PersistentRepairDebuff` entries 1.4, 0.9, 0.8, 0.7, 0.6 (read as a repair-rate multiplier from the name). E recovers by 6 every 0.25 s.
+- **Mobility hit** (`SimEx_Vehicle_MobilityDamage`): damage of at least `MobilityHitDamageThreshold` 0.5 of max health (assumed) within `MobilityHitTimeFrame` 3 s applies the mobility-damage affector for `MobilityHitDuration` 5 s; cleared at full health.
+- **Turret cookoff:** at damage state 1 a random integer from 1 to below 20 gives an immediate cookoff below 14, a cookoff after 2 s from 14 to 18, and none at 19.
+- **Flares** (shared mirrored graph): 12 flares per use at 400 per minute, 0.15 s apart; a lock begun within `Vehicle_Ability_Flare_IsLockableTime` 2.75 s of the press is shaken through `Affector_Flares_RemoveSignature`.
+- **Smoke:** smoke applies `Affector_HideFromLockOn` (the same class as the flare affector), a locking-jammer affector and strips laser paint. Smoke Screen lays volumes only while moving: one per 0.5 s, at least 1 m apart, 5 m behind. The passenger launcher fires 4 grenades per press.
+- **Active Protection (MBT):** the body only applies a state-time affector when a saturation kill switch (stored false) is on; no timer, charge, radius or interception logic is in it.
+- **Passives:** anti-spotting and anti-lock-on switch off while laser painted or hit and return 10 s later. Helicopter anti-lock passives need speed above 32 (attack) or 27.5 (scout) to switch on, re-evaluated once a second. The affector payloads store 0.8 lock-on resistance for AA, IFV and attack helicopter, against registry rank rows of IFV 0.6 and attack helicopter 0.7: which applies is unknown. Radar resistance: seen on air radar within 0.6 of 700 m and on ground radar within 0.5.
+- **Durability and Enhanced Loading** only toggle flag affectors; the 0.85 damage multiplier and the reload multipliers are not read in any graph. Enhanced Loading switches off while a countermeasure is active.
+- **Emergency Repair** applies an extra-heal affector with payload 0.0 / 70.0 / 2.0 and never reads the registry `ExtraHealingAmount` 50.
+- **Other:** Mobile Trophy works only with charges left and a friendly soldier within 13.5 m (one charge per 10 s, maximum 3); threat detection 4 s passive spot and 10 s active spot; explosives detection pulse 1.5 s over 30 m; below-radar altitude under 25 (helicopter) and 50 (jet); boat ramp deploys below speed 9 and depth 2.5.
+- **Aim schematics** (20 bodies) are channel plumbing: no traverse limits, stabilisation or zoom values.
+- **Checks without a recording:** damage a tank to half and wait: regeneration after 12 s (9.5 s with Field Maintenance), restarted by firing; lose half a vehicle's health within 3 s: 5 s mobility hit; count 12 flares per press; emergency repair gives 50 or 70 health.

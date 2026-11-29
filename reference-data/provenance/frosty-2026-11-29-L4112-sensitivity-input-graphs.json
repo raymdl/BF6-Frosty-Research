@@ -1,0 +1,405 @@
+{
+ "lead": "L4112",
+ "status": "exhausted",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "Do the compiled sensitivity input graphs hold the hipfire conversion or the ADS and zoom sensitivity rule?",
+ "sourceFacts": {
+  "control": "SimEx_SpotOnSuppression d2bb4d51d6fd8337: 0.5 at file offset 356, 5.0 at 360.",
+  "correctionToL4101": "The values L4101 reported as constants are not constants: -6.117019176 is the function hash 0xc0c3be9f (GetOption) in each body's call table (Default offsets 980 and 1020), and -124.4245 is the 32-bit id 0xc2f8d954, an argument of a channel read. The bodies hold no exp, no pow and no float constant except 1.0.",
+  "defaultGraph": "MouseOut = clamp(GetOption(OptionMouseSensitivity, default 0.015), 0, 0.15); JoystickOut = clamp(GetOption(OptionJoystickSensitivity, default 1.75), 0.25, 4.0). Body sha256 begins 235ac721. It is referenced only by remote-control gadget aiming assets (drones, EOD bot, PLD, TRV150); soldier Aim_*_PiP controllers reference the options directly.",
+  "vehicleGraph": "Category options (turret, tank, transport, air, helicopter) each 0.1 to 2.0 default 1.0; coefficient 1.0 for plane pilot, helicopter pilot and insertion transport when not in freelook, else 0.05 (GRX_Vehicles Vehicle Mouse Controls Sensitivity Coefficient and Vehicle Mouse Freelook Sensitivity Coefficient); MouseOut = clamp(vehicle mouse option 0.3 x category x coefficient, 0, 3.0); joystick = clamp(1.75 x category, 0.25, 4.0). Plane and helicopter assist options reroute categories 3 and 4 to transport.",
+  "l4112-sensitivity-graph.json": {
+   "lead": "L4112",
+   "build": "2.1.2.5",
+   "readOnly": true,
+   "control": {
+    "body": "SimEx_SpotOnSuppression d2bb4d51d6fd8337 (capture/graph-bodies)",
+    "passed": true,
+    "result": "0.5 float32 at file offset 356 (listing GT(t324, db4{0.5})), 5.0 at offset 360 (ApplyAffector arg db8{5}); reader fit 0.79, D=176."
+   },
+   "listingDigest": {
+    "Default": {
+     "rid": "c0127bf82fd24e6f",
+     "bytes": 1104,
+     "sha256": "235ac72163a77140a9f39d2bf788b4f93371c06a443d114d6a8ced71548d9c6d",
+     "source": "Common/Gameplay/Input/DiceEx_InputSensitivity_Default.ebx",
+     "reader": "ran without error, fit 1.00, base 264, D 160, 10 calls, 3 distinct native fns",
+     "listing": "listing_Default.txt",
+     "inputs": {
+      "PlayerId (frame 0)": "name hash 0x37492a7b"
+     },
+     "outputs": {
+      "Mouse Sensitivity (frame 8)": "0x21eace49",
+      "Joystick Sensitivity (frame 16)": "0x633d5212"
+     },
+     "imports(slot offset->asset)": {
+      "0 and 16": "OptionMouseSensitivity",
+      "8 and 24": "OptionJoystickSensitivity"
+     },
+     "dataSection": "all 26 data words (file offsets 160..263) are zero: nothing numeric is stored; min/max/default come from the option assets at load"
+    },
+    "Vehicle": {
+     "rid": "658ca12ed639383d",
+     "bytes": 2704,
+     "sha256": "cc7c0218f8da645ff3bc5a90134582a0233af545efc68c0097bc77a1d68332a2",
+     "source": "Common/Gameplay/Input/DiceEx_InputSensitivity_Vehicle.ebx",
+     "reader": "ran without error, fit 0.93, base 520, D 256, 28 calls, 14 distinct fns",
+     "listing": "listing_Vehicle.txt",
+     "inputs": {
+      "Sensitivity Category (frame 0)": "Enum_VehicleSensitivityCategory",
+      "PlayerId (frame 8)": "",
+      "Check for Freelook Input (frame 40)": "bool"
+     },
+     "outputs": {
+      "Mouse Sensitivity (24)": "",
+      "Joystick Sensitivity (32)": ""
+     }
+    }
+   },
+   "storedConstants": {
+    "Default": "none (no numeric constants in the body)",
+    "Vehicle": [
+     {
+      "offset": 456,
+      "type": "u32",
+      "value": 3
+     },
+     {
+      "offset": 460,
+      "type": "u32",
+      "value": 4
+     },
+     {
+      "offset": 464,
+      "type": "u32",
+      "value": 2
+     },
+     {
+      "offset": 468,
+      "type": "u32",
+      "value": 6
+     },
+     {
+      "offset": 472,
+      "type": "f32",
+      "value": 1.0,
+      "use": "default passed to GetOption for the category multiplier"
+     },
+     {
+      "offset": 476,
+      "type": "u32",
+      "value": "0xc2f8d954",
+      "use": "2nd argument of GetChanBool (channel id); reads as float -124.4245 but is an id; not the djb2-xor hash of the channel name (0x1b15fa3d), derivation unknown"
+     },
+     {
+      "offset": 492,
+      "type": "u32",
+      "value": 4,
+      "use": "MakeTable arg"
+     },
+     {
+      "offset": 508,
+      "type": "u32",
+      "value": 3,
+      "use": "MakeTable arg"
+     }
+    ],
+    "correctionToL4101": "The 'non-integer constants' -6.117019176 (Default, file offsets 980 and 1020; Vehicle 2408, 2480, 2576) are the 32-bit function hash 0xc0c3be9f in the call table at the end of the body, not data. -124.4245 (Vehicle offset 476) is the id 0xc2f8d954. exp(-6.117) = K/1000/1.05 is a coincidence: the bodies contain no exp, no pow and no float constant other than 1.0.",
+    "optionAssets": {
+     "OptionMouseSensitivity": "min 0, max 0.15, default 0.015, step 0.00075",
+     "OptionJoystickSensitivity": "min 0.25, max 4.0, default 1.75, step 0.0375",
+     "OptionMouseSensitivityVehicle": "min 0, max 3.0, default 0.3, step 0.01",
+     "OptionJoystickSensitivityVehicle": "min 0.25, max 4.0, default 1.75, step 0.0375",
+     "category options (Turret, Tank, Transport, Air/plane, Helicopter)": "min 0.1, max 2.0, default 1.0, step 0.01 each; graph passes literal 1.0 as default and does not clamp",
+     "field hashes": "0x8ee32a15=min, 0xe2253f2b=max, 0x8cf424e7=default (name-hash match with the decoded option fields; roles per L4101)",
+     "GRX_Vehicles tunables": "Vehicle Mouse Controls Sensitivity Coefficient = 1.0 (guid 7025f15c, import off 24); Vehicle Mouse Freelook Sensitivity Coefficient = 0.05 (guid 6bb95f2e, import off 32)",
+     "Enum_VehicleSensitivityCategory": "0 DefaultTurret, 1 Tank, 2 Transport, 3 PlanePilot, 4 HelicopterPilot, 5 JetPilot, 6 InsertionTransport"
+    }
+   },
+   "nativeFunctions": [
+    {
+     "hash": "0xc0c3be9f",
+     "name": "GetOption(PlayerId, option, default) -> float",
+     "status": "ASSUMED from argument types and the clamp to the option's own min/max"
+    },
+    {
+     "hash": "0x2ab3024c",
+     "name": "GetField(object slot, slot, field-name hash)",
+     "status": "ASSUMED role; its three hashes match min/max/default field names (established by hash match)"
+    },
+    {
+     "hash": "0xac642718",
+     "name": "CLAMP(x, lo, hi)",
+     "status": "established earlier"
+    },
+    {
+     "hash": "0x30364d4d",
+     "name": "MUL",
+     "status": "established earlier"
+    },
+    {
+     "hash": "0x10e7ef91",
+     "name": "GetTweak",
+     "status": "established earlier; resolved to the two GRX_Vehicles rows"
+    },
+    {
+     "hash": "0x59f02977",
+     "name": "GetChanBool",
+     "status": "established earlier"
+    },
+    {
+     "hash": "0x52503fc5",
+     "name": "enum == int constant",
+     "status": "ASSUMED"
+    },
+    {
+     "hash": "0x94d0f02b",
+     "name": "GetOptionBool(PlayerId, option, default false)",
+     "status": "ASSUMED (used on two bool options)"
+    },
+    {
+     "hash": "0xb19cedf0",
+     "name": "enum to int index",
+     "status": "ASSUMED (feeds SWITCH 0..6)"
+    },
+    {
+     "hash": "0x8aefc858",
+     "name": "MakeTable -> set {3,4,6}",
+     "status": "ASSUMED"
+    },
+    {
+     "hash": "0xb0b4285a",
+     "name": "table contains(value)",
+     "status": "ASSUMED"
+    },
+    {
+     "hash": "0x8eb2196d/0xeabfec6f/0x1b74206c",
+     "name": "AND/OR/NOT",
+     "status": "established earlier"
+    }
+   ],
+   "formula": {
+    "Default": "MouseOut = CLAMP(GetOption(PlayerId, OptionMouseSensitivity, 0.015), 0.0, 0.15); JoystickOut = CLAMP(GetOption(PlayerId, OptionJoystickSensitivity, 1.75), 0.25, 4.0). Identity within range: no offset, scale, exp, zoom, FOV, magnification, Uniform or per-zoom slider.",
+    "Vehicle": "cat = Sensitivity Category; if (cat==3 and PlaneAssist) or (cat==4 and HelicopterAssistConsole) then cat=2. mult = GetOption(PlayerId, categoryOption(cat), 1.0), cat 0 Turret, 1 Tank, 2 Transport, 3 Air, 4 Helicopter, 5 Air, 6 Transport. freelook = (Check for Freelook Input) ? GetChanBool(Camera Driver Freelook Active) : false. coef = (cat in {3,4,6} and not freelook) ? 1.0 (Controls coefficient) : 0.05 (Freelook coefficient). MouseOut = CLAMP(GetOption(MouseSensitivityVehicle, 0.3) * mult * coef, 0, 3.0); JoystickOut = CLAMP(GetOption(JoystickSensitivityVehicle, 1.75) * mult, 0.25, 4.0). With defaults: pilot/insertion mouse 0.3, turret/tank/transport/jet mouse 0.015."
+   },
+   "hipfireReproduced": {
+    "answer": "No. The graph outputs the stored option value clamped to 0..0.15. The 0.001 offset and the factor K are not in it; all of K = 2.3149815 (c2/0.001 = 2.314981532; c1/0.00075 = 2.314979) is unexplained and must live in native code.",
+    "consumers": "Default graph is named only by remote-control gadget aiming assets (VEH_Drone_Aiming, VB_VEH_SP_Drone_Payload_Aiming, SP_SwitchbladeDrone Aiming, VB_VEH_EODBot_Aiming, VEH_Gad_PLD_Aiming, VB_VEH_Drone_Payload_Aiming, VB_VEH_Drone_TRV150_Aiming). Soldier Aim_*_PiP controllers reference the options directly with no graph."
+   },
+   "zoomRule": {
+    "fromGraphs": "NOT PRESENT. Neither graph reads FOV, magnification, zoom level, UniformSoldierAiming, its coefficient, SoldierZoomSensitivity, per-zoom sliders, SmoothZoomInputSensitivity or FieldOfViewScaleADS. The option guids appear only in Aim_* controllers and gadget WB assets (data, consumed natively), never in a compiled graph (guidscan.json).",
+    "predictionsAreInference": true,
+    "note": "Table restates L4101 candidates A (1/mag), B (sqrt 1/mag), C (tan(FOV/2)/tan(27.5)) with the PiP-level FOV values; base and per-zoom sliders 1.0. Uniform on = coefficient 1.78 times C is a guess, not a reading.",
+    "table": [
+     {
+      "zoom": "1x",
+      "level": "Zoom_01x00_PiP",
+      "fovDeg": 55.0,
+      "invMag": 1.0,
+      "candidate_A_invMag": 1.0,
+      "candidate_B_sqrtInvMag": 1.0,
+      "candidate_C_tanRatio": 1.0,
+      "uniformOn_C_times_coef178": 1.78
+     },
+     {
+      "zoom": "1.5x",
+      "level": "Zoom_01x50_PiP",
+      "fovDeg": 39.26110076904297,
+      "invMag": 0.6666666865348816,
+      "candidate_A_invMag": 0.6666666865348816,
+      "candidate_B_sqrtInvMag": 0.8164965930944731,
+      "candidate_C_tanRatio": 0.6851853367086735,
+      "uniformOn_C_times_coef178": 1.219629899341439
+     },
+     {
+      "zoom": "2x",
+      "level": "Zoom_02x00_PiP",
+      "fovDeg": 30.725210189819336,
+      "invMag": 0.5,
+      "candidate_A_invMag": 0.5,
+      "candidate_B_sqrtInvMag": 0.7071067811865476,
+      "candidate_C_tanRatio": 0.5277779961980591,
+      "uniformOn_C_times_coef178": 0.9394448332325452
+     },
+     {
+      "zoom": "3x",
+      "level": "Zoom_03x00_PiP",
+      "fovDeg": 22.57036018371582,
+      "invMag": 0.3333333134651184,
+      "candidate_A_invMag": 0.3333333134651184,
+      "candidate_B_sqrtInvMag": 0.5773502519832466,
+      "candidate_C_tanRatio": 0.3833334199461653,
+      "uniformOn_C_times_coef178": 0.6823334875041743
+     },
+     {
+      "zoom": "4x",
+      "level": "Zoom_04x00_PiP",
+      "fovDeg": 18.47956085205078,
+      "invMag": 0.25,
+      "candidate_A_invMag": 0.25,
+      "candidate_B_sqrtInvMag": 0.5,
+      "candidate_C_tanRatio": 0.3125000916834268,
+      "uniformOn_C_times_coef178": 0.5562501631964997
+     },
+     {
+      "zoom": "6x",
+      "level": "Zoom_06x00_PiP",
+      "fovDeg": 13.728599548339844,
+      "invMag": 0.16666670143604279,
+      "candidate_A_invMag": 0.16666670143604279,
+      "candidate_B_sqrtInvMag": 0.4082483330474759,
+      "candidate_C_tanRatio": 0.23125000539929236,
+      "uniformOn_C_times_coef178": 0.4116250096107404
+     },
+     {
+      "zoom": "8x",
+      "level": "Zoom_08x00_PiP",
+      "fovDeg": 10.860950469970703,
+      "invMag": 0.125,
+      "candidate_A_invMag": 0.125,
+      "candidate_B_sqrtInvMag": 0.3535533905932738,
+      "candidate_C_tanRatio": 0.18261721336484527,
+      "uniformOn_C_times_coef178": 0.32505863978942456
+     },
+     {
+      "zoom": "10x",
+      "level": "Zoom_10x00_PiP",
+      "fovDeg": 8.929768562316895,
+      "invMag": 0.10000000149011612,
+      "candidate_A_invMag": 0.10000000149011612,
+      "candidate_B_sqrtInvMag": 0.3162277683729184,
+      "candidate_C_tanRatio": 0.149999995797045,
+      "uniformOn_C_times_coef178": 0.2669999925187401
+     }
+    ]
+   },
+   "inGameCheck": {
+    "panelString": "fs_us_loc 242584C2 'Mouse movement distances for 360 degree rotation:' is the only such string; no per-zoom wording found, so the files do not show a zoom row (unverified).",
+    "hipS15_800dpi": {
+     "label": "hip",
+     "mult": 1.0,
+     "degPerCount": 0.0283584949565,
+     "counts360": 12694.60881306344,
+     "cm360_at800dpi": 40.30538298147642,
+     "inch360": 15.8682610163293
+    },
+    "predictions": [
+     {
+      "label": "hip",
+      "mult": 1.0,
+      "degPerCount": 0.0283584949565,
+      "counts360": 12694.60881306344,
+      "cm360_at800dpi": 40.30538298147642,
+      "inch360": 15.8682610163293
+     },
+     {
+      "label": "4x off,A 1/mag",
+      "mult": 0.25,
+      "degPerCount": 0.007089623739125,
+      "counts360": 50778.43525225376,
+      "cm360_at800dpi": 161.22153192590568,
+      "inch360": 63.4730440653172
+     },
+     {
+      "label": "4x off,B sqrt",
+      "mult": 0.5,
+      "degPerCount": 0.01417924747825,
+      "counts360": 25389.21762612688,
+      "cm360_at800dpi": 80.61076596295284,
+      "inch360": 31.7365220326586
+     },
+     {
+      "label": "4x off,C tan",
+      "mult": 0.3125000916834268,
+      "degPerCount": 0.008862032273910246,
+      "counts360": 40622.73628362167,
+      "cm360_at800dpi": 128.9771877004988,
+      "inch360": 50.778420354527086
+     },
+     {
+      "label": "4x on 1.78,C*1.78",
+      "mult": 0.5562501631964997,
+      "degPerCount": 0.015774417447560238,
+      "counts360": 22821.761957090825,
+      "cm360_at800dpi": 72.45909421376338,
+      "inch360": 28.527202446363535
+     }
+    ],
+    "procedure": "If the panel shows hipfire only, measure the 4x 360 degree distance with a 4x scope on the range. Ratio to hipfire distance with Uniform off: 4.0 = 1/mag, 2.0 = sqrt, 3.2 = tan ratio. Then set coefficient to 1.00 and 3.00 with Uniform on and see whether the distance scales inversely."
+   },
+   "otherGraphs": {
+    "readingSensitivityOptions": "Only DiceEx_InputSensitivity_Default and _Vehicle. SoldierCameraDirector_Schematic names OptionJoystickSensitivity but is a data asset. None of the other 25 FilterExpressions bodies under Common/Gameplay/Input read sensitivity, zoom FOV or Uniform; the three zoom ones are button filters (L4103). 71 vehicle aiming/camera assets reference the Vehicle graph.",
+    "uniformText": "fs_us_loc 0B35FBF8: if Uniform Infantry Aiming is disabled, the vertical/horizontal ratio applies when zoomed; 4820BBCC and 66A1FE65: with Uniform on the non-zoom controller curve is used for zoom too."
+   },
+   "needsCapture": [],
+   "assumptions": [
+    "Native function meanings marked ASSUMED.",
+    "The unit the consumer gives to the outputs is unknown.",
+    "Zoom table values are L4101 candidates, not readings."
+   ]
+  }
+ },
+ "inference": [
+  "The hipfire offset 0.001 and factor 2.3149815 and the whole zoom rule are in native code.",
+  "Strings: with Uniform aiming off the vertical-to-horizontal ratio applies when zoomed; with it on, the non-zoom controller curve is also used for zoom."
+ ],
+ "unresolved": [
+  "The ADS and zoom rule; candidate ratios at 4x are 0.25 (1 / magnification), 0.5 (square root) and 0.3125 (tangent)."
+ ],
+ "siteImpact": "None. At sensitivity 15 and 800 DPI hipfire is 40.3 cm per 360 degrees; the three candidates predict 161.2, 80.6 and 129.0 cm at 4x with Uniform aiming off.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4112/l4112-sensitivity-graph.json",
+   "sha256": "b713b699283eea28254d58e6bd8ab27dbb48bd4849164b63368d0b2697b6d484"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4112/listing_Default.txt",
+   "sha256": "86c2dee4db3fda3e73ea83db6bc6dda0fb8801c54a592897daa2d29bbad07e73"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4112/listing_Vehicle.txt",
+   "sha256": "e4f286897e819c1bab98b9ecf1d81aabf0bb594a5e9c0d0d44f4f4489662ce1e"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4112/guidscan.json",
+   "sha256": "67d27602b761382a06743612b08aa1299505bd1b5befc67f71a0af68fc390a70"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4112/progress.md",
+   "sha256": "4966656c1e17c393fe04c1f896c2fb04e16b8aa97c42940eb2abe9c28a95edd7"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4112",
+    "title": "The sensitivity input graphs hold no hipfire conversion and no zoom rule",
+    "status": "exhausted",
+    "summary": "DiceEx_InputSensitivity_Default only clamps the stored mouse option to 0 to 0.15 and the joystick option to 0.25 to 4.0; the vehicle graph multiplies by a per-category option and a coefficient (1.0 for pilots and insertion transport, 0.05 otherwise and in freelook); neither holds the 0.001 offset, the factor 2.3149815, a field of view, a magnification or the Uniform aiming options, and no compiled graph reads the zoom sensitivity options.",
+    "reopenWhen": "An in-game 360-degree distance measurement at a zoom level is available (4x-to-hip distance ratio 4.0 means 1 / magnification, 2.0 the square root, 3.2 the tangent rule), or native code is examined.",
+    "searched": [
+     "DiceEx_InputSensitivity_Default (c0127bf82fd24e6f) and DiceEx_InputSensitivity_Vehicle (658ca12ed639383d), listed in full",
+     "Byte search of capture/collection for the GUIDs of the Uniform aiming, coefficient, base zoom sensitivity, SmoothZoom and FieldOfViewScaleADS options: found only in Aim_* controllers and gadget WB assets",
+     "All compiled graph bodies for readers of the mouse, joystick and zoom sensitivity options: only the two graphs above read mouse or joystick sensitivity",
+     "The 25 Common/Gameplay/Input FilterExpressions graphs: none bears on sensitivity",
+     "fs_us_loc strings for a per-zoom 360-degree distance panel: only the hipfire wording exists"
+    ]
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4112",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

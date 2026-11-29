@@ -1,0 +1,2370 @@
+{
+ "lead": "L4106",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the shared vehicle ability, passive ability, feature and aim graphs captured on 29 November store?",
+ "sourceFacts": {
+  "control": "SimEx_RootLayerLogic 65ab9d85ed98f317 (sha256 74ded6a2a4994928c3d5a7913d4f82cf15350f454ab5ae7eac089ce0868062ba): 0.8 at file offset 4644, 0.95 at 4656.",
+  "counts": "272 bodies: 134 presentation (listed only), 14 camera, 16 aim plumbing, 18 Dice plumbing, 90 Sim gameplay. 36 readings covering about 42 bodies; every constant re-checked against the body bytes.",
+  "leadCheck": "The orchestrator confirmed in body b618812746fcecbd the floats 500.0 and 0.25 (the 80 / 295 / 395 / 495 thresholds and the recovery rate 6 are GRX_Vehicles tunables, not literals) and in body f4863adaafcba6ab the ints 14, 19, 20 and the float 2.0.",
+  "L4106-readings.json": [
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/MBT/SimEx_Vehicle_Ability_MBT_ActiveProtectionSystem.ebx",
+    "resourceId": "1bbd5c7aee96fe95",
+    "bytes": 624,
+    "sha256": "2c2e61d73ae5e938f3bc338ad63ff701e378fea3a12debdb48d6ecd44dfd941d",
+    "dataDelta": 80,
+    "section": "MBT Active Protection System (SimEx_Vehicle_Ability_MBT_ActiveProtectionSystem)",
+    "pseudo": "if (abilityState == 5) AND GetKillSwitch(Vehicle_Ability_ActiveProtectionSystem_SaturationMechanic) [stored false]:\n    if ac44f4ea(0,out) true: ApplyAffector(owner, owner, Affector_Vehicle_Ability_MBT_ActiveProtectionSystem_StateTime, param 1)\nNothing else: no timer, charge count, radius, projectile test or damage. With the stored kill switch false the whole body is skipped.",
+    "constants": [
+     {
+      "name": "state compare value",
+      "slot": "0x58",
+      "fileOffset": 168,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "ac44f4ea arg",
+      "slot": "0x60",
+      "fileOffset": 176,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "entity selector (2=owner)",
+      "slot": "0x5c",
+      "fileOffset": 172,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "affector parameter",
+      "slot": "0x64",
+      "fileOffset": 180,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_ActiveProtectionSystem_SaturationMechanic",
+      "registry": "GRX_Vehicles",
+      "default": false,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [
+     "Affector_Vehicle_Ability_MBT_ActiveProtectionSystem_StateTime (Class_1b81df8c, sha e2ac399e6a44): scalars 1/3/3/2 only, no numbers"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (narrowing)",
+    "docsComparison": "VEHICLES.md (L3257 note): 'MBT active protection ... Activation, timers, charges and lock effects are unresolved'. This graph holds none: APS active 5 s / recharge 32 s (registry L3312) and the interception are not composed here (native or projectile side). Only logic: a 'saturation mechanic' state-time marker that is OFF by default.",
+    "inGameCheck": "Fire several ATGMs or shells at an APS tank inside the active window and record how many are intercepted per activation and the time from activation to ready (stored 32 s). Stored logic predicts no saturation-specific failure.",
+    "assumptions": [
+     "State==5 meaning ASSUMED. Interception is not in this graph. Role of ac44f4ea unknown. Ability-state enum read by b19cedf0(9c8d786f(ability)) and mapped to hashes: enum 1 -> 2729907537, 3 -> 3914518135, 4 -> 4158900288, 5 -> 997056400, anything else -> 3998752238. Hash names NOT resolved; 52503fc5(state,5) is read as state==5 = 'active' in the smoke launcher, flares and APS graphs (ASSUMED)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/CommonAir/SimEx_Ability_Air_Flares_2Mirrored.ebx",
+    "resourceId": "334afcb95cbd6fa7",
+    "bytes": 7872,
+    "sha256": "e1e3861ae94b0e35e5bbd9733db887930f94046243f53fb57022a85dc7f0c8f8",
+    "dataDelta": 176,
+    "section": "Air flares, two mirrored launchers (SimEx_Ability_Air_Flares_2Mirrored)",
+    "pseudo": "Two state branches.\nstate hash 997056400 branch (ejection): int counter n compared with 12 (flares per use). Flare n is due when elapsed >= n * (60/400) = n*0.15 s.\n   per flare: v = round((1 - (n/12)*0.3) * 32); spawns projectile VEHPRJ_Helicopter_Flare via CALLX with vehicle LinearVelocity + random cone from the mirrored table (cone 45, draw span 10, values 4.5 and 5 passed on); n = n+1.\nstate hash 2729907537 branch (lock breaking): if (activatedAt > now - IsLockableTime[2.75]) loop over incoming lockers; ApplyAffector Affector_Flares_RemoveSignature on the vehicle with duration = IsLockableTime - min(timer of LockingController_Vehicles_AA_AntiAirMissile_Painted, timer of ..._Airplane_F22_SecondaryWeapon_AirToAirMissile).\nKS 'TracerDart_Removed By Countermeasures' (GRX_Gadgets_Glacier, stored false): if true a Tracer Dart marker is removed when flares fire.",
+    "constants": [
+     {
+      "name": "flare rate per minute (60/400 = 0.15 s)",
+      "slot": "0x2dc",
+      "fileOffset": 908,
+      "type": "float32",
+      "value": 400.0,
+      "verified": true
+     },
+     {
+      "name": "seconds per minute",
+      "slot": "0x2f0",
+      "fileOffset": 928,
+      "type": "float32",
+      "value": 60.0,
+      "verified": true
+     },
+     {
+      "name": "flares per activation",
+      "slot": "0x318",
+      "fileOffset": 968,
+      "type": "int32",
+      "value": 12,
+      "verified": true
+     },
+     {
+      "name": "ejection param",
+      "slot": "0x2e0",
+      "fileOffset": 912,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "value 4.5",
+      "slot": "0x2e4",
+      "fileOffset": 916,
+      "type": "float32",
+      "value": 4.5,
+      "verified": true
+     },
+     {
+      "name": "speed scale",
+      "slot": "0x2e8",
+      "fileOffset": 920,
+      "type": "float32",
+      "value": 32.0,
+      "verified": true
+     },
+     {
+      "name": "spread falloff",
+      "slot": "0x2ec",
+      "fileOffset": 924,
+      "type": "float32",
+      "value": 0.30000001192092896,
+      "verified": true
+     },
+     {
+      "name": "cone angle",
+      "slot": "0x2bc",
+      "fileOffset": 876,
+      "type": "float32",
+      "value": 45.0,
+      "verified": true
+     },
+     {
+      "name": "random draw span",
+      "slot": "0x2fc",
+      "fileOffset": 940,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_Flare_IsLockableTime",
+      "registry": "GRX_Vehicles",
+      "default": 2.75,
+      "min": 0.0,
+      "max": 7.0
+     },
+     {
+      "name": "TracerDart_Removed By Countermeasures",
+      "registry": "GRX_Gadgets_Glacier",
+      "default": false,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [
+     "Affector_Flares_RemoveSignature (Class_acdf1742, sha 7c2e9619918b): one scalar 0.0 (duration comes from the graph)"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md L3312: flares ActiveTime 1.8 s / RechargeTime 15 s (registry); 'AttackHeli flares ... Activation, timers, charges and lock effects are unresolved'. Graph: 12 flares at 0.15 s = 1.8 s, equal to the registry ActiveTime (so 1.8 is reproduced by graph literals 400/60/12). IsLockableTime 2.75 s is the window in which an already-locking missile can be shaken. Nothing here reads RechargeTime (15).",
+    "inGameCheck": "Flare a helicopter and count flares: prediction 12, one per 0.15 s. Hold an enemy lock and press flares: the lock should break only if it began within 2.75 s of your press; time until ready again (stored 15 s).",
+    "assumptions": [
+     "Roles of 4.5/5/32/0.3/45/10 read from use only. 'activated at' time source ASSUMED. Ability-state enum read by b19cedf0(9c8d786f(ability)) and mapped to hashes: enum 1 -> 2729907537, 3 -> 3914518135, 4 -> 4158900288, 5 -> 997056400, anything else -> 3998752238. Hash names NOT resolved; 52503fc5(state,5) is read as state==5 = 'active' in the smoke launcher, flares and APS graphs (ASSUMED)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/CommonLand/SmokeScreen/SimEx_Ability_SmokeScreen.ebx",
+    "resourceId": "e5967394cacd1043",
+    "bytes": 3712,
+    "sha256": "322c2ce65728cf0feaffd9e5db889cef6680c8cc85e26cb51fc145606994e67c",
+    "dataDelta": 80,
+    "section": "Smoke Screen (SimEx_Ability_SmokeScreen)",
+    "pseudo": "state 4 (4158900288, activation): drop a first spot-blocker volume (U_VEH_Ability_SmokeScreen / PB_NS_SmokeScreenSegment) at vehicle position + forward*5*-1 (5 behind) if distance from the last drop > Ability_Vehicle_SmokeScreen_MinDistanceToDropNewSpotBlocker [1]; direction scaled by 6.5 for the test.\nstate 5 (997056400, active): expected = ceil(elapsed * k / 0.5); drop another PB_NS_SmokeScreenSegment whenever the counter lags and the vehicle moved more than MinDistance [1] since the last drop (direction scaled by 8.5). So a wall is laid only while moving, one segment per 0.5 s at most.\nAssets: PB_NS_SmokeScreenSegment holds a float 7.4, PB_NS_SmokeScreenSmall 0.9 at field 648eb569 (unlabelled).",
+    "constants": [
+     {
+      "name": "scale A",
+      "slot": "0x124",
+      "fileOffset": 372,
+      "type": "float32",
+      "value": 6.5,
+      "verified": true
+     },
+     {
+      "name": "scale B",
+      "slot": "0x13c",
+      "fileOffset": 396,
+      "type": "float32",
+      "value": 8.5,
+      "verified": true
+     },
+     {
+      "name": "behind distance",
+      "slot": "0x134",
+      "fileOffset": 388,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "direction sign",
+      "slot": "0x138",
+      "fileOffset": 392,
+      "type": "float32",
+      "value": -1.0,
+      "verified": true
+     },
+     {
+      "name": "deploy interval literal (s)",
+      "slot": "0x130",
+      "fileOffset": 384,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "spawn arg",
+      "slot": "0x128",
+      "fileOffset": 376,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Ability_Vehicle_SmokeScreen_MinDistanceToDropNewSpotBlocker",
+      "registry": "GRX_Vehicles",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 3.0
+     },
+     {
+      "name": "Ability_Vehicle_SmokeScreen_maxRadius",
+      "registry": "GRX_Vehicles",
+      "default": 7.0,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "Ability_Vehicle_SmokeScreen_minRadius",
+      "registry": "GRX_Vehicles",
+      "default": 4.5,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "Ability_Vehicle_SmokeScreen_TimeToExpand",
+      "registry": "GRX_Vehicles",
+      "default": 1.35,
+      "min": 0.0,
+      "max": 3.0
+     }
+    ],
+    "affectors": [
+     "PB_NS_SmokeScreenSegment (Class_5b3064b4, sha 54b86b5ab2b1): 7.4; PB_NS_SmokeScreenSmall (sha ba1fd1dc878a): 0.9"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1397-1401: BlockerDeployInterval 0.5, MinDistance 1, TimeToExpand 1.35, radii 4.5/7, active 8.1 / recharge 16. CONFIRMS 0.5 and 1 (the 0.5 is now a graph literal: the registry row BlockerDeployInterval no longer exists in 2.1.2.5) . Radii and TimeToExpand are not read here. NEW: wall only while moving.",
+    "inGameCheck": "Press smoke on a stationary tank: one blocker only. Drive 30 m during the 8.1 s: a trail of blockers at least 1 m apart and at most one per 0.5 s.",
+    "assumptions": [
+     "Meaning of 6.5/8.5 and the counter formula inferred from operand shape. 7.4/0.9 role unknown. Ability-state enum read by b19cedf0(9c8d786f(ability)) and mapped to hashes: enum 1 -> 2729907537, 3 -> 3914518135, 4 -> 4158900288, 5 -> 997056400, anything else -> 3998752238. Hash names NOT resolved; 52503fc5(state,5) is read as state==5 = 'active' in the smoke launcher, flares and APS graphs (ASSUMED)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/CommonLand/SimEx_SmokeMechanics.ebx",
+    "resourceId": "1ee4f2d72f688d05",
+    "bytes": 5472,
+    "sha256": "42b48d12ddc0f6bf211563ce1741bd5d289bfca037270e8d74874c237db2861c",
+    "dataDelta": 176,
+    "section": "Smoke cloud effects on things inside (SimEx_SmokeMechanics)",
+    "pseudo": "For entities inside a smoke volume: ApplyAffector Affector_WithinCloudVolume; ApplyAffector Affector_SmokeDischarger_LockingJammer (payload 25.0, 15.0, 0.2, 0.0, 1.0, unlabelled) and Affector_HideFromLockOn (lock-on loses the target); if laser painted (query f87c766a) Affector_Remove_LaserPainted; Affector_ForceMinAngleDamage on tracked vehicles (role by name); loop clearing spotted markers.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "TracerDart_Removed By Countermeasures",
+      "registry": "GRX_Gadgets_Glacier",
+      "default": false,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [
+     "Affector_WithinCloudVolume (flag)",
+     "Affector_HideFromLockOn (Class_acdf1742 = same class as Affector_Flares_RemoveSignature)",
+     "Affector_SmokeDischarger_LockingJammer (Class_f73da9a3, sha 1e67abb440a2): 25.0/15.0/0.2/0.0/1.0",
+     "Affector_Remove_LaserPainted (remove-type)",
+     "Affector_ForceMinAngleDamage (flag)"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md L323: 'Countermeasure lock breaks ... SimEx_Smoke_FirePutOut compiled fields remain opaque'. This body gives the affector set: HideFromLockOn is the same affector class as the flare RemoveSignature, so smoke and flares break locks the same way; smoke also strips laser paint.",
+    "inGameCheck": "Sit in your own smoke while an enemy holds a missile lock: lock should drop; a laser-paint marker on you should be removed; leaving the cloud lets the enemy re-lock after normal lock time.",
+    "assumptions": [
+     "Role of 25/15/0.2 unknown. Which entities run this body ASSUMED."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/CommonLand/SimEx_ThermalSmokeDamage.ebx",
+    "resourceId": "63e9d10f21efba97",
+    "bytes": 5792,
+    "sha256": "41d300bdd3ad15ddb02aff3daf92eeb8c895ab4265100a072482dae4085691d7",
+    "dataDelta": 208,
+    "section": "Thermal Smoke infantry damage (SimEx_ThermalSmokeDamage)",
+    "pseudo": "for each entity inside the smoke radius (team-gated by FriendlyFireAllowed_PerTeam): ApplyAffector Affector_ThermalSmoke_InfantryDamage parameter 2.5 with entry index 1 when a 'already hit' query is true else 0.\nPayload (Class_14965f9f): entry[0] 12.0 / interval 0.5 / 12.0 ; entry[1] 25.0 / interval 0.25 / 12.0.\nMan-down targets skipped (Deathflow_IncendiaryDamagesApplied_OnMandown false); crawling ones hit (OnCrawling true). Ability_ThermalSmoke_DestroyC4 false: Affector_DestroyGadget (1000.0) branch skipped.",
+    "constants": [
+     {
+      "name": "affector param (s)",
+      "slot": "0x1d0",
+      "fileOffset": 672,
+      "type": "float32",
+      "value": 2.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Ability_ThermalSmoke_DestroyC4",
+      "registry": "GRX_Vehicles",
+      "default": false,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "Deathflow_IncendiaryDamagesApplied_OnCrawling",
+      "registry": "MutatorDatabase_CH1",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "Deathflow_IncendiaryDamagesApplied_OnMandown",
+      "registry": "MutatorDatabase_CH1",
+      "default": false,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [
+     "Affector_ThermalSmoke_InfantryDamage (sha 9c4a4f8d2d4b): [0] 12.0/0.5/12.0 ; [1] 25.0/0.25/12.0",
+     "Affector_DestroyGadget (sha 0194ad339ff0): 1000.0"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1391-1396: DamageInterval 0.5, DamageToDealPerSecond 12, InitialDamage 25, DestroyC4 false. CONFIRMS 25 and 12/0.5 in the affector. NEW: 2.5 s re-application window, man-down not damaged, crawling damaged. Per tick vs per second for the 12 is NOT settled (12 is stored as both start and end damage with interval 0.5).",
+    "inGameCheck": "Stand in enemy thermal smoke at full health: first tick 25, then 12 per 0.5 s (96 over 4 s) if per tick, or 6 per 0.5 s (about 49 over 4 s) if per second. Go man-down inside: no damage.",
+    "assumptions": [
+     "Per tick vs per second unresolved. Which entry is the first-hit entry is read from a SELECT on a query."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Expressions/SimEx_Ability_Passenger_SmokeLauncher.ebx",
+    "resourceId": "7c7ecea3e234f535",
+    "bytes": 1776,
+    "sha256": "71b08938b3a57a7cefeb9604d154b35830179606f2d0a372631c1137b8353f30",
+    "dataDelta": 176,
+    "section": "Passenger smoke launcher (SimEx_Ability_Passenger_SmokeLauncher)",
+    "pseudo": "if (abilityState == 5) AND NOT latch: for i in 0..3: CALLX spawn <SmokeGrenade_Projectile_Vehicle> from launcher table slot i with parameter 21 + 2.4*i ; set latch (cleared when state leaves 5).",
+    "constants": [
+     {
+      "name": "state compare",
+      "slot": "0x148",
+      "fileOffset": 504,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "param step",
+      "slot": "0x150",
+      "fileOffset": 512,
+      "type": "float32",
+      "value": 2.4000000953674316,
+      "verified": true
+     },
+     {
+      "name": "param base",
+      "slot": "0x154",
+      "fileOffset": 516,
+      "type": "float32",
+      "value": 21.0,
+      "verified": true
+     },
+     {
+      "name": "projectile count",
+      "slot": "0x164",
+      "fileOffset": 532,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md L3312: APC/CV90 Passenger_SmokeLauncher active 0.25 s / recharge 30 s. One press launches 4 smoke grenades (parameters 21, 23.4, 25.8, 28.2).",
+    "inGameCheck": "Press the IFV/APC passenger smoke launcher: 4 grenades from one press, fanned; ready again after 30 s.",
+    "assumptions": [
+     "Whether the 21+2.4i parameter is speed, angle or delay unknown. Ability-state enum read by b19cedf0(9c8d786f(ability)) and mapped to hashes: enum 1 -> 2729907537, 3 -> 3914518135, 4 -> 4158900288, 5 -> 997056400, anything else -> 3998752238. Hash names NOT resolved; 52503fc5(state,5) is read as state==5 = 'active' in the smoke launcher, flares and APS graphs (ASSUMED)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/ScoutHeli/SimEx_Ability_DeployThermalSmoke.ebx",
+    "resourceId": "c64fca248b16321f",
+    "bytes": 3040,
+    "sha256": "8cb44b85376d323aa3b0a6a90e681bb3e6da52da58051ab7fa58fade1ff1cb3b",
+    "dataDelta": 224,
+    "section": "Scout helicopter Deploy Thermal Smoke (SimEx_Ability_DeployThermalSmoke)",
+    "pseudo": "if (abilityState == 5) AND NOT latch: pattern = f(time since last use, min 1) mod 7 selecting 1, 2 or 4 launchers (weights 0.985284 for the single); for each: velocity = vehicleLinearVelocity + dir*30; CALLX spawn <PB_Vehicles_Equipment_ScoutHeli_ThermalSmoke>.",
+    "constants": [
+     {
+      "name": "state compare",
+      "slot": "0x1c0",
+      "fileOffset": 672,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "launch speed scale",
+      "slot": "0x1cc",
+      "fileOffset": 684,
+      "type": "float32",
+      "value": 30.0,
+      "verified": true
+     },
+     {
+      "name": "elapsed clamp",
+      "slot": "0x1c8",
+      "fileOffset": 680,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No doc line. Scout heli thermal smoke throws canisters at 30 plus helicopter speed in a pattern of 1, 2 or 4 depending on a value from time since previous use.",
+    "inGameCheck": "Use it twice in quick succession and once after a long gap: number of canisters should differ with the gap.",
+    "assumptions": [
+     "Pattern selector semantics inferred from SWITCH on (elapsed->int)%7; ASSUMED."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/Helicopter/SimEx_Ability_EmergencyDamageControl.ebx",
+    "resourceId": "1b8658f98dceed89",
+    "bytes": 864,
+    "sha256": "18ec6977d032ad9c70147c63d07291890657661f23602499b951e7b39119392e",
+    "dataDelta": 128,
+    "section": "Emergency Damage Control / Emergency Repair (SimEx_Ability_EmergencyDamageControl)",
+    "pseudo": "if (abilityState hash == 4158900288 [enum 4]): ApplyAffector(owner vehicle, Affector_EmergencyDamageControl_ExtraHeal, param 7.0) and ApplyAffector(owner vehicle, Affector_Vehicles_EmergencyDamageControl_CleanseEffect); latch e0596d12(5,0).",
+    "constants": [
+     {
+      "name": "enum/state compare",
+      "slot": "0x60",
+      "fileOffset": 224,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "entity selector",
+      "slot": "0x64",
+      "fileOffset": 228,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "ExtraHeal param",
+      "slot": "0x68",
+      "fileOffset": 232,
+      "type": "float32",
+      "value": 7.0,
+      "verified": true
+     },
+     {
+      "name": "cleanse param",
+      "slot": "0x6c",
+      "fileOffset": 236,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "EmergencyDamageControl_ExtraHealingAmount",
+      "registry": "GRX_Vehicles",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 500.0
+     }
+    ],
+    "affectors": [
+     "Affector_EmergencyDamageControl_ExtraHeal (Class_1486fe7f, sha 4f3bcfeb76c1): 0.0, 70.0, 2.0",
+     "Affector_Vehicles_EmergencyDamageControl_CleanseEffect (remove-type)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1274/1411: affector scalars 70.0 and 2.0; registry EmergencyDamageControl_ExtraHealingAmount 50; active 0.4 / recharge 24. CONFIRMS scalars. NEW: the graph never reads the 50 (no GetTweak), applies an float param 7.0, and also applies a Cleanse (remove) affector. UI ACA72B44: 'Repairs damaged vehicles. Can only be activated when the vehicle is in a low-health state.' - the low-health gate is not in this body.",
+    "inGameCheck": "At low health press Emergency Repair; record HP gained and over what time: 50 (registry) or 70 (affector scalar) over about 2 s (scalar 2.0); a burning vehicle should stop burning.",
+    "assumptions": [
+     "Which of 50/70 is the amount, and what 2.0 and 7 are, unresolved. Cleanse targets unknown. Ability-state enum read by b19cedf0(9c8d786f(ability)) and mapped to hashes: enum 1 -> 2729907537, 3 -> 3914518135, 4 -> 4158900288, 5 -> 997056400, anything else -> 3998752238. Hash names NOT resolved; 52503fc5(state,5) is read as state==5 = 'active' in the smoke launcher, flares and APS graphs (ASSUMED)."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/Features/SimEx_Vehicles_MPExperienceFeatures.ebx",
+    "resourceId": "b618812746fcecbd",
+    "bytes": 8272,
+    "sha256": "183ff04f7080c05390619cf3fc1e701bd3737992ac826989eb53331fadb4d94d",
+    "dataDelta": 192,
+    "section": "Vehicle regeneration delay and repair exhaustion (SimEx_Vehicles_MPExperienceFeatures, 8,272 bytes)",
+    "pseudo": "PART 1 regeneration delay (MBT / IFV picked by tag queries):\n  timer T in [0,1]: each tick T += dt/delay, clamp 0..1. delay = MBT: maintenance flag ? Passives_Vehicles_MBT_MaintenanceRegeneration_RegenDelay [9.5] : Passives_Vehicles_MBT_Base_RegenDelay [12]; IFV likewise [9.5 / 12].\n  If KS Passive_Vehicles_ResetHealthRegenOnFire [true] AND either of two weapon-fire events (CALLX d2d0, d2d4) is set: T = 0 (delay restarts) and the Regeneration_Delay affector is removed.\n  When T reaches 1: ApplyAffector(Affector_Vehicles_Abilities_MBT|IFV_Regeneration_Delay, entry index selected by the maintenance flag [0 base, 1 maintenance, 2 other]); Affector_Vehicles_F2P_NoRegen (delay field -1) blocks regeneration for F2P.\nPART 2 repair exhaustion (KS Is Repair Exhaustion Enabled [true]):\n  E += (sum of repaired health / MaxHealth) * 100, clamp 0..500 (constants -100 and 500).\n  level: E<80 ->0 ; <295 ->1 ; <395 ->2 ; <495 ->3 ; else 4 (Repaired Health Threshold Level 1..4).\n  ApplyAffector Affector_Vehicles_PersistentRepairDebuff entry = level; payload [1.4, 0.9, 0.8, 0.7, 0.6] (role repair-rate multiplier ASSUMED).\n  Recovery: every 0.25 s (d2c8) E = max(0, E - Repair Exhaustion Recovery Rate [6]).",
+    "constants": [
+     {
+      "name": "timer zero",
+      "slot": "0x2b8",
+      "fileOffset": 888,
+      "type": "float32",
+      "value": 0.0,
+      "verified": true
+     },
+     {
+      "name": "timer one",
+      "slot": "0x2bc",
+      "fileOffset": 892,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "exhaustion scale",
+      "slot": "0x2c0",
+      "fileOffset": 896,
+      "type": "float32",
+      "value": -100.0,
+      "verified": true
+     },
+     {
+      "name": "exhaustion cap",
+      "slot": "0x2c4",
+      "fileOffset": 900,
+      "type": "float32",
+      "value": 500.0,
+      "verified": true
+     },
+     {
+      "name": "recovery tick period (s)",
+      "slot": "0x2c8",
+      "fileOffset": 904,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "min period",
+      "slot": "0x2cc",
+      "fileOffset": 908,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     },
+     {
+      "name": "level index 1",
+      "slot": "0x2e0",
+      "fileOffset": 928,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "level index 2",
+      "slot": "0x2d8",
+      "fileOffset": 920,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "level index 3",
+      "slot": "0x2e4",
+      "fileOffset": 932,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "level index 4",
+      "slot": "0x2e8",
+      "fileOffset": 936,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_MBT_Base_RegenDelay",
+      "registry": "GRX_Vehicles",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "Passives_Vehicles_MBT_MaintenanceRegeneration_RegenDelay",
+      "registry": "GRX_Vehicles",
+      "default": 9.5,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "Passives_Vehicles_IFV_Base_RegenDelay",
+      "registry": "GRX_Vehicles",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "Passives_Vehicles_IFV_MaintenanceRegeneration_RegenDelay",
+      "registry": "GRX_Vehicles",
+      "default": 9.5,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "Passive_Vehicles_ResetHealthRegenOnFire",
+      "registry": "GRX_Vehicles",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "Is Repair Exhaustion Enabled",
+      "registry": "GRX_Vehicles",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "Repair Exhaustion Recovery Rate",
+      "registry": "GRX_Vehicles",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Repaired Health Threshold Level 1",
+      "registry": "GRX_Vehicles",
+      "default": 80.0,
+      "min": 0.0,
+      "max": 500.0
+     },
+     {
+      "name": "Repaired Health Threshold Level 2",
+      "registry": "GRX_Vehicles",
+      "default": 295.0,
+      "min": 0.0,
+      "max": 500.0
+     },
+     {
+      "name": "Repaired Health Threshold Level 3",
+      "registry": "GRX_Vehicles",
+      "default": 395.0,
+      "min": 0.0,
+      "max": 500.0
+     },
+     {
+      "name": "Repaired Health Threshold Level 4",
+      "registry": "GRX_Vehicles",
+      "default": 495.0,
+      "min": 0.0,
+      "max": 500.0
+     }
+    ],
+    "affectors": [
+     "Affector_Vehicles_PersistentRepairDebuff (Class_7d3d8a5c, sha cd7d4a301437): 1.4, 0.9, 0.8, 0.7, 0.6",
+     "Affector_Vehicles_Abilities_MBT/IFV_Regeneration_Delay (Class_911c1f2e): 3 entries, all 0.0 (written natively)",
+     "Affector_Vehicles_F2P_NoRegen: delay field -1.0",
+     "RemoveAffector_PassiveAbilities_Regeneration"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (resolves two open rows)",
+    "docsComparison": "updates/2.1.1.0-checklist.md A5: 'How the flag reaches the regeneration object is not traced'. Now traced: the kill switch is read here and firing restarts the delay timer. A6 'which source the game uses': this graph reads the BASE delay 12 unless the maintenance (Field Maintenance) flag is set, then 9.5; the rate rows (100/87.5 base, 110/96.25 maintenance) are NOT read here (native). VEHICLES.md L1416-1468 and L1522 hold the exhaustion rows and only a test suggestion: NEW model - percent of max health repaired accumulates to 500, thresholds 80/295/395/495 give 5 levels with stored multipliers 1.4/0.9/0.8/0.7/0.6, recovery 6 per 0.25 s tick.",
+    "inGameCheck": "Regen: damage your tank to 50%, wait without firing: regeneration should start after about 12 s (9.5 s with Field Maintenance); fire one shot while waiting: the wait restarts. Exhaustion: have engineers repair a tank repeatedly; after cumulative repair passes 80% of max health the repair speed should fall from 1.4x towards 0.9x, then 0.8x past 295%, 0.7x past 395%, 0.6x past 495%; wait and recheck (recovery about 24 points/s if the 6 is per 0.25 s tick).",
+    "assumptions": [
+     "Which tag selects maintenance vs base unresolved (two $ref tags). E unit (percent of MaxHealth) inferred from DIV by max health and -100. Recovery per tick vs per second ASSUMED. Debuff role from name only. The two fire events (CALLX d2d0/d2d4) not named."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/SimEx_Vehicle_MobilityDamage.ebx",
+    "resourceId": "dd357468d26fc35b",
+    "bytes": 2464,
+    "sha256": "9bf0dd5462a30b6052187c2f400cbd975466a6d8abd3100cedc18f14cda9dfb4",
+    "dataDelta": 128,
+    "section": "Vehicle mobility hit (SimEx_Vehicle_MobilityDamage)",
+    "pseudo": "per tick: accumulate damage from the vehicle's damage list inside a window MobilityHitTimeFrame [3] s (window = 3/dt ticks). If accumulated + this hit >= MobilityHitDamageThreshold [0.5] * t5fc (t5fc = health query, assumed MaxHealth): ApplyAffector(vehicle, Affector_Vehicles_MobilityDamage, param MobilityHitDuration [5]); reset accumulator. If Vehicle Health Normalized == 1: ApplyAffector Affector_Vehicles_RemoveMobilityDamge. Accumulator also resets when the window passes.",
+    "constants": [
+     {
+      "name": "min dt clamp (1/240)",
+      "slot": "0xe8",
+      "fileOffset": 360,
+      "type": "float32",
+      "value": 0.004166666883975267,
+      "verified": true
+     },
+     {
+      "name": "one",
+      "slot": "0x100",
+      "fileOffset": 384,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "MobilityHitDamageThreshold",
+      "registry": "GRX_Vehicles",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "MobilityHitDuration",
+      "registry": "GRX_Vehicles",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "MobilityHitTimeFrame",
+      "registry": "GRX_Vehicles",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 10.0
+     }
+    ],
+    "affectors": [
+     "Affector_Vehicles_MobilityDamage (Class_6bbe0eba, sha efc6bb1573d8): flag",
+     "Affector_Vehicles_RemoveMobilityDamge (remove-type)"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md L1417-1419 holds the three rows only; L2791: 'mobility damage sets the cap target to 0'. NEW trigger rule: at least 50% of max health in damage within 3 s -> immobilised 5 s, cleared on full repair.",
+    "inGameCheck": "Deal 50% of a tank's max health within 3 s: it cannot move for 5 s (or until fully repaired); 45% in 3 s: no immobilisation; 30% twice 4 s apart: none.",
+    "assumptions": [
+     "Threshold taken against max health ASSUMED. The 5 is the affector parameter, read as duration (ASSUMED)."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/Features/SimEx_VEH_Destruction_TurretCookoff.ebx",
+    "resourceId": "f4863adaafcba6ab",
+    "bytes": 1200,
+    "sha256": "df0c9d203262c1c91591469f5389ea78104c3418d94daa2b545fdc70c9fa5131",
+    "dataDelta": 80,
+    "section": "Turret cookoff on destruction (SimEx_VEH_Destruction_TurretCookoff)",
+    "pseudo": "if Vehicle Damage State == 1 (assumed destroyed): if roll local == 0: r = random int in [1,20) (5c158aea(1,20)); outcome = 3 - (r>=14) - (r>=19): 3 if r<14, 2 if 14<=r<19, 1 if r==19; store. outcome 2: timer = now + 2 s; outcome 3: f743c0b8 check then CALLX (cook off at once); outcome 1: nothing. Later if outcome==2 and now > timer: cook off.",
+    "constants": [
+     {
+      "name": "state value tested",
+      "slot": "0x34",
+      "fileOffset": 132,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "random range upper",
+      "slot": "0x3c",
+      "fileOffset": 140,
+      "type": "int32",
+      "value": 20,
+      "verified": true
+     },
+     {
+      "name": "threshold A",
+      "slot": "0x40",
+      "fileOffset": 144,
+      "type": "int32",
+      "value": 14,
+      "verified": true
+     },
+     {
+      "name": "threshold B",
+      "slot": "0x44",
+      "fileOffset": 148,
+      "type": "int32",
+      "value": 19,
+      "verified": true
+     },
+     {
+      "name": "outcome base",
+      "slot": "0x38",
+      "fileOffset": 136,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No doc line mentions turret cook-off. If the draw excludes 20: 13/19 (68.4%) immediate, 5/19 (26.3%) after 2 s, 1/19 (5.3%) none; if inclusive: 65% / 25% / 10% (round numbers favour inclusive).",
+    "inGameCheck": "Destroy about 40 tanks: count immediate turret pops, delayed pops (about 2 s) and none: about 65 / 25 / 10 percent (or 68 / 26 / 5).",
+    "assumptions": [
+     "Damage State value 1 meaning unknown. The 2.0 delay is a float constant at 0x28 (see constants list note: verified separately). CALLX body (what pops) not decoded."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/Features/SimEx_AirVehicle_BelowRadar.ebx",
+    "resourceId": "3bf3f944dcc9790b",
+    "bytes": 2720,
+    "sha256": "6e553a380137ef69082154e782f6e33e0f64d2b84ba67e34f5e18762cee73034",
+    "dataDelta": 80,
+    "section": "Air vehicle below-radar (SimEx_AirVehicle_BelowRadar)",
+    "pseudo": "if KS Disable Below Radar [false] (or Disable Below Radar F2P [false] and F2P): remove below-radar affector. Else below = Vehicle DistanceToTerrainOrWater < (jet tag ? BelowRadarHeightJet [50] : Below Radar HeightHelicopter [25]). After 'Below Radar Activation Delay' [0] s of being below and while not designated (query for Affector_AirVehicle_DisableBelowRadar): ApplyAffector Affector_AirVehicle_IsBelowRadar else RemoveAffector_AirVehicle_BelowRadar.",
+    "constants": [
+     {
+      "name": "compare value",
+      "slot": "0xe4",
+      "fileOffset": 308,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "zero",
+      "slot": "0xe0",
+      "fileOffset": 304,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Disable Below Radar",
+      "registry": "GRX_Vehicles",
+      "default": false,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "Disable Below Radar F2P",
+      "registry": "GRX_Vehicles",
+      "default": false,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "Below Radar Activation Delay",
+      "registry": "GRX_Vehicles",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Below Radar HeightHelicopter",
+      "registry": "GRX_Vehicles",
+      "default": 25.0,
+      "min": 10.0,
+      "max": 40.0
+     },
+     {
+      "name": "BelowRadarHeightJet",
+      "registry": "GRX_Vehicles",
+      "default": 50.0,
+      "min": 10.0,
+      "max": 100.0
+     }
+    ],
+    "affectors": [
+     "Affector_AirVehicle_IsBelowRadar (Class_8da275ab, sha 5b9066b51bf2)",
+     "Affector_AirVehicle_DisableBelowRadar (Class_cee33d09)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "VEHICLES.md L1406-1408 (25 / 50 / 0) and the proposed test 'fly a helicopter at 20 m and 30 m'. CONFIRMS: strictly less than the height, jet vs helicopter by a vehicle tag.",
+    "inGameCheck": "Helicopter at 24 m vs 26 m above ground: below radar at 24, not at 26; jet at 49 vs 51 m. A designated aircraft loses it.",
+    "assumptions": [
+     "Unit metres ASSUMED. Jet/helicopter tag from use."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/Common/SimEx_VEH_PassiveAbility_Durability.ebx",
+    "resourceId": "1ade6fb0e01287a3",
+    "bytes": 1328,
+    "sha256": "ff0c76e69b9f09407cbfb1aaa178cb1bc1e401722a90559b9bdb9f819a4b862a",
+    "dataDelta": 80,
+    "section": "Durability passive (SimEx_VEH_PassiveAbility_Durability)",
+    "pseudo": "conditional-passive pattern: reads the vehicle conditional passive state (CALLX 8.5e7/-414195311); if flag t128 and ability states 1 or 5: ApplyAffector Affector_VEH_ConditionalPassiveEffects_Durability_CriticalRecharge; if state 3 or 4: RemoveAffector_VEH_ConditionalPassiveEffects; bool latches.",
+    "constants": [
+     {
+      "name": "state compare",
+      "slot": "0x70",
+      "fileOffset": 192,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_MBT_Durability_DamageRecievedMultiplier",
+      "registry": "GRX_Vehicles",
+      "default": 0.85,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "Passives_Vehicles_Shared_Durability_MassMultiplier.RankData[0].Value",
+      "registry": "GRX_Vehicles",
+      "default": 1.04,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "affectors": [
+     "Affector_VEH_ConditionalPassiveEffects_Durability_CriticalRecharge (Class_1b81df8c, sha 02f05a1d1e36): flags only",
+     "RemoveAffector_VEH_ConditionalPassiveEffects (sha 7cd0dd50dc69)"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "VEHICLES.md L1444/1448: Durability DamageRecievedMultiplier 0.85 (IFV, MBT), MassMultiplier 1.04, ReduceRepairRate true. This graph reads NONE of them; it only toggles a 'CriticalRecharge' flag affector. The 0.85 and 1.04 are applied outside this body.",
+    "inGameCheck": "MBT with and without Durability, same shell: 0.85x damage taken (stored); repair speed reduced (ReduceRepairRate true).",
+    "assumptions": [
+     "'CriticalRecharge' meaning by name only. Meaning of 79f15d30 unknown."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/Common/SimEx_VEH_PassiveAbility_EnhancedLoading.ebx",
+    "resourceId": "d39dc469cc820a01",
+    "bytes": 1152,
+    "sha256": "ff6b31d118b7aabc2b1a38fb98fad4fe0f059cb010ce6c78037a73158f51c14a",
+    "dataDelta": 80,
+    "section": "Enhanced Loading passive (SimEx_VEH_PassiveAbility_EnhancedLoading)",
+    "pseudo": "state (CALLX) tested == 3 (t11d); two looped entries (op16) are tested for an active state (t121 = OR). if (state==3 AND (latch OR NOT counterActive)) ApplyAffector Affector_VEH_ConditionalPassiveEffects_EnhancedLoading (flag) and set latch; else if (NOT counterActive AND latch) RemoveAffector_VEH_ConditionalPassiveEffects, clear latch.",
+    "constants": [
+     {
+      "name": "state compare",
+      "slot": "0x70",
+      "fileOffset": 192,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "entity selector",
+      "slot": "0x74",
+      "fileOffset": 196,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_Shared_EnhancedLoading_HealthThreshold",
+      "registry": "GRX_Vehicles",
+      "default": 0.6,
+      "min": 0.0,
+      "max": 1.0
+     }
+    ],
+    "affectors": [
+     "Affector_VEH_ConditionalPassiveEffects_EnhancedLoading (Class_bc373eac, sha 5ef63425c271): flag only"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS (UI) + NEW",
+    "docsComparison": "UI B51BD8F2: 'Increases reload speed on both primary and secondary weapons. System deactivates when vehicle countermeasures are used.' The graph implements the deactivation (countermeasure ability states clear the flag). HealthThreshold 0.6 and reload multipliers 1.35/1.5/1.25 (VEHICLES.md L1469-1480) are NOT read here.",
+    "inGameCheck": "With Enhanced Loading time a reload, then pop flares/smoke: reload returns to base speed while the countermeasure is active.",
+    "assumptions": [
+     "The two looped entries assumed to be the vehicle's countermeasure abilities (unnamed)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/AA/SimEx_VEH_AA_PassiveAbility_Antispotting.ebx",
+    "resourceId": "1e7f9403e18c305f",
+    "bytes": 1568,
+    "sha256": "62f680620b46ebbad4fe7d457fe204420f54feedc27e42122bce177c78c41a46",
+    "dataDelta": 80,
+    "section": "AA Antispotting passive (SimEx_VEH_AA_PassiveAbility_Antispotting)",
+    "pseudo": "every tick: laserPainted = QueryAffector(owner, Affector_LockingType_LaserPainted); hit = CALLX count (t320) > 0.\n if (laserPainted OR hit): reactivateAt = now + TimeToReactivate [10 s]; if applied: RemoveAffector_VEH_ConditionalPassiveEffects, applied=false.\n else if now > reactivateAt and not applied: ApplyAffector LockOnTime (c7ab118c payload 0.8), SpotTimeMultiplier (c15fd5da payload 0.0 / 0.75), Affector_VEH_RadarDetectionResistance; applied=true.",
+    "constants": [
+     {
+      "name": "zero",
+      "slot": "0xb4",
+      "fileOffset": 260,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "entity selector",
+      "slot": "0xb0",
+      "fileOffset": 256,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_AA_Antispotting_TimeToReactivate",
+      "registry": "GRX_Vehicles",
+      "default": 10.0,
+      "min": 2.0,
+      "max": 20.0
+     }
+    ],
+    "affectors": [
+     "LockOnTime affector payload 0.8 (Class_c7ab118c)",
+     "SpotTimeMultiplier payload 0.75 (Class_c15fd5da, additional 0.0)",
+     "Affector_VEH_RadarDetectionResistance (flag)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1420-1443: SpotTimeMultiplier 0.75, TimeToReactivate 10; IFV LockingTimeMultiplier 0.6. CONFIRMS 0.75 and 10 and shows the passive switches OFF while laser painted or just hit, returning 10 s later. NEW: the affector's own stored lock multiplier is 0.8, not 0.6 (IFV) / 0.7; AA has no registry LockingTimeMultiplier row so its lock effect is the payload 0.8. UI 2B5C8CF1 ('Slows the enemy's ability to acquire lock-on ... reduces its heat signature') fixes the direction: below 1 = enemy locks slower.",
+    "inGameCheck": "With the passive on, let an enemy lock you: lock takes 1/0.6 = 1.67x as long (IFV registry) or 1.25x (payload 0.8). Get laser painted or hit: effect gone 10 s then returns; spot marker 0.75x as long.",
+    "assumptions": [
+     "hit = CALLX count>0 ASSUMED. Whether registry rank data overrides payload 0.8 unknown."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/IFV/SimEx_VEH_IFV_PassiveAbility_Antispotting.ebx",
+    "resourceId": "d874950ad8f61f5b",
+    "bytes": 1568,
+    "sha256": "62f680620b46ebbad4fe7d457fe204420f54feedc27e42122bce177c78c41a46",
+    "dataDelta": 80,
+    "section": "IFV Antispotting passive (SimEx_VEH_IFV_PassiveAbility_Antispotting)",
+    "pseudo": "every tick: laserPainted = QueryAffector(owner, Affector_LockingType_LaserPainted); hit = CALLX count (t320) > 0.\n if (laserPainted OR hit): reactivateAt = now + TimeToReactivate [10 s]; if applied: RemoveAffector_VEH_ConditionalPassiveEffects, applied=false.\n else if now > reactivateAt and not applied: ApplyAffector LockOnTime (c7ab118c payload 0.8), SpotTimeMultiplier (c15fd5da payload 0.0 / 0.75), Affector_VEH_RadarDetectionResistance; applied=true.",
+    "constants": [
+     {
+      "name": "zero",
+      "slot": "0xb4",
+      "fileOffset": 260,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "entity selector",
+      "slot": "0xb0",
+      "fileOffset": 256,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_IFV_Antispotting_TimeToReactivate",
+      "registry": "GRX_Vehicles",
+      "default": 10.0,
+      "min": 2.0,
+      "max": 20.0
+     }
+    ],
+    "affectors": [
+     "LockOnTime affector payload 0.8 (Class_c7ab118c)",
+     "SpotTimeMultiplier payload 0.75 (Class_c15fd5da, additional 0.0)",
+     "Affector_VEH_RadarDetectionResistance (flag)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1420-1443: SpotTimeMultiplier 0.75, TimeToReactivate 10; IFV LockingTimeMultiplier 0.6. CONFIRMS 0.75 and 10 and shows the passive switches OFF while laser painted or just hit, returning 10 s later. NEW: the affector's own stored lock multiplier is 0.8, not 0.6 (IFV) / 0.7; AA has no registry LockingTimeMultiplier row so its lock effect is the payload 0.8. UI 2B5C8CF1 ('Slows the enemy's ability to acquire lock-on ... reduces its heat signature') fixes the direction: below 1 = enemy locks slower.",
+    "inGameCheck": "With the passive on, let an enemy lock you: lock takes 1/0.6 = 1.67x as long (IFV registry) or 1.25x (payload 0.8). Get laser painted or hit: effect gone 10 s then returns; spot marker 0.75x as long.",
+    "assumptions": [
+     "hit = CALLX count>0 ASSUMED. Whether registry rank data overrides payload 0.8 unknown."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/AttackHeli/SimEx_VEH_PassiveAbility_AntiLockonWhileMoving.ebx",
+    "resourceId": "fa1523a7241affb3",
+    "bytes": 1728,
+    "sha256": "4346034b97773100aa4eca9e230e745d6349542a0098c5037057b41590e4da95",
+    "dataDelta": 80,
+    "section": "AttackHeli AntiLockonWhileMoving passive (SimEx_VEH_PassiveAbility_AntiLockonWhileMoving)",
+    "pseudo": "every 1 s: speed=|LinearVelocity|, accel=|LinearAcceleration|. if speed > VelocityToActivate [32]: if not active ApplyAffector LockOnTime (payload 0.8) and SpottingDuration (payload 0.75), active=true. else if accel < AccelerationToMaintain [17] AND speed < VelocityToMaintain [27.5] AND active: RemoveAffector_VEH_ConditionalPassiveEffects, active=false.",
+    "constants": [
+     {
+      "name": "check period (s)",
+      "slot": "0xc0",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_AttackHeli_AntiRadar_VelocityToActivate",
+      "registry": "GRX_Vehicles",
+      "default": 32.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Passives_Vehicles_AttackHeli_AntiRadar_VelocityToMaintain",
+      "registry": "GRX_Vehicles",
+      "default": 27.5,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Passives_Vehicles_AttackHeli_AntiRadar_AccelerationToMaintain",
+      "registry": "GRX_Vehicles",
+      "default": 17.0,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "affectors": [
+     "Affector_Vehicles_Abilities_AttackHeli_AntiRadar_LockOnTime payload 0.8",
+     "Affector_Vehicles_Abilities_AttackHeli_AntiRadar_SpottingDuration payload 0.75"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1421-1431: Attack 32/27.5/17, Scout 27.5/18.5/10 and LockingTimeMultiplier 0.7 / SpotTime 0.75. NEW: a once-per-second hysteresis; to switch off BOTH speed below maintain AND acceleration below limit are needed. The Scout graph imports the AttackHeli affectors. Payload 0.8 vs registry 0.7 differs.",
+    "inGameCheck": "AttackHeli: exceed 32 m/s for 1 s: passive on (enemy locks slower, marker shorter). Slow below 27.5 m/s with acceleration under 17: off within about 1 s. Units m/s assumed.",
+    "assumptions": [
+     "Units ASSUMED m/s and m/s^2. 1 s cadence from ADD(now, 1)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/ScoutHeli/SimEx_VEH_PassiveAbility_AntiLockonWhileMoving.ebx",
+    "resourceId": "cfcd6451a2c65de7",
+    "bytes": 1728,
+    "sha256": "4346034b97773100aa4eca9e230e745d6349542a0098c5037057b41590e4da95",
+    "dataDelta": 80,
+    "section": "ScoutHeli AntiLockonWhileMoving passive (SimEx_VEH_PassiveAbility_AntiLockonWhileMoving)",
+    "pseudo": "every 1 s: speed=|LinearVelocity|, accel=|LinearAcceleration|. if speed > VelocityToActivate [27.5]: if not active ApplyAffector LockOnTime (payload 0.8) and SpottingDuration (payload 0.75), active=true. else if accel < AccelerationToMaintain [10] AND speed < VelocityToMaintain [18.5] AND active: RemoveAffector_VEH_ConditionalPassiveEffects, active=false.",
+    "constants": [
+     {
+      "name": "check period (s)",
+      "slot": "0xc0",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_ScoutHeli_AntiRadar_VelocityToActivate",
+      "registry": "GRX_Vehicles",
+      "default": 27.5,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Passives_Vehicles_ScoutHeli_AntiRadar_VelocityToMaintain",
+      "registry": "GRX_Vehicles",
+      "default": 18.5,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Passives_Vehicles_ScoutHeli_AntiRadar_AccelerationToMaintain",
+      "registry": "GRX_Vehicles",
+      "default": 10.0,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "affectors": [
+     "Affector_Vehicles_Abilities_AttackHeli_AntiRadar_LockOnTime payload 0.8",
+     "Affector_Vehicles_Abilities_AttackHeli_AntiRadar_SpottingDuration payload 0.75"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1421-1431: Attack 32/27.5/17, Scout 27.5/18.5/10 and LockingTimeMultiplier 0.7 / SpotTime 0.75. NEW: a once-per-second hysteresis; to switch off BOTH speed below maintain AND acceleration below limit are needed. The Scout graph imports the AttackHeli affectors. Payload 0.8 vs registry 0.7 differs.",
+    "inGameCheck": "ScoutHeli: exceed 27.5 m/s for 1 s: passive on (enemy locks slower, marker shorter). Slow below 18.5 m/s with acceleration under 10: off within about 1 s. Units m/s assumed.",
+    "assumptions": [
+     "Units ASSUMED m/s and m/s^2. 1 s cadence from ADD(now, 1)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/APC/SimEx_VEH_PassiveAbility_CombatAwareness.ebx",
+    "resourceId": "be77497c25e14a37",
+    "bytes": 2864,
+    "sha256": "411a071259c4f65f556d15052ab5d58da2de7eed4e01dfbd2942bba78fc1bdde",
+    "dataDelta": 224,
+    "section": "Combat Awareness passive (SimEx_VEH_PassiveAbility_CombatAwareness)",
+    "pseudo": "when owner player present and vehicle gate true: sphere query radius Passives_Vehicles_CombatAwareness_EffectRadius [20] around the vehicle; keep hostile-team entities (team compare op1d); for each CALLX spot with duration Passives_Vehicles_CombatAwareness_SpottingDuration [5] (spot-for-team and spot-for-owner variants).",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_CombatAwareness_EffectRadius",
+      "registry": "GRX_Vehicles",
+      "default": 20.0,
+      "min": 5.0,
+      "max": 40.0
+     },
+     {
+      "name": "Passives_Vehicles_CombatAwareness_SpottingDuration",
+      "registry": "GRX_Vehicles",
+      "default": 5.0,
+      "min": 2.0,
+      "max": 6.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "VEHICLES.md L1425-1427 (20, 5): the two rows are consumed as a sphere radius and a spot duration. UI: 'Combat Awareness System'. Target class not visible.",
+    "inGameCheck": "APC with Combat Awareness near an unseen enemy at 15 m and 25 m: the 15 m enemy spotted for about 5 s, the 25 m not.",
+    "assumptions": [
+     "Hostile filter and 'soldiers only' ASSUMED from operand shape."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/APC/SimEx_VEH_PassiveAbility_Medbay.ebx",
+    "resourceId": "2099143c2e9a28b7",
+    "bytes": 1776,
+    "sha256": "eb074b277fc83667021f0b5aa2e038974d3a632ce73d64ccb73c69ba55d782f3",
+    "dataDelta": 128,
+    "section": "Integrated Medbay passive (SimEx_VEH_PassiveAbility_Medbay)",
+    "pseudo": "every Passives_Vehicles_Medbay_EffectInterval [0.9] s (periodic-timer idiom): friendly soldiers within Passives_Vehicles_Medbay_EffectRadius [12.5] of the vehicle get ApplyAffector Affector_VEH_PassiveAbility_Medbay_Heal with parameter = 0.9. Affector (Class_1486fe7f, sha 7d942db1a068): heal scalars 0.0 and 0.0, plus 2.5.",
+    "constants": [
+     {
+      "name": "min period",
+      "slot": "0xb0",
+      "fileOffset": 304,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     },
+     {
+      "name": "one",
+      "slot": "0xac",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_Medbay_EffectInterval",
+      "registry": "GRX_Vehicles",
+      "default": 0.9,
+      "min": 0.25,
+      "max": 2.0
+     },
+     {
+      "name": "Passives_Vehicles_Medbay_EffectRadius",
+      "registry": "GRX_Vehicles",
+      "default": 12.5,
+      "min": 5.0,
+      "max": 40.0
+     },
+     {
+      "name": "Passives_Vehicles_Medbay_HealOverTime",
+      "registry": "GRX_Vehicles",
+      "default": 20.0,
+      "min": 0.0,
+      "max": 100.0
+     },
+     {
+      "name": "Passives_Vehicles_Medbay_InitialHeal",
+      "registry": "GRX_Vehicles",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 100.0
+     }
+    ],
+    "affectors": [
+     "Affector_VEH_PassiveAbility_Medbay_Heal: 0.0 / 0.0 / 2.5"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1451-1454: interval 0.9, radius 12.5, HealOverTime 20, InitialHeal 5. Graph consumes interval and radius only; 20/5 are not read here and the affector stores 0.0 for both heal fields (amounts come from the registry via native code). The 2.5 (likely duration) exceeds the 0.9 interval, so applications overlap.",
+    "inGameCheck": "Stand within 12 m of a Medbay APC after taking damage: healing pulses about every 0.9 s; none at 14 m.",
+    "assumptions": [
+     "Friendly filter and radius centre ASSUMED."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/APC/SimEx_VEH_PassiveAbility_TrophySystem_VolumeExpression.ebx",
+    "resourceId": "d30fb70431c809bb",
+    "bytes": 3440,
+    "sha256": "c0ff5e3ed339034580bf686a7f4e09b9141ff22000bddc2d93bafef071719b4e",
+    "dataDelta": 80,
+    "section": "APC Mobile Trophy volume (SimEx_VEH_PassiveAbility_TrophySystem_VolumeExpression)",
+    "pseudo": "charges C (int local) capped at Passives_Vehicles_MobileTrophy_MaxCharges [3]. Runs only while Vehicle Damage State == 0. Channel bool APCTrophyActive = (C > 0) AND (a friendly soldier within Passives_Vehicles_MobileTrophy_NearbyFriendlySoldierRadius [13.5]). KS ExcludeOccupantsFromNearbySoldierCheck [false]: occupants count unless true. Recharge: +1 charge per Passives_Vehicles_MobileTrophy_CooldownPerCharge [10] s while C < Max. Intercept decrements C (clamped at 0).",
+    "constants": [
+     {
+      "name": "zero",
+      "slot": "0x1b0",
+      "fileOffset": 512,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "one",
+      "slot": "0x1ac",
+      "fileOffset": 508,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Passives_Vehicles_MobileTrophy_MaxCharges",
+      "registry": "GRX_Vehicles",
+      "default": 3,
+      "min": 1,
+      "max": 7
+     },
+     {
+      "name": "Passives_Vehicles_MobileTrophy_CooldownPerCharge",
+      "registry": "GRX_Vehicles",
+      "default": 10.0,
+      "min": 8.0,
+      "max": 20.0
+     },
+     {
+      "name": "Passives_Vehicles_MobileTrophy_NearbyFriendlySoldierRadius",
+      "registry": "GRX_Vehicles",
+      "default": 13.5,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Passives_Vehicles_MobileTrophy_ExcludeOccupantsFromNearbySoldierCheck",
+      "registry": "GRX_Vehicles",
+      "default": false,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1455-1459: Cooldown 10, ExcludeOccupants false, MaxCharges 3, radius 13.5. NEW combination: trophy is on only while at least one friendly soldier (occupants included by default) is within 13.5 m and the vehicle is in damage state 0; charges refill one per 10 s.",
+    "inGameCheck": "Park an APC with Mobile Trophy empty: trophy off with no friendly soldier within 13.5 m; with crew inside on. Fire 4 missiles quickly: 3 intercepted, one charge back after 10 s.",
+    "assumptions": [
+     "Damage State 0 meaning and the decrement site inferred from operands. MaxCharges read through a different getter (94a8b80b)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/PatrolBoat/SimEx_VEH_PassiveAbility_PatrolBoat_DeployPoint.ebx",
+    "resourceId": "da1176d28ff6d337",
+    "bytes": 2608,
+    "sha256": "140b5ee3a31c36efcd224150cd9065a1fc0747aa7a609177454434221976a908",
+    "dataDelta": 128,
+    "section": "Patrol boat deploy point passive (SimEx_VEH_PassiveAbility_PatrolBoat_DeployPoint)",
+    "pseudo": "every 10 ticks: v2 = |velocity|^2. deployed: undeploy when v2 > BoatRampSpeedCheckUndeploy [12]^2 * 0.514403 or (KS BoatRampChecksDepth [true] and the depth probe fails BoatRampDepthCheckUndeploy [3]). not deployed: deploy when v2 < BoatRampSpeedCheckDeploy [9]^2 * 0.514403 and depth probe passes BoatRampDepthCheckDeploy [2.5]. Writes state 5 (deployed) / 3.",
+    "constants": [
+     {
+      "name": "speed-square scale",
+      "slot": "0xe0",
+      "fileOffset": 352,
+      "type": "float32",
+      "value": 0.5144032835960388,
+      "verified": true
+     },
+     {
+      "name": "poll period (ticks)",
+      "slot": "0xf8",
+      "fileOffset": 376,
+      "type": "int32",
+      "value": 10,
+      "verified": true
+     },
+     {
+      "name": "deployed state",
+      "slot": "0xd4",
+      "fileOffset": 340,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "undeployed state",
+      "slot": "0xd8",
+      "fileOffset": 344,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "BoatRampChecksDepth",
+      "registry": "GRX_Vehicles",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "BoatRampDepthCheckDeploy",
+      "registry": "GRX_Vehicles",
+      "default": 2.5,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "BoatRampDepthCheckUndeploy",
+      "registry": "GRX_Vehicles",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "BoatRampSpeedCheckDeploy",
+      "registry": "GRX_Vehicles",
+      "default": 9.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "BoatRampSpeedCheckUndeploy",
+      "registry": "GRX_Vehicles",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No doc line for the BoatRamp rows. Hysteresis: deploy at lower speed and shallower depth than undeploy.",
+    "inGameCheck": "Patrol boat approaching shore: deploy becomes possible below speed 9 (unit factor 0.514403 applied to the square) and depth under 2.5; drops above 12 or deeper than 3.",
+    "assumptions": [
+     "Speed unit unresolved (0.514403 resembles a knots factor). Depth probe semantics inferred."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/IFV/SimEx_Ability_PassiveThreatDetection.ebx",
+    "resourceId": "c9f5c01700971163",
+    "bytes": 5344,
+    "sha256": "1c4cd2a300295ddb9acb330cebfbb25aa192bae52851b272c8cd31197ac4890f",
+    "dataDelta": 240,
+    "section": "IFV Passive Threat Detection (SimEx_Ability_PassiveThreatDetection; ATDS ef96da27ad46f685 has the same shape)",
+    "pseudo": "idle state (3998752238): every 0.5 s scan the vehicle's recent damage-source list (32540cca); for each: ApplyAffector Affector_IFV_Ability_AdvancedThreatDetection_Mark (param PreActivationBufferTime [5]) and spot it for PassiveSpotDuration [4] (two CALLX: team / owner), set ThreatDetectionSystemCanActivate=true. active state (997056400): spot marked targets for ActiveSpotDuration [10] and ApplyAffector Affector_LockingType_LaserPainted; CanActivate=false.",
+    "constants": [
+     {
+      "name": "poll period (s)",
+      "slot": "0x268",
+      "fileOffset": 856,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_ThreatDetectionSystem_PassiveSpotDuration",
+      "registry": "GRX_Vehicles",
+      "default": 4.0,
+      "min": 0.5,
+      "max": 20.0
+     },
+     {
+      "name": "Vehicle_Ability_ThreatDetectionSystem_PreActivationBufferTime",
+      "registry": "GRX_Vehicles",
+      "default": 5.0,
+      "min": 0.5,
+      "max": 20.0
+     },
+     {
+      "name": "Vehicle_Ability_ThreatDetectionSystem_ActiveSpotDuration",
+      "registry": "GRX_Vehicles",
+      "default": 10.0,
+      "min": 0.5,
+      "max": 20.0
+     }
+    ],
+    "affectors": [
+     "Affector_IFV_Ability_AdvancedThreatDetection_Mark (Class_6bbe0eba, sha 6a5ad1bd8587): flag",
+     "Affector_LockingType_LaserPainted (Class_12ca74a7, sha b856249ae0de)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1469-1473: 4 / 5 / 10; CV90 ATDS active 10 / recharge 15. UI 020A97E7: 'Passively spots sources of incoming damage. Can be activated to extend spotting and designate spotted enemy vehicles.' Gives the mechanism: passive 4 s spot of the shooter, 5 s window to convert, active 10 s spot plus laser-paint designation.",
+    "inGameCheck": "Get shot by an enemy tank: shooter spotted 4 s; press the ability within 5 s of the hit: spot extends to 10 s and the target becomes laser-painted.",
+    "assumptions": [
+     "Scanned list assumed to be recent damage sources (from UI text and buffer name)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Expressions/SimEx_Ability_ExplosivesDetectionDetonationSystem.ebx",
+    "resourceId": "73cd3319fbe1f5e5",
+    "bytes": 8144,
+    "sha256": "4c272953cd3876e731afec646b5cb546d042dcd8f96bbc24ce1eaa7695533fdb",
+    "dataDelta": 336,
+    "section": "Explosives Detection and Detonation System (SimEx_Ability_ExplosivesDetectionDetonationSystem)",
+    "pseudo": "every PulseTimer [1.5] s (also while recharging when KS DetectWhileRecharging [true]): sphere query radius [30] for enemy explosives; each found one is spotted (CALLX) and detonated/removed after delay = MaxDetonationDelay [0.11] * table[n mod 10] * count, table = [0.15, 0.73, 0.27, 0.36, 0.96, 0.32, 0.26, 0.32, 0.04, 0.69]. KS SupressExplosions [true]: removal without damage. Applies Affector_AbilityBlocking_ExplosivesDetectionAndDetonation (flag) while firing.",
+    "constants": [
+     {
+      "name": "table[0]",
+      "slot": "0x214",
+      "fileOffset": 868,
+      "type": "float32",
+      "value": 0.15000000596046448,
+      "verified": true
+     },
+     {
+      "name": "table[1]",
+      "slot": "0x218",
+      "fileOffset": 872,
+      "type": "float32",
+      "value": 0.7300000190734863,
+      "verified": true
+     },
+     {
+      "name": "table[2]",
+      "slot": "0x21c",
+      "fileOffset": 876,
+      "type": "float32",
+      "value": 0.27000001072883606,
+      "verified": true
+     },
+     {
+      "name": "table[3]",
+      "slot": "0x220",
+      "fileOffset": 880,
+      "type": "float32",
+      "value": 0.36000001430511475,
+      "verified": true
+     },
+     {
+      "name": "table[4]",
+      "slot": "0x224",
+      "fileOffset": 884,
+      "type": "float32",
+      "value": 0.9599999785423279,
+      "verified": true
+     },
+     {
+      "name": "table[5],[7]",
+      "slot": "0x228",
+      "fileOffset": 888,
+      "type": "float32",
+      "value": 0.3199999928474426,
+      "verified": true
+     },
+     {
+      "name": "table[6]",
+      "slot": "0x22c",
+      "fileOffset": 892,
+      "type": "float32",
+      "value": 0.25999999046325684,
+      "verified": true
+     },
+     {
+      "name": "table[8]",
+      "slot": "0x230",
+      "fileOffset": 896,
+      "type": "float32",
+      "value": 0.03999999910593033,
+      "verified": true
+     },
+     {
+      "name": "table[9]",
+      "slot": "0x234",
+      "fileOffset": 900,
+      "type": "float32",
+      "value": 0.6899999976158142,
+      "verified": true
+     },
+     {
+      "name": "min period",
+      "slot": "0x208",
+      "fileOffset": 856,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_ExplosivesDetectionDetonationSystem_Radius",
+      "registry": "GRX_Vehicles",
+      "default": 30.0,
+      "min": 5.0,
+      "max": 50.0
+     },
+     {
+      "name": "Vehicle_Ability_ExplosivesDetectionDetonationSystem_PulseTimer",
+      "registry": "GRX_Vehicles",
+      "default": 1.5,
+      "min": 0.2,
+      "max": 3.0
+     },
+     {
+      "name": "Vehicle_Ability_ExplosivesDetectionDetonationSystem_MaxDetonationDelay",
+      "registry": "GRX_Vehicles",
+      "default": 0.11,
+      "min": 0.01,
+      "max": 1.0
+     },
+     {
+      "name": "Vehicle_Ability_ExplosivesDetectionDetonationSystem_DetectWhileRecharging",
+      "registry": "GRX_Vehicles",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "Vehicle_Ability_ExplosivesDetectionDetonationSystem_SupressExplosions",
+      "registry": "GRX_Vehicles",
+      "default": true,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [
+     "Affector_AbilityBlocking_ExplosivesDetectionAndDetonation (flag)",
+     "RemoveAffector_AbilityBlocking_ExplosivesDetectionAndDetonation"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1397-1403: radius 30, pulse 1.5, delay 0.11, detect-while-recharging true, suppress true; active 0.4 / recharge 20. CONFIRMS all five rows are consumed. NEW: staggered detonation (ten fixed fractions of 0.11 s) and that suppress=true removes the explosive without its damage.",
+    "inGameCheck": "Place several C4/mines within 30 m of a vehicle with EDDS and press it: they pop within 0.11 s total at staggered offsets (0.004 to 0.106 s), without damaging the vehicle; pulses repeat every 1.5 s.",
+    "assumptions": [
+     "Suppress semantics inferred from the setting name and call shape. Which gadgets are targeted not visible."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Expressions/SimEx_Ability_ProximityDetectionSystem.ebx",
+    "resourceId": "15c3ec6b4b9d4661",
+    "bytes": 1936,
+    "sha256": "43d9af4e2d14410ff49674b049749e2a3be5afc1569ddbdbfd30638a177a037d",
+    "dataDelta": 176,
+    "section": "Proximity Detection System (SimEx_Ability_ProximityDetectionSystem)",
+    "pseudo": "radius = Vehicle_Ability_ProximityDetectionSystem_Radius [30] * max(Affector_VEH_Ability_ProximityDetectionSystem_RangeIncreaseModifier payload [1.3], 1); sphere query for enemies; each pulse spots with duration 1.5 and decrements a local counter by 1 (floored 0).",
+    "constants": [
+     {
+      "name": "min multiplier",
+      "slot": "0xb4",
+      "fileOffset": 356,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "spot duration param",
+      "slot": "0xb8",
+      "fileOffset": 360,
+      "type": "float32",
+      "value": 1.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_ProximityDetectionSystem_Radius",
+      "registry": "GRX_Vehicles",
+      "default": 30.0,
+      "min": 10.0,
+      "max": 70.0
+     }
+    ],
+    "affectors": [
+     "Affector_VEH_Ability_ProximityDetectionSystem_RangeIncreaseModifier (Class_8f121774, sha 230a5d704c54): 1.3"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1436/1475: radius 30, IFV upgrade multiplier 1.3; active 12 / recharge 20. CONFIRMS 30 x 1.3 = 39 m with the upgrade. NEW: multiplier floored at 1; 1.5 s spot per pulse is a graph literal.",
+    "inGameCheck": "IFV Proximity Detection with and without Systems Upgrade: detection to 30 m vs 39 m; a spotted marker lasts about 1.5 s.",
+    "assumptions": [
+     "The 1.5 is a CALLX argument read as spot duration (ASSUMED)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/AttackHeli/SimEx_Ability_GroundTargetDetection.ebx",
+    "resourceId": "44281ad0f3b350b5",
+    "bytes": 3392,
+    "sha256": "6cd8c0d8d3d6a4379a1cd0ffbed4b4a93d1e3b681d3a9def8a6e95e6616759c9",
+    "dataDelta": 176,
+    "section": "Attack Helicopter Ground Target Detection (SimEx_Ability_GroundTargetDetection)",
+    "pseudo": "start state (4158900288): if KS ShouldDisableBelowRadar [true] ApplyAffector Affector_AirVehicle_DisableBelowRadar; ApplyAffector LockOnTime (payload 1.1) and GroundRadarRangeIncreaseMultiplier (payload 1.5). active state (997056400): every 0.25 s cone query from the nose, ConeRadius [70], ConeLength [250], start offset -0.3; spot all enemy vehicles in the cone (two CALLX).",
+    "constants": [
+     {
+      "name": "poll period (s)",
+      "slot": "0x10c",
+      "fileOffset": 444,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "cone start offset",
+      "slot": "0x118",
+      "fileOffset": 456,
+      "type": "float32",
+      "value": -0.30000001192092896,
+      "verified": true
+     },
+     {
+      "name": "cone shape arg",
+      "slot": "0x11c",
+      "fileOffset": 460,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_GroundTargetDetection_ConeLength",
+      "registry": "GRX_Vehicles",
+      "default": 250.0,
+      "min": 100.0,
+      "max": 500.0
+     },
+     {
+      "name": "Vehicle_Ability_GroundTargetDetection_ConeRadius",
+      "registry": "GRX_Vehicles",
+      "default": 70.0,
+      "min": 20.0,
+      "max": 150.0
+     },
+     {
+      "name": "Vehicle_Ability_GroundTargetDetection_ShouldDisableBelowRadar",
+      "registry": "GRX_Vehicles",
+      "default": true,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [
+     "Affector_Vehicles_Abilities_AttackHeli_GroundTargetDetection_LockOnTime (Class_c7ab118c, sha e07f2717e0ba): 1.1",
+     "Affector_VEH_GroundRadarRangeIncreaseMultiplier (sha eb7c85f52bcc): 1.5",
+     "Affector_AirVehicle_DisableBelowRadar"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1432-1434: ConeLength 250, ConeRadius 70, RadarRadiusIncrease 1.5, LockOnTimePenalty 1.1; active 15 / recharge 25. CONFIRMS. NEW: it removes below-radar protection while on and spots every 0.25 s. Payload 1.1 equals the registry (unlike antispotting 0.8 vs 0.6/0.7). UI AD22B33F: 'Attack Helicopter is more vulnerable to lock-on weapons while active' fixes 1.1 as lock-speed (>1 faster).",
+    "inGameCheck": "Attack heli with Ground Target Detection active: below-radar lost; enemy lock-ons on it come 1.1x faster; ground vehicles inside a 70 m radius cone to 250 m are spotted every 0.25 s.",
+    "assumptions": [
+     "Offset -0.3 and shape arg unlabelled."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/ScoutHeli/SimEx_Ability_ScoutHeli_Weapon_RWS_ThermalScanner.ebx",
+    "resourceId": "d398f08139d495a9",
+    "bytes": 5600,
+    "sha256": "6cec3f1aabfa71a9916aa6d832b895914962c2f3302c4234933521eb6ed59e87",
+    "dataDelta": 208,
+    "section": "Scout Heli Thermal Scanner (SimEx_Ability_ScoutHeli_Weapon_RWS_ThermalScanner)",
+    "pseudo": "every 0.04 s while scanning: cone query from the camera, radius growing from ThermalScanner_BaseRadius [1] to TopRadius [20] over Range [135]; spots with SharedSpotDuration [1] * Vehicles_Passives_ScoutHeli_SateliteUplink_SpotDurationMultiplier [1.35] (primary) and half of that for the second call.",
+    "constants": [
+     {
+      "name": "scan period (s)",
+      "slot": "0x134",
+      "fileOffset": 516,
+      "type": "float32",
+      "value": 0.03999999910593033,
+      "verified": true
+     },
+     {
+      "name": "secondary divisor",
+      "slot": "0x140",
+      "fileOffset": 528,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_ThermalScanner_BaseRadius",
+      "registry": "GRX_Vehicles",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Vehicle_Ability_ThermalScanner_TopRadius",
+      "registry": "GRX_Vehicles",
+      "default": 20.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Vehicle_Ability_ThermalScanner_Range",
+      "registry": "GRX_Vehicles",
+      "default": 135.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Vehicle_Ability_ThermalScanner_SharedSpotDuration",
+      "registry": "GRX_Vehicles",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Vehicles_Passives_ScoutHeli_SateliteUplink_SpotDurationMultiplier",
+      "registry": "GRX_Vehicles",
+      "default": 1.35,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     "2964973607 = PassiveAbility_ScoutHeli_SateliteUplink (used by the sibling seismic graph)"
+    ],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1461-1464: Range 135, TopRadius 20, BaseRadius 1, SharedSpotDuration 1, SateliteUplink 1.35. CONFIRMS all rows consumed. NEW: 0.04 s scan interval; uplink multiplies the shared spot duration (1 -> 1.35 s).",
+    "inGameCheck": "Scout heli thermal scanner with and without Satellite Uplink: marker lasts about 1.0 s vs 1.35 s after the scan passes.",
+    "assumptions": [
+     "Whether the 1.35 multiply is gated by the upgrade is not visible in the printed lines (a SELECT may sit earlier)."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/ScoutHeli/SimEx_Vehicle_Abilities_Equipment_ScoutHeli_SeismicDetector_Projectile.ebx",
+    "resourceId": "73020740076c1811",
+    "bytes": 8016,
+    "sha256": "201b8e282b2fb3d09fef6b07f5491cc395c38e9e1e2c00d5c1ed299c78a5bae4",
+    "dataDelta": 320,
+    "section": "Scout Heli Seismic Detector projectile (SimEx_Vehicle_Abilities_Equipment_ScoutHeli_SeismicDetector_Projectile)",
+    "pseudo": "pulse every Vehicle_Ability_SeismicDetector_TimeBetweenPulses [3]; radius Vehicle_Ability_SeismicDetector_Radius [36]; spot duration SpottingDuration [2] * (HasUpgrade(2964973607) ? SateliteUplink multiplier 1.35 : 1); GraniteMult [1] scales radius in Granite mode.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Vehicle_Ability_SeismicDetector_Radius",
+      "registry": "GRX_Vehicles",
+      "default": 36.0,
+      "min": 7.0,
+      "max": 50.0
+     },
+     {
+      "name": "Vehicle_Ability_SeismicDetector_SpottingDuration",
+      "registry": "GRX_Vehicles",
+      "default": 2.0,
+      "min": 1.0,
+      "max": 4.0
+     },
+     {
+      "name": "Vehicle_Ability_SeismicDetector_GraniteMult",
+      "registry": "GRX_Vehicles",
+      "default": 1.0,
+      "min": 0.1,
+      "max": 3.0
+     },
+     {
+      "name": "Vehicles_Passives_ScoutHeli_SateliteUplink_SpotDurationMultiplier",
+      "registry": "GRX_Vehicles",
+      "default": 1.35,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Vehicle_Ability_SeismicDetector_TimeBetweenPulses",
+      "registry": "GRX_Vehicles",
+      "default": 3.0,
+      "min": 1.0,
+      "max": 6.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     "HasUpgrade? 2964973607 = PassiveAbility_ScoutHeli_SateliteUplink (L4091 ability-ids.json)"
+    ],
+    "label": "CONFIRMS + NEW (id)",
+    "docsComparison": "VEHICLES.md L1458-1460: Radius 36, SpottingDuration 2, TimeBetweenPulses 3, GraniteMult 1. NEW: the only HasUpgrade? in this slice resolves a vehicle passive id (SateliteUplink) in the same id space as soldier perks. No other vehicle graph here uses HasUpgrade?; vehicle passives are applied as affectors by the Conditional Passive graphs.",
+    "inGameCheck": "Deploy the seismic detector with and without Satellite Uplink: pulse spot lasts 2 s vs 2.7 s, pulses every 3 s, radius 36 m.",
+    "assumptions": [
+     "Pulse period read from the tunable name; the op sequence near HasUpgrade? not fully traced."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Expressions/SimEx_VEH_AirAndGroundRadar.ebx",
+    "resourceId": "3b8aea43c80ceec3",
+    "bytes": 9360,
+    "sha256": "510f3e30b6e2fe9121fe0f38eed8961faec86b5744cf9974cb1d7ebd9c8d4417",
+    "dataDelta": 256,
+    "section": "Air and Ground Radar (SimEx_VEH_AirAndGroundRadar; air-only form SimEx_Vehicle_Air_Radar fa4572bd0ca8d675)",
+    "pseudo": "KS AirRadar_Killswitch [false] / GroundRadar_Killswitch [false] disable. Every Tick Rate [1] s: range = Max Range [700] * RangeIncreaseMultiplier affector (air 1.5 / ground 1.5; floored 1). Targets inside range * In World Spotting Range [air 0.7 / ground 0.4] are marked in world; targets carrying Affector_VEH_RadarDetectionResistance are detected only inside range * Resistance Range Multiplier [air 0.6 / ground 0.5]; Affector_Jamlockingweapon handled for jammer.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Air Radar Max Range",
+      "registry": "GRX_Vehicles",
+      "default": 700.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Air Radar In World Spotting Range",
+      "registry": "GRX_Vehicles",
+      "default": 0.7,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "Air Radar Resistance Range Multiplier",
+      "registry": "GRX_Vehicles",
+      "default": 0.6,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "Air Radar Tick Rate",
+      "registry": "GRX_Vehicles",
+      "default": 1.0,
+      "min": 0.4,
+      "max": 3.0
+     },
+     {
+      "name": "Ground Radar Max Range",
+      "registry": "GRX_Vehicles",
+      "default": 700.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Ground Radar In World Spotting Range",
+      "registry": "GRX_Vehicles",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "Ground Radar Resistance Range Multiplier",
+      "registry": "GRX_Vehicles",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "Ground Radar Tick Rate",
+      "registry": "GRX_Vehicles",
+      "default": 1.0,
+      "min": 0.4,
+      "max": 3.0
+     },
+     {
+      "name": "AirRadar_Killswitch",
+      "registry": "KST_Vehicles",
+      "default": false,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "GroundRadar_Killswitch",
+      "registry": "KST_Vehicles",
+      "default": false,
+      "min": null,
+      "max": null
+     }
+    ],
+    "affectors": [
+     "Affector_VEH_AirRadarRangeIncreaseMultiplier: 1.5",
+     "Affector_VEH_GroundRadarRangeIncreaseMultiplier: 1.5",
+     "Affector_VEH_RadarDetectionResistance: flag"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS + NEW",
+    "docsComparison": "VEHICLES.md L1404-1413/1437: 700/700, tick 1, resistance 0.6/0.5, in-world 0.7/0.4, AA upgrade 1.5. CONFIRMS all rows consumed here. NEW link: the resistance multiplier applies to targets with Affector_VEH_RadarDetectionResistance, which the Antispotting passives apply: anti-spotting vehicles appear on radar only within 0.6 (air) / 0.5 (ground) of the radar range (420 m / 350 m of 700).",
+    "inGameCheck": "Approach an enemy radar vehicle with and without Antispotting: you appear at 700 m without, 420 m (air) or 350 m (ground) with it.",
+    "assumptions": [
+     "Role of the multipliers inferred from names; 166-line graph not traced operand by operand."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Thermals/SimEx_Vehicle_ThermalSignature.ebx",
+    "resourceId": "a25c9dde5f2a6a89",
+    "bytes": 3088,
+    "sha256": "052af78d557ea8465684b849a69329f9a887a9d8e897bf2422c9898f2f1b82f6",
+    "dataDelta": 80,
+    "section": "Vehicle thermal signature (SimEx_Vehicle_ThermalSignature)",
+    "pseudo": "target = max(0.3333 if occupied, 0.666 if second tag query, 0.9 if IsBoosting) * (0.25 if an anti-radar-tagged affector is present) * (ThermalSignature_InPsyGas if in gas); 0 if off/wreck flag. current eases to target with step <= 0.0833 * (0.1 rising, else lerp(0.01, 0.1, current*0.5)), rise step 0.00833 below cap 0.685; clamp 0..1.",
+    "constants": [
+     {
+      "name": "step limit",
+      "slot": "0x148",
+      "fileOffset": 408,
+      "type": "float32",
+      "value": 0.08330000191926956,
+      "verified": true
+     },
+     {
+      "name": "rise cap",
+      "slot": "0x154",
+      "fileOffset": 420,
+      "type": "float32",
+      "value": 0.6850000023841858,
+      "verified": true
+     },
+     {
+      "name": "rise step",
+      "slot": "0x158",
+      "fileOffset": 424,
+      "type": "float32",
+      "value": 0.008330000564455986,
+      "verified": true
+     },
+     {
+      "name": "occupied level",
+      "slot": "0x160",
+      "fileOffset": 432,
+      "type": "float32",
+      "value": 0.33329999446868896,
+      "verified": true
+     },
+     {
+      "name": "second level",
+      "slot": "0x164",
+      "fileOffset": 436,
+      "type": "float32",
+      "value": 0.6660000085830688,
+      "verified": true
+     },
+     {
+      "name": "boost level",
+      "slot": "0x168",
+      "fileOffset": 440,
+      "type": "float32",
+      "value": 0.8999999761581421,
+      "verified": true
+     },
+     {
+      "name": "antispot factor",
+      "slot": "0x16c",
+      "fileOffset": 444,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ThermalSignature_InPsyGas",
+      "default": null,
+      "registry": null
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "UI 2B5C8CF1 (antispotting): 'reduces its heat signature in thermal imaging'. Graph: x0.25 when the tagged affector is present (ASSUMED to be the radar-resistance one), 0.9 when boosting, 0.333 base. No doc line.",
+    "inGameCheck": "With IFV/AA Antispotting, view the vehicle in a thermal sight: glow about one quarter of normal; boosting aircraft glow strongest.",
+    "assumptions": [
+     "Tag identity of the 0.25 branch (b7f6a5bd on <1>) ASSUMED. Levels 0.333/0.666 roles unknown."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Expressions/SimEx_Vehicles_AirDefenseSupport.ebx",
+    "resourceId": "68ea73ecaa6b0785",
+    "bytes": 2272,
+    "sha256": "5d5fa7546e60b03b983bb2802784a401e35234613e4aa5a890eb49f3f067f4ef",
+    "dataDelta": 128,
+    "section": "Air-defence support flags (SimEx_Vehicles_AirDefenseSupport)",
+    "pseudo": "friendly craft near an auto-AA (Phalanx) get Affector_AutoAA_FlaggedAsAlly; hostile targets get Affector_AutoAA_FlaggedAsTarget with duration (spawn-camp-protection query ? 20 : 8) and flag (1 : 0).",
+    "constants": [
+     {
+      "name": "long duration",
+      "slot": "0x17c",
+      "fileOffset": 508,
+      "type": "float32",
+      "value": 20.0,
+      "verified": true
+     },
+     {
+      "name": "short duration",
+      "slot": "0x180",
+      "fileOffset": 512,
+      "type": "float32",
+      "value": 8.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_AutoAA_FlaggedAsTarget (Class_8f121774): 0.0 / 1.0",
+     "Affector_Vehicles_SpawnCampProtection (Class_8f121774): 0.0",
+     "Affector_AutoAA_FlaggedAsAlly (flag)"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No doc line. Target flag lasts 8 s, or 20 s under spawn-camp protection.",
+    "inGameCheck": "Fly past a friendly base Phalanx: flag about 8 s after leaving range, 20 s when spawn-camp protection applies.",
+    "assumptions": [
+     "Application semantics inferred from affector names and file path (Phalanx)."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/Features/SimEx_Vehicle_AIRepairs_Generic.ebx",
+    "resourceId": "29a82117a627a289",
+    "bytes": 3088,
+    "sha256": "14af69a9d740e1653594b58ad51b7e8bb3c122b4f990f0976b6a648e53160049",
+    "dataDelta": 80,
+    "section": "AI repair allowance (SimEx_Vehicle_AIRepairs_Generic)",
+    "pseudo": "KS AIRepairsAllowed [true]: channel 'AI Repair Allowed' = TeamId != 0 AND health < AllowRepair_HealthThreshold [0.9] AND |LinearVelocity| < AllowRepair_SpeedThreshold [2.5]; cleared when |LinearVelocity| > RemoveRepair_SpeedThreshold [5]; writes 'AI Repair Position' (scales 0.25 and 1.25).",
+    "constants": [
+     {
+      "name": "offset A",
+      "slot": "0xd4",
+      "fileOffset": 292,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "offset B",
+      "slot": "0xd8",
+      "fileOffset": 296,
+      "type": "float32",
+      "value": 1.25,
+      "verified": true
+     },
+     {
+      "name": "min distance",
+      "slot": "0xdc",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AIRepairsAllowed",
+      "registry": "GRX_DICEAI",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "AllowRepair_HealthThreshold",
+      "registry": "GRX_DICEAI",
+      "default": 0.9,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "AllowRepair_SpeedThreshold",
+      "registry": "GRX_DICEAI",
+      "default": 2.5,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "RemoveRepair_SpeedThreshold",
+      "registry": "GRX_DICEAI",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No doc line. Bot repair behaviour: damaged (<90%) near-stationary (<2.5, cleared above 5) vehicles are flagged repairable by AI.",
+    "inGameCheck": "With bots: park a friendly vehicle below 90% health: bots with repair tools approach; drive off above 5 m/s and they stop.",
+    "assumptions": [
+     "Pure AI behaviour; speed units assumed m/s."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/Features/SimEx_Vehicle_Air_MandownSettings.ebx",
+    "resourceId": "3a2d26f5b32e358d",
+    "bytes": 512,
+    "sha256": "6fa2822e70ffc23ae79b0767896227292db264150b7fd9de93cbcf56eb468249",
+    "dataDelta": 80,
+    "section": "Air vehicle man-down settings (SimEx_Vehicle_Air_MandownSettings)",
+    "pseudo": "if KS DeathFlow_Vehicle_SkipManDownHeight_Enabled [true]: Vehicle Passenger Damage Upon Destruction = (Vehicle DistanceToTerrainOrWater >= DeathFlow_Vehicle_SkipManDownHeight [25]) ? 2 : 1; else 1.",
+    "constants": [
+     {
+      "name": "value above height",
+      "slot": "0x30",
+      "fileOffset": 128,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "value below height",
+      "slot": "0x34",
+      "fileOffset": 132,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DeathFlow_Vehicle_SkipManDownHeight_Enabled",
+      "registry": "MutatorDatabase_CH1",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "DeathFlow_Vehicle_SkipManDownHeight",
+      "registry": "MutatorDatabase_CH1",
+      "default": 25.0,
+      "min": 0.0,
+      "max": 80.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No doc line. Aircraft destroyed 25 or more above terrain/water set passenger damage mode 2 (probably death without man-down), below 25 mode 1. Mode meaning ASSUMED from the setting name.",
+    "inGameCheck": "Be a passenger in a helicopter destroyed at about 40 m vs about 10 m: instant death above 25 m, man-down possible below.",
+    "assumptions": [
+     "Mode values meaning unverified."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Expressions/SimEx_Helicopter_RotorDamage.ebx",
+    "resourceId": "09fcdf5a2f555a83",
+    "bytes": 2352,
+    "sha256": "405d3cd9601f5b9254500ca75bd15b466ee621a1e55c2d96d32591f9882e16d7",
+    "dataDelta": 128,
+    "section": "Helicopter rotor damage (SimEx_Helicopter_RotorDamage)",
+    "pseudo": "when RPM channel < 60 and a contact query hits: CALLX applies rotor-strike damage with scalar 10 and contact data.",
+    "constants": [
+     {
+      "name": "RPM threshold",
+      "slot": "0x12c",
+      "fileOffset": 428,
+      "type": "float32",
+      "value": 60.0,
+      "verified": true
+     },
+     {
+      "name": "damage scalar",
+      "slot": "0x134",
+      "fileOffset": 436,
+      "type": "int32",
+      "value": 10,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (low)",
+    "docsComparison": "No doc line. Rotor hits count only when RPM is below 60; value 10.",
+    "inGameCheck": "Clip a tree with a spooled-up helicopter vs nearly stopped rotors: rotor damage only in the low-RPM case.",
+    "assumptions": [
+     "RPM unit and the CALLX payload are native/ASSUMED."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/DiceEx_Vehicle_GetConditionalPassiveAbilityState.ebx",
+    "resourceId": "8da9f35c70a24ae7",
+    "bytes": 784,
+    "sha256": "03654e2bcb90ffb1fa082dac5de4d61f83ff29b514cf65990ce01f391b8600a1",
+    "dataDelta": 128,
+    "section": "Conditional passive state getter (DiceEx_Vehicle_GetConditionalPassiveAbilityState)",
+    "pseudo": "tag plumbing: output [0] true when 'Vehicle Conditional Passive Ability' present; [1] when 'Vehicle Switchable Passive' present with its selected state.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "VEHICLES.md L1275: getter binding 1/2 = those two tags. No numbers.",
+    "inGameCheck": "None.",
+    "assumptions": [
+     "Roles from tag names recorded in docs."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Schematics/Aim/DiceEx_TurretAiming_MaxSpeeds.ebx",
+    "resourceId": "71d657fe7ef95569",
+    "bytes": 576,
+    "sha256": "4d53599cc0c4b45439349cd7997661b826ead3238ab1e802c211242ef14a8bc1",
+    "dataDelta": 80,
+    "section": "Turret aim graphs (Schematics/Aim, 20 bodies; DiceEx_TurretAiming_MaxSpeeds as example)",
+    "pseudo": "All 20 bodies are channel plumbing. TurretAiming_MaxSpeeds: zoom flag selects max-speed channel A or B per axis; output = value/dt. ResetAimOnIdle: |v|*3.6 (km/h) compared with two channel thresholds. TankTurret_AimOffsets / WeaponOffsets: select offsets by Camera Driver Zoom Active / Camera Driver 1p Active. StabilizeAttachOffset: slerp between stabilised and raw attach offsets by a bool. VehicleAimingRig_SimpleTurret: clamp -1..1 per axis, epsilon 1e-6. No traverse limits, stabilisation gains, zoom levels or aim-assist numbers are stored in these bodies.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEGATIVE",
+    "docsComparison": "Traverse limits, speeds and zoom levels are channel inputs from turret/vehicle data assets, not in these graphs. Literals: 3.6 (m/s to km/h), 180/3.14159 (rad to deg), 0.0872664 (5 degrees) in SimEx_AATankRadarState, 0..1 and -1..1 clamps.",
+    "inGameCheck": "None.",
+    "assumptions": [
+     "One body (DiceEx_SelectPitchBoneForTurretTargeting, ac01e5988ae630bb) failed to list (reader: layout not found)."
+    ]
+   }
+  ]
+ },
+ "inference": [
+  "The graphs hold activation and switching rules, polling periods and which affector is applied; most durations, cooldowns, heal amounts and damage multipliers are registry rows read natively.",
+  "Regeneration delay: a timer runs for Base 12 s or Maintenance 9.5 s and is reset to zero by a weapon-fire event while Passive_Vehicles_ResetHealthRegenOnFire is true (stored true).",
+  "Repair exhaustion: E += repaired health / max health x 100, capped at 500; levels at 80, 295, 395, 495 select PersistentRepairDebuff entries 1.4, 0.9, 0.8, 0.7, 0.6 (repair-rate role assumed from the name); E recovers 6 per 0.25 s tick.",
+  "Lock-on resistance: the passive affector payloads store 0.8 for AA, IFV and attack helicopter, while registry rank rows store IFV 0.6 and attack helicopter 0.7; which applies is unknown."
+ ],
+ "unresolved": [
+  "Ability-state hash names (state 5 read as active).",
+  "Which lock-on resistance value applies (affector 0.8 against registry 0.6 / 0.7).",
+  "Whether the cookoff random bound is exclusive (13 / 5 / 1 of 19) or inclusive (65 / 25 / 10 percent).",
+  "Enter, exit and seat-switch times, damage-state thresholds, bailing, flipping and station resupply are not in these bodies.",
+  "134 presentation bodies were not opened; one body (DiceEx_SelectPitchBoneForTurretTargeting) fails to list."
+ ],
+ "siteImpact": "None (vehicles are not on the site).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4106/L4106-readings.json",
+   "sha256": "27d59af70d81bc011d3aaeec76a3c2a6e26d7dc862f63492b2d4177eec5202e1"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4106/L4106-census.json",
+   "sha256": "05d2956febad79b4593b06d53aeb627e1784385621d94e66bcedb5d4ea9b3814"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4106/tunables_all.json",
+   "sha256": "1aa5a48ea59f2c1948e9f0ae3648769a198123fd4a308953d6330dc9e871f837"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4106/affpay.txt",
+   "sha256": "7e5c9bd7b196ec0e2f2e33927f6e7f992a365c0e621630bd1545cfa7f9055d0d"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4106/progress.md",
+   "sha256": "50868e794b65d75dcfa700f044534498d7e5ff081c75e72f4d0e6309eaa7d0d5"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4106",
+    "title": "Shared vehicle ability and feature graphs: regeneration delay, repair exhaustion, mobility hit, turret cookoff, flares, smoke, passives",
+    "status": "finding",
+    "summary": "Of 272 newly captured shared vehicle bodies 90 are gameplay graphs and about 42 were read: tank regeneration waits 12 s (9.5 s with Field Maintenance) and restarts on firing, repeated repair builds an exhaustion value that steps the repair multiplier from 1.4 down to 0.6, half of max health lost within 3 s gives a 5 s mobility hit, a destroyed tank rolls 1 to 19 for turret cookoff, and most ability durations and multipliers are registry rows read natively, not graph logic.",
+    "reopenWhen": "The unread ability graphs (ATDS, AMWKS interception, ammo toggles, missile-logic stubs) are wanted, or a registry consumer for the durations and multipliers is found."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4106",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

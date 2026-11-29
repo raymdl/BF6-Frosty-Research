@@ -1,0 +1,1945 @@
+{
+ "lead": "L4103",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the soldier, weapon and miscellaneous graphs captured on 29 November store about stance, jump, prone, mount, melee, input filtering, breath hold and flinch?",
+ "sourceFacts": {
+  "control": "SimEx_RootLayerLogic 65ab9d85ed98f317: 0.8 at file offset 4644, 0.95 at 4656 (also 1.1 at 4652, 1.1818 at 4660, 1.75 at 4672).",
+  "counts": "193 bodies (72 soldier, 10 weapon, 111 other): 85 gameplay, 83 presentation, 5 empty 128-byte layouts, 10 battle-royale only, 10 single-player, contracts or XP. 34 readings with 151 constants.",
+  "leadCheck": "The orchestrator re-read all 151 recorded constants from the body files with verify-readings.py: 151 equal, 0 mismatched.",
+  "L4103-readings.json": [
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/tacticalweaponmovement/simex_tacticalweaponmovement",
+    "shortName": "SimEx_TacticalWeaponMovement",
+    "resourceId": "22d331812fb69543",
+    "bytes": 105984,
+    "sha256": "f9964e2ed44c328d6024d1b3b4c40d8442131fd9398557edddba83a0d03df155",
+    "section": "mount / peek / bipod state",
+    "pseudo": "Inputs: IsZooming, InputPeek, InputMount, InputJump, InputProne, throttle/strafe/yaw/pitch, stance ids, IsReloading, MountedADSReloadAllowed, ThrowGrenadeActive, Interacting, InStanceTransition, IsManDown, MeleeWeaponManualEquipped, TWM.EdgeDistance, per-weapon tags (supports mounting / peeking / bipod).\nOutputs: IsMounted, IsMountedLeft/Right/Up/Side, WasMounted, IsPeekingUp/Left/Right, BipodActive, MountedMinPitchAim, MountedPitchMaxAim. NO movement-speed, sprint, ADS-speed, lowering or lean-speed output.\nmountingAllowed = NOT KS_Mounting(stored False) AND (weapon supports mounting OR bipod) AND NOT MeleeWeaponManualEquipped\nmount dropped by: movement input, jump/prone input, crouch toggle, reload (unless MountedADSReloadAllowed), grenade throw, interact, stance transition, man-down\nmounted yaw window +-75 deg of the yaw at mount start\nmounted pitch min = -45 (SP) else (TWM.EdgeDistance < 1.2 ? -30 : -20); max = 25; second writer min -30 / max 4.45\naim-breakout timer: clamp(t + dt / TWM.MountAimBreakoutDelay, 0, 1) while yaw/pitch input non-zero",
+    "constants": [
+     {
+      "name": "mount enter/probe 0.3",
+      "fileOffset": 2912,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true
+     },
+     {
+      "name": "0.4",
+      "fileOffset": 2916,
+      "type": "float32",
+      "value": 0.4,
+      "verified": true
+     },
+     {
+      "name": "1.8",
+      "fileOffset": 2920,
+      "type": "float32",
+      "value": 1.8,
+      "verified": true
+     },
+     {
+      "name": "0.5",
+      "fileOffset": 2924,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "45",
+      "fileOffset": 2928,
+      "type": "float32",
+      "value": 45.0,
+      "verified": true
+     },
+     {
+      "name": "1.5",
+      "fileOffset": 2932,
+      "type": "float32",
+      "value": 1.5,
+      "verified": true
+     },
+     {
+      "name": "2.5",
+      "fileOffset": 2936,
+      "type": "float32",
+      "value": 2.5,
+      "verified": true
+     },
+     {
+      "name": "0.2",
+      "fileOffset": 2940,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     },
+     {
+      "name": "0.1",
+      "fileOffset": 2944,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "0.52",
+      "fileOffset": 2948,
+      "type": "float32",
+      "value": 0.52,
+      "verified": true
+     },
+     {
+      "name": "1.4",
+      "fileOffset": 2952,
+      "type": "float32",
+      "value": 1.4,
+      "verified": true
+     },
+     {
+      "name": "91",
+      "fileOffset": 2956,
+      "type": "float32",
+      "value": 91.0,
+      "verified": true
+     },
+     {
+      "name": "0.6",
+      "fileOffset": 2960,
+      "type": "float32",
+      "value": 0.6,
+      "verified": true
+     },
+     {
+      "name": "0.25",
+      "fileOffset": 2964,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "0.0222222",
+      "fileOffset": 2968,
+      "type": "float32",
+      "value": 0.0222222,
+      "verified": true
+     },
+     {
+      "name": "0.98",
+      "fileOffset": 2972,
+      "type": "float32",
+      "value": 0.98,
+      "verified": true
+     },
+     {
+      "name": "0.32",
+      "fileOffset": 2976,
+      "type": "float32",
+      "value": 0.32,
+      "verified": true
+     },
+     {
+      "name": "1.56",
+      "fileOffset": 2980,
+      "type": "float32",
+      "value": 1.56,
+      "verified": true
+     },
+     {
+      "name": "mount yaw window 75",
+      "fileOffset": 3048,
+      "type": "float32",
+      "value": 75.0,
+      "verified": true
+     },
+     {
+      "name": "pitch min SP -45",
+      "fileOffset": 3056,
+      "type": "float32",
+      "value": -45.0,
+      "verified": true
+     },
+     {
+      "name": "edge distance 1.2",
+      "fileOffset": 3060,
+      "type": "float32",
+      "value": 1.2,
+      "verified": true
+     },
+     {
+      "name": "pitch min -30",
+      "fileOffset": 3064,
+      "type": "float32",
+      "value": -30.0,
+      "verified": true
+     },
+     {
+      "name": "pitch min -20",
+      "fileOffset": 3068,
+      "type": "float32",
+      "value": -20.0,
+      "verified": true
+     },
+     {
+      "name": "pitch max 25",
+      "fileOffset": 3072,
+      "type": "float32",
+      "value": 25.0,
+      "verified": true
+     },
+     {
+      "name": "pitch max B 4.45",
+      "fileOffset": 3100,
+      "type": "float32",
+      "value": 4.45,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "TWM.MountBreakoutDelay",
+      "registry": "GRX_Glacier_Soldier",
+      "default": [
+       0.0,
+       0.5,
+       1.0
+      ]
+     },
+     {
+      "name": "TWM.MountAimBreakoutDelay",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.3
+     },
+     {
+      "name": "TWM.FilterAngle(up)",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 30.0
+     },
+     {
+      "name": "TWM.PhysicSphereQueryAtEdgeLoopDuration",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.5
+     },
+     {
+      "name": "TWM.ClearMountPathFromHead",
+      "registry": "GRX_Glacier_Soldier",
+      "default": true
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "SOLDIER.md L88: 'Normal walking, ladder, ADS and firing slowdown are still unresolved within these three owners' -> this graph holds no speed factor, so it is not an owner of ADS/lowering/lean movement. Docs list TWM names only; the pitch/yaw limits are not in the docs.",
+    "inGameCheck": "At a cover edge mount a weapon and look down: pitch stop about -30 degrees when edge distance < 1.2 m, about -20 degrees otherwise; look up: +25 degrees; pan: aim stops 75 degrees either side of the mount direction.",
+    "assumptions": "Roles of the probe constants (0.4, 1.8, 0.5, 45, 1.5, 2.5, 0.2, 0.1, 0.52, 1.4, 91, 0.6 ...) are by position only. The stored-True KS_Mounting_AimBreakout path was not resolved (whether True enables or disables breakout). OptionMountPreset value names unknown. EdgeDistance unit assumed metres."
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/tacticalweaponmovement/presex_tacticalweaponmovement",
+    "shortName": "PresEx_TacticalWeaponMovement",
+    "resourceId": "a311ff68273cf7b7",
+    "bytes": 29136,
+    "sha256": "fc8d3c55adc82ed869c707f6ff360e2b4e382524412b2e4490ba980f80fe649a",
+    "section": "presentation twin",
+    "pseudo": "Client probe results only: CanMountLeft/Right/Up, CanPeekLeft/Right/Up, BipodVisualUnfolding, TWM.PeekYawNormalized. Reads TWM.FilterAngle(up). No gameplay number beyond the SimEx twin.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "TWM.FilterAngle(up)",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 30.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (listing only)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Twin of the SimEx graph."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/onground/simex_onground",
+    "shortName": "SimEx_OnGround",
+    "resourceId": "80ec33e6846ee8b5",
+    "bytes": 7264,
+    "sha256": "0f5bb0633e8cbd8f58d5aa2bfc2bed139ec207228944d6582f9e7360d9331a9f",
+    "section": "jump landing penalty, hip orientation, fall buckets",
+    "pseudo": "LastTimeOnGround := now; call SimEx_JumpLandingMovementSpeedPenalty (sub-graph, not captured)\nif CurrentAction == 0:\n  if InAirFromJump and latches clear: JumpLandingSpeedPenalty := clamp(P - Jump_LandingPenalty_Strength(9) * X, Jump_LandingPenalty_MinScaleClamp(0.5), 1)\n  elif P < 1: P := clamp(P + Jump_LandingRecovery_IncreasePerSecond(0.5) * X, 0, 1)\n  X = native aadddaca() (assumed frame time)\nfall bucket by vertical velocity: jump landing and vy > -13 -> 6; > -6.2 -> 0; > -13 -> 1; > -15.7 -> 2; > -18.45 -> 3; > -21.23 -> 4; > -29.5 -> 5; else 7\nhip orientation block active when stance != 2",
+    "constants": [
+     {
+      "name": "0.167",
+      "fileOffset": 236,
+      "type": "float32",
+      "value": 0.167,
+      "verified": true
+     },
+     {
+      "name": "0.2",
+      "fileOffset": 240,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     },
+     {
+      "name": "0.1",
+      "fileOffset": 244,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "0.133",
+      "fileOffset": 248,
+      "type": "float32",
+      "value": 0.133,
+      "verified": true
+     },
+     {
+      "name": "0.025",
+      "fileOffset": 260,
+      "type": "float32",
+      "value": 0.025,
+      "verified": true
+     },
+     {
+      "name": "0.05",
+      "fileOffset": 264,
+      "type": "float32",
+      "value": 0.05,
+      "verified": true
+     },
+     {
+      "name": "60",
+      "fileOffset": 268,
+      "type": "float32",
+      "value": 60.0,
+      "verified": true
+     },
+     {
+      "name": "100",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 100.0,
+      "verified": true
+     },
+     {
+      "name": "0.9",
+      "fileOffset": 276,
+      "type": "float32",
+      "value": 0.9,
+      "verified": true
+     },
+     {
+      "name": "-0.173648",
+      "fileOffset": 280,
+      "type": "float32",
+      "value": -0.173648,
+      "verified": true
+     },
+     {
+      "name": "0.173648",
+      "fileOffset": 284,
+      "type": "float32",
+      "value": 0.173648,
+      "verified": true
+     },
+     {
+      "name": "0.5",
+      "fileOffset": 288,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "0.61",
+      "fileOffset": 292,
+      "type": "float32",
+      "value": 0.61,
+      "verified": true
+     },
+     {
+      "name": "0.422618",
+      "fileOffset": 296,
+      "type": "float32",
+      "value": 0.422618,
+      "verified": true
+     },
+     {
+      "name": "0.642788",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 0.642788,
+      "verified": true
+     },
+     {
+      "name": "vy -13",
+      "fileOffset": 308,
+      "type": "float32",
+      "value": -13.0,
+      "verified": true
+     },
+     {
+      "name": "vy -6.2",
+      "fileOffset": 312,
+      "type": "float32",
+      "value": -6.2,
+      "verified": true
+     },
+     {
+      "name": "vy -15.7",
+      "fileOffset": 316,
+      "type": "float32",
+      "value": -15.7,
+      "verified": true
+     },
+     {
+      "name": "vy -18.45",
+      "fileOffset": 320,
+      "type": "float32",
+      "value": -18.45,
+      "verified": true
+     },
+     {
+      "name": "vy -21.23",
+      "fileOffset": 324,
+      "type": "float32",
+      "value": -21.23,
+      "verified": true
+     },
+     {
+      "name": "vy -29.5",
+      "fileOffset": 328,
+      "type": "float32",
+      "value": -29.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Jump_LandingPenalty_Strength",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 9.0
+     },
+     {
+      "name": "Jump_LandingPenalty_MinScaleClamp",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.5
+     },
+     {
+      "name": "Jump_LandingRecovery_IncreasePerSecond",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.5
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (landing penalty); CONFIRMS (fall buckets)",
+    "docsComparison": "SOLDIER.md L4024 (SimEx_InAirExpressions) lists the same fall thresholds (-6.2/-13/-15.7/-18.45/-21.23/-29.5, class 6 for jump landing above -13) -> same values appear here. The landing penalty is not in the docs.",
+    "inGameCheck": "Jump, land and jump again at once versus 1.5 s later: the quick second jump should be weaker (scale never below 0.5, recovering 0.5 per second, so 1.0 in 1.0 s on the ground). Compare jump apex.",
+    "assumptions": "X = aadddaca() assumed frame time; number of frames the landing branch fires is unresolved so per-landing drop size unknown (bounded by floor 0.5). Ground-speed consumer of the penalty not found in graphs read. Latch roles assumed."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/inair/simex_jumpacceleration",
+    "shortName": "SimEx_JumpAcceleration",
+    "resourceId": "dff18c2ad0942d83",
+    "bytes": 7072,
+    "sha256": "7371e05de77d740d34a08509678fde098a9d45d60a6095c336ac7049b0659a80",
+    "section": "air acceleration during jump",
+    "pseudo": "window: timeSinceJump < 0.23333 s: integrate curve terms; horizontal speed rescaled to Jump_HorizontalVelocityCap when above it\na = (curve terms + InputStrafe vector * Jump_StrafeSpeed * dt/0.0166667)/dt\na_total = a * JumpLandingSpeedPenalty\nLinearAcceleration := current + a_total",
+    "constants": [
+     {
+      "name": "timer clamp 5",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "wrap 10",
+      "fileOffset": 304,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     },
+     {
+      "name": "window 0.23333",
+      "fileOffset": 320,
+      "type": "float32",
+      "value": 0.23333,
+      "verified": true
+     },
+     {
+      "name": "0.05",
+      "fileOffset": 324,
+      "type": "float32",
+      "value": 0.05,
+      "verified": true
+     },
+     {
+      "name": "20",
+      "fileOffset": 328,
+      "type": "float32",
+      "value": 20.0,
+      "verified": true
+     },
+     {
+      "name": "0.2 steep slope",
+      "fileOffset": 332,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     },
+     {
+      "name": "1/60",
+      "fileOffset": 336,
+      "type": "float32",
+      "value": 0.0166667,
+      "verified": true
+     },
+     {
+      "name": "-0.1",
+      "fileOffset": 340,
+      "type": "float32",
+      "value": -0.1,
+      "verified": true
+     },
+     {
+      "name": "60",
+      "fileOffset": 344,
+      "type": "float32",
+      "value": 60.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Jump_HorizontalVelocityCap",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 8.0
+     },
+     {
+      "name": "Jump_MinSpeedForHorizontalImpulse",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 3.6
+     },
+     {
+      "name": "Jump_StrafeSpeed",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.125
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "No doc line for this body. No repeated-jump counter or fatigue exists in it; the only repeated-jump coupling is JumpLandingSpeedPenalty.",
+    "inGameCheck": "Sprint-jump: horizontal speed after takeoff should not exceed the stored cap (8 m/s, unit assumed).",
+    "assumptions": "Jump height comes from curve resources not decoded; no height claimed. Cap unit assumed m/s."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/onground/simex_stancetransitionlogic",
+    "shortName": "SimEx_StanceTransitionLogic",
+    "resourceId": "d62c19562ec2fde7",
+    "bytes": 44896,
+    "sha256": "42bb1d2ecf4ddf50de893f68fb6a3fce9c36f30c2c3786cdae018ad8f4bc3295",
+    "section": "stance change timing and input block",
+    "pseudo": "on change of TargetStance involving prone: TransitionInputBlockEnd := now + TransitionInputBlockTime (0.95 s default); TransitionInputBlock true until then\nstance meter m (name assumed): += 0.3 for stand<->crouch, += 0.4 otherwise; channel 9 := clamp(1 - 0.6*max(m-1,0), 0, 1) while m > 0; no decay seen\nprone entry also needs ProneAllowed_PerTeam, AllowProneRayCast, not steep slope, a ray test",
+    "constants": [
+     {
+      "name": "0.3",
+      "fileOffset": 1024,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true
+     },
+     {
+      "name": "0.4",
+      "fileOffset": 1028,
+      "type": "float32",
+      "value": 0.4,
+      "verified": true
+     },
+     {
+      "name": "0.2",
+      "fileOffset": 1036,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     },
+     {
+      "name": "130 deg rad",
+      "fileOffset": 1048,
+      "type": "float32",
+      "value": 2.26893,
+      "verified": true
+     },
+     {
+      "name": "7",
+      "fileOffset": 1052,
+      "type": "float32",
+      "value": 7.0,
+      "verified": true
+     },
+     {
+      "name": "0.58",
+      "fileOffset": 1056,
+      "type": "float32",
+      "value": 0.58,
+      "verified": true
+     },
+     {
+      "name": "0.1",
+      "fileOffset": 1060,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "120 deg rad",
+      "fileOffset": 1064,
+      "type": "float32",
+      "value": 2.0944,
+      "verified": true
+     },
+     {
+      "name": "50 deg rad",
+      "fileOffset": 1068,
+      "type": "float32",
+      "value": 0.872665,
+      "verified": true
+     },
+     {
+      "name": "0.829031",
+      "fileOffset": 1072,
+      "type": "float32",
+      "value": 0.829031,
+      "verified": true
+     },
+     {
+      "name": "130",
+      "fileOffset": 1084,
+      "type": "float32",
+      "value": 130.0,
+      "verified": true
+     },
+     {
+      "name": "0.15",
+      "fileOffset": 1088,
+      "type": "float32",
+      "value": 0.15,
+      "verified": true
+     },
+     {
+      "name": "60",
+      "fileOffset": 1092,
+      "type": "float32",
+      "value": 60.0,
+      "verified": true
+     },
+     {
+      "name": "1.5708",
+      "fileOffset": 1100,
+      "type": "float32",
+      "value": 1.5708,
+      "verified": true
+     },
+     {
+      "name": "0.45",
+      "fileOffset": 1104,
+      "type": "float32",
+      "value": 0.45,
+      "verified": true
+     },
+     {
+      "name": "0.25",
+      "fileOffset": 1108,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "1.05",
+      "fileOffset": 1112,
+      "type": "float32",
+      "value": 1.05,
+      "verified": true
+     },
+     {
+      "name": "0.13",
+      "fileOffset": 1116,
+      "type": "float32",
+      "value": 0.13,
+      "verified": true
+     },
+     {
+      "name": "0.03",
+      "fileOffset": 1120,
+      "type": "float32",
+      "value": 0.03,
+      "verified": true
+     },
+     {
+      "name": "15",
+      "fileOffset": 1124,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true
+     },
+     {
+      "name": "0.9",
+      "fileOffset": 1128,
+      "type": "float32",
+      "value": 0.9,
+      "verified": true
+     },
+     {
+      "name": "0.8",
+      "fileOffset": 1136,
+      "type": "float32",
+      "value": 0.8,
+      "verified": true
+     },
+     {
+      "name": "0.7",
+      "fileOffset": 1144,
+      "type": "float32",
+      "value": 0.7,
+      "verified": true
+     },
+     {
+      "name": "0.6 spam slope",
+      "fileOffset": 1148,
+      "type": "float32",
+      "value": 0.6,
+      "verified": true
+     },
+     {
+      "name": "0.5",
+      "fileOffset": 1152,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "TransitionInputBlockTime",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.95
+     },
+     {
+      "name": "FailingStanceTime",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 2.0
+     },
+     {
+      "name": "ProneRayLength",
+      "registry": "MutatorDatabase_CH1",
+      "default": 1.25
+     },
+     {
+      "name": "ProneRayStartCutoff",
+      "registry": "MutatorDatabase_CH1",
+      "default": 0.24
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (0.95 default and meter); CONFIRMS L4025 shape",
+    "docsComparison": "SOLDIER.md L4025: 'a change between prone and stand or crouch starts a 0..1 timer advancing by frame time / TransitionInputBlockTime; TransitionInputBlock is true until it completes' -> shape confirmed, default 0.95 s not in docs. The per-weapon 'stance change spread 6 deg over 0.9 s' has no pairing here (0.95 s is an input block, not a spread timer).",
+    "inGameCheck": "Go prone from standing and press stance inputs at once: ignored for about 0.95 s. Tap crouch 4 times quickly: meter 1.2 -> channel 9 = 0.88 if no decay.",
+    "assumptions": "What channel 9 drives and whether m decays: not established. Armour-related block in this body unexplained."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/onground/prone/simex_pronelogic",
+    "shortName": "SimEx_ProneLogic",
+    "resourceId": "d6a8dbffa5f70a45",
+    "bytes": 1312,
+    "sha256": "cff73ef13b99f34a45c91316725a494d6899a743cd585c92a2dec97abf1b2d06",
+    "section": "prone input remap",
+    "pseudo": "t = InputThrottle: if t > 0.2: (t+0.3)/1.3; if t < -0.2: (t-0.8)/1.8\ns = InputStrafe: if |s| > 0.2: (s + sign(s)*0.7)/1.7",
+    "constants": [
+     {
+      "name": "deadzone",
+      "fileOffset": 120,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     },
+     {
+      "name": "0.3",
+      "fileOffset": 124,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true
+     },
+     {
+      "name": "1.3",
+      "fileOffset": 128,
+      "type": "float32",
+      "value": 1.3,
+      "verified": true
+     },
+     {
+      "name": "-0.2",
+      "fileOffset": 132,
+      "type": "float32",
+      "value": -0.2,
+      "verified": true
+     },
+     {
+      "name": "0.8",
+      "fileOffset": 136,
+      "type": "float32",
+      "value": 0.8,
+      "verified": true
+     },
+     {
+      "name": "1.8",
+      "fileOffset": 140,
+      "type": "float32",
+      "value": 1.8,
+      "verified": true
+     },
+     {
+      "name": "0.7",
+      "fileOffset": 144,
+      "type": "float32",
+      "value": 0.7,
+      "verified": true
+     },
+     {
+      "name": "1.7",
+      "fileOffset": 148,
+      "type": "float32",
+      "value": 1.7,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "L851 says only that ProneLogic exposes WasSprinting state; the graph remaps prone throttle/strafe: forward 0.2->0.385, backward -0.2->-0.556, strafe 0.2->0.529, full deflection unchanged.",
+    "inGameCheck": "Analog stick, prone, forward deflection 0.2: crawl speed about 0.385 of full; backward 0.556; sideways 0.529.",
+    "assumptions": "Order relative to the speed tunables not established."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/onground/sliding/simex_slidinglogic",
+    "shortName": "SimEx_SlidingLogic",
+    "resourceId": "a39a2d6b9590ffcd",
+    "bytes": 7344,
+    "sha256": "2426cec7fda0fe7804b71a784c2d014466ce1c80ba1d4b839d80424f9d448918",
+    "section": "slide impulse",
+    "pseudo": "f = (clamp(TimeSinceLastDiveOrSlide,1.25,2.5)-1.25)/2.5 + 0.5\nlimit = clamp(f * Slide.ImpulseLength * curve(speed) / 6.5, 0, 1); slide speed clamped 5..100; abort test at 60 deg",
+    "constants": [
+     {
+      "name": "100",
+      "fileOffset": 312,
+      "type": "float32",
+      "value": 100.0,
+      "verified": true
+     },
+     {
+      "name": "-10",
+      "fileOffset": 316,
+      "type": "float32",
+      "value": -10.0,
+      "verified": true
+     },
+     {
+      "name": "10",
+      "fileOffset": 320,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     },
+     {
+      "name": "1.25",
+      "fileOffset": 324,
+      "type": "float32",
+      "value": 1.25,
+      "verified": true
+     },
+     {
+      "name": "2.5",
+      "fileOffset": 328,
+      "type": "float32",
+      "value": 2.5,
+      "verified": true
+     },
+     {
+      "name": "0.5",
+      "fileOffset": 332,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "6.5",
+      "fileOffset": 336,
+      "type": "float32",
+      "value": 6.5,
+      "verified": true
+     },
+     {
+      "name": "60 deg rad",
+      "fileOffset": 352,
+      "type": "float32",
+      "value": 1.0472,
+      "verified": true
+     },
+     {
+      "name": "5",
+      "fileOffset": 356,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "90",
+      "fileOffset": 360,
+      "type": "float32",
+      "value": 90.0,
+      "verified": true
+     },
+     {
+      "name": "2",
+      "fileOffset": 364,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "30",
+      "fileOffset": 368,
+      "type": "float32",
+      "value": 30.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Slide.ImpulseLength",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 25.0
+     },
+     {
+      "name": "Slide.CooldownDuration",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "SOLDIER.md L4024: factor and limit formula with 1.25, 2.5, 0.5, 6.5, 5, 100 -> all re-found in the 2.1.2.5 body. New: the 60 degree abort test.",
+    "inGameCheck": "Slide twice: the second slide's impulse factor is 0.5 when under 1.25 s since the last slide/dive, 1.0 at 2.5 s.",
+    "assumptions": "Vectors of the 60 degree test assumed."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/onground/combatdive/simex_combatdiveacceleration",
+    "shortName": "SimEx_CombatDiveAcceleration",
+    "resourceId": "0572e1c526809121",
+    "bytes": 3776,
+    "sha256": "2a5dd570e0519ecea929817293c9bd806011a67fae121b60316a88aaac8151b2",
+    "section": "combat dive acceleration",
+    "pseudo": "while elapsed < CombatDiveDuration: integrate curves, accumulators clamped 0..15 and 0..30, CurrentAction := 25; then tail smoothing, CurrentAction := 27",
+    "constants": [
+     {
+      "name": "wrap 10",
+      "fileOffset": 208,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     },
+     {
+      "name": "clamp 15",
+      "fileOffset": 212,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true
+     },
+     {
+      "name": "clamp 30",
+      "fileOffset": 216,
+      "type": "float32",
+      "value": 30.0,
+      "verified": true
+     },
+     {
+      "name": "60",
+      "fileOffset": 220,
+      "type": "float32",
+      "value": 60.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "CombatDiveDuration",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.1
+     },
+     {
+      "name": "CombatDive.CooldownDuration",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 2.5
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (duration read here); CONFIRMS cooldown",
+    "docsComparison": "SOLDIER.md L4022: entry rules and cooldown; this graph reads CombatDiveDuration as the acceleration window.",
+    "inGameCheck": "Dive while sprinting: acceleration window equals the stored CombatDiveDuration; a second dive is blocked for the stored cooldown.",
+    "assumptions": "Curve roles assumed. Stored values not re-read here."
+   },
+   {
+    "graph": "common/gameplay/soldier/melee/simex_melee",
+    "shortName": "SimEx_Melee",
+    "resourceId": "6b3b021db264189b",
+    "bytes": 35920,
+    "sha256": "a200c5cec6a6757c9d029cb4b9d3c244fcada5bedc9c05ee1f68298b105f46b5",
+    "section": "versus 1.4.3.0 body 25ca266bea810e41",
+    "pseudo": "Same logic as L4018/L4020. Byte comparison: all float constants identical; 17 integer index words renumbered; one sub-graph call (30faaab6) gained a 4th argument at three call sites (+24 bytes of code). No logic or constant change.",
+    "constants": [
+     {
+      "name": "0.45",
+      "fileOffset": 2656,
+      "type": "float32",
+      "value": 0.45,
+      "verified": true
+     },
+     {
+      "name": "0.1",
+      "fileOffset": 2668,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "0.01",
+      "fileOffset": 2672,
+      "type": "float32",
+      "value": 0.01,
+      "verified": true
+     },
+     {
+      "name": "0.8",
+      "fileOffset": 2676,
+      "type": "float32",
+      "value": 0.8,
+      "verified": true
+     },
+     {
+      "name": "1.1",
+      "fileOffset": 2680,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true
+     },
+     {
+      "name": "3.3",
+      "fileOffset": 2684,
+      "type": "float32",
+      "value": 3.3,
+      "verified": true
+     },
+     {
+      "name": "3",
+      "fileOffset": 2688,
+      "type": "float32",
+      "value": 3.0,
+      "verified": true
+     },
+     {
+      "name": "2",
+      "fileOffset": 2692,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "2.55",
+      "fileOffset": 2696,
+      "type": "float32",
+      "value": 2.55,
+      "verified": true
+     },
+     {
+      "name": "1.65",
+      "fileOffset": 2700,
+      "type": "float32",
+      "value": 1.65,
+      "verified": true
+     },
+     {
+      "name": "-1.41",
+      "fileOffset": 2704,
+      "type": "float32",
+      "value": -1.41,
+      "verified": true
+     },
+     {
+      "name": "-0.649",
+      "fileOffset": 2708,
+      "type": "float32",
+      "value": -0.649,
+      "verified": true
+     },
+     {
+      "name": "0.25",
+      "fileOffset": 2712,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "0.35",
+      "fileOffset": 2716,
+      "type": "float32",
+      "value": 0.35,
+      "verified": true
+     },
+     {
+      "name": "0.65",
+      "fileOffset": 2720,
+      "type": "float32",
+      "value": 0.65,
+      "verified": true
+     },
+     {
+      "name": "0.2",
+      "fileOffset": 2724,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (no difference from 1.4.3.0 in constants or logic)",
+    "docsComparison": "SOLDIER.md L4018/L4020 checked: every constant at the same data offset in both bodies. Only differences: sub-graph argument count and index renumbering. Prone.AimToLegPhase 0.35/0.65 window is additional read content.",
+    "inGameCheck": "Unchanged mechanics; no new check.",
+    "assumptions": "Affector payload numbers (35/60/1500/70) taken from the docs, not re-decoded here."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/swimming/simex_swimming",
+    "shortName": "SimEx_Swimming",
+    "resourceId": "bfd5f7e2ddb3d54d",
+    "bytes": 11408,
+    "sha256": "c565feea952332ae479687e029d9c26ccc7497f7782d29a30208a6cece9835a8",
+    "section": "surface swimming",
+    "pseudo": "Locomotion only; no weapon-use restriction, breath logic or firing/ADS term.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Swimming_SwimVelocity",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 3.33
+     },
+     {
+      "name": "Swimming_SwimSprintVelocity",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 7.65
+     },
+     {
+      "name": "Swimming_AccelerationGain",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.05
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (negative for weapon rule)",
+    "docsComparison": "SOLDIER.md L118 names the same tunables.",
+    "inGameCheck": "none",
+    "assumptions": "Weapon restrictions while swimming live elsewhere."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/simex_underwaterswimming",
+    "shortName": "SimEx_UnderWaterSwimming",
+    "resourceId": "904b23a4bb736dc1",
+    "bytes": 5568,
+    "sha256": "cfa2ab5cb2aee0650646e42c6ae6f4450e2795d32b085657983021eb0bf4b4b6",
+    "section": "underwater swimming",
+    "pseudo": "Locomotion only (dive phase, dive speed, up/down strength). No breath timer and no weapon rule.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Swimming_DivingPhaseDuration",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.0
+     },
+     {
+      "name": "Swimming_DiveSpeed",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.5
+     },
+     {
+      "name": "Swimming_DisallowUpwardTime",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "SOLDIER.md L118.",
+    "inGameCheck": "none",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/vault/simex_updateladder",
+    "shortName": "SimEx_UpdateLadder",
+    "resourceId": "c6bd8533e3f6fb31",
+    "bytes": 4064,
+    "sha256": "fc5fd51e18871b01cd2d23b3a9a8f18f1e956a617e81c5864f9de2d9e9429fdf",
+    "section": "ladder",
+    "pseudo": "Dismount tests: crouch toggle, water depth > 1.5, jump with facing test, exit angle 45 deg, top/bottom reached. No weapon or ADS read.",
+    "constants": [
+     {
+      "name": "0.6",
+      "fileOffset": 228,
+      "type": "float32",
+      "value": 0.6,
+      "verified": true
+     },
+     {
+      "name": "-0.01",
+      "fileOffset": 232,
+      "type": "float32",
+      "value": -0.01,
+      "verified": true
+     },
+     {
+      "name": "0.1",
+      "fileOffset": 236,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "180",
+      "fileOffset": 240,
+      "type": "float32",
+      "value": 180.0,
+      "verified": true
+     },
+     {
+      "name": "0.5",
+      "fileOffset": 244,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "1.5",
+      "fileOffset": 248,
+      "type": "float32",
+      "value": 1.5,
+      "verified": true
+     },
+     {
+      "name": "0.2",
+      "fileOffset": 252,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     },
+     {
+      "name": "45 deg rad",
+      "fileOffset": 256,
+      "type": "float32",
+      "value": 0.785398,
+      "verified": true
+     },
+     {
+      "name": "2",
+      "fileOffset": 260,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (negative)",
+    "docsComparison": "No doc line contradicted; no weapon rule in this graph.",
+    "inGameCheck": "none",
+    "assumptions": "Constant roles by position."
+   },
+   {
+    "graph": "common/hardware/weapons/simex_sharedsoldierabilityweapon",
+    "shortName": "SimEx_SharedSoldierAbilityWeapon",
+    "resourceId": "6a926a5219f49e0b",
+    "bytes": 1344,
+    "sha256": "ff20e70853a734437c66cd14254eb56ef29df0f68f479ff32c7dc7dc49ced69d",
+    "section": "bipod / mounted-ADS-reload flags",
+    "pseudo": "BipodCanBeActivated := NOT w AND native(weapon,5) AND hasTag(BipodActive); IsBenefittingFromBipod := BipodCanBeActivated AND (BipodActive OR IsMountedUp); MountedADSReloadAllowed := NOT(Has Canted Irons OR Has Canted RDS) AND native(weapon,5)",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "ATTACHMENTS.md mentions BipodActive only; this graph produces the channels TWM and StanceFlak read.",
+    "inGameCheck": "Mount with a canted sight and reload ADS: predicted not allowed; non-canted sights allowed.",
+    "assumptions": "Tag-list-to-import mapping and native 52503fc5 meaning assumed."
+   },
+   {
+    "graph": "common/hardware/weapons/secondary/m45a1/simex_m45a1_blacklight",
+    "shortName": "SimEx_M45A1_Blacklight",
+    "resourceId": "fa024f9392897b47",
+    "bytes": 816,
+    "sha256": "9738002d1f984db0a2f1fb1fa379d839991a581108ea7b3479b1842796f26996",
+    "section": "blacklight",
+    "pseudo": "Toggles Affector_CanSeeBlacklight (tag-only, no scalar) each tick while active. No damage or spread number.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Parameter 0.1 not offset-verified."
+   },
+   {
+    "graph": "common/gameplay/soldier/features/corpsedropfeatures/simex_corpsedropammo",
+    "shortName": "SimEx_CorpseDropAmmo",
+    "resourceId": "1b4a962ab988a0ef",
+    "bytes": 1152,
+    "sha256": "bfb8c95ab64ee4bae17c0d78864fcbac69c5a3807e63b661775483379e91df2c",
+    "section": "corpse drop ammo",
+    "pseudo": "Applies Affector_CorpseDropAmmo (SP variant in SinglePlayer0) to the target when a native query returns 0. MP payload Field_5b881d59 0.5, Field_89e9d098 1.0.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [
+     {
+      "name": "Affector_CorpseDropAmmo",
+      "payload": "Class_42da642c Field_5b881d59 0.5, Field_89e9d098 1.0"
+     }
+    ],
+    "upgradeIds": [],
+    "label": "NEW (payload)",
+    "docsComparison": "DATA_GRAPH.md L482: recipient, refill amount, timing not established -> still true for who/when; payload fields now read.",
+    "inGameCheck": "none",
+    "assumptions": "Field meanings unnamed."
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_squad",
+    "shortName": "SimEx_DragRevive_Squad",
+    "resourceId": "c08913ef2c386cff",
+    "bytes": 16528,
+    "sha256": "56ea149290a9bbe9b3b8b4e1ac96b42a6cffed8da7f0e5a7b0442d1f6e447af5",
+    "section": "squad revive time",
+    "pseudo": "time = perk-gate ? clamp(Support_ReviveTotalTime 2.2, 0.1, ..) : ReviveTotalTime 4.72\nNO ActiveReviveTimeReduction (0.7) subtraction (team graph has it)\nabort/blocks: water depth, jump (ReviveJumpBlockTime), melee, takedown, CancelRevive; kill switch AssaultEngineerRecon_CanReviveTeam stored False",
+    "constants": [
+     {
+      "name": "0.75",
+      "fileOffset": 1184,
+      "type": "float32",
+      "value": 0.75,
+      "verified": true
+     },
+     {
+      "name": "0.1 floor",
+      "fileOffset": 1192,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "0.7",
+      "fileOffset": 1196,
+      "type": "float32",
+      "value": 0.7,
+      "verified": true
+     },
+     {
+      "name": "0.2",
+      "fileOffset": 1200,
+      "type": "float32",
+      "value": 0.2,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ReviveTotalTime",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 4.72
+     },
+     {
+      "name": "Support_ReviveTotalTime",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 2.2
+     },
+     {
+      "name": "StartBufferTime",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.4
+     },
+     {
+      "name": "ReviveJumpBlockTime",
+      "registry": "MutatorDatabase_CH1",
+      "default": 2.0
+     },
+     {
+      "name": "DragReviveWaterDepthAbort",
+      "registry": "MutatorDatabase_CH1",
+      "default": 1.1
+     },
+     {
+      "name": "ActiveReviveTimeReduction",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.7
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (difference between squad and team graphs)",
+    "docsComparison": "SOLDIER.md L927 (team graph): 'time = perk ? clamp(Support_ReviveTotalTime 2.2 - (Active Medic aura ? ActiveReviveTimeReduction 0.7 : 0), 0.1, 2.2) : ReviveTotalTime 4.72'. Squad graph has no GetTweak(ActiveReviveTimeReduction): perk time stays 2.2, never 1.5.",
+    "inGameCheck": "With an Active Medic aura nearby, revive with the Support perk: squad path predicted 2.2 s, team path 1.5 s. Stopwatch.",
+    "assumptions": "Which graph serves which target (squad-mate vs teammate) assumed from names and PresEx_DeathFlowStates; perk gate identity assumed equal to the team graph's."
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/soldiermaster/expressionparts/simex_isfriendly",
+    "shortName": "SimEx_IsFriendly",
+    "resourceId": "74a6cd9603efd2ad",
+    "bytes": 240,
+    "sha256": "a5e34896ac7ae2308fae5c8dd206782bd2028a56e79aa9257627be234142906b",
+    "section": "friend flag",
+    "pseudo": "One native op writes IsFriendly; no number.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (trivial)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/gameplay/input/filterexpressions/diceex_inputfilter_bothpriority_interactonly",
+    "shortName": "DiceEx_InputFilter_* (25 graphs)",
+    "resourceId": "56c6d4f571c3c47b",
+    "bytes": 1760,
+    "sha256": "cae80469048893bd3424ba1f1cd2705e5ce908675dd6016b5a939b7effb84479",
+    "section": "input routing filters",
+    "pseudo": "Reload/Interact share a button: OptionReloadInteractBehaviorNetworked picks which wins. Zoom hold/tap routing depends on zoom-level count, Sprint and OptionHoldForBreathControl. DoubleTapPeekToMount: OptionMountPreset == 1. No timers, buffering windows or numeric thresholds stored; only enum integers.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative result for numbers)",
+    "docsComparison": "none",
+    "inGameCheck": "With 'hold for breath control' on, tapping zoom on a multi-zoom scope should go to breath control rather than change zoom level.",
+    "assumptions": "Enum-to-menu-label mapping not read. Only sampled graphs were read in full; the rest by listing scan."
+   },
+   {
+    "graph": "common/gameplay/input/diceex_inputsensitivity_default",
+    "shortName": "DiceEx_InputSensitivity_Default / _Vehicle",
+    "resourceId": "c0127bf82fd24e6f",
+    "bytes": 1104,
+    "sha256": "235ac72163a77140a9f39d2bf788b4f93371c06a443d114d6a8ced71548d9c6d",
+    "section": "sensitivity",
+    "pseudo": "Clamps option sensitivity to min/max from a settings struct. No ADS or zoom scaling rule.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative for ADS sensitivity)",
+    "docsComparison": "Memory note: ADS zoom-sens rule unconfirmed -> not in these graphs.",
+    "inGameCheck": "none",
+    "assumptions": "Min/max live in settings struct."
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/stanceflak/simex_ability_stanceflak",
+    "shortName": "SimEx_Ability_StanceFlak",
+    "resourceId": "862fb92acf483af1",
+    "bytes": 1408,
+    "sha256": "48e4e26576241db585ffa59616636a48bb4469b24e0fbdc57a8b558ad70fae23",
+    "section": "Stance Flak trigger",
+    "pseudo": "every 1.0 s: if CurrentStance == 2 OR IsMountedLeft/Right/Up OR IsBenefittingFromBipod: ApplyAffector(self, Affector_StanceFlak, duration 1.1)\nAffector_StanceFlak: Class_7d3d8a5c scalar 0.75",
+    "constants": [
+     {
+      "name": "rate 1",
+      "fileOffset": 80,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "duration 1.1",
+      "fileOffset": 212,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     {
+      "name": "Affector_StanceFlak",
+      "payload": "Class_7d3d8a5c scalar 0.75"
+     }
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS (UI text, 0.75, 1.0/1.1 s); NEW (trigger condition)",
+    "docsComparison": "UI 3FFE4F48: 25% splash reduction while prone or mounted -> matches. SOLDIER.md L175 payload 0.75; GADGETS.md L1063 1.0/1.1 s. New: crouching does not qualify.",
+    "inGameCheck": "Same explosive at same distance: prone or mounted takes 75% of standing/crouched splash damage.",
+    "assumptions": "Damage-kind flags of the 0.75 not decoded (splash-only from UI text). Stance 2 = prone."
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/lowprofile/simex_ability_lowprofile",
+    "shortName": "SimEx_Ability_LowProfile",
+    "resourceId": "f5d71ab6ad65b915",
+    "bytes": 1232,
+    "sha256": "5a7ba7a0642dd13e8f148913898eb805f2c397d112e294054e1411f149d3c097",
+    "section": "Low Profile trigger",
+    "pseudo": "every 1.0 s: if CurrentStance == 2: apply Affector_LowProfile_SpotDelay (scalar 1.2), Affector_LowProfile_SpotDuration (0.0 / 0.667) and a regeneration-family affector, each for 1.1 s",
+    "constants": [
+     {
+      "name": "rate 1",
+      "fileOffset": 80,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "duration 1.1",
+      "fileOffset": 212,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (UI text); NEW (trigger prone-only)",
+    "docsComparison": "UI 49AF2EAF: 'clears your in-combat state 1.5s faster and reduces spotted status duration by 33%' -> 0.667 = -33%. SOLDIER.md L936: Low Profile checked by no HasUpgrade graph -> consistent with this ability graph.",
+    "inGameCheck": "Take damage then go prone: regeneration starts after 3.5 s instead of 5.0 s; spotted while prone lasts 0.667 of normal.",
+    "assumptions": "SpotDelay 1.2 role assumed."
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/activeattack/simex_ability_activeattack",
+    "shortName": "SimEx_Ability_ActiveAttack",
+    "resourceId": "ae107d2f432f2be3",
+    "bytes": 2272,
+    "sha256": "739f39f2f332d74dadc851dd8fbc27e681df24ac1b80f6257020fe00ff6ab022",
+    "section": "Active Attack aura",
+    "pseudo": "On ultimate use: sphere radius 10 around self (same squad/team) -> apply Affector_Flak_AdrenalineShot (scalar 0.8), Affector_Suppression_AdrenalineShot (-100), remove debuffs; timeout 4.9",
+    "constants": [
+     {
+      "name": "4.9",
+      "fileOffset": 408,
+      "type": "float32",
+      "value": 4.9,
+      "verified": true
+     },
+     {
+      "name": "radius 10",
+      "fileOffset": 416,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AdrenalineShot_Duration",
+      "registry": null,
+      "default": null
+     }
+    ],
+    "affectors": [
+     {
+      "name": "Affector_Flak_AdrenalineShot",
+      "payload": "scalar 0.8"
+     },
+     {
+      "name": "Affector_Suppression_AdrenalineShot",
+      "payload": "int -100"
+     }
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS radius 10 and 4.9 (L4020); NEW payloads",
+    "docsComparison": "SOLDIER.md L4020: radius 10, 4.9 s timeout -> confirmed.",
+    "inGameCheck": "Use the aura: allies within 10 m take 0.8x of flak-affected damage kinds.",
+    "assumptions": "Meaning of -100 assumed to clear suppression. AdrenalineShot_Duration default not resolved."
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/activemedic/simex_ability_activemedic",
+    "shortName": "SimEx_Ability_ActiveMedic",
+    "resourceId": "196e489adbfbb9b5",
+    "bytes": 2272,
+    "sha256": "e8a181700e0fb9500c99068fdc6c620a0c1c238d5886e46a8b62d074c3cecf04",
+    "section": "Active Medic aura",
+    "pseudo": "Every 1.0 s sphere radius 7: apply Healing_MedicCrate, AutoReplenish_AmmoCrate, Ammunition_AmmoCrate (parameter 1.1); self affector parameter 10.",
+    "constants": [
+     {
+      "name": "radius 7",
+      "fileOffset": 336,
+      "type": "float32",
+      "value": 7.0,
+      "verified": true
+     },
+     {
+      "name": "1.1",
+      "fileOffset": 340,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true
+     },
+     {
+      "name": "10",
+      "fileOffset": 344,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ActiveReviveTimeReduction",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.7
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (L4020)",
+    "docsComparison": "SOLDIER.md L4020: radius 7, tick 1, parameter 1.1, self parameter 10 -> all present.",
+    "inGameCheck": "none new",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/_basetraits/medicaltriage_base/simex_ability_medicaltriage",
+    "shortName": "SimEx_Ability_MedicalTriage",
+    "resourceId": "72804974b5e0aa83",
+    "bytes": 1408,
+    "sha256": "ff1bcfd5475f68651840ce0d403101c80aab7b386b94462f313002d06540dbf9",
+    "section": "Medical Triage aura",
+    "pseudo": "Every 1.0 s: sphere radius 15 with constants 2 / 0.1 / 50; teammates get a tag-only affector for 1.1 s.",
+    "constants": [
+     {
+      "name": "radius 15",
+      "fileOffset": 228,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true
+     },
+     {
+      "name": "2",
+      "fileOffset": 232,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "0.1",
+      "fileOffset": 236,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true
+     },
+     {
+      "name": "50",
+      "fileOffset": 240,
+      "type": "float32",
+      "value": 50.0,
+      "verified": true
+     },
+     {
+      "name": "1.1",
+      "fileOffset": 244,
+      "type": "float32",
+      "value": 1.1,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (constants only)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Role of 2 / 0.1 / 50 not established."
+   },
+   {
+    "graph": "common/ui/hud/crosshair/expressions/presex_crosshair_soldier_default",
+    "shortName": "PresEx_Crosshair_Soldier_Default",
+    "resourceId": "ef2ee6acfc5a2b61",
+    "bytes": 13152,
+    "sha256": "8bc1e5d780a223ab90332e376f5150fc99c7b9d80fca91bc0f8f0c2f0ea333fb",
+    "section": "crosshair size from spread",
+    "pseudo": "radius = tan(clamp(dispersion, lo, hi) * k * 0.5) / tan(verticalFOV * 0.5); ADS shows crosshair only if kill switch and HUD option allow; opacity ramps over stored times",
+    "constants": [
+     {
+      "name": "4",
+      "fileOffset": 980,
+      "type": "float32",
+      "value": 4.0,
+      "verified": true
+     },
+     {
+      "name": "0.3",
+      "fileOffset": 984,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true
+     },
+     {
+      "name": "0.5",
+      "fileOffset": 996,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (rule shape)",
+    "docsComparison": "Site shows spread in degrees; the graph maps dispersion to screen size through a tan projection and FOV.",
+    "inGameCheck": "Change FOV with a fixed weapon: crosshair gap scales as 1/tan(FOV/2); spread 2 vs 1 deg gives 2.0001x gap.",
+    "assumptions": "Dispersion unit and clamp bounds (from an upstream native call) assumed. Shotgun/dot/launcher variants not compared."
+   },
+   {
+    "graph": "common/gamesetup/tweakables/mutators/simex_setsoldiermodesettings",
+    "shortName": "SimEx_SetSoldierModeSettings",
+    "resourceId": "3b6142fc27aa447b",
+    "bytes": 1936,
+    "sha256": "1e7d53b87d7fd703022685e3914fadad5eb8a76db67256d0386687b3660fd0d9",
+    "section": "drowning breath time source",
+    "pseudo": "SoldierDivingBreathTime := GetTweak(Swimming_UnderwaterBreathTime) (stored default 12.0 s). Also writes mutator-driven bleed-out/revive bools.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Swimming_UnderwaterBreathTime",
+      "registry": "MutatorDatabase_CH1",
+      "default": 12.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (closes L4095 open item)",
+    "docsComparison": "L4095 section 7: SoldierDivingBreathTime source was a channel not in that body -> it is written here from the tunable.",
+    "inGameCheck": "Dive and count: drowning starts about 12 s after submerging.",
+    "assumptions": "Equating progress-to-zero with damage start is from L4095, not rechecked."
+   },
+   {
+    "graph": "common/gameplay/features/darkness/presex_relaynvgdata",
+    "shortName": "PresEx_RelayNVGData",
+    "resourceId": "4e1de02f2afff1d3",
+    "bytes": 1680,
+    "sha256": "2d79c824ccabebf81ef0c02ac5e52c2facda9c6ac231a325383846d0b1056876",
+    "section": "NVG mask duration/degradation",
+    "pseudo": "Darkness-mode only: remaining/max duration fraction drives exposure offset.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "NVG_BaseMask_MaxDuration",
+      "registry": "MutatorDatabase_CH1_S02",
+      "default": 51.0
+     },
+     {
+      "name": "NVG_Degradation_Start%",
+      "registry": "MutatorDatabase_CH1_S02",
+      "default": 0.25
+     },
+     {
+      "name": "NVG_Degradation_MaxExposureOffset",
+      "registry": "MutatorDatabase_CH1_S02",
+      "default": -2.0
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (darkness mode only)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Not standard multiplayer."
+   },
+   {
+    "graph": "common/fx/soldiers/logic/presex_suppression",
+    "shortName": "PresEx_Suppression",
+    "resourceId": "66d581fd91ad4597",
+    "bytes": 1872,
+    "sha256": "c84f3140afa0b1dad0748903145a3f3c04c57ba9347a365864ac7c9f7a9e96fa",
+    "section": "suppression presentation",
+    "pseudo": "If HealthState == 1: level >= 0.05 triggers screen effect events. No decay, cap or weapon dependence.",
+    "constants": [
+     {
+      "name": "0.05",
+      "fileOffset": 304,
+      "type": "float32",
+      "value": 0.05,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (body now captured)",
+    "docsComparison": "L4099: PresEx_Suppression body missing -> now captured; presentation only.",
+    "inGameCheck": "Light suppression shows effect at level >= 0.05.",
+    "assumptions": "Event ids hash only."
+   },
+   {
+    "graph": "common/gameplay/soldier/expressions/presex_holdbreath",
+    "shortName": "PresEx_HoldBreath",
+    "resourceId": "08a1a89d496bbf73",
+    "bytes": 224,
+    "sha256": "663c77f0278f53c7989bebf98de2a1ff04a527280cdf3f29caeeaab3f6bf160b",
+    "section": "scope breath hold",
+    "pseudo": "HoldActive := IsSniperHoldingBreath. No duration, cooldown or sway.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (negative)",
+    "docsComparison": "ATTACHMENTS.md L541: duration/sway not established -> still not here.",
+    "inGameCheck": "none",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/damageevents/presex_damagerecieved",
+    "shortName": "PresEx_DamageRecieved",
+    "resourceId": "1745c65f62504f43",
+    "bytes": 416,
+    "sha256": "3e01fb207f20cb789905d0fa954e07618c7282fa938c0df418e3d33ca46c86bc",
+    "section": "flinch",
+    "pseudo": "MP: nothing; SP sets SP_BulletDamage. No flinch magnitude.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/gameplay/soldier/expressions/presex_foregroundmotionbluronfire",
+    "shortName": "PresEx_ForegroundMotionBlurOnFire",
+    "resourceId": "9437b610672ab317",
+    "bytes": 1216,
+    "sha256": "3b540f4d07273b89db617c9e97d6574918ba6966a8a74960adce3c6798e4aea6",
+    "section": "fire motion blur",
+    "pseudo": "Sets blur booleans from IsFiring; no numbers.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/gameplay/soldier/logic/presex_sethealthhealingstates",
+    "shortName": "PresEx_SetHealthHealingStates",
+    "resourceId": "5b50883ff80e25f7",
+    "bytes": 224,
+    "sha256": "7f2f70eed9ea2b7cbba85e4dd11dd98f0b8bf99fffdecc066e9ecd833303cff3",
+    "section": "passthrough",
+    "pseudo": "Copies HealthIsHealing.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/animation/presex_weaponinspectionstate",
+    "shortName": "PresEx_WeaponInspectionState",
+    "resourceId": "1ed2b5cce1094061",
+    "bytes": 240,
+    "sha256": "183ed596b3f00b84df482336279c3358eadf81ef8c50de0eb5f12fc0e1e0dfcf",
+    "section": "passthrough",
+    "pseudo": "Copies the inspect flag.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": ""
+   },
+   {
+    "graph": "common/hardware/weapons/boltaction/sv98m/presex_sv98m",
+    "shortName": "PresEx_SV98M (bolt-action/shotgun presentation, sampled; siblings share shape)",
+    "resourceId": "f6fe82d3d69b0f21",
+    "bytes": 1808,
+    "sha256": "6c90dbc502f2d65caa659a562416b2c39e8e483efbcb175b373c765acbd062e2",
+    "section": "bolt/shotgun presentation",
+    "pseudo": "Shell-eject sub-graph call plus a rechamber/pump event timer. No timing constant.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "none",
+    "inGameCheck": "none",
+    "assumptions": "Only SV98M read in full; siblings by listing scan."
+   }
+  ]
+ },
+ "inference": [
+  "Stance: any change involving prone sets an input block ending TransitionInputBlockTime 0.95 s later; a spam meter adds 0.3 per stand or crouch change and 0.4 per other change and drives a channel clamp(1 - 0.6 x max(m - 1, 0), 0, 1) whose consumer is not found. The per-weapon stance-change spread penalties (6 degrees over 0.9 s) are not triggered from this graph.",
+  "Jump: on landing, JumpLandingSpeedPenalty falls by Jump_LandingPenalty_Strength 9 per unit time to a floor of Jump_LandingPenalty_MinScaleClamp 0.5 and recovers at 0.5 per second; the jump graph multiplies air acceleration by it. No jump-fatigue counter exists.",
+  "Revive: the squad revive graph picks 2.2 s with the perk and 4.72 s without, with no Active Medic 0.7 s reduction; the team graph (L4091) has the reduction.",
+  "Mount: yaw window plus or minus 75 degrees; look-down limit -30 degrees when the edge distance is under 1.2, -20 otherwise; look-up 25 degrees.",
+  "SimEx_Melee on 2.1.2.5 equals the 1.4.3.0 body in every float constant; L4018 and L4020 stand."
+ ],
+ "unresolved": [
+  "How many frames the landing branch fires, so the drop per landing is bounded only by the 0.5 floor.",
+  "Which revive graph serves which target (squad or team).",
+  "Triage of the slice is by name pattern; the input filters and bolt-action presentation graphs were read as a group or by sample."
+ ],
+ "siteImpact": "None. Negative results worth keeping: no weapon timing, ADS, lowering or lean number in tactical weapon movement; no timers or buffering in the 25 input filters; no gameplay numbers in the breath-hold, damage-received (flinch), suppression presentation or bolt-action presentation graphs.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4103/L4103-readings.json",
+   "sha256": "e4955bc7cc68fb071c46c5a2973101886ad63d7a130ab2edbc333b5abb4f2c9f"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4103/L4103-census.json",
+   "sha256": "cf76b4b74ebac82d2f8394e5158bd47ce3f0c2c44b6e6f0b282ae8670713331b"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4103/progress.md",
+   "sha256": "1fa4980ffc755803d13127cfd9ee08ee6f8019090f30f80f18a845a72e250790"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4103",
+    "title": "Newly captured soldier graphs: stance input block, jump landing penalty, squad revive, mount limits, Stance Flak and Low Profile triggers, crosshair size",
+    "status": "finding",
+    "summary": "Of 193 newly captured soldier, weapon and miscellaneous bodies 85 are gameplay graphs and 34 readings were made: a stance change involving prone blocks input for 0.95 s, a jump landing scales the next jump's air acceleration down to a floor of 0.5 with recovery at 0.5 per second, the squad revive graph has no Active Medic reduction, mounted aim limits are stored, Stance Flak (x0.75 splash) applies prone, mounted or on a bipod, Low Profile applies only prone, and the crosshair radius is tan(spread x k / 2) / tan(FOV / 2); the input filters, breath hold, flinch and tactical weapon movement graphs hold no weapon timing.",
+    "reopenWhen": "The sub-graphs not captured (SimEx_JumpLandingMovementSpeedPenalty, SimEx_FallVelocityBuckets, SimEx_ProneInputMod) are captured, or the consumer of the stance spam channel is found."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4103",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

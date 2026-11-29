@@ -32,7 +32,7 @@ A generic hash means nothing alone. Read the enclosing class or struct first
 | `Field_50f33881` | Asset wrapper (`Class_b2468102` and others) | Pointer to the primary object of the asset | Structure | Any WPM/zoom asset |
 | `Struct_9bc51bd0.Field_6b28f68f` | Many | Wrapped external reference (for example a kill-switch registry) | Structure | [Attachment graph](DATA_GRAPH.md) |
 | `Field_3f680d24` | Modifier objects | `Priority` (single-value GRX name). In GS bindings: entry index | Named (weak) | [GRX names](../../reference-data/provenance/frosty-grx-field-names-2026-09-13.json) |
-| `Field_de6f63b3` | `Attachment_*`, `U_PRG_*` | Attachment ID hash, used by equipment prerequisites | Structure | [Compatibility](../../reference-data/provenance/frosty-attachment-compatibility.json) |
+| `Field_de6f63b3` | `Attachment_*`, `U_PRG_*` | Attachment ID hash, used by equipment prerequisites. On `Ability_*` files it is the id that `HasUpgrade?` graph calls test, and equals the DJB-xor hash (`h = 5381; h = h * 33 ^ c`) of the lowercase hyphenated instance GUID text (L4091; verified on 14,895 objects and every ability class, L4108) | Structure | [Compatibility](../../reference-data/provenance/frosty-attachment-compatibility.json) |
 
 ## Attachments, abilities and selectors
 
@@ -115,7 +115,7 @@ not known.
 | `Field_160ef028`, `Field_b3ab862b`, `Field_1ef3a223`, `Field_553bcee0`, `Field_39b31415` | ZDA hip rows | H1–H5: jumping/sprinting, crouch stationary, crouch moving, prone stationary, prone moving | Probable |
 | `Field_6c73f45b`, `Field_624b1a88` | `ZDA_Moving_Weapons` | Moving ADS minimum (standing or crouching) | Probable |
 | `Field_bd300f62` | `ZDA_Moving_Weapons` | Jumping/sprinting ADS minimum (ZDA column 4; L4079: matches GS `MinMaxDispersion` Zoomed Standing.JumpingSprinting slot 11 by position, jump and sprint share the label) | Probable |
-| `Field_440ed7fa` | WB | Frame-quantized duration (whole 1/60 s). Tracks cadence but is clamped; **not** the rate of fire | Value |
+| `Field_440ed7fa` | WB | Shot interval of the default fire mode in whole 1/60 s frames (`ceil(3600 / rate)`), 24 frames on manual-action weapons; 66 of 67 site weapons (L4094). **Not** the rate of fire; consumer unknown | Value |
 | `Field_52a8ad43` | WB | Constant 0.067 (four frames) on every weapon | Value |
 | `Field_5b6caeda/Struct_038e6367` | GS | Idle-duration block: `Field_6138f58f` = `StationaryIndex`, `Field_54a69c98` = `MovingIndex`; pointers `Field_fdc3ebd3` and `Field_d9d776d4` target `IDA_Weapons` | Names resolved by current raw GRX child/hash arrays in 62 anchors; native indexing and runtime use unresolved ([review](../../reference-data/provenance/frosty-audit-registry-bindings-2026-09-23.json)) |
 | `Class_35259f6b/Field_58d70acb/Struct_29ea5d2b/Field_808dd66c` | WB | Primary projectile selection | Structure |

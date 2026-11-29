@@ -1,0 +1,2323 @@
+{
+ "lead": "L4105",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the launcher, mine, throwable and call-in gadget graphs captured on 29 November store?",
+ "sourceFacts": {
+  "control": "SimEx_SpotOnSuppression d2bb4d51d6fd8337: 0.5 at file offset 356, 5.0 at 360.",
+  "counts": "148 bodies: 87 gameplay, 61 presentation (listed only), 9 stubs without a layout. 35 graphs read in detail.",
+  "leadCheck": "The orchestrator re-read all 99 constants recorded in L4105-readings.json from the body files with an independent script (verify-readings.py): 99 equal, 0 mismatched.",
+  "L4105-readings.json": [
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/Flashbang/ProjSimEx_Flashbang.ebx",
+    "shortName": "ProjSimEx_Flashbang",
+    "inGameName": "Flashbang",
+    "resourceId": "e3d176c4546556a7",
+    "sha256": "8a38412ce90eb5af14787dfbb366a8f10a48ba23ab69bee42a67439bf11029db",
+    "bytes": 4352,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (L4021, 10 Oct) + NEW detail",
+    "pseudoCode": "on detonation: victims = soldiers within Flashbang_Max Range (12), visibility-filtered (85b133cd, args 1 / 0.1), team-filtered (fc69d4e9) [functions ASSUMED]\nfor each victim v:\n  close = dist(flash, v.ShootSpace) < Flashbang_Close Range (6)\n  a1 = angle(v view dir, dir to flash); zone1 = a1 > Angle_Max Sides (90) ? 2(behind) : a1 < Angle_Max Infront (60) ? 0(front) : 1(side)\n  zone2 = same from a second vector (only when 49dd6e9b(t100,0) true; vector NOT established)\n  s = zone1 + zone2\n  close: s 0->rank 0, 1->rank 2, 2->rank 4, else 5 ; far: s 0->rank 1, 1->rank 3, else 5\n  duration = [Infront_Close 3.5, Infront_Far 2.5, Sides_Close 1.5, Sides_Far 1.0, Behind_Close 0.6, Behind_Far 0.2][rank] + 0.2\n  ApplyAffector(v, projectile, Affector_Flashbang, duration, false, rank, 1.0)",
+    "constants": [
+     {
+      "name": "duration add-on (s)",
+      "slot": "0x158",
+      "fileOffset": 520,
+      "type": "float32",
+      "value": 0.20000000298023224,
+      "verified": true
+     },
+     {
+      "name": "visibility-filter arg",
+      "slot": "0x154",
+      "fileOffset": 516,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     },
+     {
+      "name": "rank code 0",
+      "slot": "0x164",
+      "fileOffset": 532,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "rank code 2",
+      "slot": "0x168",
+      "fileOffset": 536,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "rank code 1",
+      "slot": "0x16c",
+      "fileOffset": 540,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "rank code 4",
+      "slot": "0x170",
+      "fileOffset": 544,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     },
+     {
+      "name": "rank code 3",
+      "slot": "0x178",
+      "fileOffset": 552,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "rank code 5 (default)",
+      "slot": "0x174",
+      "fileOffset": 548,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Flashbang_Max Range",
+      "default": 12.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Close Range",
+      "default": 6.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Angle_Max Infront",
+      "default": 60.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Angle_Max Sides",
+      "default": 90.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Duration_Infront_Close",
+      "default": 3.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Duration_Infront_Far",
+      "default": 2.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Duration_Sides_Close",
+      "default": 1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Duration_Sides_Far",
+      "default": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Duration_Behind_Close",
+      "default": 0.6,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Duration_Behind_Far",
+      "default": 0.2,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Flashbang (tag-only, Class_6bbe0eba; rank is the only parameter carried)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L1024 and 'Effect rules' table (3.5/2.5/1.5/1.0/0.6/0.2, ranges 6/12, angles 60/90, +0.2 s): CONFIRMS on 2.1.2.5. Rank code to duration cell mapping is read from the body (d170=4, d178=3).",
+    "inGameCheck": "Throw a flashbang 3 m away and look at it: blind about 3.7 s (3.5+0.2). Look 90+ degrees away at 3 m: about 0.8 s. At 8 m facing it: 2.7 s; facing away: 0.4 s.",
+    "assumptions": "Second angle vector meaning, 85b133cd/fc69d4e9/49dd6e9b meanings, and that the sum collapses to the six ranks as written are ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/FlashBang/SimEx_Flashbang_TriggerFlash.ebx",
+    "shortName": "SimEx_Flashbang_TriggerFlash",
+    "inGameName": "Breaching Dart stun drill (path name)",
+    "resourceId": "1a2596979c37e1ad",
+    "sha256": "9fb514d0761c221e1698acd60762611a63d5c0aa5d7a86bc19ec70b100a0bdf6",
+    "bytes": 3424,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (L4021: Stun Drill trigger flash shares the flashbang rule)",
+    "pseudoCode": "same rule as ProjSimEx_Flashbang (input Position/TeamID), Flashbang_* tunables, +0.2 s (d130); rank via the same switches; ApplyAffector(victim, source, Affector_Flashbang, duration+0.2, false, rank, 1.0).\nFiled under Launchers/BreachingDart but imports the Flashbang_* rows: stun drill and flashbang share one set of numbers.",
+    "constants": [
+     {
+      "name": "duration add-on (s)",
+      "slot": "0x130",
+      "fileOffset": 480,
+      "type": "float32",
+      "value": 0.20000000298023224,
+      "verified": true
+     },
+     {
+      "name": "visibility-filter arg",
+      "slot": "0x12c",
+      "fileOffset": 476,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     },
+     {
+      "name": "rank 0",
+      "slot": "0x13c",
+      "fileOffset": 492,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "rank 2",
+      "slot": "0x140",
+      "fileOffset": 496,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "rank 1",
+      "slot": "0x144",
+      "fileOffset": 500,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "rank 4",
+      "slot": "0x148",
+      "fileOffset": 504,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     },
+     {
+      "name": "rank 3",
+      "slot": "0x150",
+      "fileOffset": 512,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "rank 5",
+      "slot": "0x14c",
+      "fileOffset": 508,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Flashbang_Max Range",
+      "default": 12.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Close Range",
+      "default": 6.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Flashbang_Duration_Infront_Close",
+      "default": 3.5,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Flashbang"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L1024 (flashbang, stun drill and stun drill trigger flash share one rule): CONFIRMS.",
+    "inGameCheck": "Trigger the breaching-dart stun drill at 3 m facing it: about 3.7 s of flash if the shared rows are live.",
+    "assumptions": "That this graph is the stun drill's flash is read from its imports; the stun drill projectile body d5feac78 was listed, not read."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/Flashbang/DiceEx_Flashbang_SetVEVariables.ebx",
+    "shortName": "DiceEx_Flashbang_SetVEVariables",
+    "inGameName": "",
+    "resourceId": "8a2dcb5c1e709095",
+    "sha256": "90d58bdc8b7fa92be4701c90e5a4341ce7c7c8f46475a6bbc632cc50637d8933",
+    "bytes": 832,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "inputs Rank (0..5), Duration; outputs Intensity, FadeDuration\nIntensity = GlobalFlash_Intensity_[Infront_Close 1.0, Infront_Far 0.8, Sides_Close 0.6, Sides_Far 0.3, Behind_Close 0.2, Behind_Far 0.1][Rank]\nFadeDuration = Duration x [1, 1, 0.8, 0.6, 0.4, 0.25][Rank]   (constants d30..d40)",
+    "constants": [
+     {
+      "name": "fade factor rank 0",
+      "slot": "0x30",
+      "fileOffset": 128,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "fade factor rank 2",
+      "slot": "0x34",
+      "fileOffset": 132,
+      "type": "float32",
+      "value": 0.800000011920929,
+      "verified": true
+     },
+     {
+      "name": "fade factor rank 3",
+      "slot": "0x38",
+      "fileOffset": 136,
+      "type": "float32",
+      "value": 0.6000000238418579,
+      "verified": true
+     },
+     {
+      "name": "fade factor rank 4",
+      "slot": "0x3c",
+      "fileOffset": 140,
+      "type": "float32",
+      "value": 0.4000000059604645,
+      "verified": true
+     },
+     {
+      "name": "fade factor rank 5",
+      "slot": "0x40",
+      "fileOffset": 144,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "GlobalFlash_Intensity_Infront_Close",
+      "default": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "GlobalFlash_Intensity_Infront_Far",
+      "default": 0.8,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "GlobalFlash_Intensity_Sides_Close",
+      "default": 0.6,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "GlobalFlash_Intensity_Sides_Far",
+      "default": 0.3,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "GlobalFlash_Intensity_Behind_Close",
+      "default": 0.2,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "GlobalFlash_Intensity_Behind_Far",
+      "default": 0.1,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No GlobalFlash_* rows or rank-to-fade factors in GADGETS.md or GADGET_MECHANICS_OVERVIEW.md (grep): NEW.",
+    "inGameCheck": "Flash from the front at close range: full white screen; from the side at 8 m: about 30 percent flashed, clearing fast (fade factor 0.6 of duration).",
+    "assumptions": "That the outputs drive the whiteout post-effect is assumed from names."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/Concussion/SimEx_ConcussionGrenade_ApplyAffector.ebx",
+    "shortName": "SimEx_ConcussionGrenade_ApplyAffector",
+    "inGameName": "Concussion Grenade",
+    "resourceId": "1c1d85e4109d95c5",
+    "sha256": "1965f0484453b11752944bd75efae811d1cb6dac58d13122650dacc13027b871",
+    "bytes": 2112,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (rows) + NEW (ring rank indices; unit of the ADS block is ticks)",
+    "pseudoCode": "victims = soldiers within Radius (input), team + visibility filter 85b133cd(.., 1, 0.1) [ASSUMED]\nring A <= Closerange_Radius 5 -> ApplyAffector(.., Affector_ConcussionGrenade, 3.5, false, rank 0)\nring B <= Midrange_Radius 7 -> 2.5 s, rank 1 ; ring C <= Maxrange_Radius 9 -> 1.5 s, rank 2 (innermost ring wins)\nADS consumer (SoldierMaster, outside slice): remaining = float(expiryTick) - float(nowTick); ProhibitZoom = NOT(remaining < 40)",
+    "constants": [
+     {
+      "name": "team filter flag",
+      "slot": "0x124",
+      "fileOffset": 420,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "filter arg",
+      "slot": "0x12c",
+      "fileOffset": 428,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "filter arg",
+      "slot": "0x130",
+      "fileOffset": 432,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     },
+     {
+      "name": "rank ring A",
+      "slot": "0x148",
+      "fileOffset": 456,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "rank ring B",
+      "slot": "0x140",
+      "fileOffset": 448,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "rank ring C",
+      "slot": "0x144",
+      "fileOffset": 452,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ConcussionGrenade_Closerange_Radius",
+      "default": 5.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ConcussionGrenade_Midrange_Radius",
+      "default": 7.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ConcussionGrenade_Maxrange_Radius",
+      "default": 9.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ConcussionGrenade_Closerange_Duration",
+      "default": 3.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ConcussionGrenade_Midrange_Duration",
+      "default": 2.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ConcussionGrenade_Maxrange_Duration",
+      "default": 1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ConcussionGrenade_Movement Speed Modifier",
+      "default": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_ConcussionGrenade (tag-only; ring rank 0/1/2 only)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L468 / L1025 (3.5 within 5, 2.5 within 7, 1.5 within 9): CONFIRMS. SOLDIER.md L996 'remaining falls below 40 (unit unknown)': read as TICKS, not seconds: SimEx_SoldierMaster computes d3750387(t1ea0) - d3750387(d1782c9f()) with no division, whereas SimEx_Soldier_FirePutOut divides a tick difference by the second value of 9a39505a to get seconds; d1782c9f() is an integer (PresEx_Javelin_LockingRateCheck ISUBs it with an int local). Tick rate is not stored in any graph.",
+    "inGameCheck": "Throw a concussion at your feet and press ADS at once: refused. Ring A lasts 3.5 s, so ADS should work again when 40 ticks remain: 0.67 s before the end at 60 Hz (about 2.83 s after the blast), 1.33 s before at 30 Hz. In ring C (1.5 s) ADS is blocked for the first 0.83 s at 60 Hz. Timing the first ADS gives the tick rate.",
+    "assumptions": "Tick reading rests on the missing division and the integer type of d1782c9f; the end-tick meaning of the affector query output is ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/M320Thermobaric/SimEx_Thermobaric.ebx",
+    "shortName": "SimEx_Thermobaric",
+    "inGameName": "M320 Thermobaric (path name)",
+    "resourceId": "aab940040cf5033d",
+    "sha256": "9e038d94f141bd66996440a941ef574089193af5ebd56a2b1b9702abf24f3bb6",
+    "bytes": 1344,
+    "captured": "missing-2026-11-29",
+    "label": "CONTRADICTS (docs 'thermobaric fire damage duration 4.0'; body hard-codes 3.0 / 2.5)",
+    "pseudoCode": "for each victim from the overlap graph: ApplyAffector(v, owner, Affector_Damage_Thermobaric, 3.0 s, false, entry 1)\n                                         ApplyAffector(v, owner, Affector_ConcussionGrenade, 2.5 s, false, entry 1)",
+    "constants": [
+     {
+      "name": "fire duration s",
+      "slot": "0x90",
+      "fileOffset": 272,
+      "type": "float32",
+      "value": 3.0,
+      "verified": true
+     },
+     {
+      "name": "concussion duration s",
+      "slot": "0x94",
+      "fileOffset": 276,
+      "type": "float32",
+      "value": 2.5,
+      "verified": true
+     },
+     {
+      "name": "entry",
+      "slot": "0x98",
+      "fileOffset": 280,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Damage_Thermobaric: 3 entries; entry0 {5.0, 0.4, 1.0, (8,2.0),(5,1.5)}, entry1 {15.0, 0.3 ...}, entry2 {30.0, 0.3 ...} (raw fields 72380a66 / ce8df685 / 093fdee2)",
+     "Affector_ConcussionGrenade (tag only)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L469 'thermobaric fire damage duration 4.0' and OVERVIEW L816: no row of that name in GRX_Gadgets_Glacier 2.1.2.5; the tunable-driven sibling graph reads 'Fire damage duration' (2.5) and 'Concussion effect duration' (1.0); this older-style graph hard-codes 3.0 and 2.5. Which graph the M320 thermobaric calls is not shown here.",
+    "inGameCheck": "Hit a soldier with an M320 thermobaric at the feet and time burn and disorientation: 2.5 s fire / 1.0 s concussion if the tunable graph is live, 3.0 s / 2.5 s if this one.",
+    "assumptions": "Which graph is live. Kill switch KST_Glacier:M320Thermobaric_Ability is stored false."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/M320Thermobaric/SimEx_OverlapAndApplyThermobaricAffector.ebx",
+    "shortName": "SimEx_OverlapAndApplyThermobaricAffector",
+    "inGameName": "M320 Thermobaric (path name)",
+    "resourceId": "6d22cfe1239c5333",
+    "sha256": "50476e0169ec7c3d62cb282c02813f6c9c1a6195839698e00f2fb7a9017e5174",
+    "bytes": 1904,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (2.1.0 findings) with 2.1.2.5 defaults; rank use NEW",
+    "pseudoCode": "victims = sphere(position, M320_Thermobaric_Incendiary Radius 1.0), team-filtered, visibility filter 85b133cd(.., 1, 0.5)\nApplyAffector(v, owner, Affector_ConcussionGrenade, Concussion effect duration 1.0, false, entry 1)\nApplyAffector(v, owner, Affector_Damage_Thermobaric, Fire damage duration 2.5, false, rank Fire damage rank 0)",
+    "constants": [
+     {
+      "name": "visibility filter arg",
+      "slot": "0x208",
+      "fileOffset": 648,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "concussion entry",
+      "slot": "0x210",
+      "fileOffset": 656,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "M320_Thermobaric_Incendiary Radius",
+      "default": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Concussion effect duration",
+      "default": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Fire damage duration",
+      "default": 2.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Fire damage rank",
+      "default": 0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "M320_Thermobaric_Incendiary Application Delay on Detonation",
+      "default": 0.16,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Damage_Thermobaric rank 0 = {5.0, 0.4, 1.0, (8,2.0),(5,1.5)} (raw)",
+     "Affector_ConcussionGrenade"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L705 (radius 1), L469 (fire duration 2.5): CONFIRMS the rows; rank 0 = first damage entry is NEW as a rule.",
+    "inGameCheck": "Thermobaric burst: effect radius only 1 m; stand 2 m away and expect no effect.",
+    "assumptions": "Metres assumed; the 0.16 s delay row is not read by this graph."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/AirburstIncendiary/SimEx_AirburstIncendiaryFireRadius.ebx",
+    "shortName": "SimEx_AirburstIncendiaryFireRadius",
+    "inGameName": "Airburst Incendiary (path name)",
+    "resourceId": "3622279d4806e609",
+    "sha256": "27fca840d12348a327bc5a49fd92528db650ea30ab1d6ffe74fa21b7acbcfbc3",
+    "bytes": 2864,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (2.1.0) + NEW rank mapping",
+    "pseudoCode": "victims from the lingering-area query, FriendlyFireAllowed_PerTeam (stored false), visibility; Deathflow_IncendiaryDamagesApplied_OnMandown false / _OnCrawling true add downed / crawling soldiers\nApplyAffector(v, owner, Affector_Damage_AirburstIncendiary, 0.5 s, false, rank AirburstIncendiary_Fire Damage Rank 2, 1.0)  (every update)",
+    "constants": [
+     {
+      "name": "per-update duration s",
+      "slot": "0x120",
+      "fileOffset": 432,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AirburstIncendiary_Fire Damage Rank",
+      "default": 2,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Deathflow_IncendiaryDamagesApplied_OnMandown",
+      "default": false,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_IncendiaryDamagesApplied_OnCrawling",
+      "default": true,
+      "registry": "MutatorDatabase_CH1"
+     }
+    ],
+    "affectors": [
+     "Affector_Damage_AirburstIncendiary 4 entries: e0 {15,0.3,(10,15.0)}, e1 {15,0.3,(10,10.0)}, e2 {12.5,0.3,(10,8.0)}, e3 {12.5,0.3,(10,10.0)}; rank 2 selects e2"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L930 (0.3 / 15 / 1 / 10 / 15): CONFIRMS the object; rank 2 = third entry is NEW. Raw field roles remain the docs' candidate reading.",
+    "inGameCheck": "Stand in an airburst fire on foot: damage ticks every 0.3 s; per-tick amount should match the third entry (12.5 if that field is per-tick damage; roles unknown).",
+    "assumptions": "Roles of raw fields; radius is not in this body."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/Incendiary/SimEx_IncendiaryFireRadius.ebx",
+    "shortName": "SimEx_IncendiaryFireRadius",
+    "inGameName": "Incendiary Grenade (path name)",
+    "resourceId": "25fef1b523cab4ed",
+    "sha256": "7b3dcc1aefa77443bc94237c21d6397e9775d236344232c5fe4fc5e86a78087c",
+    "bytes": 9200,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (2.1.0) + NEW (Fire Radius 2.2, seat-rank mapping)",
+    "pseudoCode": "every update: victims = soldiers whose Spine is within Fire Radius 2.2 of the flame; box radius x radius x IncendiaryGrenade_Height 1.0; friendly fire per team (false); mandown false / crawling true\nApplyAffector(v, owner, X, 0.25 s, false, rank):\n closed seat no protection: Affector_Damage_IncendiaryGrenade rank 1 ; closed seat protection: rank 0\n open seat protection: Affector_Damage_InOpenVehicle_IncendiaryGrenade rank 1 ; open seat no protection: rank 0\nlast update: Affector_Remove_IncendiaryGrenade on all, then Affector_Damage_Exit_IncendiaryGrenade 4.0 s (entry 1 / 0) on those inside",
+    "constants": [
+     {
+      "name": "per-update duration s",
+      "slot": "0x4d0",
+      "fileOffset": 1408,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "exit burn duration s",
+      "slot": "0x4d4",
+      "fileOffset": 1412,
+      "type": "float32",
+      "value": 4.0,
+      "verified": true
+     },
+     {
+      "name": "entry 1",
+      "slot": "0x4e0",
+      "fileOffset": 1424,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Fire Radius",
+      "default": 2.2,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "IncendiaryGrenade_Height",
+      "default": 1.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "IncendiaryGrenade_Radius",
+      "default": 1.7,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Incendiary_Non Open Seat No Protection",
+      "default": 1,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Incendiary_Non Open Seat Protection",
+      "default": 0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Incendiary_Open Seat Protection",
+      "default": 1,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Incendiary_Open Seat No Protection",
+      "default": 0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Damage_IncendiaryGrenade e0 {2@0, 15@2.5, 10@7, 5@10}; e1 {5@0, 15@2.5, 10@5, 5@7.5}; e2 {10@10, 7@13, 5@15}; e3 {10@8, 7@15, 5@20} (int/float pair roles are the docs' candidate)",
+     "Affector_Damage_InOpenVehicle_IncendiaryGrenade 4 entries",
+     "Affector_Damage_Exit_IncendiaryGrenade e0 {(3,1.0)} e1 {(4,2.0)}",
+     "Affector_Remove_IncendiaryGrenade (no scalars)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L469 (radius 1.7, height 1.0): CONFIRMS; Fire Radius 2.2 as a Spine-distance test is NEW. Seat rank mapping NEW.",
+    "inGameCheck": "Stand 2.0 m (inside 2.2, outside 1.7) from the centre of a burning incendiary: you should still take damage. Step out: 4 s more burn.",
+    "assumptions": "What 'protection' is is not shown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Mines/ATMine/SimEx_M15Mine.ebx",
+    "shortName": "SimEx_M15Mine",
+    "inGameName": "M15 AT Mine",
+    "resourceId": "b56a519285216c81",
+    "sha256": "06bf9a717ba8dcfa4cb9e02bcd4804bc1fd8473eead9d9ce23d8fed83cd77ceb",
+    "bytes": 2304,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "inputs Transform, Attached; output Detonate\nwhile Attached and not armed: progress += dt / 2.0 (clamp 0..1); at 1.0 armed\narmed: overlap query bf13f83d(Transform) -> candidates, through f8d13a7d(.., now hash, 1, 1) and friend/foe gate 430faa46; any survivor -> Detonate = true\n(no distance, speed or vehicle-type constants in the graph: volume and filters are data-side)",
+    "constants": [
+     {
+      "name": "arm time (s)",
+      "slot": "0x1c8",
+      "fileOffset": 584,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "progress full",
+      "slot": "0x1d0",
+      "fileOffset": 592,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "OVERVIEW 'AT Mine ... trigger rules not known yet': NEW arming time 2.0 s.",
+    "inGameCheck": "Place an AT mine and drive an enemy vehicle over it within 2 s: expect no detonation; after 2 s it triggers. Time it with a teammate and friendly fire if available.",
+    "assumptions": "DT? assumed seconds; the trigger volume is data-side; meanings of bf13f83d / f8d13a7d / 430faa46 ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Mines/PTKM1R/SimEx_PTKM1R_Armed.ebx",
+    "shortName": "SimEx_PTKM1R_Armed",
+    "inGameName": "PTKM-1R",
+    "resourceId": "00a5df9146496501",
+    "sha256": "bf0f8f5c98e3175fcfedddd812fd7cc6c1341dfe35218fc2e512152e7a306af2",
+    "bytes": 1232,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "progress += dt / 1.5 (clamp 0..1); armed at 1.0; output IsActive mirrors VEH_EIDOS_PublicChannels:IsActive once armed",
+    "constants": [
+     {
+      "name": "arm time (s)",
+      "slot": "0x38",
+      "fileOffset": 136,
+      "type": "float32",
+      "value": 1.5,
+      "verified": true
+     },
+     {
+      "name": "progress full",
+      "slot": "0x40",
+      "fileOffset": 144,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "2.1.0 findings said 'armed mirrors VEH_EIDOS IsActive' without the ramp: NEW 1.5 s arming time.",
+    "inGameCheck": "Place a PTKM-1R and drive a moving enemy vehicle past within 1.5 s: it should not fire; after 1.5 s it should.",
+    "assumptions": "DT? assumed seconds."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Mines/PTKM1R/SimEx_PTKM1R_Scanning.ebx",
+    "shortName": "SimEx_PTKM1R_Scanning",
+    "inGameName": "PTKM-1R",
+    "resourceId": "e470f59d7bb47b0b",
+    "sha256": "83447caffb5ffb94e7fd461a8ba3f32f6e62fdab576b41b26a46e1d41fab9369",
+    "bytes": 9248,
+    "captured": "missing-2026-11-29",
+    "label": "CONTRADICTS (docs: owner-state branch uses a 180 half-angle; body: with the upgrade 90, without the tunable 180) + NEW (self-destruct affector, upgrade id)",
+    "pseudoCode": "every 0.1 s while Armed and VEH_EIDOS IsActive:\n up = HasUpgrade?(3318450748, owner)     // id not in ability-ids.json\n halfAngle = up ? 90 (d284) : SearchHalfAngle 180\n maxRange = up ? MaximumRange x 1.5 (d2a4) : MaximumRange 50 ; minRange = up ? 0 : MinimumRange 5 (min-range arm ASSUMED)\n candidates = enemy vehicles in the cone with |LinearVelocity| > VehicleMovingThreshold 4.5\n in range -> spawn PB_PRJ_PKTM1R_CombatElement (arg 30.15) with lead calc (75, 15, 0.05, 4 iterations, clamp +-5000), set IsActive/TargetTransform,\n    ApplyAffector(self, owner, Affector-SelfDestruct, 0.1 s)  // payload 400.0",
+    "constants": [
+     {
+      "name": "scan period / self-destruct duration (s)",
+      "slot": "0x270",
+      "fileOffset": 800,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     },
+     {
+      "name": "half angle with upgrade (deg)",
+      "slot": "0x284",
+      "fileOffset": 820,
+      "type": "float32",
+      "value": 90.0,
+      "verified": true
+     },
+     {
+      "name": "range multiplier with upgrade",
+      "slot": "0x2a4",
+      "fileOffset": 852,
+      "type": "float32",
+      "value": 1.5,
+      "verified": true
+     },
+     {
+      "name": "projectile arg",
+      "slot": "0x2a8",
+      "fileOffset": 856,
+      "type": "float32",
+      "value": 30.149999618530273,
+      "verified": true
+     },
+     {
+      "name": "lead calc const",
+      "slot": "0x28c",
+      "fileOffset": 828,
+      "type": "float32",
+      "value": 75.0,
+      "verified": true
+     },
+     {
+      "name": "lead calc const",
+      "slot": "0x290",
+      "fileOffset": 832,
+      "type": "float32",
+      "value": 14.999996185302734,
+      "verified": true
+     },
+     {
+      "name": "lead calc const",
+      "slot": "0x294",
+      "fileOffset": 836,
+      "type": "float32",
+      "value": 0.05000000074505806,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "SearchHalfAngle",
+      "default": 180.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MaximumRange",
+      "default": 50.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MinimumRange",
+      "default": 5.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "VehicleMovingThreshold",
+      "default": 4.5,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector-SelfDestruct (Class_14965f9f; one entry, 400.0 in 72380a66)"
+    ],
+    "upgradeIds": [
+     [
+      "3318450748",
+      "unresolved: not in ability-ids.json; used only in this body"
+     ]
+    ],
+    "docComparison": "GADGETS.md L1026: 'an owner-state branch uses a 180 half-angle and 1.5 x MaximumRange'. Body: HasUpgrade? true branch holds MOV d284 = 90.0; false branch reads the tunable (180). CONTRADICTS on the half-angle. MinimumRange 5 / MaximumRange 50 CONFIRM. Self-destruct 400 NEW.",
+    "inGameCheck": "Drive at >4.5 m/s toward a PTKM-1R from 60 m: no trigger without the perk (range 50); with the perk it triggers inside 75 m and closer than 5 m. Approach from the side: without the perk 180 degrees covers all of the front; with the perk only +-90.",
+    "assumptions": "Polarity of the HasUpgrade? branch read directly from both arms; the min-range arm is the dropped-jump pattern (ASSUMED). Perk identity unknown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Mines/PTKM1R/SimEx_PTKM1R_Targeting.ebx",
+    "shortName": "SimEx_PTKM1R_Targeting",
+    "inGameName": "PTKM-1R",
+    "resourceId": "92f4e14a8679e97f",
+    "sha256": "6a138d00788875ce445770b99726c84761a91dac27929aa9b532060b8d4a245f",
+    "bytes": 6816,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (consumer of the civilian-vehicle dispersion rows)",
+    "pseudoCode": "blend fire-direction state over 0.5 s; every 0.1 s pick enemy vehicles faster than 4.5 in the cone (b6d8d2c3(15,1,0.25,55))\ndispersion angle = remap(speed, CivilianVehicleVelocityMin 10 .. Max 30 -> DispersionMin 4 .. Max 12) (c0d19a52, direction ASSUMED)\nrandom disc offset added to the aim point; rotation clamp +-350, step 0.523599 rad (30 deg)",
+    "constants": [
+     {
+      "name": "scale const",
+      "slot": "0x2ac",
+      "fileOffset": 860,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true
+     },
+     {
+      "name": "step (rad = 30 deg)",
+      "slot": "0x2b0",
+      "fileOffset": 864,
+      "type": "float32",
+      "value": 0.5235987901687622,
+      "verified": true
+     },
+     {
+      "name": "clamp low",
+      "slot": "0x2b4",
+      "fileOffset": 868,
+      "type": "float32",
+      "value": -350.0,
+      "verified": true
+     },
+     {
+      "name": "clamp high",
+      "slot": "0x2b8",
+      "fileOffset": 872,
+      "type": "float32",
+      "value": 350.0,
+      "verified": true
+     },
+     {
+      "name": "tick period s",
+      "slot": "0x2bc",
+      "fileOffset": 876,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     },
+     {
+      "name": "blend time s",
+      "slot": "0x29c",
+      "fileOffset": 844,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "VehicleMovingThreshold",
+      "default": 4.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PTKM1R_CivilianVehicleVelocityMin",
+      "default": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PTKM1R_CivilianVehicleVelocityMax",
+      "default": 30.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PTKM1R_CivilianVehicleDispersionMin",
+      "default": 4.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PTKM1R_CivilianVehicleDispersionMax",
+      "default": 12.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L1136 lists the PTKM1R_CivilianVehicle rows without a consumer: this graph is the consumer.",
+    "inGameCheck": "Fast vehicles (30 m/s) should be hit less accurately by the PTKM-1R than slow ones (10 m/s): compare miss rate.",
+    "assumptions": "Remap argument order and dispersion unit (degrees) ASSUMED."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/PlacedExplosives/M18Claymore/SimEx_ClaymoreFrag.ebx",
+    "shortName": "SimEx_ClaymoreFrag",
+    "inGameName": "M18 Claymore",
+    "resourceId": "1c714d403e050181",
+    "sha256": "52d70700467f02ae61d9b7cc85f7bf0165878d3f245b58dcc8da39479406aa70",
+    "bytes": 4400,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (L4021) + NEW (stance factors 1.19 / 0.79, tunable values, SprintModifier consumer)",
+    "pseudoCode": "targets = b6d8d2c3(2.3, 25, 0, Range 15, DamageOrigin) [ASSUMED cone/box overlap], visibility + team filtered\nper target:\n sprintMult = target.Sprint ? SprintModifier 2.0 : 1\n stance: stand 1.19 ; crouch 0.79 ; prone = curve(import, dot(orient, origin)) ; else 1\n d = dist(target, DamageOrigin)\n density = PelletCount 700 x stance / (d x tan(2.3)^2 x 25)   [ASSUMED geometry]\n pellets = clamp(round(density), 0, PelletLimit 25)\n rangeTerm = lerp(1, 1, max(d-3,0)/Range 15) = 1 (both endpoints 1.0: no falloff here)\n armor = CurrentArmorNormalized > 0 ? 0.67 : 1\n damage = 5 x round(BaseDamage 2.0 x pellets x sprintMult x rangeTerm x armor / 5), damage type 6",
+    "constants": [
+     {
+      "name": "cone constant a",
+      "slot": "0x238",
+      "fileOffset": 808,
+      "type": "float32",
+      "value": 2.299999952316284,
+      "verified": true
+     },
+     {
+      "name": "cone constant b",
+      "slot": "0x23c",
+      "fileOffset": 812,
+      "type": "float32",
+      "value": 25.0,
+      "verified": true
+     },
+     {
+      "name": "range offset",
+      "slot": "0x24c",
+      "fileOffset": 828,
+      "type": "float32",
+      "value": -3.0,
+      "verified": true
+     },
+     {
+      "name": "armor factor",
+      "slot": "0x254",
+      "fileOffset": 836,
+      "type": "float32",
+      "value": 0.6700000166893005,
+      "verified": true
+     },
+     {
+      "name": "rounding step",
+      "slot": "0x258",
+      "fileOffset": 840,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "stance factor stand",
+      "slot": "0x244",
+      "fileOffset": 820,
+      "type": "float32",
+      "value": 1.190000057220459,
+      "verified": true
+     },
+     {
+      "name": "stance factor crouch",
+      "slot": "0x248",
+      "fileOffset": 824,
+      "type": "float32",
+      "value": 0.7900000214576721,
+      "verified": true
+     },
+     {
+      "name": "damage type id",
+      "slot": "0x260",
+      "fileOffset": 848,
+      "type": "int32",
+      "value": 6,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Range",
+      "default": 15.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "BaseDamage",
+      "default": 2.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "SprintModifier",
+      "default": 2.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PelletCount",
+      "default": 700,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "PelletLimit",
+      "default": 25,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "(damage via native call, no affector)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L1022 formula: CONFIRMS and completes it. NEW: stance 1.19 / 0.79, tunable defaults, neutral range term. SOLDIER.md L788 'SprintModifier no identified consumer': consumed here as the Claymore sprint multiplier. Max per target = 5 x round(2 x 25 / 5) = 50 standing, 100 sprinting (armour x0.67: 35 / 65 after rounding to 5).",
+    "inGameCheck": "At 1 m in front of an enemy Claymore: 50. Sprinting into it: 100. With armour plates: 35 / 65. Crouched or prone changes the pellet count.",
+    "assumptions": "Geometric meaning of 2.3 / 25 and the density formula ASSUMED; prone curve not read."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Supply/SupplyPouch/SimEx_SupplyPouch_NEW.ebx",
+    "shortName": "SimEx_SupplyPouch_NEW",
+    "inGameName": "Supply Pouch",
+    "resourceId": "41cb0320b8778b5b",
+    "sha256": "93847b1cc35e8ea0a9417af0268f611469171baac13575282c1564961d066b5f",
+    "bytes": 6144,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "every 1.0 s (gate now > last + 1.0) for soldiers from the zone query 3eea4c72 (owner team):\n dur = HasUpgrade?(265749456, owner) ? 15.1 : 10.1\n ApplyAffector(v, owner, Affector_AutoReplenish_AmmoCrate, dur)\n ApplyAffector(v, owner, Affector_Ammunition_SupplyPouch, 1.0)\n ApplyAffector(v, owner, Affector_Healing_SupplyPouch, dur)\n if IsSharedAmmoExperience: per weapon-category tag apply Affector_Ammunition_<class>_AmmoCrate for 4.95 s to primary and secondary",
+    "constants": [
+     {
+      "name": "duration with upgrade (s)",
+      "slot": "0x324",
+      "fileOffset": 996,
+      "type": "float32",
+      "value": 15.100000381469727,
+      "verified": true
+     },
+     {
+      "name": "duration without upgrade (s)",
+      "slot": "0x328",
+      "fileOffset": 1000,
+      "type": "float32",
+      "value": 10.100000381469727,
+      "verified": true
+     },
+     {
+      "name": "tick period / ammo effect duration (s)",
+      "slot": "0x320",
+      "fileOffset": 992,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "shared-ammo effect duration (s)",
+      "slot": "0x32c",
+      "fileOffset": 1004,
+      "type": "float32",
+      "value": 4.949999809265137,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Healing_SupplyPouch (Class_1486fe7f: 0.0 / 20.0 / 2.5)",
+     "Affector_Ammunition_SupplyPouch (3 entries, 5b881d59 = 2.0 / 3.0 / 4.0)",
+     "Affector_AutoReplenish_AmmoCrate",
+     "Affector_Ammunition_*_AmmoCrate (1 entry each)"
+    ],
+    "upgradeIds": [
+     [
+      "265749456",
+      "unresolved (not in ability-ids.json)"
+     ]
+    ],
+    "docComparison": "GADGETS.md L93-94 lists only provider and UI text: NEW first stored durations (10.1 s / 15.1 s).",
+    "inGameCheck": "Stand on a thrown Supply Pouch while hurt; leave it and count how long healing continues: about 10 s (15 s with the unknown perk).",
+    "assumptions": "Scalar roles of Affector_Healing_SupplyPouch (rate 20 / delay 2.5 by analogy with Resilient) UNCONFIRMED; zone volume data-side."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/Proximity/SimEx_Proximity.ebx",
+    "shortName": "SimEx_Proximity",
+    "inGameName": "Proximity Grenade (path name)",
+    "resourceId": "c088bafa44cb72a9",
+    "sha256": "5d322bf9245b4b7aad810bd2e73ed1808e468c0119aab3a3b65f9f6984cf49ca",
+    "bytes": 8000,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (2.1.0) with defaults + NEW (gadget-spot switch, upgrade id)",
+    "pseudoCode": "radius = Spotting Radius 7.0 x (HasUpgrade?(424427872) ? IntelUpgradeProximityGrenadeRadiusMultiplier 1.5 : 1) x (IsGranite ? 2.14 : 1) => 10.5 with the perk\nspot duration 2.0 s; Requires Line of Sight true; Spot Vehicles true; Spot And Highlight Gadgets false\nspeed test 0.5 at d2fc for vehicles; soldier speed filter ShadowSpeedThreshold 4.0\noutputs Spotted GQR, Number Of Spotted Targets, Distance To Nearest Enemy",
+    "constants": [
+     {
+      "name": "moving speed threshold",
+      "slot": "0x2fc",
+      "fileOffset": 1084,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ProximityGrenade_Spotting Radius",
+      "default": 7.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "IntelUpgradeProximityGrenadeRadiusMultiplier",
+      "default": 1.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ProximityGrenade_Spotting Radius_GraniteMulti",
+      "default": 2.14,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ProximityGrenade_Spotting Duration",
+      "default": 2.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ProximityGrenade_Requires Line of Sight",
+      "default": true,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ProximityGrenade_Spot Vehicles",
+      "default": true,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ProximityGrenade_Spot And Highlight Gadgets",
+      "default": false,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "ShadowSpeedThreshold",
+      "default": 4.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "424427872",
+      "unresolved (not in ability-ids.json); selects the Intel radius multiplier by use"
+     ]
+    ],
+    "docComparison": "Spotting Radius is in docs; 'Spot And Highlight Gadgets' stored false has no doc hit: NEW.",
+    "inGameCheck": "Throw a proximity grenade: enemies within 7 m (10.5 m with Intel perk) spotted for 2 s; enemy gadgets not highlighted.",
+    "assumptions": "Vehicle collect-or-remove branch ambiguous as in the old reading."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Throwables/SupplyCrate/SimEx_SupplyCrate_Granite.ebx",
+    "shortName": "SimEx_SupplyCrate_Granite",
+    "inGameName": "",
+    "resourceId": "3331afd90dac0cd5",
+    "sha256": "a49bc5840229e9f518300616c2fed5fecc59d228cd85ab27c2cbee607d48d0ed",
+    "bytes": 6944,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (L4021)",
+    "pseudoCode": "every 5.0 s (floor 0.01) each living soldier near the crate gets Affector_Ammunition_<class>_AmmoCrate for 4.95 s",
+    "constants": [
+     {
+      "name": "tick period (s)",
+      "slot": "0x214",
+      "fileOffset": 804,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "period floor",
+      "slot": "0x21c",
+      "fileOffset": 812,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     },
+     {
+      "name": "effect duration (s)",
+      "slot": "0x228",
+      "fileOffset": 824,
+      "type": "float32",
+      "value": 4.949999809265137,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Ammunition_Rifle / PDWPistol / Shotgun / BoltDMR / MG _AmmoCrate: 5b881d59 = 1.0, e8b9448a = [40, 31], f502de34 = 20, 89e9d098 = 1.0"
+    ],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L1023 'tick 5 s ... 4.95': CONFIRMS. File name says Granite but folder is Throwables/SupplyCrate; whether multiplayer uses this graph is not shown.",
+    "inGameCheck": "Stand by a deployed ammo crate: ammo refills in steps every 5 s.",
+    "assumptions": "Per-tick amounts are raw payload fields, roles not decoded."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/ArtilleryStrike/SimEx_ArtilleryStrike.ebx",
+    "shortName": "SimEx_ArtilleryStrike",
+    "inGameName": "Artillery Strike (path name)",
+    "resourceId": "d38ed0ec5baf5595",
+    "sha256": "208b3c569da278948321dae2c697f03a5b9977d38e9de8710a695d306f8b6f72",
+    "bytes": 6160,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (stored defaults) / CONFIRMS structure",
+    "pseudoCode": "ranging shots: RangeingShotCount 2, RangeingTimeBetweenShots 2.0, then FireDelay 4.0 s\nVolleyCount 1 x ShellCountPerVolley 18; FireSupportActive multiplies shell count by Artillery_IncreaseShellCountPerVolley 1.25\nTimeBetweenShells 0.570938 +- 0.175; TimeBetweenVolleys 4.8; each shell PSB_PRJ_Shell_M795HE at target + random disc point radius DispersionRadius 45; height offsets 645 / -820 [role ASSUMED]",
+    "constants": [
+     {
+      "name": "spawn offset",
+      "slot": "0x1d0",
+      "fileOffset": 592,
+      "type": "float32",
+      "value": 645.0,
+      "verified": true
+     },
+     {
+      "name": "spawn offset",
+      "slot": "0x1d4",
+      "fileOffset": 596,
+      "type": "float32",
+      "value": -820.0,
+      "verified": true
+     },
+     {
+      "name": "factor",
+      "slot": "0x1d8",
+      "fileOffset": 600,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "factor",
+      "slot": "0x1dc",
+      "fileOffset": 604,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "two pi",
+      "slot": "0x1e0",
+      "fileOffset": 608,
+      "type": "float32",
+      "value": 6.283180236816406,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Artillery_ShellCountPerVolley",
+      "default": 18,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_VolleyCount",
+      "default": 1,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_TimeBetweenShells",
+      "default": 0.570938,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_TimeBetweenShellsVariation",
+      "default": 0.175,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_TimeBetweenVolleys",
+      "default": 4.8,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_DispersionRadius",
+      "default": 45.0,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_FireDelay",
+      "default": 4.0,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_RangeingShotCount",
+      "default": 2,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_RangeingTimeBetweenShots",
+      "default": 2.0,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_RangeingShotDelay",
+      "default": 0.033333,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Artillery_IncreaseShellCountPerVolley",
+      "default": 1.25,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     "(spawns shell projectile; no affector)"
+    ],
+    "upgradeIds": [
+     [
+      "225213418",
+      "ArtilleryStrike_Ability"
+     ]
+    ],
+    "docComparison": "GADGETS.md L1030 (fire support multiplies shell count): CONFIRMS and adds stored numbers. Rows live in GRX_Granite; whether multiplayer overrides them is not shown.",
+    "inGameCheck": "Call an artillery strike: about 2 ranging shells 2 s apart, 4 s later 18 shells (22-23 with the field upgrade) 0.57 s apart inside a 45 m radius.",
+    "assumptions": "Call-in cost and cooldown are not in this graph; GRX_Granite is a BR registry so MP applicability unproven."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/ArtilleryGasStrike/SimEx_PsyGasArtilleryStrike.ebx",
+    "shortName": "SimEx_PsyGasArtilleryStrike",
+    "inGameName": "",
+    "resourceId": "db43196acab4182b",
+    "sha256": "a1977975092040b83905f463ada9c3a65e70e5c1355426316ecdc84fe431aca9",
+    "bytes": 7504,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (stored defaults)",
+    "pseudoCode": "same structure as the artillery strike with ArtilleryGas_* rows: 6 shells, 1 volley, 4.25 s between volleys, FireDelay 0.3, 0.896333 +- 0.333 s between shells, DispersionRadius 4.0; shell PSB_PRJ_Shell_M121A1Gas; map mode factor SELECT 2 / 0.5",
+    "constants": [
+     {
+      "name": "factor",
+      "slot": "0x210",
+      "fileOffset": 704,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "factor",
+      "slot": "0x214",
+      "fileOffset": 708,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ArtilleryGas_ShellCountPerVolley",
+      "default": 6,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "ArtilleryGas_TimeBetweenVolleys",
+      "default": 4.25,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "ArtilleryGas_FireDelay",
+      "default": 0.3,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "ArtilleryGas_TimeBetweenShells",
+      "default": 0.896333,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "ArtilleryGas_DispersionRadius",
+      "default": 4.0,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "ArtilleryGas_VolleyCount",
+      "default": 1,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "ArtilleryGas_RangeingShotCount",
+      "default": 1,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "2642851595",
+      "PsyGasStrike_Ability"
+     ]
+    ],
+    "docComparison": "No docs hit for ArtilleryGas: NEW. Likely a BR/gas-mode call-in; MP relevance unknown.",
+    "inGameCheck": "Out of scope for standard multiplayer.",
+    "assumptions": "Mode scope."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/SmokeScreen/SimEx_ArtillerySmokeScreen.ebx",
+    "shortName": "SimEx_ArtillerySmokeScreen",
+    "inGameName": "",
+    "resourceId": "0bec4ad011b88d3f",
+    "sha256": "64823f0da595a772e4eeb5022f8c53c4286b40f6ccb47a6e7af37c96f05c5b8d",
+    "bytes": 8576,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (stored defaults)",
+    "pseudoCode": "6 shells per volley (x Smokescreen_IncreaseShellCountPerVolley 1.5 with FireSupportActive), 0.35 +- 0.1665 s apart, FireDelay 0.033333, DispersionRadius 50; shell PRJ_Cartridge_Smoke155mm",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "ArtillerySmoke_ShellCountPerVolley",
+      "default": 6,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "ArtillerySmoke_TimeBetweenShells",
+      "default": 0.35,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "ArtillerySmoke_TimeBetweenShellsVariation",
+      "default": 0.1665,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "ArtillerySmoke_FireDelay",
+      "default": 0.033333,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "ArtillerySmoke_DispersionRadius",
+      "default": 50.0,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "Smokescreen_IncreaseShellCountPerVolley",
+      "default": 1.5,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "996725896",
+      "SmokeScreen_Ability"
+     ]
+    ],
+    "docComparison": "No docs hit for ArtillerySmoke: NEW.",
+    "inGameCheck": "Call the smoke screen: 6 shells (9 with the field upgrade) over a 50 m radius within about 2 s.",
+    "assumptions": "Rotation constants unread; BR registry vs MP override not established."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/_Shared/Expressions/SimEx_CallIn_DeploySmoke.ebx",
+    "shortName": "SimEx_CallIn_DeploySmoke",
+    "inGameName": "",
+    "resourceId": "c30fc603b3ba3917",
+    "sha256": "faa6e68334e30851e922c9a6e919a47c1378ec6d382997b5ce97598708a5243c",
+    "bytes": 6720,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "on the marker throw: HasUpgrade? chain over nine call-in ability ids -> spawn that strike's smoke marker with a start delay (0.05 s / 0.01 s / 0.1 s for the airstrike) then ApplyAffector(owner, Affector_FieldUpgrade_Ulti_Consumed, 1.0)\nreads IsZooming / InputMount / InputFocus; sets BlockInteractions",
+    "constants": [
+     {
+      "name": "marker delay (s)",
+      "slot": "0x26c",
+      "fileOffset": 844,
+      "type": "float32",
+      "value": 0.05000000074505806,
+      "verified": true
+     },
+     {
+      "name": "marker delay (s)",
+      "slot": "0x274",
+      "fileOffset": 852,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     },
+     {
+      "name": "airstrike marker delay (s)",
+      "slot": "0x278",
+      "fileOffset": 856,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_FieldUpgrade_Ulti_Consumed (tag-only)"
+    ],
+    "upgradeIds": [
+     [
+      "52693812",
+      "JAGMStrike_Ability"
+     ],
+     [
+      "225213418",
+      "ArtilleryStrike_Ability"
+     ],
+     [
+      "946887496",
+      "ArtilleryStrikeMP_Ability"
+     ],
+     [
+      "1820884882",
+      "KineticStrike_Ability"
+     ],
+     [
+      "996725896",
+      "SmokeScreen_Ability"
+     ],
+     [
+      "2272294644",
+      "SmokeScreenMP_Ability"
+     ],
+     [
+      "3385251399",
+      "AirStrike_Ability"
+     ],
+     [
+      "3603996543",
+      "MortarStrike_Ability"
+     ],
+     [
+      "2642851595",
+      "PsyGasStrike_Ability"
+     ]
+    ],
+    "docComparison": "Not in docs: NEW mapping of nine call-in ability ids to marker projectiles.",
+    "inGameCheck": "After throwing a call-in marker the call-in is consumed: the button should be unavailable right after.",
+    "assumptions": "Pairing of delays with ids by graph order is read from the call operands; parameter order assumed."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/AirStrike/Vehicle/SimEx_DestroyOnAmmoDelay.ebx",
+    "shortName": "SimEx_DestroyOnAmmoDelay",
+    "inGameName": "",
+    "resourceId": "0527b54246fb0923",
+    "sha256": "8267529e1222e9d8a65c11cbc02b181011d9a1db7636b458c866cb011a0b0517",
+    "bytes": 3488,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "after fire/zoom/call-in input: progress += dt / 0.3 (clamp 0..1); at 1.0 TriggerDestroy and the call-in weapon ability is removed (e3ef47b3):\nCallInType 0 -> ArtilleryStrike, 1 -> SmokeScreen, 2 -> AirStrike, 6 -> PsyGasStrike, 7 -> JAGMStrike; battle pickups 0 -> ArtilleryStrikeMP, 1 -> SmokeScreenMP",
+    "constants": [
+     {
+      "name": "delay before destroy (s)",
+      "slot": "0xa8",
+      "fileOffset": 344,
+      "type": "float32",
+      "value": 0.30000001192092896,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "225213418",
+      "ArtilleryStrike_Ability"
+     ],
+     [
+      "996725896",
+      "SmokeScreen_Ability"
+     ],
+     [
+      "3385251399",
+      "AirStrike_Ability"
+     ],
+     [
+      "2642851595",
+      "PsyGasStrike_Ability"
+     ],
+     [
+      "52693812",
+      "JAGMStrike_Ability"
+     ],
+     [
+      "946887496",
+      "ArtilleryStrikeMP_Ability"
+     ],
+     [
+      "2272294644",
+      "SmokeScreenMP_Ability"
+     ]
+    ],
+    "docComparison": "Not in docs: NEW 0.3 s delay between throw/fire and removal of the call-in ability.",
+    "inGameCheck": "After throwing a call-in marker the call-in tool leaves the gadget slot about 0.3 s later.",
+    "assumptions": "Indices 3-5 (Kinetic, Mortar) fall to the default arm here."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/_Shared/Expressions/SimEx_CallIn_ValidateTarget.ebx",
+    "shortName": "SimEx_CallIn_ValidateTarget",
+    "inGameName": "",
+    "resourceId": "a2f8654d68afb2c3",
+    "sha256": "4f9ff956595cebfc1dc23eeb8b45cef3cbae1e680ac265b98f5d73627fe4e1c8",
+    "bytes": 1024,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "TargetPositionValid: JAGM = NOT BlockWeaponFiring state; otherwise dist(player root, target) < 1999 AND dist(target, CurrentZoneCenter) < CurrentZoneRadius + 1",
+    "constants": [
+     {
+      "name": "max call-in distance from player (m)",
+      "slot": "0x1c",
+      "fileOffset": 108,
+      "type": "float32",
+      "value": 1999.0,
+      "verified": true
+     },
+     {
+      "name": "zone radius margin (m)",
+      "slot": "0x24",
+      "fileOffset": 116,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "Not in docs: NEW call-in target rule.",
+    "inGameCheck": "Mark a call-in point outside the zone ring: refused beyond radius + 1.",
+    "assumptions": "Metres assumed; BlockWeaponFiring role ASSUMED; zone is a BR concept so MP use unproven."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/AirDrop/Common/SimEx_Airdrop_CheckOnGround.ebx",
+    "shortName": "SimEx_Airdrop_CheckOnGround",
+    "inGameName": "",
+    "resourceId": "a58728e2766148fb",
+    "sha256": "0e7568c827bb7c7b17a7c8ed7c192f2a85aca678bcb4a02e768ce72e1009fc6e",
+    "bytes": 912,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "OnGround = ground ray within 20 m AND (hit distance < 0.35 OR time spent within 20 m > 6.0 s)",
+    "constants": [
+     {
+      "name": "ray distance (m)",
+      "slot": "0x50",
+      "fileOffset": 208,
+      "type": "float32",
+      "value": 20.0,
+      "verified": true
+     },
+     {
+      "name": "landed distance (m)",
+      "slot": "0x54",
+      "fileOffset": 212,
+      "type": "float32",
+      "value": 0.3499999940395355,
+      "verified": true
+     },
+     {
+      "name": "max descent time (s)",
+      "slot": "0x58",
+      "fileOffset": 216,
+      "type": "float32",
+      "value": 6.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "Not in docs: NEW landing rule.",
+    "inGameCheck": "Watch a supply drop: usable at touchdown or at most 6 s after it is within 20 m of the ground.",
+    "assumptions": "Metres assumed; duplicated in SimEx_CallInParachuteSupplyCrate (not read)."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/CallIns/AirDrop/SimEx_Airdrop_CheckGround.ebx",
+    "shortName": "SimEx_Airdrop_CheckGround",
+    "inGameName": "",
+    "resourceId": "01bc0cc9dc6fa01d",
+    "sha256": "aadbdf8bb83e88ac8bccbf41aadcc1d700884093cbaa7b155a589e6db4024a32",
+    "bytes": 1248,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "sphere 2 m + ray down; landed when hit distance < 1.35 OR elapsed > 30 s",
+    "constants": [
+     {
+      "name": "sphere radius (m)",
+      "slot": "0x7c",
+      "fileOffset": 252,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "landed distance (m)",
+      "slot": "0x80",
+      "fileOffset": 256,
+      "type": "float32",
+      "value": 1.350000023841858,
+      "verified": true
+     },
+     {
+      "name": "timeout (s)",
+      "slot": "0x84",
+      "fileOffset": 260,
+      "type": "float32",
+      "value": 30.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "Not in docs: NEW.",
+    "inGameCheck": "As above for the other drop path.",
+    "assumptions": "Which checker MP uses is not shown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_TimeToLive/SimEx_Drone_TimeToLive.ebx",
+    "shortName": "SimEx_Drone_TimeToLive",
+    "inGameName": "Drone (path name)",
+    "resourceId": "fc4d5753478b6def",
+    "sha256": "16a8ac6dbfbac8caf1dd2140da908e2b682793a7562418825c588d79cf4a6c65",
+    "bytes": 3504,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (battery drain with attached explosives)",
+    "pseudoCode": "life = Drone_MaxLifetime 80 (45 Granite variant); each frame life -= dt x drain; drain 1 with nothing attached, Battery Drain Multiplier_01/02/03 (7.0 each) with 1/2/3 attached explosives\nNormalizedRemainingLifetime = life / 80; at life < 0 drone destroyed, attached explosives detonate (Detonate on Lifetime Elapsed true, on Destroyed true); nearby explosives within 0.5 also go off (Include Nearby Explosives true)",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Drone_MaxLifetime",
+      "default": 80.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_MaxLifetime_Granite",
+      "default": 45.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Battery Drain Multiplier_01",
+      "default": 7.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Battery Drain Multiplier_02",
+      "default": 7.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Battery Drain Multiplier_03",
+      "default": 7.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_NearbyProjectile_Explosive Trigger Range",
+      "default": 0.5,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L128 lists the drain rows and 80 / 45 without roles: NEW roles. One attached explosive: 80 / 7 = 11.4 s.",
+    "inGameCheck": "Fly a drone with an explosive attached until self-destruct: about 11.4 s instead of 80 s. Without one: 80 s.",
+    "assumptions": "Seconds assumed; which drones carry projectiles not shown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_OutOfRange/SimEx_Drone_OutOfRange.ebx",
+    "shortName": "SimEx_Drone_OutOfRange",
+    "inGameName": "",
+    "resourceId": "157338279858cfe7",
+    "sha256": "38aa5b486e45565a699393001c3310441bc9a85f2a09c334a0faa2aa560e1867",
+    "bytes": 2800,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "range limit = AccessTerminal_DroneMaxRange 350 from the hub (DroneDistanceFromHUB); signal glitch starts at limit - 50 = 300; SP branch SP_Drone_MaxRange 100 / StartGlitch 75; fallbacks 600 / 300; drone destroyed (b08f64c1) beyond the limit",
+    "constants": [
+     {
+      "name": "glitch lead (m)",
+      "slot": "0xa4",
+      "fileOffset": 340,
+      "type": "float32",
+      "value": 50.0,
+      "verified": true
+     },
+     {
+      "name": "fallback max range",
+      "slot": "0xa8",
+      "fileOffset": 344,
+      "type": "float32",
+      "value": 600.0,
+      "verified": true
+     },
+     {
+      "name": "fallback glitch start",
+      "slot": "0xac",
+      "fileOffset": 348,
+      "type": "float32",
+      "value": 300.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AccessTerminal_DroneMaxRange",
+      "default": 350.0,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "SP_Drone_MaxRange",
+      "default": 100.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "SP_Drone_StartGlitch",
+      "default": 75.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No doc hit for DroneMaxRange / OutOfRange: NEW.",
+    "inGameCheck": "Fly the recon drone straight away from the hub: glitch from 300 m, lost at 350 m.",
+    "assumptions": "Metres assumed; destroy may be gated by the out-of-bounds timer."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_OutOfBounds/SimEx_Drone_OutOfBounds.ebx",
+    "shortName": "SimEx_Drone_OutOfBounds",
+    "inGameName": "",
+    "resourceId": "1f03ea8e3195fc57",
+    "sha256": "a60e1373eb781143bb6c361e2c0a32ee2e816a44b74642e9331e9ba5faaa7276",
+    "bytes": 2144,
+    "captured": "missing-2026-11-29",
+    "label": "CONFIRMS (L4026)",
+    "pseudoCode": "every 0.25 s evaluate; timer += dt when out of bounds, -= 2 x dt when inside; clamp 0..Drone_Max Time Out Of Bounds 3.0; at cap (not SP) destroy the drone",
+    "constants": [
+     {
+      "name": "check period (s)",
+      "slot": "0x4c",
+      "fileOffset": 204,
+      "type": "float32",
+      "value": 0.25,
+      "verified": true
+     },
+     {
+      "name": "floor",
+      "slot": "0x54",
+      "fileOffset": 212,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     },
+     {
+      "name": "decay factor",
+      "slot": "0x58",
+      "fileOffset": 216,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Drone_Max Time Out Of Bounds",
+      "default": 3.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "GADGETS.md L1038: CONFIRMS (adds the 3.0 cap and destroy at cap).",
+    "inGameCheck": "Hold a drone outside the map edge: lost after 3 s; recovers twice as fast.",
+    "assumptions": "Seconds assumed."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_AimSpotting/SimEx_Drone_AimSpotting.ebx",
+    "shortName": "SimEx_Drone_AimSpotting",
+    "inGameName": "",
+    "resourceId": "6ed852c8637511fb",
+    "sha256": "0148b2d13848bdb22a05eb70b7cf61a5f559a1f43bdb4d069d356b75e7616fd1",
+    "bytes": 13248,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (drone spotting by zoom level and perk)",
+    "pseudoCode": "soldier-style aim spotting: cone half-angle Drone_Controlled_Max Spotting Angle_ZoomLevel 0 (10) / 1 (5); range ZoomLevel 0 (60) / 1 (160); AdvancedSpot perk (4093449804 ENHANCED PERCEPTION) angle x1.1, range x1.33, +3 s; DefaultSpotDuration 5, Vehicle 30, Gadget 20, MarkTarget 15; TracebackRange 30",
+    "constants": [
+     {
+      "name": "constant",
+      "slot": "0x4dc",
+      "fileOffset": 1596,
+      "type": "float32",
+      "value": 120.0,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Drone_Controlled_Max Spotting Angle_ZoomLevel 0",
+      "default": 10.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_Controlled_Max Spotting Angle_ZoomLevel 1",
+      "default": 5.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_Controlled_Max Spotting Distance_ZoomLevel 0",
+      "default": 60.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_Controlled_Max Spotting Distance_ZoomLevel 1",
+      "default": 160.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "AdvancedSpotAngleMultiplier",
+      "default": 1.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "AdvancedSpotRangeMultiplier",
+      "default": 1.33,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "AdvancedSpotDurationIncrease",
+      "default": 3.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "DefaultSpotDuration",
+      "default": 5.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "VehicleSpotDuration",
+      "default": 30.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "GadgetSpotDuration",
+      "default": 20.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "MarkTargetDuration",
+      "default": 15.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "TracebackRange",
+      "default": 30.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     "Affector_MarkTarget_V2 (one scalar 1.34)"
+    ],
+    "upgradeIds": [
+     [
+      "4093449804",
+      "Ability_AdvancedSpot ENHANCED PERCEPTION"
+     ],
+     [
+      "1949121316",
+      "unresolved"
+     ],
+     [
+      "3940033551",
+      "unresolved"
+     ],
+     [
+      "2950279720",
+      "unresolved"
+     ]
+    ],
+    "docComparison": "GADGETS.md L216-217 (rows 60 / 160, 10 / 5): CONFIRMS rows; the perk effect on drone spotting is NEW.",
+    "inGameCheck": "Recon drone zoom level 1, stationary enemy at 150 m: spotted; at 170 m not (no perk). With the perk about 213 m.",
+    "assumptions": "Roles of the three unresolved ids; constant 120 at 0x4dc role unknown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/RemoteControllable/ReconDrone/Feature_TrackAndDestroy/SimEx_Drone_TrackAndDestroyGadgets.ebx",
+    "shortName": "SimEx_Drone_TrackAndDestroyGadgets",
+    "inGameName": "",
+    "resourceId": "2ceb13691ebfbf35",
+    "sha256": "c723727158990733460c7e5b2d1dd68e5d03ca7fded62574b8c90ee7748f6ca0",
+    "bytes": 7216,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "lock cone Drone_Lock On Gadgets Max Angle 2.5, Max Distance 80, lock time Drone_Destroy Gadget Lock On Time 0.0; distance bands (max / depth offset) 12 / 8.0, 18 / 2.5, 25 / 1.5, beyond 0.2; lock applies Affector_DestroyGadget (1000 / 1000)",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Drone_Lock On Gadgets Max Angle",
+      "default": 2.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_Lock On Gadgets Max Distance",
+      "default": 80.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_Destroy Gadget Lock On Time",
+      "default": 0.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_DistanceThreshold_0_MaxDistance",
+      "default": 12.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_DistanceThreshold_0_DepthOffset",
+      "default": 8.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_DistanceThreshold_1_MaxDistance",
+      "default": 18.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_DistanceThreshold_1_DepthOffset",
+      "default": 2.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_DistanceThreshold_2_MaxDistance",
+      "default": 25.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_DistanceThreshold_2_DepthOffset",
+      "default": 1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_DistanceThreshold_3_DepthOffset",
+      "default": 0.2,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_DestroyGadget (Class_14965f9f: 1000.0 / 1000.0)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "OVERVIEW has the Drone_Lock rows by name only: roles NEW. Lock time 0.0 means immediate.",
+    "inGameCheck": "Aim the drone within 2.5 degrees of an enemy gadget under 80 m: it locks and destroys at once.",
+    "assumptions": "Distance-band roles read from names; lock-to-destroy flow assumed."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/_Logic/SpotGadgetsAroundVehicle/SimEx_Shared_SpotGadgetsAroundVehicle.ebx",
+    "shortName": "SimEx_Shared_SpotGadgetsAroundVehicle",
+    "inGameName": "",
+    "resourceId": "7cb098bc5544d78f",
+    "sha256": "a0eae35a51e595ea41f4f4932e1ea87ac1746fadecdc4c2e41aa313c0cd5cbd1",
+    "bytes": 2192,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "every 1.5 s spot enemy gadgets within 40 m of the drone or EOD bot",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Drone_GadgetSpotting_Spotting Radius",
+      "default": 40.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_GadgetSpotting_Time Intreval",
+      "default": 1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EODBot_GadgetSpotting_Spotting Radius",
+      "default": 40.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EODBot_GadgetSpotting_Time Intreval",
+      "default": 1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No docs hit: NEW.",
+    "inGameCheck": "Fly a drone within 40 m of an enemy gadget: highlighted within 1.5 s.",
+    "assumptions": "Spot duration not in this body."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/_Logic/SimEx_Smoke_FirePutOut.ebx",
+    "shortName": "SimEx_Smoke_FirePutOut",
+    "inGameName": "",
+    "resourceId": "52cad3535e5183f3",
+    "sha256": "2769770831163c3b008341ccc96387176cc63af6a24d1dee2721ceaf291d2c8e",
+    "bytes": 3184,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "every 0.5 s: finds fire gadget entities in smoke volumes and applies Affector_DestroyGadget; removes lingering fire from soldiers inside (RemoveAffector_RemoveLingeringFireAndFizzleOut)",
+    "constants": [
+     {
+      "name": "tick period (s)",
+      "slot": "0xd8",
+      "fileOffset": 360,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_DestroyGadget",
+     "RemoveAffector_RemoveLingeringFireAndFizzleOut (no scalars)"
+    ],
+    "upgradeIds": [],
+    "docComparison": "No docs hit: NEW.",
+    "inGameCheck": "Throw smoke onto a burning incendiary: fire out within 0.5 s of the smoke forming.",
+    "assumptions": "Which entity classes count as fire is by affector name only."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/_Logic/SimEx_AirDrop_SmokeGrenadePutOut.ebx",
+    "shortName": "SimEx_AirDrop_SmokeGrenadePutOut",
+    "inGameName": "",
+    "resourceId": "ab0afc7894750aa7",
+    "sha256": "d8f375f0bedca4d7748e259f082302d06bc0d79a0b003803cbb8f01345421d97",
+    "bytes": 464,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "sphere 15 m around Position; a SimpleStateAsset_DefuseCrateSmoke entity there -> DisableSmoke = true",
+    "constants": [
+     {
+      "name": "radius (m)",
+      "slot": "0x18",
+      "fileOffset": 104,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No docs hit: NEW.",
+    "inGameCheck": "",
+    "assumptions": "Likely BR/contract crate; scope not established."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/_Logic/SimEx_SmokeBehaviour.ebx",
+    "shortName": "SimEx_SmokeBehaviour",
+    "inGameName": "",
+    "resourceId": "cd214bb5061d9ae1",
+    "sha256": "8b46742c4e8c7d2f502bffce91485cfc84faea105e5c7a3b4c5aee1344ad195a",
+    "bytes": 1024,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (AI only)",
+    "pseudoCode": "AIOcclusionActiveTime if > -1 else GRX_DICEAI:OcclusionActiveTime_Default 10.0 s; EnableDiceAiVisionModifier while the timer runs",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "OcclusionActiveTime_Default",
+      "default": 10.0,
+      "registry": "GRX_DICEAI"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "AI vision only; not a player rule.",
+    "inGameCheck": "",
+    "assumptions": "AI only."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/_Logic/GenericExpressions/ProjSimEx_Clusterbomb.ebx",
+    "shortName": "ProjSimEx_Clusterbomb",
+    "inGameName": "",
+    "resourceId": "db351269ad610483",
+    "sha256": "33885e282fcdeaafb89c184eae7c85f09409cb6514adefb06853ccc946ba3c69",
+    "bytes": 4080,
+    "captured": "missing-2026-11-29",
+    "label": "NEW",
+    "pseudoCode": "EOD bot demining charge splits into submunitions: base velocity 14 up to max 26",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "EODBot_Demining_SplitProjectBaseVelocity",
+      "default": 14.0,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EODBot_Demining_SplitProjectile_MaxVelocity",
+      "default": 26.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "No docs hit.",
+    "inGameCheck": "",
+    "assumptions": ""
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/Javelin/PresEx_Javelin_LockingRateCheck.ebx",
+    "shortName": "PresEx_Javelin_LockingRateCheck",
+    "inGameName": "Javelin (path name)",
+    "resourceId": "a81dfbbfb15ea753",
+    "sha256": "357535a582684322f2bc121a382adf53130efa518e60e326a13576a39c3e3f7f",
+    "bytes": 1648,
+    "captured": "missing-2026-11-29",
+    "label": "NEW (presentation; not lock time)",
+    "pseudoCode": "while range-hit distance > 0: tracker; distance must exceed 0.1699 (d60) before locked state armed; tick counter (now - stored) >= 5 (d70) before a new trajectory accepted; outputs RangeHitDistance and Trajectory for the UI",
+    "constants": [
+     {
+      "name": "distance threshold",
+      "slot": "0x60",
+      "fileOffset": 176,
+      "type": "float32",
+      "value": 0.16990000009536743,
+      "verified": true
+     },
+     {
+      "name": "tick count",
+      "slot": "0x70",
+      "fileOffset": 192,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "docComparison": "2.1.0 findings: disassembly damaged; now readable. UI-side thresholds only.",
+    "inGameCheck": "",
+    "assumptions": "Lock time/range/release are not in any graph of this slice: see locking-controller objects and GRX rows (GADGETS.md L191-208, L629-660)."
+   }
+  ]
+ },
+ "inference": [
+  "Lock time, range, loss and top-attack rules are not in these graphs (the Javelin graph holds UI thresholds only); they stay with the locking-controller objects already in GADGETS.md.",
+  "PTKM-1R: without the perk (id 3318450748, unresolved) the scan uses SearchHalfAngle 180 and range 50 with minimum 5; with it a 90 degree half-angle and range 75. Scan every 0.1 s, speed filter 4.5.",
+  "Thermobaric: one graph hard-codes fire 3.0 s and concussion 2.5 s; a tunable-driven sibling reads 2.5 s and 1.0 s. Which is live is not shown; the docs' 4.0 s is in neither.",
+  "The concussion ADS block compares a tick count with 40, so its length in seconds depends on the tick rate."
+ ],
+ "unresolved": [
+  "Perk ids 3318450748, 265749456, 424427872, 1949121316, 3940033551, 2950279720.",
+  "Which thermobaric graph the projectile calls.",
+  "Artillery and smoke call-in rows are registered in the battle-royale registry; multiplayer applicability not shown.",
+  "Affector payload field roles (integer as damage, float as time) remain the docs' candidate reading."
+ ],
+ "siteImpact": "None (gadgets are not on the site).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4105/L4105-readings.json",
+   "sha256": "2163ec367f5ebacfc8539639f054074ddb39c234b72ef105b592ac30cf123e3f"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4105/L4105-census.json",
+   "sha256": "27d4c0ee5c0f84a8005e6d2ffdbae25f16fc5c69e555a6ca071f419bb277bfbe"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4105/progress.md",
+   "sha256": "bfa12d8c975d80ad8a1a9addb7465cbd8a4fd93c108126e07fcff44ff92cbf47"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4105",
+    "title": "Gadget graphs for launchers, mines, throwables and call-ins: mine arming, Claymore formula, concussion ticks, PTKM-1R perk branch",
+    "status": "finding",
+    "summary": "Of 148 newly captured gadget bodies 87 are gameplay graphs and 35 were read: the M15 AT mine arms after 2.0 s and the PTKM-1R after 1.5 s, the PTKM-1R perk branch uses a 90 degree half-angle with range x1.5 (not 180), the Claymore formula is complete (50 standing, 100 against a sprinter), the concussion ADS block counts ticks not seconds, the Supply Pouch effect lasts 10.1 s, and the launcher graphs are presentation only.",
+    "reopenWhen": "The unread gadget graphs are wanted (air drop spawn, breaching dart and stun drill, UAV overwatch, proximity vehicle branch), or the live thermobaric graph is identified."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4105",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

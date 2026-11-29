@@ -35,6 +35,8 @@ BUILDS = {  # build id -> Head and descriptor; the receipts' `build` shapes all 
     '1.4.3.5': {'head': '4909002', 'descriptorSha256': '4c28ad656c175d9a8540245a3e6b57284c2e54d76cbd41b4ab480be1024816a1', 'label': '1.4.3.5 (operator label)'},
     '1.4.2.5': {'head': None, 'descriptorSha256': None, 'label': '1.4.2.5 research baseline'},
     '2.1.1.0': {'head': '5382784', 'descriptorSha256': 'c477622c1074a9a4ea612cf9c60e26f666129721c733174192c121c808873ff6', 'label': '2.1.1.0 (Season 5; hotfix clients of 15 and 22 October share its layouts)'},
+    '2.1.2.0': {'head': '5926293', 'descriptorSha256': '7e8c1b4564a36bb810be23a31e189cee84790bc1c477785405685dac62937524', 'label': '2.1.2.0 (10 November 2026)'},
+    '2.1.2.5': {'head': '1089922', 'descriptorSha256': '053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de', 'label': '2.1.2.5 (26 November 2026)'},
     'site-only': {'head': None, 'descriptorSha256': None, 'label': 'site data or captures; no game build evidence'},
     'mixed': {'head': None, 'descriptorSha256': None, 'label': 'several builds compared in one record'},
 }
@@ -568,7 +570,7 @@ def check_site_rows(ctx, name, sr):
     if gone: ctx.warn('stale-pointer', f'{name}: {gone} of {len(rows)} siteRows pointers no longer resolve (first: {first})')
     if moved: ctx.warn('value-changed', f'{name}: {moved} of {len(rows)} siteRows values differ from the current site')
 
-CAPTURE_BUILD_DIRS = {'1.4.3.0-release': '1.4.3.0', '1.4.3.0-hotfix': '1.4.3.0', '1.4.3.5': '1.4.3.5', '1.4.2.5': '1.4.2.5', '2.1.1.0': '2.1.1.0'}  # record build -> Datamining builds/ folder; 'mixed' and 'site-only' have no single capture
+CAPTURE_BUILD_DIRS = {'1.4.3.0-release': '1.4.3.0', '1.4.3.0-hotfix': '1.4.3.0', '1.4.3.5': '1.4.3.5', '1.4.2.5': '1.4.2.5', '2.1.1.0': '2.1.1.0', '2.1.2.0': '2.1.2.0', '2.1.2.5': '2.1.2.5'}  # record build -> Datamining builds/ folder; 'mixed' and 'site-only' have no single capture
 
 def external_checks(ctx, recs):
     if not ctx.dm.exists(): ctx.warn('external', f'{ctx.dm} not found; skipped'); return

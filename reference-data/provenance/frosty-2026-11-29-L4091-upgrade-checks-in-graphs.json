@@ -1,0 +1,890 @@
+{
+ "lead": "L4091",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de); record build 'mixed' because the schema has no 2.1.2.5 entry.",
+ "question": "Across all compiled expression-graph bodies, which HasUpgrade? checks exist, which ability does each id belong to, and what does each check gate?",
+ "sourceFacts": {
+  "control": "Passed on 2.1.2.5: body 65ab9d85ed98f317 (SimEx_RootLayerLogic, 310,752 bytes); table entries 3 to 6 bind slots 0x550, 0x558, 0x560, 0x568 to ids 2164090389 (Ability_SupportTrait), 3818758163 (Ability_Commando_Base, Agile Shooter), 2392087581 (Ability_MedicalTriage, Urgent Aid), 4089494908 (Ability_SwiftTriage); calls at code offsets 0x18d0, 0x1b5c, 0x1b88, 0x1bb4. Identical to L4083.",
+  "counts": "300 bodies scanned (six bodies of 128 to 192 bytes fail the layout fit and hold no HasUpgrade? hash); 44 call sites in 17 bodies (raw count of hash 0xB569D9F2 also 44); 32 distinct ids, 23 identified to an ability file, 9 unidentified (2501060622, 1949121316, 1509410261, 3940033551, 2950279720, 3165132080, 652838367, 1934801895, 2450732528).",
+  "idRule": "Field_de6f63b3 of an ability equals the DJB-xor hash (h = 5381; h = h * 33 ^ c, 32-bit) of the ability instance GUID string. Checked by the worker on Ability_SupportTrait only.",
+  "callSites": [
+   {
+    "graph": "common/gameplay/player/expressions/simex_playerowner",
+    "resourceId": "30dbc3d09dfb7f8b",
+    "sha256": "c4d2c4a5d9f6b119dc9abbdee29c180cb3ac5815e37c1c15dd8f8f7baeffa732",
+    "callCodeOffset": 2400,
+    "callFileOffset": 10032,
+    "id": 2501060622,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_PlayerOwner",
+    "gate": "X check feeding ping handling (result tb1a5)",
+    "assumed": "not traced further",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/player/expressions/simex_playerowner",
+    "resourceId": "30dbc3d09dfb7f8b",
+    "sha256": "c4d2c4a5d9f6b119dc9abbdee29c180cb3ac5815e37c1c15dd8f8f7baeffa732",
+    "callCodeOffset": 2444,
+    "callFileOffset": 10076,
+    "id": 4093449804,
+    "abilityFile": "Common/Gameplay/InRoundProgression/AdvancedSpot/Ability_AdvancedSpot",
+    "uiName": "ENHANCED PERCEPTION",
+    "section": "SimEx_PlayerOwner (spot duration)",
+    "gate": "spotDuration = DefaultSpotDuration + (HasUpgrade(AdvancedSpot) ? AdvancedSpotDurationIncrease : 0); then x TrackerBaseSpottedDurationMulti(0.66) if the 2501060622 check holds",
+    "assumed": null,
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/player/expressions/simex_playerowner",
+    "resourceId": "30dbc3d09dfb7f8b",
+    "sha256": "c4d2c4a5d9f6b119dc9abbdee29c180cb3ac5815e37c1c15dd8f8f7baeffa732",
+    "callCodeOffset": 20064,
+    "callFileOffset": 27696,
+    "id": 2501060622,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_PlayerOwner (spot duration)",
+    "gate": "if HasUpgrade(X,entity): spotted duration *= TrackerBaseSpottedDurationMulti (0.66)",
+    "assumed": "id 2501060622 unidentified; which entity it tests (spotter or spotted) is not decoded",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/player/expressions/simex_playerowner",
+    "resourceId": "30dbc3d09dfb7f8b",
+    "sha256": "c4d2c4a5d9f6b119dc9abbdee29c180cb3ac5815e37c1c15dd8f8f7baeffa732",
+    "callCodeOffset": 20680,
+    "callFileOffset": 28312,
+    "id": 1949121316,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_PlayerOwner",
+    "gate": "if HasUpgrade(Y,entity): ApplyAffector(Affector_MarkTarget_V2, duration MarkTargetDuration=15)",
+    "assumed": "id 1949121316 unidentified",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/player/expressions/actsimex_playerowner_updateonchange",
+    "resourceId": "466944340e1a9289",
+    "sha256": "4419884a2ef3e7476b725e3ddbf8569aa6ff199c3debe0f40e5f20a0fdeb8dd5",
+    "callCodeOffset": 3140,
+    "callFileOffset": 4508,
+    "id": 2825662099,
+    "abilityFile": "Common/Hardware/Gadgets/Misc/SoftArmor/SoftArmor_Ability",
+    "uiName": null,
+    "section": "ActSimEx_PlayerOwner_UpdateOnChange",
+    "gate": "spawn armor: SpawnWithArmor==1 and HasUpgrade(SoftArmor_Ability): apply Affector_Gadget_SoftArmor",
+    "assumed": "battle royale (Granite) gadget armor",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/player/expressions/actsimex_playerowner_updateonchange",
+    "resourceId": "466944340e1a9289",
+    "sha256": "4419884a2ef3e7476b725e3ddbf8569aa6ff199c3debe0f40e5f20a0fdeb8dd5",
+    "callCodeOffset": 3328,
+    "callFileOffset": 4696,
+    "id": 1787259076,
+    "abilityFile": "Common/Hardware/Gadgets/Misc/CeramicArmor/CeramicArmor_Ability",
+    "uiName": null,
+    "section": "ActSimEx_PlayerOwner_UpdateOnChange",
+    "gate": "SpawnWithArmor==2 and HasUpgrade(CeramicArmor_Ability): apply Affector_Gadget_CeramicArmor with GRX_Granite CeramicArmor_Rank_Index",
+    "assumed": "battle royale",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/mechanizedinfantry/simex_vehicle_mechanizedinfantrylock",
+    "resourceId": "52206b364281048d",
+    "sha256": "07ac3223f090ed011989e4b204bb5c60da35b201b603d76aa9fa07acf29c1ba8",
+    "callCodeOffset": 1244,
+    "callFileOffset": 1468,
+    "id": 2959643147,
+    "abilityFile": "Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry",
+    "uiName": null,
+    "section": "SimEx_Vehicle_MechanizedInfantryLock",
+    "gate": "vehicle seat lock: if HasUpgrade(MechanizedInfantry): sets a value 5 (d48) else 0",
+    "assumed": "vehicle gadget",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/simex_br_applyprogressionweapon",
+    "resourceId": "54d67e570a2d38f9",
+    "sha256": "6631277c77048d8d436ede35020bf47c7f03da3de5c9133ec705dd41fde71b06",
+    "callCodeOffset": 384,
+    "callFileOffset": 1424,
+    "id": 1561103601,
+    "abilityFile": "Common/Hardware/Weapons/AssaultRifle/EF88/EF88_Ability",
+    "uiName": null,
+    "section": "SimEx_BR_ApplyProgressionWeapon",
+    "gate": "REDSEC progression weapon grant: switch(SoldierClass): case checks HasUpgrade(EF88_Ability) before granting",
+    "assumed": "battle royale only",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/simex_br_applyprogressionweapon",
+    "resourceId": "54d67e570a2d38f9",
+    "sha256": "6631277c77048d8d436ede35020bf47c7f03da3de5c9133ec705dd41fde71b06",
+    "callCodeOffset": 1780,
+    "callFileOffset": 2820,
+    "id": 2042486331,
+    "abilityFile": "Common/Hardware/Weapons/BoltAction/MiniFix/MiniFix_Ability",
+    "uiName": null,
+    "section": "SimEx_BR_ApplyProgressionWeapon",
+    "gate": "REDSEC progression weapon grant: switch(SoldierClass): case checks HasUpgrade(MiniFix_Ability) before granting",
+    "assumed": "battle royale only",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/simex_br_applyprogressionweapon",
+    "resourceId": "54d67e570a2d38f9",
+    "sha256": "6631277c77048d8d436ede35020bf47c7f03da3de5c9133ec705dd41fde71b06",
+    "callCodeOffset": 1840,
+    "callFileOffset": 2880,
+    "id": 58176797,
+    "abilityFile": "Common/Hardware/Weapons/SMG/PP19/PP19_Ability",
+    "uiName": null,
+    "section": "SimEx_BR_ApplyProgressionWeapon",
+    "gate": "REDSEC progression weapon grant: switch(SoldierClass): case checks HasUpgrade(PP19_Ability) before granting",
+    "assumed": "battle royale only",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/simex_br_applyprogressionweapon",
+    "resourceId": "54d67e570a2d38f9",
+    "sha256": "6631277c77048d8d436ede35020bf47c7f03da3de5c9133ec705dd41fde71b06",
+    "callCodeOffset": 1900,
+    "callFileOffset": 2940,
+    "id": 778506175,
+    "abilityFile": "Common/Hardware/Weapons/MG/MG5/MG5_Ability",
+    "uiName": null,
+    "section": "SimEx_BR_ApplyProgressionWeapon",
+    "gate": "REDSEC progression weapon grant: switch(SoldierClass): case checks HasUpgrade(MG5_Ability) before granting",
+    "assumed": "battle royale only",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+    "resourceId": "65ab9d85ed98f317",
+    "sha256": "74ded6a2a4994928c3d5a7913d4f82cf15350f454ab5ae7eac089ce0868062ba",
+    "callCodeOffset": 6352,
+    "callFileOffset": 20360,
+    "id": 2164090389,
+    "abilityFile": "Common/Gameplay/InRoundProgression/WeaponTraits/Support/Ability_SupportTrait",
+    "uiName": null,
+    "section": "SimEx_MoveSpeedModifiers",
+    "gate": "lmgPenalty = NOT HasUpgrade(SupportTrait,self) AND weapon has category LMG or MachineGun AND 9132cd71(CurrentStance,..) [stance test, function unread]; sprintFactor = lmgPenalty ? 0.95 : 1  (inside the branch that also reads GetBool[0.89], assumed sprint state)",
+    "assumed": null,
+    "constChecks": [
+     {
+      "label": "LMG sprint multiplier 0.95",
+      "dataOffset": 3728,
+      "fileOffset": 4656,
+      "bytesHex": "3333733f",
+      "f32": 0.949999988079071,
+      "u32": 1064514355
+     },
+     {
+      "label": "no-penalty 1.0",
+      "dataOffset": 3696,
+      "fileOffset": 4624,
+      "bytesHex": "0000803f",
+      "f32": 1.0,
+      "u32": 1065353216
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+    "resourceId": "65ab9d85ed98f317",
+    "sha256": "74ded6a2a4994928c3d5a7913d4f82cf15350f454ab5ae7eac089ce0868062ba",
+    "callCodeOffset": 7004,
+    "callFileOffset": 21012,
+    "id": 3818758163,
+    "abilityFile": "Common/Gameplay/InRoundProgression/_BaseTraits/Commando_Base/Ability_Commando_Base",
+    "uiName": "AGILE SHOOTER",
+    "section": "SimEx_MoveSpeedModifiers",
+    "gate": "firingFactor target = (IsFiring AND NOT HasUpgrade(Commando_Base/Agile Shooter,self) AND weapon type in {0,3..7}) ? 0.8 : 1; eased: v = 2ae5ca1e(prev, target, ffe1e419(60, dt, 0.1)); output = m * v",
+    "assumed": null,
+    "constChecks": [
+     {
+      "label": "firing multiplier 0.8",
+      "dataOffset": 3716,
+      "fileOffset": 4644,
+      "bytesHex": "cdcc4c3f",
+      "f32": 0.800000011920929,
+      "u32": 1061997773
+     },
+     {
+      "label": "target if no penalty 1.0",
+      "dataOffset": 3696,
+      "fileOffset": 4624,
+      "bytesHex": "0000803f",
+      "f32": 1.0,
+      "u32": 1065353216
+     },
+     {
+      "label": "frame-rate constant 60",
+      "dataOffset": 3736,
+      "fileOffset": 4664,
+      "bytesHex": "00007042",
+      "f32": 60.0,
+      "u32": 1114636288
+     },
+     {
+      "label": "ease 0.1",
+      "dataOffset": 3708,
+      "fileOffset": 4636,
+      "bytesHex": "cdcccc3d",
+      "f32": 0.10000000149011612,
+      "u32": 1036831949
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+    "resourceId": "65ab9d85ed98f317",
+    "sha256": "74ded6a2a4994928c3d5a7913d4f82cf15350f454ab5ae7eac089ce0868062ba",
+    "callCodeOffset": 7048,
+    "callFileOffset": 21056,
+    "id": 2392087581,
+    "abilityFile": "Common/Gameplay/InRoundProgression/_BaseTraits/MedicalTriage_Base/Ability_MedicalTriage",
+    "uiName": "URGENT AID",
+    "section": "SimEx_MoveSpeedModifiers",
+    "gate": "dragging = (CurrentAction == 23) AND (HasUpgrade(MedicalTriage/Urgent Aid) OR HasUpgrade(SwiftTriage)); if dragging: moveSpeedMultiplier = Tweak DraggingSpeedModifier (1.2) and every other multiplier in the chain is skipped",
+    "assumed": null,
+    "constChecks": [
+     {
+      "label": "CurrentAction enum 23 (drag)",
+      "dataOffset": 4388,
+      "fileOffset": 5316,
+      "bytesHex": "17000000",
+      "f32": 3.2229864679470793e-44,
+      "u32": 23
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+    "resourceId": "65ab9d85ed98f317",
+    "sha256": "74ded6a2a4994928c3d5a7913d4f82cf15350f454ab5ae7eac089ce0868062ba",
+    "callCodeOffset": 7092,
+    "callFileOffset": 21100,
+    "id": 4089494908,
+    "abilityFile": "Common/Gameplay/InRoundProgression/SwiftTriage/Ability_SwiftTriage",
+    "uiName": null,
+    "section": "SimEx_MoveSpeedModifiers",
+    "gate": "same dragging branch as 0x1b88 (second operand of the OR)",
+    "assumed": null,
+    "constChecks": [
+     {
+      "label": "CurrentAction enum 23 (drag)",
+      "dataOffset": 4388,
+      "fileOffset": 5316,
+      "bytesHex": "17000000",
+      "f32": 3.2229864679470793e-44,
+      "u32": 23
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/damageevents/simex_damagereceived",
+    "resourceId": "81272047955fed4f",
+    "sha256": "efffee3e5bbd720e5b0f29d1ed823e923ae78ac6f2ed2849b7b125f1a6492f7f",
+    "callCodeOffset": 876,
+    "callFileOffset": 1604,
+    "id": 679624271,
+    "abilityFile": "Common/Gameplay/InRoundProgression/Killshot/Ability_Killshot",
+    "uiName": "CONFIRMED KILL",
+    "section": "SimEx_DamageReceived",
+    "gate": "for each damage entry: if weapon has category BoltActionRifle AND enum[0.9]==3 (assumed headshot): channelBool[1.65755] = HasUpgrade(Killshot, entity0) else false",
+    "assumed": "enum 3 = head zone and entity 0 = attacker are read from shape; channel name unknown",
+    "constChecks": [
+     {
+      "label": "enum compare 3",
+      "dataOffset": 388,
+      "fileOffset": 612,
+      "bytesHex": "03000000",
+      "f32": 4.203895392974451e-45,
+      "u32": 3
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/damageevents/simex_damagereceived",
+    "resourceId": "81272047955fed4f",
+    "sha256": "efffee3e5bbd720e5b0f29d1ed823e923ae78ac6f2ed2849b7b125f1a6492f7f",
+    "callCodeOffset": 1044,
+    "callFileOffset": 1772,
+    "id": 33125277,
+    "abilityFile": "Common/Gameplay/InRoundProgression/SilentMovement/Ability_SilentMovement",
+    "uiName": null,
+    "section": "SimEx_DamageReceived",
+    "gate": "if HasUpgrade(SilentMovement, entity1): ApplyAffector(Affector_PathfinderSilence, param 5)",
+    "assumed": "trigger context (per damage entry) and 5 = seconds",
+    "constChecks": [
+     {
+      "label": "param 5",
+      "dataOffset": 360,
+      "fileOffset": 584,
+      "bytesHex": "0000a040",
+      "f32": 5.0,
+      "u32": 1084227584
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/damageevents/simex_damagereceived",
+    "resourceId": "81272047955fed4f",
+    "sha256": "efffee3e5bbd720e5b0f29d1ed823e923ae78ac6f2ed2849b7b125f1a6492f7f",
+    "callCodeOffset": 4348,
+    "callFileOffset": 5076,
+    "id": 679624271,
+    "abilityFile": "Common/Gameplay/InRoundProgression/Killshot/Ability_Killshot",
+    "uiName": "CONFIRMED KILL",
+    "section": "SimEx_DamageReceived",
+    "gate": "second Killshot check: bolt-action weapon AND HasUpgrade(Killshot): SetBool[0.121]=true and SetBool[1.113]=true (channels unnamed)",
+    "assumed": "channel meaning",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/killcam/simex_killcam",
+    "resourceId": "846ef1a588efdf15",
+    "sha256": "ebdfd1e267adfe14eabe4ab0138b2edb6024940f79a69e82981749dd193c22bb",
+    "callCodeOffset": 2448,
+    "callFileOffset": 3280,
+    "id": 1509410261,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_KillCam",
+    "gate": "if HasUpgrade(X,entity): spot the killer for DefaultSpotDuration (5) on kill cam",
+    "assumed": "id 1509410261 unidentified; roles",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 988,
+    "callFileOffset": 4132,
+    "id": 717402653,
+    "abilityFile": "Common/Gameplay/InRoundProgression/_BaseTraits/ReconSniper_Base/Ability_ReconSniper_Base",
+    "uiName": "<no string 68BD6275>",
+    "section": "SimEx_Spotting",
+    "gate": "aimSpottingAllowed |= HasUpgrade(ReconSniper_Base, spotter) (OR with other terms, AND MUT_UI SpottingAllowed)",
+    "assumed": "reading of the boolean chain",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 1032,
+    "callFileOffset": 4176,
+    "id": 3424451704,
+    "abilityFile": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/IFV/Ability_IFV_Weapon_RWS_TargetDesignator",
+    "uiName": null,
+    "section": "SimEx_Spotting",
+    "gate": "aimSpottingAllowed |= HasUpgrade(IFV_Weapon_RWS_TargetDesignator, target-of-aim) (vehicle)",
+    "assumed": "roles",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 1076,
+    "callFileOffset": 4220,
+    "id": 1233384328,
+    "abilityFile": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/ScoutHeli/Ability_ScoutHeli_Weapon_RWS_ThermalScanner",
+    "uiName": null,
+    "section": "SimEx_Spotting",
+    "gate": "aimSpottingAllowed |= HasUpgrade(ScoutHeli_Weapon_RWS_ThermalScanner, target-of-aim) (vehicle)",
+    "assumed": "roles",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 2288,
+    "callFileOffset": 5432,
+    "id": 2501060622,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_Spotting",
+    "gate": "if HasUpgrade(X,spotter) OR HasUpgrade(AdvancedSpot,spotter): spot base time = AdvancedSpotBaseTime (0.25) instead of TimeToSpot (0.5)",
+    "assumed": "id 2501060622 has no Ability file; identity unknown",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 2332,
+    "callFileOffset": 5476,
+    "id": 4093449804,
+    "abilityFile": "Common/Gameplay/InRoundProgression/AdvancedSpot/Ability_AdvancedSpot",
+    "uiName": "ENHANCED PERCEPTION",
+    "section": "SimEx_Spotting (AimSpotting)",
+    "gate": "spotter = DQD_AimSpotting provider; if HasUpgrade(AdvancedSpot,spotter): spotAngle *= AdvancedSpotAngleMultiplier(1.1); spotRange *= AdvancedSpotRangeMultiplier(1.33); spotBaseTime = AdvancedSpotBaseTime(0.25) else TimeToSpot(0.5)",
+    "assumed": null,
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 8316,
+    "callFileOffset": 11460,
+    "id": 4093449804,
+    "abilityFile": "Common/Gameplay/InRoundProgression/AdvancedSpot/Ability_AdvancedSpot",
+    "uiName": "ENHANCED PERCEPTION",
+    "section": "SimEx_Spotting",
+    "gate": "if HasUpgrade(AdvancedSpot, spotter): spot duration += AdvancedSpotDurationIncrease (3) for default, vehicle and gadget spots",
+    "assumed": null,
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 9644,
+    "callFileOffset": 12788,
+    "id": 1949121316,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_Spotting",
+    "gate": "if HasUpgrade(X,spotter): ApplyAffector(Affector_MarkTarget_V2, target, param MarkTargetDuration=15)",
+    "assumed": "id 1949121316 unidentified; UI 'Mark Target' text is about vehicle lock-on, name match is a guess only",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 10532,
+    "callFileOffset": 13676,
+    "id": 3940033551,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_Spotting",
+    "gate": "if HasUpgrade(X,self): for each entity in list within TracebackRange (30 m): spot it for the computed spot duration",
+    "assumed": "roles; id 3940033551 unidentified",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/spotting/actsimex__spotting",
+    "resourceId": "ace8e4f3692d75e1",
+    "sha256": "151f3f3ed0fa00a4159cabf6261f75cf5bde563bb796bbaf5604b53c83f720ba",
+    "callCodeOffset": 12108,
+    "callFileOffset": 15252,
+    "id": 2950279720,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_Spotting",
+    "gate": "for each listed entity: if HasUpgrade(X,entity): spot that entity for the computed duration",
+    "assumed": "roles; id 2950279720 unidentified",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/melee/simex_findtargets_quickfind",
+    "resourceId": "b7c2fc7e2f86fa07",
+    "sha256": "3a9b02b68d6b7258f4ed379d406d05db69c5f0d7a802227b2068afd1f7823b86",
+    "callCodeOffset": 2408,
+    "callFileOffset": 3576,
+    "id": 3592375619,
+    "abilityFile": "Game/GlacierSP/Abilities/DeviationIdentifiers/Ability_SP_AI_Deviation_Friendly",
+    "uiName": null,
+    "section": "SimEx_FindTargets_QuickFind",
+    "gate": "single player AI deviation (Ability_SP_AI_Deviation_Friendly)",
+    "assumed": "SP only, not read",
+    "constChecks": []
+   },
+   {
+    "graph": "game/glaciergranite/common/hardware/gadgets/misc/abilitysabotage/simex_sabotage",
+    "resourceId": "c0e2b43a7f79a24f",
+    "sha256": "7df1731966a22199b8e1abe1aac84c41d4f1fdab734859d376a2bdbde02358ca",
+    "callCodeOffset": 44,
+    "callFileOffset": 1204,
+    "id": 3165132080,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_Sabotage",
+    "gate": "if HasUpgrade(X,entity1): distance += Sabotage_ImprovisorDistanceAdd; a multiplier select 8 : 1 by the same flag",
+    "assumed": "id 3165132080 unidentified; tunable name implies Improviser",
+    "constChecks": [
+     {
+      "label": "select 8",
+      "dataOffset": 508,
+      "fileOffset": 732,
+      "bytesHex": "00000041",
+      "f32": 8.0,
+      "u32": 1090519040
+     },
+     {
+      "label": "select 1",
+      "dataOffset": 496,
+      "fileOffset": 720,
+      "bytesHex": "0000803f",
+      "f32": 1.0,
+      "u32": 1065353216
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "callCodeOffset": 240,
+    "callFileOffset": 2096,
+    "id": 2392087581,
+    "abilityFile": "Common/Gameplay/InRoundProgression/_BaseTraits/MedicalTriage_Base/Ability_MedicalTriage",
+    "uiName": "URGENT AID",
+    "section": "SimEx_DragRevive_Team",
+    "gate": "perk = HasUpgrade(MedicalTriage,self) OR HasUpgrade(SwiftTriage,self); reviveTime = perk ? clamp(Support_ReviveTotalTime - (ActiveMedicAffectorPresent ? ActiveReviveTimeReduction : 0), 0.1, Support_ReviveTotalTime) : ReviveTotalTime  (Granite_* tunables in battle royale mode)",
+    "assumed": null,
+    "constChecks": [
+     {
+      "label": "revive-time floor 0.1",
+      "dataOffset": 1084,
+      "fileOffset": 1260,
+      "bytesHex": "cdcccc3d",
+      "f32": 0.10000000149011612,
+      "u32": 1036831949
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "callCodeOffset": 284,
+    "callFileOffset": 2140,
+    "id": 4089494908,
+    "abilityFile": "Common/Gameplay/InRoundProgression/SwiftTriage/Ability_SwiftTriage",
+    "uiName": null,
+    "section": "SimEx_DragRevive_Team",
+    "gate": "perk = HasUpgrade(MedicalTriage,self) OR HasUpgrade(SwiftTriage,self); reviveTime = perk ? clamp(Support_ReviveTotalTime - (ActiveMedicAffectorPresent ? ActiveReviveTimeReduction : 0), 0.1, Support_ReviveTotalTime) : ReviveTotalTime  (Granite_* tunables in battle royale mode)",
+    "assumed": null,
+    "constChecks": [
+     {
+      "label": "revive-time floor 0.1",
+      "dataOffset": 1084,
+      "fileOffset": 1260,
+      "bytesHex": "cdcccc3d",
+      "f32": 0.10000000149011612,
+      "u32": 1036831949
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "callCodeOffset": 11400,
+    "callFileOffset": 13256,
+    "id": 813030009,
+    "abilityFile": "Common/Gameplay/InRoundProgression/ReviveHealthRegen/Ability_ReviveHealthRegen",
+    "uiName": null,
+    "section": "SimEx_DragRevive_Team",
+    "gate": "switch(reviveStage==0): if HasUpgrade(ReviveHealthRegen,self): ApplyAffector(Affector_Healing_MedicalTriage, self, params 0 and 1)",
+    "assumed": "stage numbers and the entity role (index 1) are read from the switch/slot shape, not named",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "callCodeOffset": 11668,
+    "callFileOffset": 13524,
+    "id": 652838367,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_DragRevive_Team",
+    "gate": "if (HasUpgrade(X,entityA) OR HasUpgrade(X,entityB)): rank = Triage_ReviveHealthRank else rank = (MP_Support_ReviveHealthRank | MP_AssaultReconEngineer_ReviveHealthRank | Gauntlet_/Granite_ variants); AffectorRevive_HealthRestored[rank] restores health",
+    "assumed": "which entity each operand is; the class-vs-mode selection of the else branch is read from variable shape; HealthRestored entries 100,90,80,75,70,60,50,... are from GADGETS.md, not re-read here; id 652838367 has no Ability file (candidate by tunable name and UI text: Triage / SWIFT RECOVERY 'Revives performed restore full health')",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "callCodeOffset": 11712,
+    "callFileOffset": 13568,
+    "id": 652838367,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_DragRevive_Team",
+    "gate": "if (HasUpgrade(X,entityA) OR HasUpgrade(X,entityB)): rank = Triage_ReviveHealthRank else rank = (MP_Support_ReviveHealthRank | MP_AssaultReconEngineer_ReviveHealthRank | Gauntlet_/Granite_ variants); AffectorRevive_HealthRestored[rank] restores health",
+    "assumed": "which entity each operand is; the class-vs-mode selection of the else branch is read from variable shape; HealthRestored entries 100,90,80,75,70,60,50,... are from GADGETS.md, not re-read here; id 652838367 has no Ability file (candidate by tunable name and UI text: Triage / SWIFT RECOVERY 'Revives performed restore full health')",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "callCodeOffset": 12408,
+    "callFileOffset": 14264,
+    "id": 2694427538,
+    "abilityFile": "Common/Gameplay/InRoundProgression/ArmorGrant/Ability_ArmorGrant",
+    "uiName": null,
+    "section": "SimEx_DragRevive_Team",
+    "gate": "after revive: if HasUpgrade(ArmorGrant,revived): ApplyAffector(Affector_Gadget_CeramicArmor, param 0.1, rank 2)",
+    "assumed": "armor grant is REDSEC-oriented per SOLDIER.md L663",
+    "constChecks": [
+     {
+      "label": "param 0.1",
+      "dataOffset": 1084,
+      "fileOffset": 1260,
+      "bytesHex": "cdcccc3d",
+      "f32": 0.10000000149011612,
+      "u32": 1036831949
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "callCodeOffset": 12604,
+    "callFileOffset": 14460,
+    "id": 813030009,
+    "abilityFile": "Common/Gameplay/InRoundProgression/ReviveHealthRegen/Ability_ReviveHealthRegen",
+    "uiName": null,
+    "section": "SimEx_DragRevive_Team",
+    "gate": "switch(reviveStage==2): if HasUpgrade(ReviveHealthRegen,self): ApplyAffector(RemoveAffector_MedicalTriage)",
+    "assumed": "stage numbering",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/improvedjammer/simex_improvedjammerunspot",
+    "resourceId": "c96d2829e7eacdfd",
+    "sha256": "bef5be43f9b300ccdde047bfefb89c3c2b59add21adb4aeae8963bb83d41e26e",
+    "callCodeOffset": 252,
+    "callFileOffset": 708,
+    "id": 1934801895,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_ImprovedJammerUnspot",
+    "gate": "thrown jammer: if HasUpgrade(X,thrower): radius = Radius * ImprovedJammerRadiusMulti (2.0); apply Affector_ImprovedJammer_SpottingTargetDuration and _TimeUntilSpot with param 0.66 to soldiers in the radius",
+    "assumed": "id 1934801895 unidentified (name-implied 'Improved Jammer')",
+    "constChecks": [
+     {
+      "label": "affector param 0.66",
+      "dataOffset": 168,
+      "fileOffset": 360,
+      "bytesHex": "c3f5283f",
+      "f32": 0.6600000262260437,
+      "u32": 1059648963
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/improvedjammer/simex_improvedjammerunspot",
+    "resourceId": "c96d2829e7eacdfd",
+    "sha256": "bef5be43f9b300ccdde047bfefb89c3c2b59add21adb4aeae8963bb83d41e26e",
+    "callCodeOffset": 1084,
+    "callFileOffset": 1540,
+    "id": 1934801895,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_ImprovedJammerUnspot",
+    "gate": "non-thrown (placed) jammer: same HasUpgrade(X) gate leading to the same radius multiplier",
+    "assumed": "as 0xfc",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/mandown/simex_isinmandown",
+    "resourceId": "ca654dde39bbf333",
+    "sha256": "28f21efc9a814ec6a61027ba7000d6e42856eb7c1fb38b340fd654df2251f927",
+    "callCodeOffset": 21052,
+    "callFileOffset": 25212,
+    "id": 3455366450,
+    "abilityFile": "Common/Gameplay/InRoundProgression/Resilient/Ability_Resilient",
+    "uiName": null,
+    "section": "SimEx_IsInMandown",
+    "gate": "after revive stage==2: ApplyAffector(Affector_Deathflow_SkipMandownAfterRevive, param = GetFloat[1.52] * (HasUpgrade(Resilient,entity0) ? ResilientDownedDurationMultiplier(0.5) : 1))",
+    "assumed": "entity index 0 is the soldier being revived; the affector's meaning is by name only; GetFloat[1.52] is an unnamed soldier variable",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/soldiermaster/simex_soldiermaster",
+    "resourceId": "d8d8012b799f73bd",
+    "sha256": "3ef31fd938bba89dd1b05b62acd0b0e363124f13b152876cb0d2a8a583599ae5",
+    "callCodeOffset": 12360,
+    "callFileOffset": 16568,
+    "id": 1330920292,
+    "abilityFile": "Common/Gameplay/InRoundProgression/Featherweight/Ability_Featherweight",
+    "uiName": "SOFT LANDING",
+    "section": "SimEx_FallDamage",
+    "gate": "fallDamageScale = ((fallHeight)^2/32) * FallDamageHeightMultiplier_PerTeam * (HasUpgrade(Featherweight/Soft Landing,self) ? 0.85 : 1) * (other factors); post-landing speed modifier value = HasUpgrade ? 1.0 : MutatorDatabase_CH1 FallDamageSpeedMod.Value[level]",
+    "assumed": "that the quantity multiplied is fall damage (read from names FallDamageHeightMultiplier_PerTeam, Fall_Damage tags)",
+    "constChecks": [
+     {
+      "label": "Featherweight scale 0.85",
+      "dataOffset": 1228,
+      "fileOffset": 1644,
+      "bytesHex": "9a99593f",
+      "f32": 0.8500000238418579,
+      "u32": 1062836634
+     },
+     {
+      "label": "no-perk 1.0",
+      "dataOffset": 1152,
+      "fileOffset": 1568,
+      "bytesHex": "0000803f",
+      "f32": 1.0,
+      "u32": 1065353216
+     },
+     {
+      "label": "height exponent 2",
+      "dataOffset": 1208,
+      "fileOffset": 1624,
+      "bytesHex": "00000040",
+      "f32": 2.0,
+      "u32": 1073741824
+     },
+     {
+      "label": "divisor 32",
+      "dataOffset": 1224,
+      "fileOffset": 1640,
+      "bytesHex": "00000042",
+      "f32": 32.0,
+      "u32": 1107296256
+     }
+    ]
+   },
+   {
+    "graph": "animations/glacier/assets/1p/gadgets/soflam/simex_forceweaponchange_pld",
+    "resourceId": "da4abed71ae31327",
+    "sha256": "b1d8978dc4161849d092111909541aa8e7cd151fd970daff5bc55700dd3a02e4",
+    "callCodeOffset": 44,
+    "callFileOffset": 196,
+    "id": 2450732528,
+    "abilityFile": null,
+    "uiName": null,
+    "section": "SimEx_ForceWeaponChange_PLD",
+    "gate": "SOFLAM gadget: if HasUpgrade(X,entity index): 85563208(...) then 029c0b2a force weapon change",
+    "assumed": "id 2450732528 unidentified; function meanings unread",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/soldier/melee/simex_findtargets",
+    "resourceId": "ec30cfc33e8272a9",
+    "sha256": "33a57a0f2a52f022956c690d0dd84a7969adc197e9fc881be033beaece02e12b",
+    "callCodeOffset": 2876,
+    "callFileOffset": 5036,
+    "id": 3592375619,
+    "abilityFile": "Game/GlacierSP/Abilities/DeviationIdentifiers/Ability_SP_AI_Deviation_Friendly",
+    "uiName": null,
+    "section": "SimEx_FindTargets",
+    "gate": "single player AI deviation (Ability_SP_AI_Deviation_Friendly)",
+    "assumed": "SP only, not read",
+    "constChecks": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/mechanicoverheat/simex_ability_mechanicoverheat_eodbot",
+    "resourceId": "f032967b77b7d4e9",
+    "sha256": "9255215e3f57af301214763356ad72023fe6ff57013ff6bccab776b6609e4d53",
+    "callCodeOffset": 44,
+    "callFileOffset": 164,
+    "id": 3685922436,
+    "abilityFile": "Common/Gameplay/InRoundProgression/MechanicOverheat/Ability_MechanicOverheat",
+    "uiName": "OVERHEAT CONTROL",
+    "section": "SimEx_Ability_MechanicOverheat_EodBot",
+    "gate": "HeatMultiplier = HasUpgrade(MechanicOverheat,self) ? 0.5 : 1; bHasOverheat output",
+    "assumed": null,
+    "constChecks": [
+     {
+      "label": "heat multiplier 0.5",
+      "dataOffset": 12,
+      "fileOffset": 92,
+      "bytesHex": "0000003f",
+      "f32": 0.5,
+      "u32": 1056964608
+     },
+     {
+      "label": "no perk 1.0",
+      "dataOffset": 16,
+      "fileOffset": 96,
+      "bytesHex": "0000803f",
+      "f32": 1.0,
+      "u32": 1065353216
+     }
+    ]
+   }
+  ],
+  "notScanned": "Thirty bodies that call HasUpgrade? exist only in older captures (29 from 1.4.3.0, one Supply Pouch body): helicopters, defibrillator, adrenaline shot, gas mask, jammer, drones, deployable cover. Listed in fallback-bodies-missing-on-2125.json, not read. One decoder chunk (raw files 3000 to 3999 by sorted path) timed out in the GUID-hash match.",
+  "uiNames": "In-game perk names come from UIPlayerAbilityDescriptionMetadata matched by identical internal name; there is no stored pointer. Support trait, Swift Triage, Resilient, Silent Movement and ReviveHealthRegen have no entry."
+ },
+ "inference": [
+  "Revive time is chosen by perk: with Urgent Aid (Medical Triage) or Swift Triage the time is clamp(Support_ReviveTotalTime 2.2 - (Active Medic aura ? ActiveReviveTimeReduction 0.7 : 0), 0.1, 2.2); otherwise ReviveTotalTime 4.72. The UI text '2.5s quicker' equals 4.72 - 2.2. MedicalTriageTimeReduction 0.5 is named by none of the 17 calling graphs.",
+  "Revive health rank: an upgrade test (id 652838367, unidentified) selects Triage_ReviveHealthRank 0 before the per-class ranks (Support 0, Assault / Recon / Engineer 6); with the HealthRestored entries 100, 90, 80, 75, 70, 60, 50, rank 0 restores 100 and rank 6 restores 50. Roles assumed.",
+  "Soft Landing (Ability_Featherweight, id 1330920292): the fall quantity (height^2 / 32) x FallDamageHeightMultiplier_PerTeam is multiplied by 0.85 and the landing speed modifier is 1.0 instead of the FallDamageSpeedMod table value. That the scaled quantity is damage is inferred from the tunable names.",
+  "Enhanced Perception (AdvancedSpot): spot cone x1.1, range x1.33, spot time 0.25 instead of 0.5, spot duration +3 s (default 5, vehicle 30, gadget 20). Matches the UI text.",
+  "Resilient: the parameter of Affector_Deathflow_SkipMandownAfterRevive is multiplied by ResilientDownedDurationMultiplier 0.5.",
+  "Unidentified id 2501060622: spotted duration x TrackerBaseSpottedDurationMulti 0.66, and it selects the quick spot time. Low Profile (id 3458223936) is checked by no graph.",
+  "Confirmed Kill (Killshot): acts only for category BoltActionRifle with one enum equal to 3 (assumed head zone); sets three unnamed channel booleans.",
+  "Silent Movement applies Affector_PathfinderSilence with parameter 5; Overheat Control multiplies heat by 0.5; Urgent / Swift Triage dragging uses 1.2 in place of the other multipliers."
+ ],
+ "unresolved": [
+  "Entity roles (index 0 against 1), function meanings 9132cd71, 85563208, 029c0b2a and operations 24 / 25.",
+  "Channel names outside the root body (the name map fits only the root body).",
+  "The nine unidentified ids and the thirty fallback bodies.",
+  "Byte offsets of duplicate-value tunables in GRX_Glacier_Soldier (ReviveTotalTime, Support_ReviveTotalTime, Resilient) have two candidates each."
+ ],
+ "siteImpact": "None today (the site has no class or perk surface). Checks without a recording: time a revive with and without Urgent Aid (about 2.2 s against 4.72 s; 1.5 s inside an Active Medic aura); compare health after a revive by a Support and by another class (100 against 50); the same drop with and without Soft Landing (15% less damage, no slowdown); spot marker delay and linger with Enhanced Perception (0.25 s and 8 s against 0.5 s and 5 s).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4091/l4091-upgrade-checks.json",
+   "sha256": "dad0217e713a8bf0a4dc2f7b573af60a784e7f07afc8c06743773134999380d5"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4091/ability-ids.json",
+   "sha256": "00b82663bc3032c06715ba514122c1da41e7b0d66b06c15af2c9d7f6fa26912d"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4091/fallback-bodies-missing-on-2125.json",
+   "sha256": "c6caaa594d49c0e2784fcb8c2ab61083b76e94cf92918c65f9b91fd4e1150fbe"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4091/progress.md",
+   "sha256": "7a42fc9e0ced6d276c8876457ea99d1f502b12fab80db7b58882b956b3826566"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "mixed",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4091",
+    "title": "Perk and trait checks in the compiled graphs: 44 HasUpgrade? calls, 32 ids, and what each gates",
+    "status": "finding",
+    "summary": "Seventeen graph bodies make 44 upgrade checks over 32 ids (23 identified): revive time is 2.2 s with Urgent Aid or Swift Triage and 4.72 s without, Soft Landing scales the fall quantity by 0.85 and removes the landing slowdown, Enhanced Perception gives x1.1 cone, x1.33 range, 0.25 s and +3 s, Resilient halves a post-revive parameter, and Low Profile is checked by no graph.",
+    "reopenWhen": "The thirty caller bodies missing on 2.1.2.5 are captured, the nine unidentified ids gain an owner, or an in-game check contradicts a reading."
+   },
+   {
+    "id": "L404",
+    "title": "Class-trait activation and missing-operand control preflight",
+    "status": "superseded",
+    "summary": "The activation consumer exists: perks and class traits are tested by HasUpgrade? calls in the compiled graphs with a stored slot-to-ability table (L4083), enumerated in L4091.",
+    "reopenWhen": "See L4091."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4091",
+     "model": "Sonnet 5.5",
+     "minutes": 34,
+     "tokensM": 0.35
+    }
+   ]
+  }
+ }
+}

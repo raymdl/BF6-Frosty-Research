@@ -1843,3 +1843,34 @@ The final enum method tests exact retained UI choice/value bindings. Current wid
 
 Intended recoil, spread, handling, ADS, sprint recovery, reload and optic statements stay separate from actual bindings and the existing reviewed bug models. The statement index preserves all 17 prior bug overview rows and their confirmed/suspected/source-inconsistency/corrected-interpretation scopes. No new scalar site proposal is qualified. Reopen exact effects only when the named dead-end condition supplies a same-owner receiver, arithmetic or operand-role control. No underbarrel, gadget, vehicle or soldier perk-display finding is added.
 <!-- L907-source-boundaries:end -->
+
+## Sibling-outlier review on 2.1.2.5 (L4084, L4093, 29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4093-sibling-outlier-review.json). The census script flags every member of an attachment or ammo family that lacks an effect, cost or step its siblings share. On the current site data it flags 99 groups: 59 follow a rule, 34 are already documented, 5 items are unexplained. No reviewed site value differs from the 2.1.2.5 raw files.
+
+- **Weak bug candidate - NSW4 20 Rnd Fast:** `GS_Devgru` does not bind the selector `U_WPM_MAG_020Cpt1_556_W05` that `GS_M4A1` and `GS_SCARSC` bind twice each, so the magazine's gun-sway handling effect is absent on the NSW4 (the 25-round Compact2 is bound). Same class of omission as the L115 Standard Suppressor. The game text says only "improves handling", so intent is unproven. **Operator stat panel, 29 November:** the NSW4 20 Rnd Fast shows ADS 200 to 167 ms, ADS move x0.67 to x0.82, Mobility 60 to 68 and reload 2.367 to 2.095 s, the same ADS time as the M4A1's. The displayed handling comes from the WB side and is present; the missing binding is on the gun-sway side, which the panel does not show (as with the VSSM barrel, W2). It stays a stored outlier, not a bug-list row. The site's sim gives the same values for both magazines on its default build (ADS 200.0 and 166.7 ms, ADS move 0.67 and 0.825, sprint recovery 133.3 ms, reload 2.367 and 2.095 s, recoil 0.753 / 27.5, 654.5 RPM, 313 m/s); the Mobility score (60 and 68 in game) was not computed.
+- **Stored cost outliers, intent unknown** (site equals raw): RPK-74M 60 Rnd 20 (RPKM 60 Rnd is 30), PP-19 53 Rnd drum 45, ELR-40 5 Rnd 10 with a reload step and no sprint or deploy steps, UMG-40 25 Rnd 10.
+- Re-run the census script (run folder `2026-11-29-reopen-sweep/L4093`) after an update that adds weapons or attachments.
+
+## Switched-off and unlisted weapon options on 2.1.2.5 (L4097, 29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4097-kill-switches-and-sway-archetypes.json). Census of 39 kill-switch registries against the equipment lists: 6,322 weapon option records, 5,854 offered, 37 blocked by a switch, 307 absent from the equipment list with the switch false, 11 without an ability branch. A stored true means switched off. Stored state only; the server can override it.
+
+- **Switched off (37, all on site weapons):** Subsonic Frangible on 15 weapons (M417 A2, SOR-300SC, SG 553R, ES 5.7, GGH-22, P18, SCW-10, APDW, PW5A3, SGX, P90, PP-19, CZ3A1, UMG-40, KV9); FML thermal on seven sidearms; BROD 3 Cryo barrel (the other 20 weapons' rows are false); PP-19 25 Rnd and RS Micro Tactical muzzle; GRT-CPS Burst Training; recoil buffers on the M250 and M1014; ES 5.7 quickdraw; ELR-40 M50 muzzle; two SV-98 muzzles; a Zenitco RK2 grip on BROD 3, DRS-IAR and NSW4; two GGH-22 barrels. Slot, cost and bound effects are in the run folder's `l4097-killswitches.json`.
+- **Unlisted, not switched off:** M4A1 plain `ERG_Magwell` (branch present, cost 0, absent from the equipment list); KSG has no equipment file and no registry rows.
+- **Since 2.1.1.0:** switch lifted on 50 records (49 `BTM_DDVertical`, the site's Rubberized Vertical, and the M357 Trait Match Trigger); set on one (NSW4 Zenitco RK2). Newly not offered: ELR-40 DLC Bolt, DRS-IAR Ballistic Tip.
+- **Site tooling:** the availability checker reads only `Common/.../Killswitches` and misses the `Game/GlacierGranite` and `Game/GlacierMP` registries. The only offered record not on the site is the VSSM `ERG_None` tile.
+
+## Sway archetypes: per-weapon base sway is a class multiplier pair (L4097, 29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4097-kill-switches-and-sway-archetypes.json). No absolute sway amplitude or period is stored in any GS or WB file, and the labelled registry rows ("ZL2 Sway: Aim +x, Camera -y, Pivot -z") are designer labels on canted-sight modifiers whose numbers do not equal the stored operands. What is stored per weapon is one of five `WPM_Sway_Archetype_1..5` packages, imported by 67 of 68 weapons (the AK-205's file has none):
+
+| Archetype | First / second multiplier | Weapons |
+|---|---|---|
+| 1 | 1.0905 / 0.8409 | 7 LMGs |
+| 2 | 1.0443 / 0.9170 | 4 LMGs, 3 sniper rifles, 1 DMR |
+| 3 | 1.0 / 1.0 | 11 assault rifles, 4 shotguns, 3 sniper rifles, 2 DMRs |
+| 4 | 0.9576 / 1.0905 | 10 carbines, 3 DMRs, 1 sniper rifle |
+| 5 | 0.9170 / 1.1892 | 11 SMGs, 7 sidearms |
+
+The first multiplier reads as amplitude and the second as frequency (inference from field order and the inverse pattern). Also stored: iron sights x0.6667, the sniper penalty x2.25 that the Recon trait cancels (x0.4444), and 150 local canted and zoom effects. Units and composition are unread. The site shows sway only as attachment chips; the archetype pair would be a per-weapon base factor.

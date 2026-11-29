@@ -1,0 +1,1208 @@
+{
+ "lead": "L4099",
+ "status": "finding",
+ "build": "Game build 2.1.2.5, 300 compiled graph bodies (capture/graph-bodies).",
+ "question": "What do the soldier-combat graphs L4095 did not reach say about suppression, weapon gating while vaulting, on ladders and under parachute, landing, and the remaining perk gates?",
+ "sourceFacts": {
+  "control": "DiceEx_DisallowFireInfo 5b78bbfbc55e54a3: int 23 at file offset 344, id 3323056528 at 368; same body hash as L4095.",
+  "readings": [
+   {
+    "graph": "common/hardware/weapons/_logic/diceex_disallowfireinfo",
+    "resourceId": "5b78bbfbc55e54a3",
+    "bytes": 2352,
+    "sha256": "796de97c9545066a4603b9d228b167ab7dea183407139f7916281b358c20365e",
+    "dataDelta": 224,
+    "section": "fire block (control re-derivation)",
+    "pseudo": "sprintBlock = NOT IsFiring AND CurrentAction != 23 AND Sprint AND NOT weaponHas(id 3323056528)\ndisallowFire = sprintBlock OR DisallowFire OR HealthState != 1 OR IsReloading OR DoorBargeBlockFireZoomReload OR DisallowFireCancelHoldAndRelease",
+    "constants": [
+     {
+      "name": "CurrentAction compare value",
+      "slot": "0x78",
+      "fileOffset": 344,
+      "type": "int32",
+      "value": 23,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "CONTROL PASSED",
+    "docsComparison": "Same as L4095 section 6 and SOLDIER.md L965. Body sha256 equals the L4095 value; int 23 at file offset 344 (slot 0x78 + D 224); id 3323056528 stored at file offset 368; listing has INE?(CurrentAction, 23) at code 0x1c4 and CALLX(weapon, id) at code 0xe4.",
+    "inGameCheck": "n/a (control)",
+    "assumptions": [
+     "CALLX(weapon,id) = weapon carries this ability is ASSUMED (as in L4095)"
+    ]
+   },
+   {
+    "graph": "SUPPRESSION SURVEY (294 listed bodies + registries + affectors)",
+    "section": "who reads or writes the suppression level",
+    "resourceId": null,
+    "sha256": null,
+    "pseudo": "\nREADERS of the level (native 54587847(entity) -> record, output[1] 0..1): exactly three graphs in 2.1.2.5:\n  ActSimEx__Spotting (aim-spot range lerp toward 75 m), SimEx_SpotOnSuppression (level > 0.5 -> spot suppressor 5 s), SimEx_Ability_SwiftTriage (level >= 0.75 -> SwiftTriageSprint 1.0 s)   [all L4095]\nWRITERS of the level: none. No graph sets a suppression level, rate, decay or delay. Raising and decaying it is native.\nSuppression tunables stored in GRX_Glacier_Soldier that NO graph imports: SuppressionResistance 0.75, InfantrySupportSuppressionResistance 0.75, KillshotSuppressionResistance 0.25 (0.1..0.5), UnbreakableSuppressionResistance 0.25, SuppressionMasteryReduction 0.75, SERETrainingSuppressionThreshold 0.75, SuppressionInterruptsHoldBreath false, InterruptHoldBreathSuppressionThreshold 0.99\nKill switches a graph reads: KS_DisableSuppressionSecretlyGuidesMunitions (false), KS_SuppressionSway (true) in SimEx_SoldierMaster code 0x3e80:\n  SetBool[SuppressionSwayEnabled] <- NOT KS_SuppressionSway      => stored true gives SuppressionSwayEnabled = false\nCleansing: Affector_SuppressionClense_GigaShield and Affector_Suppression_AdrenalineShot are the same class (Class_080594af), one entry int -100, tag 575361343 (also on the regen affectors); the root graph queries the AdrenalineShot one inside the sprint x1.1 group (code 0x1a2c).\nKS 'Suppression DOF' false (KST_Glacier); VE_Soldier_Suppression is a visual-environment asset, not a graph.\nPresEx_Suppression (changed in 2.1.2.0): compiled body NOT AVAILABLE in any build (2.1.2.x id 66d581fd91ad4597, 2.1.1.0 id 5f2ac2cd9f6863e9). EBX descriptor diff 2.1.1.0 -> 2.1.2.5: 3474 -> 3682 bytes, body resource id changed, one new empty 3-field sub-struct (Field_017caf44), member index shifts only, no scalar differs. Members: DiceVfxHandle 'Suppression Wedge', DiceVfxHandle 'Suppression Vignette', Int 'AngleEventCounter'.\n",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "SuppressionResistance",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "InfantrySupportSuppressionResistance",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "KillshotSuppressionResistance",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.25,
+      "min": 0.1,
+      "max": 0.5
+     },
+     {
+      "name": "UnbreakableSuppressionResistance",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.25,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "SuppressionMasteryReduction",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "SERETrainingSuppressionThreshold",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "SuppressionInterruptsHoldBreath",
+      "registry": "GRX_Glacier_Soldier",
+      "default": false,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "InterruptHoldBreathSuppressionThreshold",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.99,
+      "min": 0.0,
+      "max": 0.99
+     },
+     {
+      "name": "SwiftTriageSuppressionThreshold",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.75,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "KS_SuppressionSway",
+      "registry": "KST_Glacier",
+      "default": true,
+      "min": null,
+      "max": null
+     },
+     {
+      "name": "KS_DisableSuppressionSecretlyGuidesMunitions",
+      "registry": "KST_Glacier",
+      "default": false,
+      "min": null,
+      "max": null
+     }
+    ],
+    "label": "NEW (negative result; KS_SuppressionSway channel mapping now resolved); CONFIRMS the open regen/decay row",
+    "docsComparison": "SOLDIER.md L72 (open: gameplay trigger to regeneration/delay) and L4095 \"Not in any graph\": CONFIRMED and widened to suppression decay, delay, sway, spread and screen effect: none is composed in a graph. L4095 section 7 called the KS_SuppressionSway channel mapping ASSUMED; resolved here: bool index 65644 = 0x10000 + 108, and 108 is SuppressionSwayEnabled in the SoldierMotionMachine table. WEAPONS.md ~L770 (PresEx_Suppression has only Wedge and Vignette VFX members): CONFIRMS; the 2.1.2.0 change is a re-bake with an added empty struct, no value change.",
+    "inGameCheck": "With Swift Triage get suppressed above 0.75 (sniper fire near you): sprint x1.1 for about 1.0 s. With an Adrenaline Shot or Giga Shield active the suppression effect should clear at once (meaning of -100 ASSUMED). Hold ADS while suppressed: no extra reticle drift is predicted (SuppressionSwayEnabled false).",
+    "assumptions": [
+     "54587847 = get suppression record (inherited from L4095)",
+     "class 080594af payload -100 = suppression change: ASSUMED from names Clense/AdrenalineShot only",
+     "KS true => SuppressionSwayEnabled false follows from NOT(); the in-game meaning of the switch is ASSUMED",
+     "bool-name fix: MM bool index with 0x10000*k offset resolved as the low 16 bits; checked by sense on 15 names (StartVault, StartJump, InStanceTransition, VaultInfoConsumed, CheckSupportEnabled, EnableStanceTransitionLogic, IsInParachute, ParachuteCombaRequested, SuppressionSwayEnabled, Killshot_Kill, AllowProneRayCast, IsSpawning, Swimming_BelowSurface, InAir, ApplyAccelerationEnabled); not valid for float or enum tables (those stay unresolved)"
+    ],
+    "missingBodies": [
+     {
+      "source": "Common/FX/Soldiers/Logic/PresEx_Suppression.ebx",
+      "resourceId": "66d581fd91ad4597",
+      "build": "2.1.2.0 and 2.1.2.5"
+     },
+     {
+      "source": "same asset",
+      "resourceId": "5f2ac2cd9f6863e9",
+      "build": "2.1.1.0"
+     }
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/soldiermaster/simex_soldiermaster",
+    "resourceId": "d8d8012b799f73bd",
+    "bytes": 31856,
+    "sha256": "3ef31fd938bba89dd1b05b62acd0b0e363124f13b152876cb0d2a8a583599ae5",
+    "dataDelta": 416,
+    "section": "SetWeaponStates / zoom prohibition (code 0x6dc..0xb30, 0x3d00..0x3e30, 0x4de8..0x4e94)",
+    "pseudo": "// zoom prohibition (code 0x6dc):\nif CurrentAction == 6:\n    byType = (CurrentSoldierWeaponType in {1,5}) ? TRUE : (7d90a161(self, <local object ref>, 5, 0) == 1)     // second branch ASSUMED\n    ProhibitZoom_Sch2 = NOT byType\nelif Disallow_Zoom OR ZiplineAndRopeAttaching:  ProhibitZoom_Sch2 = TRUE\nelif Affector_ConcussionGrenade active on self:  ProhibitZoom_Sch2 = NOT((T_aff - T_now) < 40)     // units and meaning ASSUMED\nelse ProhibitZoom_Sch2 = FALSE\nif Vehicle.InVehicle: BlockInteractions = TRUE\n// IsReloading, IsZooming, ZoomFOV are outputs of argument-less native CALLX (0x3d80, 0x3dd4): not computed in a graph\n// weapon swap latch (0x4de8): WeaponChangedCheck = (CurrentSoldierWeaponSlot != storedSlot) ? TRUE : ThrowGrenadeInput ; storedSlot = CurrentSoldierWeaponSlot\n// jam flags (0x5200): IsJammed = count(affectors tag A on self) > 0 ; IsUAVJammed = count(tag B) > 0\n// CallInGadgetBlocked = (X OR InVehicle OR NOT IsAlive) ? TRUE : f895fb7e(entity)     (0x4108..0x4214)\n// MovementOutput (0xb80): IsMoving = |linear velocity| > 0.1 ; IsRotating.Yaw = |clamped yaw rate| > 0.1",
+    "constants": [
+     {
+      "name": "CurrentAction value that triggers the zoom test",
+      "slot": "0x510",
+      "fileOffset": 1712,
+      "type": "int32",
+      "value": 6,
+      "verified": true
+     },
+     {
+      "name": "concussion remaining threshold",
+      "slot": "0x48c",
+      "fileOffset": 1580,
+      "type": "float32",
+      "value": 40.0,
+      "verified": true
+     },
+     {
+      "name": "native arg",
+      "slot": "0x460",
+      "fileOffset": 1536,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "IsMoving / IsRotating threshold",
+      "slot": "0x490",
+      "fileOffset": 1584,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "NEW",
+    "docsComparison": "SOLDIER.md L4095 read only FallDamage, door barge, drowning and the sway channel of this body; ProhibitZoom_Sch2, WeaponChangedCheck, IsJammed, IsMoving are in no doc (grep: no hits). The sections Trait, MovementOutput, SetWeaponStates, Interaction_Controller, CHLogic named in L4095 are inlined in this body; SetWeaponStates holds native calls only.",
+    "inGameCheck": "Concussion grenade at your feet then ADS at once: ADS refused while the remaining value is >= 40 (unit unknown, no number predicted). Swap weapon while parachuting: parachute enters its combat request (parachute entry).",
+    "assumptions": [
+     "CurrentAction 6 unnamed in any doc",
+     "7d90a161, 3c073bf8 meanings unknown; types 1 and 5 bypass read from the SWITCH; anim graph names type 0/7 rifle, 6 sniper, 3/4 LMG",
+     "concussion branch units unknown (d3750387/d1782c9f)",
+     "f895fb7e, f87c766a roles ASSUMED from use"
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/soldiermaster/simex_soldiermaster",
+    "resourceId": "d8d8012b799f73bd",
+    "bytes": 31856,
+    "sha256": "3ef31fd938bba89dd1b05b62acd0b0e363124f13b152876cb0d2a8a583599ae5",
+    "dataDelta": 416,
+    "section": "Simex_AllowLandingRoll + fall stage (code 0xd44..0x1190, 0x29f0..0x2aa4, 0x3074..0x3280, 0x342c)",
+    "pseudo": "AllowLandingRoll:\n  if IsAlive AND RequestLandingRoll:\n     actionOK = CurrentAction in {1,8,9,15,16,17,27}\n     ok = actionOK AND NOT IsZooming AND DistanceToWaterSurface < -0.4\n     if ok:  vlimit = (CurrentAction in {1,27}) ? -12 : -2\n             AllowLandingRoll = (vy >= -21 AND vy < vlimit) OR (horizontal speed |(vx,0,vz)| > 12)\n     else AllowLandingRoll = FALSE\n  else AllowLandingRoll = FALSE\nfall stage candidate (0x29f0..0x2aa4): stage = IsManDown ? 3 : (AllowLandingRoll ? 2 : (InAir ? 1 : 0)) ; stored at 0x342c, read at 0x3074\ndamage entry (L4095, 0x3270): stage 1: entry = fallClass ; stage 2: entry = clamp(fallClass - 2, 0, 5) ; stage 3 AI/SP only",
+    "constants": [
+     {
+      "name": "DistanceToWaterSurface limit",
+      "slot": "0x498",
+      "fileOffset": 1592,
+      "type": "float32",
+      "value": -0.4000000059604645,
+      "verified": true
+     },
+     {
+      "name": "vy lower bound",
+      "slot": "0x49c",
+      "fileOffset": 1596,
+      "type": "float32",
+      "value": -21.0,
+      "verified": true
+     },
+     {
+      "name": "vy upper bound actions 1 and 27",
+      "slot": "0x4a0",
+      "fileOffset": 1600,
+      "type": "float32",
+      "value": -12.0,
+      "verified": true
+     },
+     {
+      "name": "vy upper bound other actions",
+      "slot": "0x4a4",
+      "fileOffset": 1604,
+      "type": "float32",
+      "value": -2.0,
+      "verified": true
+     },
+     {
+      "name": "horizontal speed limit",
+      "slot": "0x4a8",
+      "fileOffset": 1608,
+      "type": "float32",
+      "value": 12.0,
+      "verified": true
+     },
+     {
+      "name": "stage if landing roll allowed",
+      "slot": "0x51c",
+      "fileOffset": 1724,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "stage if man down",
+      "slot": "0x518",
+      "fileOffset": 1720,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "clamp top",
+      "slot": "0x53c",
+      "fileOffset": 1756,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "FallDamageMinHeight",
+      "registry": "MutatorDatabase_CH1",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "label": "NEW (closes the \"class-to-entry mapping of the first stage\" gap named in L4095)",
+    "docsComparison": "SOLDIER.md L4095: \"The class-to-entry mapping of the first stage and the channel consumer are unread\"; L4024 landing classes (-6.2 / -13 / -15.7 / -18.45 / -21.23 / -29.5 m/s). This reading: an allowed landing roll shifts the entry two classes down. No doc mentions the landing roll or that ADS forbids it (grep AllowLandingRoll: none).",
+    "inGameCheck": "Drop from about 10 m (about 14 m/s, class 2, normally 50 damage): roll, not in ADS: 0 damage; same drop holding ADS: 50. Land at about 17 m/s (class 3, 75): roll gives 25.",
+    "assumptions": [
+     "stage int read at 0x3074 is the value stored at 0x342c from the candidate built at 0x2aa4: register flow, the latch op1b at 0x2aec in between is not decoded",
+     "RequestLandingRoll input and the sign of DistanceToWaterSurface unknown",
+     "the roll lowers the damage entry (not only the speed penalty); entries 0/25/50/75/100/999 are L3381",
+     "CurrentAction numbers unnamed; vy = middle component of velocity (y-up ASSUMED)"
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/parachute/simex_simpleparachutephysics",
+    "resourceId": "51e24ac6fa30a7ef",
+    "bytes": 12448,
+    "sha256": "9faa2723758ad9906f44ecd55b06ddf95593a0c86aa8009b2159afbb18592955",
+    "dataDelta": 176,
+    "section": "weapon use under parachute (code 0x207c..0x2338)",
+    "pseudo": "// L = local latch\nif L AND CurrentAction != 9:  ParachuteCombaRequested = TRUE                    // latched until CurrentAction becomes 9\nelse:\n    L = FALSE\n    if CurrentAction == 8 OR CurrentAction == 14:\n        req = WeaponChangedCheck OR InputZoom OR InputZoomEdgeDetect OR InputFireNoEdgeDetech OR InputFire\n        ParachuteCombaRequested = req ; L = req",
+    "constants": [
+     {
+      "name": "CurrentAction not 9",
+      "slot": "0x21c",
+      "fileOffset": 716,
+      "type": "int32",
+      "value": 9,
+      "verified": true
+     },
+     {
+      "name": "CurrentAction 8",
+      "slot": "0x220",
+      "fileOffset": 720,
+      "type": "int32",
+      "value": 8,
+      "verified": true
+     },
+     {
+      "name": "CurrentAction 14",
+      "slot": "0x224",
+      "fileOffset": 724,
+      "type": "int32",
+      "value": 14,
+      "verified": true
+     },
+     {
+      "name": "steering slew rate",
+      "slot": "0x1cc",
+      "fileOffset": 636,
+      "type": "float32",
+      "value": 0.800000011920929,
+      "verified": true
+     },
+     {
+      "name": "input dead zone",
+      "slot": "0x1d0",
+      "fileOffset": 640,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "NEW (firing/ADS/swap request); CONFIRMS 0.8 slew",
+    "docsComparison": "SOLDIER.md L4024: \"Parachute steering is slew-limited at 0.8 per second\": CONFIRMS 0.8 and the 0.1 dead zone. No doc says firing, ADS or a weapon swap requests a parachute combat state (grep ParachuteCombat: none; the table spells it \"ParachuteCombaRequested\").",
+    "inGameCheck": "Open the parachute and press fire, ADS or swap weapon: the canopy should switch to its combat pose at once and stay until the state ends (CurrentAction 9).",
+    "assumptions": [
+     "CurrentAction 8/14/9 unnamed (probably parachute states)",
+     "meaning of ParachuteCombaRequested taken from its name",
+     "Granite tether parts (BR) skipped"
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/vault/simex_checkstartladder",
+    "resourceId": "844bf730b66425fd",
+    "bytes": 10384,
+    "sha256": "98a1876664b8edb0a4f1a58a19bd0e03bd70fa66062a1362f48ddd23e2ce8706",
+    "dataDelta": 80,
+    "section": "ladder start rules (code 0x2d4..0x450, 0x89c..0x1c60)",
+    "pseudo": "interact path (LadderInteractTrigger): allowed if CurrentStance in {0,1} AND CurrentAction in {0,1}; no zoom test\nauto path: needs CurrentStance in {0,1} AND NOT IsZooming ; facing cone dot > 0.258819 (cos 75 deg)\n   hold requirement by approach speed v (CurrentSpeed) and AngularSpeed w: v<1.5,w<0.1 -> 35 ; v<2.5,w<0.5 -> 25 ; v<3.5,w<1.5 -> 13 ; v<4.5,w<2.5 -> 10 ; else 5     (counter unit unverified)\n   trace query CALLX(0.5, 50, 0.6, 0.5, 1.5, 1, ...) (roles ASSUMED)\nblocked while CurrentAction == 7, WasClimbingBLockActive, MeleeState != 0, WasInverseClimbing",
+    "constants": [
+     {
+      "name": "CurrentAction 7",
+      "slot": "0xfc",
+      "fileOffset": 332,
+      "type": "int32",
+      "value": 7,
+      "verified": true
+     },
+     {
+      "name": "cone cosine",
+      "slot": "0xec",
+      "fileOffset": 316,
+      "type": "float32",
+      "value": 0.2588191628456116,
+      "verified": true
+     },
+     {
+      "name": "hold 35",
+      "slot": "0x12c",
+      "fileOffset": 380,
+      "type": "int32",
+      "value": 35,
+      "verified": true
+     },
+     {
+      "name": "hold 25",
+      "slot": "0x118",
+      "fileOffset": 360,
+      "type": "int32",
+      "value": 25,
+      "verified": true
+     },
+     {
+      "name": "hold 13",
+      "slot": "0x130",
+      "fileOffset": 384,
+      "type": "int32",
+      "value": 13,
+      "verified": true
+     },
+     {
+      "name": "hold 10",
+      "slot": "0x134",
+      "fileOffset": 388,
+      "type": "int32",
+      "value": 10,
+      "verified": true
+     },
+     {
+      "name": "hold 5",
+      "slot": "0x138",
+      "fileOffset": 392,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "speed band 1",
+      "slot": "0xb0",
+      "fileOffset": 256,
+      "type": "float32",
+      "value": 1.5,
+      "verified": true
+     },
+     {
+      "name": "speed band 2",
+      "slot": "0xd8",
+      "fileOffset": 296,
+      "type": "float32",
+      "value": 2.5,
+      "verified": true
+     },
+     {
+      "name": "speed band 3",
+      "slot": "0xdc",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 3.5,
+      "verified": true
+     },
+     {
+      "name": "speed band 4",
+      "slot": "0xe0",
+      "fileOffset": 304,
+      "type": "float32",
+      "value": 4.5,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "CONFIRMS (75 degree cone) + NEW (ADS blocks auto grab; hold table)",
+    "docsComparison": "SOLDIER.md L4024 \"ladder entry has a 75 degree facing cone\": CONFIRMS. The IsZooming gate (four inlined copies in SimEx_RootLayerLogic at code 0x17d08, 0x21f8c, 0x2c8a4, 0x31578) and the speed/hold table are in no doc.",
+    "inGameCheck": "Walk into a ladder holding ADS: no auto grab (predicted); release ADS: grab. Standing start needs 35 units, a run only 5.",
+    "assumptions": [
+     "stance 0,1 = stand, crouch (docs L4025)",
+     "hold counter unit not established",
+     "CurrentAction numbers unnamed"
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/vault/simex_checkstartvault_inair",
+    "resourceId": "55457f1ca8bcf7c1",
+    "bytes": 35424,
+    "sha256": "7728792dee2865ec775b4d729256313962b3d762d8417ec36ff50ed8283b4941",
+    "dataDelta": 256,
+    "section": "in-air vault start (whole graph)",
+    "pseudo": "runs only if NOT IsAI\nmaxHeight = Vault_StartHeightMax (1.97) [Vault_StartHeightMaxDirectional 1.4 for non-forward input]\nif InAirFromJump: maxHeight -= clamp(heightNow - LastJumpHeight, -0.25, 0.67)      (code 0x6b4c..0x6c8c)\ninputs InputThrottle/InputStrafe clamped to +-0.99, dead zone +-0.1; obstacle height bands 1.9 / 0.9 / 1.4; probe offsets +-0.3 lateral, 0.4 forward, radius 0.2; Vault.FitInCrouch\noutputs: StartVault, VaultStartHeight, VaultStartDepth, VaultInfoConsumed\nweapon state read: NONE (no IsZooming, IsFiring, IsReloading, weapon type, ProhibitADS or ProhibitFire in the body)",
+    "constants": [
+     {
+      "name": "height clamp low",
+      "slot": "0x20c",
+      "fileOffset": 780,
+      "type": "float32",
+      "value": -0.25,
+      "verified": true
+     },
+     {
+      "name": "height clamp high",
+      "slot": "0x210",
+      "fileOffset": 784,
+      "type": "float32",
+      "value": 0.6700000166893005,
+      "verified": true
+     },
+     {
+      "name": "input clamp",
+      "slot": "0x238",
+      "fileOffset": 824,
+      "type": "float32",
+      "value": 0.9900000095367432,
+      "verified": true
+     },
+     {
+      "name": "dead zone",
+      "slot": "0x1f0",
+      "fileOffset": 752,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     },
+     {
+      "name": "obstacle band",
+      "slot": "0x230",
+      "fileOffset": 816,
+      "type": "float32",
+      "value": 1.899999976158142,
+      "verified": true
+     },
+     {
+      "name": "obstacle band low",
+      "slot": "0x240",
+      "fileOffset": 832,
+      "type": "float32",
+      "value": 0.8999999761581421,
+      "verified": true
+     },
+     {
+      "name": "obstacle band mid",
+      "slot": "0x244",
+      "fileOffset": 836,
+      "type": "float32",
+      "value": 1.399999976158142,
+      "verified": true
+     },
+     {
+      "name": "lateral probe",
+      "slot": "0x1e8",
+      "fileOffset": 744,
+      "type": "float32",
+      "value": 0.30000001192092896,
+      "verified": true
+     },
+     {
+      "name": "forward probe",
+      "slot": "0x1e0",
+      "fileOffset": 736,
+      "type": "float32",
+      "value": 0.4000000059604645,
+      "verified": true
+     },
+     {
+      "name": "probe radius",
+      "slot": "0x204",
+      "fileOffset": 772,
+      "type": "float32",
+      "value": 0.20000000298023224,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vault_StartHeightMax",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.97,
+      "min": 0.0,
+      "max": 3.0
+     },
+     {
+      "name": "Vault_StartHeightMaxDirectional",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.4,
+      "min": 0.0,
+      "max": 3.0
+     }
+    ],
+    "label": "CONFIRMS (+ NEW negative: no weapon state)",
+    "docsComparison": "SOLDIER.md L4025 (clamp -0.25..0.67, bands 1.9/0.9/1.4, +-0.99 with 0.1 dead zone) and L4022 reproduced from the standalone body. The vault start graph never reads weapon state, so any weapon block while vaulting is not decided here.",
+    "inGameCheck": "Jump at a 1.5 m ledge from a standstill: vault allowed (max 1.97 less the rise of the jump).",
+    "assumptions": "probe offset roles inferred from magnitudes only; equality with the inlined root copy not byte-compared"
+   },
+   {
+    "graph": "common/gameplay/features/freeze/simex_freezemechanic",
+    "resourceId": "491c794cf944cfed",
+    "bytes": 8400,
+    "sha256": "0cb26bdb220b48b0ac164a758f7021bbb9e8d1466c3e1d517851b2aa3b855870",
+    "dataDelta": 224,
+    "section": "cold accumulation, regen block, freeze damage",
+    "pseudo": "FreezeAmount = clamp(freezeValue / FreezeMaxAmount(100), 0, 1)\nper frame (zone query present): freezeValue += dt * ( InWater ? FreezeInWaterModifyer 12 : Sprint ? FreezeSprintingModifyer 1.2 : (CurrentSpeed in [0, 0.5]) ? FreezeNotMovingModifyer 2.5 : FreezeModifyer 1.7 )\n   in a heat affector: freezeValue -= dt * (large ? Heat_LargeModifier 19 : Heat_SmallModifier 2) ; clamp to [0, FreezeMax]\nregen block: FreezeAmount < FreezeThesholdBlockHealthRegen 0.025 ? Affector_RemoveBlockHealthRegen : (Affector_BlockHealingFromGadgets + Affector_BlockHealthRegen)\ndamage:  freezeValue >= FreezeMaxAmount AND HealthValue >= 35 (and HealthState not 2/4/6) -> Affector_Freeze_Damage every FreezeDamageInterval 4 s (payload scalar 5.0)\nstatus:  no zone query and Map.IsWinterMode -> Affector_Freeze_StatusEffect\nspawn:   Freeze_SpawnProtectionTime 5 s timer (no gain while it runs)\nflag:    IsFreezing when freezeValue >= IsFreezing_Threshold 40 (persistence tunable)",
+    "constants": [
+     {
+      "name": "freeze damage health floor",
+      "slot": "0x2c0",
+      "fileOffset": 928,
+      "type": "float32",
+      "value": 35.0,
+      "verified": true
+     },
+     {
+      "name": "not-moving speed limit",
+      "slot": "0x2c8",
+      "fileOffset": 936,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "HealthState compare",
+      "slot": "0x2d4",
+      "fileOffset": 948,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "HealthState compare",
+      "slot": "0x2d8",
+      "fileOffset": 952,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     },
+     {
+      "name": "HealthState compare",
+      "slot": "0x2dc",
+      "fileOffset": 956,
+      "type": "int32",
+      "value": 6,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "FreezeMaxAmount",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "FreezeModifyer",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 1.7,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "FreezeSprintingModifyer",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 1.2,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "FreezeNotMovingModifyer",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 2.5,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "FreezeInWaterModifyer",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "Heat_SmallModifier",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 20.0
+     },
+     {
+      "name": "Heat_LargeModifier",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 19.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "FreezeThesholdBlockHealthRegen",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 0.025,
+      "min": 0.0,
+      "max": 1.0
+     },
+     {
+      "name": "FreezeDamageInterval",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 4.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "Freeze_SpawnProtectionTime",
+      "registry": "MutatorDatabase_CH1_S01",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 10.0
+     },
+     {
+      "name": "IsFreezing_Threshold",
+      "registry": "GRX_Persistence_Glacier",
+      "default": 40.0,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "label": "NEW (numbers); regen-block role CONFIRMS L4095 section 1",
+    "docsComparison": "SOLDIER.md L4020: freeze mechanic only tabulated in a findings file (delegated, not raw-checked); L4095 section 1 names this graph as a regen-block applier: CONFIRMS and adds the 0.025 threshold (FreezeAmount is 0..1, so 2.5 of 100) and the accumulation rates. Not established: whether any shipped MP map runs it (Map.IsWinterMode).",
+    "inGameCheck": "On a cold map standing still: full freeze in 100/2.5 = 40 s; moving 58.8 s; sprinting 83 s; in water 8.3 s. Health regeneration stops once the bar passes 2.5 percent. At full cold with 35+ health: freeze damage every 4 s.",
+    "assumptions": [
+     "zone/heat queries (b7f6a5bd with tag refs 1 to 4) read from structure, not named",
+     "payload 5.0 of Affector_Freeze_Damage unit unknown",
+     "S01 registry min/max columns partly 0 (no bound)"
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/combathigh/simex_ability_combathigh",
+    "resourceId": "e106f9a390f80c27",
+    "bytes": 1824,
+    "sha256": "ed1517d9de77d073f666e1be0d0ac11ce7961fa3ce4b54362d384377c77bab9b",
+    "dataDelta": 128,
+    "section": "kill streak healing (whole graph)",
+    "pseudo": "for each event e of the owner (event list 32540cca / 13e0c781 / e770e84c):\n    if e carries any tag of PrimaryWeapon, Sidearm, Melee, Melee_Sharp_Damage, Bullet_Damage, Melee_Blunt_Damage AND t294:\n        stack = (now < lastKillTime + 5.0) ? clamp(stack + 1, 0, 5) : 0\n        ApplyAffector(self, self, Affector_Healing_CombatHigh, 0.1, ..., parameter = stack) ; lastKillTime = now\nAffector_Healing_CombatHigh entries by stack index: 5, 6, 7, 8, 9, 10 (second scalar 0)",
+    "constants": [
+     {
+      "name": "streak window s",
+      "slot": "0xa8",
+      "fileOffset": 296,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "stack cap",
+      "slot": "0xbc",
+      "fileOffset": 316,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "apply duration",
+      "slot": "0xac",
+      "fileOffset": 300,
+      "type": "float32",
+      "value": 0.10000000149011612,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "CONFIRMS",
+    "docsComparison": "GADGETS.md L4030 / L4035 (stack 0..5 within 5 s, entries 5 to 10, parameter 0.1) reproduced on 2.1.2.5. Added: first kill uses entry 0 (5); the stack resets to 0, not 1, after a gap; the six counted tags.",
+    "inGameCheck": "Two kills within 5 s: second heals 6; sixth in a row 10; a gap over 5 s: next kill heals 5.",
+    "assumptions": "event list function meanings assumed; condition t294 unresolved (likely \"by me\")"
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/resilient/simex_ability_resilient",
+    "resourceId": "4b51b277e5f192d7",
+    "bytes": 1184,
+    "sha256": "c9781b0d0b302f3705353a00151debb37ca3a6852d334ec75920b65af867ac70",
+    "dataDelta": 80,
+    "section": "auto regen driver (whole graph)",
+    "pseudo": "once per period 1.0 s (MAX(1,0.01) -> 1/1): if f87c766a(self) (health-state query) is true and b7f6a5bd(self, tag ref 2) count > 0:\n    ApplyAffector(self, self, Affector_AutoRegen_Resilient, 0, ...)        // payload 30 / 2.5 / 0",
+    "constants": [
+     {
+      "name": "period divisor",
+      "slot": "0x64",
+      "fileOffset": 180,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "minimum period",
+      "slot": "0x68",
+      "fileOffset": 184,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "CONFIRMS (completes the L4095 partial reading)",
+    "docsComparison": "L4095 section 1 read it partially; the body re-applies the regen affector each second while a condition holds.",
+    "inGameCheck": "Resilient: regen begins 2.5 s after damage at the 30 rate (stat screen row).",
+    "assumptions": "conditions behind f87c766a and the tag ref unresolved"
+   },
+   {
+    "graph": "common/gameplay/features/darkness/simex_darknessflashlight",
+    "resourceId": "a94f2d2ea9c47b3b",
+    "bytes": 1504,
+    "sha256": "69d799c86a198f11d8046e9a35971d35d2bc8884c06c8dcfef28ec48fc1eae55",
+    "dataDelta": 80,
+    "section": "darkness-mode flashlight spotting (whole graph)",
+    "pseudo": "every 1 s: flashlightOn = native CALLX() output\n    if flashlightOn: cone = volume(FOV DarknessFlashlightFOV 15, distance DarknessFlashlightDistance 25, origin 'Spotting Shootspace')\n        for each target in cone: ApplyAffector(target, owner, Affector_FlashlightTimeToSpotModifier, duration 1.0, ...)\nAffector_FlashlightTimeToSpotModifier (Class_a0f460cc): one scalar 0.0001, no tag list",
+    "constants": [
+     {
+      "name": "period",
+      "slot": "0x80",
+      "fileOffset": 208,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true
+     },
+     {
+      "name": "minimum period",
+      "slot": "0x84",
+      "fileOffset": 212,
+      "type": "float32",
+      "value": 0.009999999776482582,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DarknessFlashlightFOV",
+      "registry": "MutatorDatabase_CH1_S02",
+      "default": 15.0,
+      "min": 0.0,
+      "max": 0.0
+     },
+     {
+      "name": "DarknessFlashlightDistance",
+      "registry": "MutatorDatabase_CH1_S02",
+      "default": 25.0,
+      "min": 0.0,
+      "max": 0.0
+     }
+    ],
+    "label": "NEW",
+    "docsComparison": "Nothing in the docs (grep DarknessFlashlight, FlashlightTimeToSpot: none). ActSimEx__Spotting does not query this affector: its consumer is native or another graph. Darkness mode is gated by DarkMode (stored false).",
+    "inGameCheck": "Dark mode only: stand in a flashlight cone (15 deg, 25 m): time to spot should fall to 0.0001 of normal (0.5 s) if the modifier multiplies; it reverts within 1 s outside the cone.",
+    "assumptions": [
+     "multiplicative role of 0.0001 assumed from the name",
+     "FOV 15 degrees full or half angle unknown"
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/simex_dragging",
+    "resourceId": "4a3cc8ab73bb8a6d",
+    "bytes": 4944,
+    "sha256": "3dbff7db8fb7e8bb0d2e99607df6aa2c528cb6dfeaf7c598c8c7d2dbe43632b5",
+    "dataDelta": 128,
+    "section": "dragger movement and abort (whole graph)",
+    "pseudo": "abort if DraggingEntityId invalid OR NOT IsReviving OR (float ?0.65536 < -3 AND NOT OnGroundNextFrame AND NOT swimming-band test)\ndragger input: if InputThrottle > -0.1: InputThrottle = 0 ; InputStrafe = 0     (only backward input moves the dragger)\ndragger yaw: AimYaw clamped to +-3.2 rad ; DraggerInProne = (CurrentStance == 2)",
+    "constants": [
+     {
+      "name": "fall abort threshold",
+      "slot": "0xd0",
+      "fileOffset": 336,
+      "type": "float32",
+      "value": -3.0,
+      "verified": true
+     },
+     {
+      "name": "backward input threshold",
+      "slot": "0xdc",
+      "fileOffset": 348,
+      "type": "float32",
+      "value": -0.10000000149011612,
+      "verified": true
+     },
+     {
+      "name": "yaw clamp low",
+      "slot": "0xd4",
+      "fileOffset": 340,
+      "type": "float32",
+      "value": -3.200000047683716,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DraggingSpeedModifier",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.2,
+      "min": 0.0,
+      "max": 5.0
+     }
+    ],
+    "label": "NEW",
+    "docsComparison": "L4016: DraggingSpeedModifier 1.2 replaces speed multipliers while dragging: CONFIRMS the use; input zeroing, the abort and yaw clamp are in no doc (grep SimEx_Dragging: none).",
+    "inGameCheck": "Drag a downed teammate: forward or strafe input does nothing, only backward moves you; stepping off a ledge while dragging ends the drag.",
+    "assumptions": "?0.65536 float unresolved; roles inferred from the guard shape"
+   },
+   {
+    "graph": "common/gameplay/soldier/simex_beingdragged",
+    "resourceId": "958385233549657b",
+    "bytes": 2176,
+    "sha256": "09b3345c57a6d9b41e22259846bace1469556e25d4d33d6c3e41ed7edb5ec627",
+    "dataDelta": 176,
+    "section": "dragged body (whole graph)",
+    "pseudo": "HealthState in {2,4} and valid dragger: body speed channel = clamp(|dragger LinearVelocity|, 0, 10) ; DraggerInProne mirrors the dragger stance",
+    "constants": [
+     {
+      "name": "speed clamp max",
+      "slot": "0x6c",
+      "fileOffset": 284,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "NEW (low value)",
+    "docsComparison": "Not in docs.",
+    "inGameCheck": "n/a",
+    "assumptions": "reading from structure only"
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/killcam/simex_killcam",
+    "resourceId": "846ef1a588efdf15",
+    "bytes": 5472,
+    "sha256": "ebdfd1e267adfe14eabe4ab0138b2edb6024940f79a69e82981749dd193c22bb",
+    "dataDelta": 288,
+    "section": "kill camera subject choice and killer spot",
+    "pseudo": "HealthState in {7,8}:\n   gadget killer weights: U_C4 5, U_PTKM1R 4, U_M4SLAM 3, U_Gadget_ATMine 2, U_M18Claymore 1 (else 0)\n   if ManDownExperienceType != 0 AND HasUpgrade(id 1509410261, unidentified): spot the killer DefaultSpotDuration 5 s (the same two request ids SpotOnSuppression uses)",
+    "constants": [
+     {
+      "name": "C4 weight",
+      "slot": "0x1ec",
+      "fileOffset": 780,
+      "type": "int32",
+      "value": 5,
+      "verified": true
+     },
+     {
+      "name": "PTKM1R weight",
+      "slot": "0x1f0",
+      "fileOffset": 784,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     },
+     {
+      "name": "M4SLAM weight",
+      "slot": "0x1f4",
+      "fileOffset": 788,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "AT mine weight",
+      "slot": "0x1f8",
+      "fileOffset": 792,
+      "type": "int32",
+      "value": 2,
+      "verified": true
+     },
+     {
+      "name": "claymore weight",
+      "slot": "0x200",
+      "fileOffset": 800,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DefaultSpotDuration",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 5.0,
+      "min": 1.0,
+      "max": 60.0
+     }
+    ],
+    "label": "NEW",
+    "docsComparison": "Not in docs (grep KillCam: none). Id 1509410261 is one of the 9 unidentified ids of L4091.",
+    "inGameCheck": "Holding the unidentified perk and killed: the killer shows spotted for 5 s.",
+    "assumptions": "weights role ASSUMED from the MOV chain; subject logic only partly read"
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/damageevents/simex_damagereceived",
+    "resourceId": "81272047955fed4f",
+    "bytes": 7456,
+    "sha256": "efffee3e5bbd720e5b0f29d1ed823e923ae78ac6f2ed2849b7b125f1a6492f7f",
+    "dataDelta": 224,
+    "section": "Confirmed Kill / Killshot flags (code 0x270..0x3e0, 0x10ac..0x1320)",
+    "pseudo": "attacker side (kill loop): Killshot_Kill = (SoldierClass == 3) AND weapon in BoltActionRifle AND HasUpgrade(Ability_Killshot 679624271)\nvictim side: if weapon in BoltActionRifle AND the boolean that also sets HeadShotKill (t531) AND HasUpgrade(Ability_Killshot, entity t2e8):\n                 Killshot_Killed = TRUE ; SkipMandown = TRUE        // victim goes straight to death, no downed state\nHeadShotKill = t531 ; SoldierWasOneTapped = headshot AND UG_HelmetKnockoff tag ; KilledByRailgun = U_Railgun tag\nSilentMovement (id 33125277) on entity 1: ApplyAffector(Affector_PathfinderSilence, parameter 5)",
+    "constants": [
+     {
+      "name": "PathfinderSilence parameter",
+      "slot": "0x168",
+      "fileOffset": 584,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     },
+     {
+      "name": "SoldierClass compare",
+      "slot": "0x184",
+      "fileOffset": 612,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "NEW (closes the consumer gap in WEAPONS.md L1767 and the unnamed booleans of L4091)",
+    "docsComparison": "WEAPONS.md L1767 lists CONFIRMED KILL: \"sniper-headshot/no-revive UI text ... headshot/revive boolean consumer unresolved\". This graph sets SkipMandown with Killshot_Killed for bolt-action kills when the perk check passes: the no-revive behaviour. L4091 named the three booleans only by index; they resolve to Killshot_Kill, Killshot_Killed, SkipMandown.",
+    "inGameCheck": "Recon with Confirmed Kill: headshot a player with a bolt-action rifle: victim dies with no downed state / revive prompt; same shot without the perk: downed.",
+    "assumptions": [
+     "which entity carries the perk (attacker or victim) not settled: te58 copies slot 0x2e8, the record also used for attacker flags (ASSUMED attacker)",
+     "t531 = headshot inferred because it also drives HeadShotKill",
+     "SoldierClass 3 = Recon ASSUMED"
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/animation/simex_anim_weapontype01",
+    "resourceId": "d20d507f89a5ad41",
+    "bytes": 880,
+    "sha256": "2de62a1a18bad58a60a0d710d1a3302b3d0bf8474fd4daa497cd292b08cf6c9c",
+    "dataDelta": 80,
+    "section": "weapon type to animation flags",
+    "pseudo": "CurrentSoldierWeaponType in {0,7} -> WepTypeRifle ; == 6 -> WepTypeSniper ; in {3,4} -> WepTypeLMG",
+    "constants": [
+     {
+      "name": "rifle type a",
+      "slot": "0x30",
+      "fileOffset": 128,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "rifle type b",
+      "slot": "0x34",
+      "fileOffset": 132,
+      "type": "int32",
+      "value": 7,
+      "verified": true
+     },
+     {
+      "name": "sniper type",
+      "slot": "0x38",
+      "fileOffset": 136,
+      "type": "int32",
+      "value": 6,
+      "verified": true
+     },
+     {
+      "name": "LMG type a",
+      "slot": "0x3c",
+      "fileOffset": 140,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "LMG type b",
+      "slot": "0x40",
+      "fileOffset": 144,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "NEW (small)",
+    "docsComparison": "L4083: firing penalty applies to CurrentSoldierWeaponType 0 and 3 to 7; this graph names 0/7 rifle, 6 sniper, 3/4 LMG; types 1, 2, 5 have no flag here.",
+    "inGameCheck": "n/a",
+    "assumptions": "presentation graph"
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+    "resourceId": "65ab9d85ed98f317",
+    "bytes": 310752,
+    "sha256": "74ded6a2a4994928c3d5a7913d4f82cf15350f454ab5ae7eac089ce0868062ba",
+    "dataDelta": 928,
+    "section": "root graph: sprint gate, weapon-state survey (code 0x2c00..0x2e10 and whole channel list)",
+    "pseudo": "Sprint = SprintAllowed_PerTeam AND InputSprint AND NOT ProhibitSprint_MM AND NOT Vehicle.InVehicle AND (enum == 0)      (0x2c94..0x2e10; AI: AI_SprintAllowed_PerTeam AND NOT DarkMode kill switch)\nParachute.AutoDeploy.DistanceToGround stored 6.78 (2.1.2.0 change from 13), max offset 1.0\nWeapon-state channels the 139 channel names of the root graph touch: IsFiring, CurrentSoldierWeaponType, WeaponMoveSpeedMultiplierInput/Output (speed), IsZooming (ladder auto grab only), IsMounted (stance selector input, code 0xb0b0), tags LMG/MachineGun.\nNOT touched by the root graph or any other listed body: ProhibitADS, ProhibitFire, BlockWeaponFiring, ProhibitReload, InteractBlockReload, MountedADSReloadAllowed, BipodActive, BipodCanBeActivated, IsBlindFire, InputMount, InputPeek, CanPeek*, CanMount*, IsInLeanPeak, WasMounted, EnableWeaponLag, GrabWeapon, 1P.DontDeploy, StanceTransitionSpeedModifier, JumpLandingSpeedPenalty. Only hits: CurrentSoldierWeaponDeployTime in 4 weapon presentation graphs; DisallowFire / Disallow_Zoom / ProhibitZoom as read above.\nNo lean/peek, bipod deploy, weapon swap/deploy gating, reload interruption or stamina exists in any graph; sprint recovery is SprintRecoverTime (L4016).",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Parachute.AutoDeploy.DistanceToGround",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 6.78,
+      "min": 0.0,
+      "max": 50.0
+     },
+     {
+      "name": "Parachute.AutoDeploy.DistanceToGroundMaxOffset",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 5.0
+     },
+     {
+      "name": "TransitionInputBlockTime",
+      "registry": "GRX_Glacier_Soldier",
+      "default": 0.95,
+      "min": 0.0,
+      "max": 2.0
+     }
+    ],
+    "label": "NEW (negative survey); CONFIRMS 6.78 auto-deploy",
+    "docsComparison": "SOLDIER.md L4095: \"About 30 soldier-combat graphs remain unread\": the survey shows ADS, fire, reload, bipod, mount, peek and deploy blocks are not graph logic (native). 2.1.2.0 checklist U15 (auto-deploy 13.0 -> 6.78): CONFIRMS the stored value.",
+    "inGameCheck": "Parachute auto-open: about 6.78 m above ground (+-1.0 window).",
+    "assumptions": [
+     "survey is over name matches in 294 listings (6 bodies failed layout detection in L4095)",
+     "bool names resolved with the low-16-bit rule; float and enum channels with 0x10000 offsets stay unresolved, so a hidden float read is possible"
+    ]
+   },
+   {
+    "graph": "common/gameplay/soldier/expressionfunctions/simex_getlocalplayerammofull",
+    "resourceId": "ca6bc58b6466aaa1",
+    "bytes": 1888,
+    "sha256": "5df64045f773edb6f3e2e92246a5ae91fa59da5f49f0b1f9d459c0ea91eda966",
+    "dataDelta": 224,
+    "section": "ammo-full check",
+    "pseudo": "for weapon slots 0, 1, 3, 4, 7: CALLX(slot, weapon) -> (a, b, c, d) ; full_i = ( b == c*d - c )   // compares one output to (c*d - c); meaning ASSUMED (reserve full?)",
+    "constants": [
+     {
+      "name": "slot 0",
+      "slot": "0x18",
+      "fileOffset": 248,
+      "type": "int32",
+      "value": 0,
+      "verified": true
+     },
+     {
+      "name": "slot 1",
+      "slot": "0x1c",
+      "fileOffset": 252,
+      "type": "int32",
+      "value": 1,
+      "verified": true
+     },
+     {
+      "name": "slot 3",
+      "slot": "0x20",
+      "fileOffset": 256,
+      "type": "int32",
+      "value": 3,
+      "verified": true
+     },
+     {
+      "name": "slot 4",
+      "slot": "0x24",
+      "fileOffset": 260,
+      "type": "int32",
+      "value": 4,
+      "verified": true
+     },
+     {
+      "name": "slot 7",
+      "slot": "0x28",
+      "fileOffset": 264,
+      "type": "int32",
+      "value": 7,
+      "verified": true
+     }
+    ],
+    "tunables": [],
+    "label": "NEW (low)",
+    "docsComparison": "Not in docs.",
+    "inGameCheck": "n/a",
+    "assumptions": "semantic of the four CALLX outputs unknown; checks five slots (0,1,3,4,7)"
+   }
+  ],
+  "leadChecks": "The orchestrator re-read from resources/d8d8012b799f73bd.res: -0.4, -21, -12, -2, 12 at file offsets 1592, 1596, 1600, 1604, 1608 (the worker's message gave other offsets; its JSON holds these); 0.258819 at offset 316 of 844bf730b66425fd; ints 9, 8, 14 at 716, 720, 724 of 51e24ac6fa30a7ef.",
+  "readerNote": "MotionMachine bool channels carrying a 0x10000 x k index offset resolve to sensible names when read as the low 16 bits (15 names checked: StartVault, StartJump, SuppressionSwayEnabled, Killshot_Kill ...). Patched only in the worker's copy of the reader (L4099/reader); float and enum channels with the offset stay unresolved."
+ },
+ "inference": [
+  "Landing roll: AllowLandingRoll needs the roll request, an allowed action, not zooming, and a vertical speed between -21 and -12 (or -2 by action) or horizontal speed over 12; with it the fall-damage entry is the fall class minus 2 (entries 0 / 25 / 50 / 75 / 100 / 999). Holding ADS blocks the roll.",
+  "Confirmed Kill (Ability_Killshot 679624271): on a bolt-action kill flagged as a headshot, the victim gets SkipMandown; the perk holder is read as the attacker (Recon, SoldierClass 3).",
+  "No graph writes a suppression level; rise and decay are native. Eight suppression tunables have no graph consumer. SuppressionSwayEnabled = NOT KS_SuppressionSway, and the stored switch is true, so suppression sway is off.",
+  "Under parachute, fire, zoom or a weapon change latches a combat request; ladder auto-grab is refused while zooming; the vault graph reads no weapon state.",
+  "No graph touches ADS, fire, reload, bipod, lean, peek, mount, swap or stamina gating beyond DisallowFire, Disallow_Zoom and ProhibitZoom: the rest is native."
+ ],
+ "unresolved": [
+  "The fall stage integer is joined by register flow; the roll input and the sign of DistanceToWaterSurface.",
+  "Whether the Confirmed Kill perk entity is the attacker or the victim.",
+  "Float and enum channels with the 0x10000 offset; unnamed natives in the ProhibitZoom branch (the 40 threshold after a concussion grenade has no unit).",
+  "Whether any multiplayer map enables the freeze mechanic (Map.IsWinterMode).",
+  "PresEx_Suppression body (66d581fd91ad4597) is in no capture; it is a presentation graph."
+ ],
+ "siteImpact": "None. Supports the site's chip-only sway model (suppression sway is stored switched off).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4099/l4099-readings.json",
+   "sha256": "1a4c3df01641eba8e0f85d1be2e0caf39ddb77e20e33773b17d0a99f5f2262a3"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4099/progress.md",
+   "sha256": "beba0f192b1bc38a5af7cccb9f04e0d3a4f3e578346ac7359d96e86df090e7f5"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4099",
+    "title": "Soldier graphs, second pass: landing roll, Confirmed Kill, suppression has no graph writer, parachute and ladder gates",
+    "status": "finding",
+    "summary": "A landing roll lowers the fall-damage entry by two classes and is refused while zooming; Confirmed Kill sets SkipMandown on a bolt-action headshot kill; no graph writes the suppression level and suppression sway is stored switched off; weapon gating beyond DisallowFire and ProhibitZoom is in no graph.",
+    "reopenWhen": "The reader resolves float and enum channels with the 0x10000 offset, or the remaining traversal and man-down graphs are wanted."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4099",
+     "model": "Sonnet 5.5",
+     "minutes": 15
+    }
+   ]
+  }
+ }
+}
