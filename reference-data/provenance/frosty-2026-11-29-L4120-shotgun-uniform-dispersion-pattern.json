@@ -1,0 +1,4609 @@
+{
+ "lead": "L4120",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "Do shotguns use a stored uniform pellet pattern, what are the two counts, and what would change on the site?",
+ "sourceFacts": {
+  "control": "DP12_WB (sha256 ae8d279af54feedebcadbb99d9f67911b4de95568954b850cc5436f2101052bc): MinAngle 1.2 at offset 184, Field_38941f45 = 1 at 188, IncreasePerShot 0.0 at 192, Field_987d381c = 2 at 196, MaxAngle 1.2 at 200, Field_18f6a79f 0.0 at 204, bool Field_7cb2a25f true at 208; shell Field_db0fcea2 = 16 at 580. M4A1_WB: bool false at 992, counts 0 and 0. 85 of 85 raw reads equal.",
+  "struct": "28 bytes: MinAngle +0, A (Field_38941f45) +4, IncreasePerShot +8, B (Field_987d381c) +12, MaxAngle +16, Field_18f6a79f +20, bool +24. Each weapon holds 12 identical instances (4 roots x 3 structs): no hip, ADS or stance difference.",
+  "census": "Shotguns, bool true: M87A1 and M1014 angle 1.0, A 3, B 2; KS-18K 0.8, A 3, B 2; DB-12 1.2, A 1, B 2; all 16 pellets. All 64 other weapons: bool false, angles 0, counts either (0,0) with Field_18f6a79f 0 or (1,4) with Field_18f6a79f 5.0 (all 7 sniper rifles, 8 of 11 LMGs, 5 of 6 DMRs, 6 of 7 sidearms).",
+  "ammo": "#00 Buck packages: pellet count 8, bool true, B 2, A 0. Slug packages: pellet count 1, bool false, counts 0. Flechette and #01 Buck: no dispersion or pellet modifier.",
+  "nonSite": "Partial scan (about 86% of Common/Hardware files; a lower bound): KSG 0.8 / 3 / 2 / 16; M26 underbarrel 0.8 / 2 / 2 / 12; IFV canister first struct Min 1.1, Max 2.3, counts 3 and 2, 16 pellets; MBT canister modifier pellet count 32.",
+  "ruleTest": "Pellet count is not a function of (A, B): M87A1 (3,2) and DB-12 (1,2) both store 16. Twenty-two candidate formulas fail. With A as inner circles and B as subdivisions, cells = (A+1) x B divides the pellet count evenly on all four combinations (2, 4, 2, 4 pellets per cell); a shuffle test passes 25% of the time, so the evidence is weak.",
+  "site": "sim/core.js samplePellets places each pellet at radius = shotgunDispersion x U with a uniform angle; shotgunDispersion (1, 1, 0.8, 1.2 degrees) equals the stored MinAngle and MaxAngle. The site never reads the counts or the bool. Damage per shell, BTK, TTK and the damage card assume all pellets hit.",
+  "processNote": "The worker's first non-site scan used a process pool, committed about 85 GB and was stopped by the operator; its partial output is used as a lower-bound list.",
+  "l4120-pattern-rules.json": {
+   "dataPoints": [
+    {
+     "label": "M87A1/M1014/KS-18K #01 Buck and Flechette (base WB, 3 weapons)",
+     "countA_38941f45": 3,
+     "countB_987d381c": 2,
+     "pellets": 16,
+     "bool": true,
+     "status": "stored (WB) x stored (shell)"
+    },
+    {
+     "label": "DB-12 #01 Buck and Flechette (base WB)",
+     "countA_38941f45": 1,
+     "countB_987d381c": 2,
+     "pellets": 16,
+     "bool": true,
+     "status": "stored"
+    },
+    {
+     "label": "DB-12 Dual Shot package",
+     "countA_38941f45": 1,
+     "countB_987d381c": 2,
+     "pellets": 16,
+     "bool": true,
+     "status": "stored (copy of DB-12 block)"
+    },
+    {
+     "label": "#00 Buck, counts read as REPLACE (package 0,2 true; pellets 8)",
+     "countA_38941f45": 0,
+     "countB_987d381c": 2,
+     "pellets": 8,
+     "bool": true,
+     "status": "stored package values; replace semantics inferred"
+    },
+    {
+     "label": "#00 Buck on M87A1/M1014/KS-18K, counts read as ADD (3+0, 2+2)",
+     "countA_38941f45": 3,
+     "countB_987d381c": 4,
+     "pellets": 8,
+     "bool": true,
+     "status": "inferred"
+    },
+    {
+     "label": "#00 Buck on DB-12, counts read as ADD (1+0, 2+2)",
+     "countA_38941f45": 1,
+     "countB_987d381c": 4,
+     "pellets": 8,
+     "bool": true,
+     "status": "inferred"
+    },
+    {
+     "label": "KSG (non-site shotgun WB)",
+     "countA_38941f45": 3,
+     "countB_987d381c": 2,
+     "pellets": 16,
+     "bool": true,
+     "status": "stored"
+    },
+    {
+     "label": "M26 Mass 00 Buck underbarrel (WB_M26Mass, WPM_UBL_M26DB)",
+     "countA_38941f45": 2,
+     "countB_987d381c": 2,
+     "pellets": 12,
+     "bool": true,
+     "status": "stored"
+    },
+    {
+     "label": "IFV canister WF (first of three structs; Min 1.1, Max 2.3)",
+     "countA_38941f45": 3,
+     "countB_987d381c": 2,
+     "pellets": 16,
+     "bool": true,
+     "status": "stored; other two structs false (1,4)"
+    },
+    {
+     "label": "Slug (package false, 0,0; pellets 1)",
+     "countA_38941f45": 0,
+     "countB_987d381c": 0,
+     "pellets": 1,
+     "bool": false,
+     "status": "stored; bool false so no pattern expected"
+    }
+   ],
+   "rules": [
+    {
+     "rule": "N = 1 + R*S",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 7,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 1,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 13,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 5,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 7,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 5,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 7,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = 1 + R*S",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 7,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 1,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 13,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 5,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 7,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 5,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 7,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = R*S",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 12,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 4,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 4,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = R*S",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 12,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 4,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 4,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = (R+1)*S (R inner circles + outer ring, S per ring)",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 2,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 16,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 8,
+       "actual": 8,
+       "match": true
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 6,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = (R+1)*S (R inner circles + outer ring, S per ring)",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 15,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 5,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 6,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = S*R*(R+1)/2 (rings hold S,2S,3S..)",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 24,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 4,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 6,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = S*R*(R+1)/2 (rings hold S,2S,3S..)",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 30,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 10,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 6,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = 1 + S*R*(R+1)/2 (centre + rings S,2S,3S..)",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 13,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 1,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 25,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 5,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 13,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 7,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 13,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = 1 + S*R*(R+1)/2 (centre + rings S,2S,3S..)",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 10,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 1,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 31,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 11,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 10,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 7,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 10,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = S*(R+1)*(R+2)/2",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 20,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 2,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 40,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 12,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 20,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 12,
+       "actual": 12,
+       "match": true
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 20,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = S*(R+1)*(R+2)/2",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 18,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 45,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 15,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 18,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 12,
+       "actual": 12,
+       "match": true
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 18,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = (R+1)*S^2",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 1,
+     "of": 3,
+     "matchedAllReplaceReading": 1,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 16,
+       "actual": 16,
+       "match": true
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 4,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 64,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 32,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 16,
+       "actual": 16,
+       "match": true
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 12,
+       "actual": 12,
+       "match": true
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 16,
+       "actual": 16,
+       "match": true
+      }
+     ]
+    },
+    {
+     "rule": "N = (R+1)*S^2",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 27,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 45,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 5,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 27,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 12,
+       "actual": 12,
+       "match": true
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 27,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = R^2*S",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 18,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 2,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 36,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 4,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 18,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 8,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 18,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = R^2*S",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 48,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 16,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 8,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = 1 + (R+1)*S",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 5,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 5,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 3,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 17,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 9,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 7,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = 1 + (R+1)*S",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 10,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 1,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 16,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 6,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 10,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 7,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 10,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = (R+1)*(S+1)",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 3,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 20,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 10,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 9,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = (R+1)*(S+1)",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 6,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 3,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 20,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 10,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 9,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 12,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = R*(S+1)",
+     "order": "R=A,S=B",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 3,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 0,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 15,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 5,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 6,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 9,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    },
+    {
+     "rule": "N = R*(S+1)",
+     "order": "R=B,S=A",
+     "matchedBase(#01 3 points)": 0,
+     "of": 3,
+     "matchedAllReplaceReading": 0,
+     "perPoint": [
+      {
+       "point": "M87A1/M1014/KS-18K #01 Buck and Flechett",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 #01 Buck and Flechette (base WB)",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "DB-12 Dual Shot package",
+       "predicted": 4,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "#00 Buck, counts read as REPLACE (packag",
+       "predicted": 2,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on M87A1/M1014/KS-18K, counts r",
+       "predicted": 16,
+       "actual": 8,
+       "match": false
+      },
+      {
+       "point": "#00 Buck on DB-12, counts read as ADD (1",
+       "predicted": 8,
+       "actual": 8,
+       "match": true
+      },
+      {
+       "point": "KSG (non-site shotgun WB)",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      },
+      {
+       "point": "M26 Mass 00 Buck underbarrel (WB_M26Mass",
+       "predicted": 6,
+       "actual": 12,
+       "match": false
+      },
+      {
+       "point": "IFV canister WF (first of three structs;",
+       "predicted": 8,
+       "actual": 16,
+       "match": false
+      }
+     ]
+    }
+   ],
+   "structuralFact": "M87A1 (A=3,B=2) and DB-12 (A=1,B=2) both store 16 pellets, and #00 Buck stores 8 pellets with B=2 on every weapon. N is therefore not a function of (A,B) alone: no formula N=f(R,S) can match both 16-pellet rows unless it ignores A, and then it cannot give 8 with B=2.",
+   "divisibility": [
+    {
+     "cellsRule": "(R+1)*S",
+     "order": "R=A,S=B",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 8,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 2.0
+      },
+      {
+       "cells": 4,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 4.0
+      },
+      {
+       "cells": 4,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 4.0
+      },
+      {
+       "cells": 2,
+       "pellets": 8,
+       "integerPerCell": true,
+       "perCell": 4.0
+      },
+      {
+       "cells": 16,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.5
+      },
+      {
+       "cells": 8,
+       "pellets": 8,
+       "integerPerCell": true,
+       "perCell": 1.0
+      },
+      {
+       "cells": 8,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 2.0
+      },
+      {
+       "cells": 6,
+       "pellets": 12,
+       "integerPerCell": true,
+       "perCell": 2.0
+      },
+      {
+       "cells": 8,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 2.0
+      }
+     ]
+    },
+    {
+     "cellsRule": "R*S",
+     "order": "R=A,S=B",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 6,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.6666666666666665
+      },
+      {
+       "cells": 2,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 8.0
+      },
+      {
+       "cells": 2,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 8.0
+      },
+      {
+       "cells": 0,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": null
+      },
+      {
+       "cells": 12,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.6666666666666666
+      },
+      {
+       "cells": 4,
+       "pellets": 8,
+       "integerPerCell": true,
+       "perCell": 2.0
+      },
+      {
+       "cells": 6,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.6666666666666665
+      },
+      {
+       "cells": 4,
+       "pellets": 12,
+       "integerPerCell": true,
+       "perCell": 3.0
+      },
+      {
+       "cells": 6,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.6666666666666665
+      }
+     ]
+    },
+    {
+     "cellsRule": "1+R*S",
+     "order": "R=A,S=B",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 7,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.2857142857142856
+      },
+      {
+       "cells": 3,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 5.333333333333333
+      },
+      {
+       "cells": 3,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 5.333333333333333
+      },
+      {
+       "cells": 1,
+       "pellets": 8,
+       "integerPerCell": true,
+       "perCell": 8.0
+      },
+      {
+       "cells": 13,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.6153846153846154
+      },
+      {
+       "cells": 5,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 1.6
+      },
+      {
+       "cells": 7,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.2857142857142856
+      },
+      {
+       "cells": 5,
+       "pellets": 12,
+       "integerPerCell": false,
+       "perCell": 2.4
+      },
+      {
+       "cells": 7,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.2857142857142856
+      }
+     ]
+    },
+    {
+     "cellsRule": "(R+1)*S+1",
+     "order": "R=A,S=B",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 9,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.7777777777777777
+      },
+      {
+       "cells": 5,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 3.2
+      },
+      {
+       "cells": 5,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 3.2
+      },
+      {
+       "cells": 3,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 2.6666666666666665
+      },
+      {
+       "cells": 17,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.47058823529411764
+      },
+      {
+       "cells": 9,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.8888888888888888
+      },
+      {
+       "cells": 9,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.7777777777777777
+      },
+      {
+       "cells": 7,
+       "pellets": 12,
+       "integerPerCell": false,
+       "perCell": 1.7142857142857142
+      },
+      {
+       "cells": 9,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.7777777777777777
+      }
+     ]
+    },
+    {
+     "cellsRule": "(R+1)*S",
+     "order": "R=B,S=A",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 9,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.7777777777777777
+      },
+      {
+       "cells": 3,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 5.333333333333333
+      },
+      {
+       "cells": 3,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 5.333333333333333
+      },
+      {
+       "cells": 0,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": null
+      },
+      {
+       "cells": 15,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.5333333333333333
+      },
+      {
+       "cells": 5,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 1.6
+      },
+      {
+       "cells": 9,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.7777777777777777
+      },
+      {
+       "cells": 6,
+       "pellets": 12,
+       "integerPerCell": true,
+       "perCell": 2.0
+      },
+      {
+       "cells": 9,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.7777777777777777
+      }
+     ]
+    },
+    {
+     "cellsRule": "R*S",
+     "order": "R=B,S=A",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 6,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.6666666666666665
+      },
+      {
+       "cells": 2,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 8.0
+      },
+      {
+       "cells": 2,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 8.0
+      },
+      {
+       "cells": 0,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": null
+      },
+      {
+       "cells": 12,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.6666666666666666
+      },
+      {
+       "cells": 4,
+       "pellets": 8,
+       "integerPerCell": true,
+       "perCell": 2.0
+      },
+      {
+       "cells": 6,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.6666666666666665
+      },
+      {
+       "cells": 4,
+       "pellets": 12,
+       "integerPerCell": true,
+       "perCell": 3.0
+      },
+      {
+       "cells": 6,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.6666666666666665
+      }
+     ]
+    },
+    {
+     "cellsRule": "1+R*S",
+     "order": "R=B,S=A",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 7,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.2857142857142856
+      },
+      {
+       "cells": 3,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 5.333333333333333
+      },
+      {
+       "cells": 3,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 5.333333333333333
+      },
+      {
+       "cells": 1,
+       "pellets": 8,
+       "integerPerCell": true,
+       "perCell": 8.0
+      },
+      {
+       "cells": 13,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.6153846153846154
+      },
+      {
+       "cells": 5,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 1.6
+      },
+      {
+       "cells": 7,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.2857142857142856
+      },
+      {
+       "cells": 5,
+       "pellets": 12,
+       "integerPerCell": false,
+       "perCell": 2.4
+      },
+      {
+       "cells": 7,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 2.2857142857142856
+      }
+     ]
+    },
+    {
+     "cellsRule": "(R+1)*S+1",
+     "order": "R=B,S=A",
+     "allDivide": false,
+     "points": [
+      {
+       "cells": 10,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.6
+      },
+      {
+       "cells": 4,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 4.0
+      },
+      {
+       "cells": 4,
+       "pellets": 16,
+       "integerPerCell": true,
+       "perCell": 4.0
+      },
+      {
+       "cells": 1,
+       "pellets": 8,
+       "integerPerCell": true,
+       "perCell": 8.0
+      },
+      {
+       "cells": 16,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 0.5
+      },
+      {
+       "cells": 6,
+       "pellets": 8,
+       "integerPerCell": false,
+       "perCell": 1.3333333333333333
+      },
+      {
+       "cells": 10,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.6
+      },
+      {
+       "cells": 7,
+       "pellets": 12,
+       "integerPerCell": false,
+       "perCell": 1.7142857142857142
+      },
+      {
+       "cells": 10,
+       "pellets": 16,
+       "integerPerCell": false,
+       "perCell": 1.6
+      }
+     ]
+    }
+   ],
+   "nullTest": {
+    "note": "share of (A in 0..4, B in 1..4) whose (A+1)*B divides 16",
+    "divides": 9,
+    "of": 20
+   },
+   "distinctCombosTrueReplace": {
+    "(3, 2)": [
+     16
+    ],
+    "(1, 2)": [
+     16
+    ],
+    "(0, 2)": [
+     8
+    ],
+    "(2, 2)": [
+     12
+    ]
+   },
+   "permutationTest": {
+    "combos": 4,
+    "observedAllDivide": true,
+    "shuffledPelletCountsAllDivide": 0.24995
+   }
+  },
+  "l4120-site-impact.json": {
+   "lead": "L4120",
+   "siteModel": {
+    "pelletPlacement": "sim/core.js samplePellets: each pellet = shell direction + (radius = pelletDispersion x U, angle uniform), U uniform 0..1, i.e. random and centre-weighted (density ~ 1/r), with no ring or sector structure. Used by sim/live-fire.js and the spray view (ui/app.js).",
+    "spreadValueUsed": "data/weapon_attributes.json shotgunDispersion (m87a1 1, m1014 1, ks18k 0.8, db12 1.2 degrees) = the stored MinAngle (equal to MaxAngle on every shotgun). The same value is used for #01, #00 and flechette; slugs have pellets 1.",
+    "shellDirection": "aim + recoil + a draw inside the current spread cone (ADS 0.05 deg, hip standing 2.432 deg on M87A1), independent of the pellet draw.",
+    "randomOrUniform": "random; the site never reads the counts or the bool.",
+    "displayedNumbersThatAssumeAllPelletsHit": "ui/app.js damage chart and readout (damage per shot = per-pellet damage x pellets), sim/damage.js damagePerShotAtRange, BTK, TTK and the Base Dmg stat card. None depends on the pattern.",
+    "numbersThatUseSampledPellets": "Firing Range scatter, target-stats hit rate, damage and lethal shot (ui/target-stats.js, sim/target.js summarizeTargetImpacts per pellet zone).",
+    "operatorMeasurement": "Analyzer reference-data/provenance/shotgun-pattern-measurement-2026-10-22.md: M87A1 #01 Buck shells have rms/maxR about 0.61 against 0.73 for area-uniform scatter, and the seven patterns differ in shape. This favours random placement; it does not exclude a stratified ring layout with per-pellet jitter, and weakly argues against a fixed layout of identical rings."
+   },
+   "assumptions": [
+    "torso = chest+stomach region of the sim/target.js polygon (view y 33 to 113), aim at chest centre, shell on aim (ADS spread 0.05 deg ignored), 100 health, no armour, no headshots, no penetration, flat target square-on",
+    "40000 simulated shells per range per model, numpy seed 20261129 (scripts s4_site_impact.py)",
+    "uniform-pattern models are CONDITIONAL on the L4117 names and on cells = (A+1) x B with A = Field_38941f45 (inner circles) and B = Field_987d381c (subdivisions); ring outer radius = stored angle; random rotation per shell; the real cell layout is unknown"
+   ],
+   "models": {
+    "site-random": "current site sampler",
+    "area-random": "uniform over disc area (reference only)",
+    "cells-mid": "pellets at cell mid-radius, spread in angle inside each cell, no jitter",
+    "cells-jitter-area": "pellets uniform by area in their cell",
+    "cells-jitter-radius": "pellets uniform by radius in their cell (stratified version of the site sampler)"
+   },
+   "byWeapon": {
+    "m87a1": {
+     "pellets": 16,
+     "dispersionDeg": 1,
+     "countA": 3,
+     "countB": 2,
+     "cells": "(A+1)*B = 8 cells, 2 pellets per cell",
+     "byRange": {
+      "3": {
+       "radiusCm": 5.2,
+       "dmgPerPellet": 8.4,
+       "siteAllPelletsDamage": 134.4,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       }
+      },
+      "5": {
+       "radiusCm": 8.7,
+       "dmgPerPellet": 8.4,
+       "siteAllPelletsDamage": 134.4,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       }
+      },
+      "8": {
+       "radiusCm": 14.0,
+       "dmgPerPellet": 8.4,
+       "siteAllPelletsDamage": 134.4,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 134.4,
+        "pKill": 1.0
+       }
+      },
+      "10": {
+       "radiusCm": 17.5,
+       "dmgPerPellet": 7.2,
+       "siteAllPelletsDamage": 115.2,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       }
+      },
+      "12": {
+       "radiusCm": 20.9,
+       "dmgPerPellet": 7.2,
+       "siteAllPelletsDamage": 115.2,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       }
+      },
+      "15": {
+       "radiusCm": 26.2,
+       "dmgPerPellet": 7.2,
+       "siteAllPelletsDamage": 115.2,
+       "site-random": {
+        "meanPellets": 15.59,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 112.25,
+        "pKill": 0.9926
+       },
+       "area-random": {
+        "meanPellets": 15.23,
+        "minMax": [
+         10,
+         16
+        ],
+        "meanDamage": 109.65,
+        "pKill": 0.9609
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 15.557,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 112.01,
+        "pKill": 0.9947
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 15.595,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 112.28,
+        "pKill": 0.996
+       }
+      },
+      "18": {
+       "radiusCm": 31.4,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 14.521,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 81.32,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 13.326,
+        "minMax": [
+         6,
+         16
+        ],
+        "meanDamage": 74.63,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 14.554,
+        "minMax": [
+         14,
+         16
+        ],
+        "meanDamage": 81.5,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 14.472,
+        "minMax": [
+         11,
+         16
+        ],
+        "meanDamage": 81.04,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 14.51,
+        "minMax": [
+         11,
+         16
+        ],
+        "meanDamage": 81.26,
+        "pKill": 0.0
+       }
+      },
+      "20": {
+       "radiusCm": 34.9,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 13.539,
+        "minMax": [
+         6,
+         16
+        ],
+        "meanDamage": 75.82,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 11.725,
+        "minMax": [
+         4,
+         16
+        ],
+        "meanDamage": 65.66,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 13.833,
+        "minMax": [
+         13,
+         15
+        ],
+        "meanDamage": 77.47,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 13.454,
+        "minMax": [
+         9,
+         16
+        ],
+        "meanDamage": 75.34,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 13.549,
+        "minMax": [
+         9,
+         16
+        ],
+        "meanDamage": 75.87,
+        "pKill": 0.0
+       }
+      },
+      "25": {
+       "radiusCm": 43.6,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 11.358,
+        "minMax": [
+         4,
+         16
+        ],
+        "meanDamage": 63.6,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 8.419,
+        "minMax": [
+         1,
+         15
+        ],
+        "meanDamage": 47.15,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 11.362,
+        "minMax": [
+         11,
+         12
+        ],
+        "meanDamage": 63.63,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 11.259,
+        "minMax": [
+         8,
+         15
+        ],
+        "meanDamage": 63.05,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 11.351,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 63.56,
+        "pKill": 0.0
+       }
+      },
+      "30": {
+       "radiusCm": 52.4,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 9.496,
+        "minMax": [
+         2,
+         16
+        ],
+        "meanDamage": 53.18,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 5.893,
+        "minMax": [
+         0,
+         14
+        ],
+        "meanDamage": 33.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 9.501,
+        "minMax": [
+         9,
+         11
+        ],
+        "meanDamage": 53.2,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 9.346,
+        "minMax": [
+         5,
+         14
+        ],
+        "meanDamage": 52.34,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 9.502,
+        "minMax": [
+         5,
+         14
+        ],
+        "meanDamage": 53.21,
+        "pKill": 0.0
+       }
+      },
+      "35": {
+       "radiusCm": 61.1,
+       "dmgPerPellet": 3.8,
+       "siteAllPelletsDamage": 60.8,
+       "site-random": {
+        "meanPellets": 8.125,
+        "minMax": [
+         1,
+         16
+        ],
+        "meanDamage": 30.88,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 4.345,
+        "minMax": [
+         0,
+         12
+        ],
+        "meanDamage": 16.51,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 8.782,
+        "minMax": [
+         8,
+         9
+        ],
+        "meanDamage": 33.37,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 7.955,
+        "minMax": [
+         4,
+         12
+        ],
+        "meanDamage": 30.23,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 8.138,
+        "minMax": [
+         4,
+         12
+        ],
+        "meanDamage": 30.92,
+        "pKill": 0.0
+       }
+      },
+      "40": {
+       "radiusCm": 69.8,
+       "dmgPerPellet": 3.8,
+       "siteAllPelletsDamage": 60.8,
+       "site-random": {
+        "meanPellets": 7.129,
+        "minMax": [
+         1,
+         15
+        ],
+        "meanDamage": 27.09,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 3.305,
+        "minMax": [
+         0,
+         11
+        ],
+        "meanDamage": 12.56,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 6.966,
+        "minMax": [
+         6,
+         8
+        ],
+        "meanDamage": 26.47,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 6.895,
+        "minMax": [
+         4,
+         11
+        ],
+        "meanDamage": 26.2,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 7.135,
+        "minMax": [
+         4,
+         11
+        ],
+        "meanDamage": 27.11,
+        "pKill": 0.0
+       }
+      }
+     },
+     "maxAbsDiffMeanPelletsVsSite": {
+      "area-random": 3.83,
+      "cells-mid": 0.66,
+      "cells-jitter-area": 0.23,
+      "cells-jitter-radius": 0.02
+     },
+     "lastRangePKillAtLeast50pct": {
+      "site-random": 15,
+      "area-random": 15,
+      "cells-mid": 15,
+      "cells-jitter-area": 15,
+      "cells-jitter-radius": 15
+     },
+     "lastRangePKillAtLeast95pct": {
+      "site-random": 15,
+      "area-random": 15,
+      "cells-mid": 15,
+      "cells-jitter-area": 15,
+      "cells-jitter-radius": 15
+     },
+     "siteOneShotRangeAllPelletsHit": 15
+    },
+    "m1014": {
+     "pellets": 16,
+     "dispersionDeg": 1,
+     "countA": 3,
+     "countB": 2,
+     "cells": "(A+1)*B = 8 cells, 2 pellets per cell",
+     "byRange": {
+      "3": {
+       "radiusCm": 5.2,
+       "dmgPerPellet": 7.2,
+       "siteAllPelletsDamage": 115.2,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       }
+      },
+      "5": {
+       "radiusCm": 8.7,
+       "dmgPerPellet": 7.2,
+       "siteAllPelletsDamage": 115.2,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       }
+      },
+      "8": {
+       "radiusCm": 14.0,
+       "dmgPerPellet": 7.2,
+       "siteAllPelletsDamage": 115.2,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 115.2,
+        "pKill": 1.0
+       }
+      },
+      "10": {
+       "radiusCm": 17.5,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "12": {
+       "radiusCm": 20.9,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "15": {
+       "radiusCm": 26.2,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 15.591,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 77.96,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 15.224,
+        "minMax": [
+         10,
+         16
+        ],
+        "meanDamage": 76.12,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 15.556,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 77.78,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 15.593,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 77.97,
+        "pKill": 0.0
+       }
+      },
+      "18": {
+       "radiusCm": 31.4,
+       "dmgPerPellet": 3.1,
+       "siteAllPelletsDamage": 49.6,
+       "site-random": {
+        "meanPellets": 14.511,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 44.98,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 13.328,
+        "minMax": [
+         5,
+         16
+        ],
+        "meanDamage": 41.32,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 14.552,
+        "minMax": [
+         14,
+         16
+        ],
+        "meanDamage": 45.11,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 14.471,
+        "minMax": [
+         11,
+         16
+        ],
+        "meanDamage": 44.86,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 14.51,
+        "minMax": [
+         11,
+         16
+        ],
+        "meanDamage": 44.98,
+        "pKill": 0.0
+       }
+      },
+      "20": {
+       "radiusCm": 34.9,
+       "dmgPerPellet": 3.1,
+       "siteAllPelletsDamage": 49.6,
+       "site-random": {
+        "meanPellets": 13.551,
+        "minMax": [
+         6,
+         16
+        ],
+        "meanDamage": 42.01,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 11.707,
+        "minMax": [
+         4,
+         16
+        ],
+        "meanDamage": 36.29,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 13.828,
+        "minMax": [
+         13,
+         15
+        ],
+        "meanDamage": 42.87,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 13.444,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 41.68,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 13.55,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 42.0,
+        "pKill": 0.0
+       }
+      },
+      "25": {
+       "radiusCm": 43.6,
+       "dmgPerPellet": 2.3,
+       "siteAllPelletsDamage": 36.8,
+       "site-random": {
+        "meanPellets": 11.371,
+        "minMax": [
+         3,
+         16
+        ],
+        "meanDamage": 26.15,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 8.448,
+        "minMax": [
+         2,
+         16
+        ],
+        "meanDamage": 19.43,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 11.365,
+        "minMax": [
+         11,
+         12
+        ],
+        "meanDamage": 26.14,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 11.261,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 25.9,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 11.365,
+        "minMax": [
+         8,
+         15
+        ],
+        "meanDamage": 26.14,
+        "pKill": 0.0
+       }
+      },
+      "30": {
+       "radiusCm": 52.4,
+       "dmgPerPellet": 2.3,
+       "siteAllPelletsDamage": 36.8,
+       "site-random": {
+        "meanPellets": 9.499,
+        "minMax": [
+         2,
+         16
+        ],
+        "meanDamage": 21.85,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 5.905,
+        "minMax": [
+         0,
+         14
+        ],
+        "meanDamage": 13.58,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 9.503,
+        "minMax": [
+         9,
+         11
+        ],
+        "meanDamage": 21.86,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 9.353,
+        "minMax": [
+         5,
+         14
+        ],
+        "meanDamage": 21.51,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 9.5,
+        "minMax": [
+         5,
+         14
+        ],
+        "meanDamage": 21.85,
+        "pKill": 0.0
+       }
+      },
+      "35": {
+       "radiusCm": 61.1,
+       "dmgPerPellet": 2.3,
+       "siteAllPelletsDamage": 36.8,
+       "site-random": {
+        "meanPellets": 8.149,
+        "minMax": [
+         1,
+         16
+        ],
+        "meanDamage": 18.74,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 4.329,
+        "minMax": [
+         0,
+         12
+        ],
+        "meanDamage": 9.96,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 8.786,
+        "minMax": [
+         8,
+         9
+        ],
+        "meanDamage": 20.21,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 7.96,
+        "minMax": [
+         4,
+         12
+        ],
+        "meanDamage": 18.31,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 8.144,
+        "minMax": [
+         4,
+         12
+        ],
+        "meanDamage": 18.73,
+        "pKill": 0.0
+       }
+      },
+      "40": {
+       "radiusCm": 69.8,
+       "dmgPerPellet": 2.3,
+       "siteAllPelletsDamage": 36.8,
+       "site-random": {
+        "meanPellets": 7.114,
+        "minMax": [
+         0,
+         15
+        ],
+        "meanDamage": 16.36,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 3.327,
+        "minMax": [
+         0,
+         11
+        ],
+        "meanDamage": 7.65,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 6.96,
+        "minMax": [
+         6,
+         8
+        ],
+        "meanDamage": 16.01,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 6.885,
+        "minMax": [
+         4,
+         11
+        ],
+        "meanDamage": 15.84,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 7.125,
+        "minMax": [
+         4,
+         12
+        ],
+        "meanDamage": 16.39,
+        "pKill": 0.0
+       }
+      }
+     },
+     "maxAbsDiffMeanPelletsVsSite": {
+      "area-random": 3.83,
+      "cells-mid": 0.64,
+      "cells-jitter-area": 0.23,
+      "cells-jitter-radius": 0.03
+     },
+     "lastRangePKillAtLeast50pct": {
+      "site-random": 8,
+      "area-random": 8,
+      "cells-mid": 8,
+      "cells-jitter-area": 8,
+      "cells-jitter-radius": 8
+     },
+     "lastRangePKillAtLeast95pct": {
+      "site-random": 8,
+      "area-random": 8,
+      "cells-mid": 8,
+      "cells-jitter-area": 8,
+      "cells-jitter-radius": 8
+     },
+     "siteOneShotRangeAllPelletsHit": 8
+    },
+    "ks18k": {
+     "pellets": 16,
+     "dispersionDeg": 0.8,
+     "countA": 3,
+     "countB": 2,
+     "cells": "(A+1)*B = 8 cells, 2 pellets per cell",
+     "byRange": {
+      "3": {
+       "radiusCm": 4.2,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "5": {
+       "radiusCm": 7.0,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "8": {
+       "radiusCm": 11.2,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "10": {
+       "radiusCm": 14.0,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "12": {
+       "radiusCm": 16.8,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "15": {
+       "radiusCm": 20.9,
+       "dmgPerPellet": 5.0,
+       "siteAllPelletsDamage": 80.0,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 80.0,
+        "pKill": 0.0
+       }
+      },
+      "18": {
+       "radiusCm": 25.1,
+       "dmgPerPellet": 2.8,
+       "siteAllPelletsDamage": 44.8,
+       "site-random": {
+        "meanPellets": 15.775,
+        "minMax": [
+         13,
+         16
+        ],
+        "meanDamage": 44.17,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 15.565,
+        "minMax": [
+         11,
+         16
+        ],
+        "meanDamage": 43.58,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 44.8,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 15.747,
+        "minMax": [
+         13,
+         16
+        ],
+        "meanDamage": 44.09,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 15.77,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 44.16,
+        "pKill": 0.0
+       }
+      },
+      "20": {
+       "radiusCm": 27.9,
+       "dmgPerPellet": 2.8,
+       "siteAllPelletsDamage": 44.8,
+       "site-random": {
+        "meanPellets": 15.281,
+        "minMax": [
+         10,
+         16
+        ],
+        "meanDamage": 42.79,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 14.647,
+        "minMax": [
+         6,
+         16
+        ],
+        "meanDamage": 41.01,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 15.133,
+        "minMax": [
+         14,
+         16
+        ],
+        "meanDamage": 42.37,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 15.224,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 42.63,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 15.273,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 42.76,
+        "pKill": 0.0
+       }
+      },
+      "25": {
+       "radiusCm": 34.9,
+       "dmgPerPellet": 2,
+       "siteAllPelletsDamage": 32,
+       "site-random": {
+        "meanPellets": 13.543,
+        "minMax": [
+         6,
+         16
+        ],
+        "meanDamage": 27.09,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 11.718,
+        "minMax": [
+         5,
+         16
+        ],
+        "meanDamage": 23.44,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 13.834,
+        "minMax": [
+         13,
+         15
+        ],
+        "meanDamage": 27.67,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 13.447,
+        "minMax": [
+         9,
+         16
+        ],
+        "meanDamage": 26.89,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 13.545,
+        "minMax": [
+         9,
+         16
+        ],
+        "meanDamage": 27.09,
+        "pKill": 0.0
+       }
+      },
+      "30": {
+       "radiusCm": 41.9,
+       "dmgPerPellet": 2,
+       "siteAllPelletsDamage": 32,
+       "site-random": {
+        "meanPellets": 11.777,
+        "minMax": [
+         4,
+         16
+        ],
+        "meanDamage": 23.55,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 9.046,
+        "minMax": [
+         1,
+         16
+        ],
+        "meanDamage": 18.09,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 11.54,
+        "minMax": [
+         11,
+         13
+        ],
+        "meanDamage": 23.08,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 11.67,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 23.34,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 11.793,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 23.59,
+        "pKill": 0.0
+       }
+      },
+      "35": {
+       "radiusCm": 48.9,
+       "dmgPerPellet": 2,
+       "siteAllPelletsDamage": 32,
+       "site-random": {
+        "meanPellets": 10.179,
+        "minMax": [
+         2,
+         16
+        ],
+        "meanDamage": 20.36,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 6.778,
+        "minMax": [
+         0,
+         16
+        ],
+        "meanDamage": 13.56,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 10.145,
+        "minMax": [
+         9,
+         11
+        ],
+        "meanDamage": 20.29,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 10.054,
+        "minMax": [
+         6,
+         15
+        ],
+        "meanDamage": 20.11,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 10.19,
+        "minMax": [
+         6,
+         15
+        ],
+        "meanDamage": 20.38,
+        "pKill": 0.0
+       }
+      },
+      "40": {
+       "radiusCm": 55.9,
+       "dmgPerPellet": 2,
+       "siteAllPelletsDamage": 32,
+       "site-random": {
+        "meanPellets": 8.903,
+        "minMax": [
+         1,
+         16
+        ],
+        "meanDamage": 17.81,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 5.201,
+        "minMax": [
+         0,
+         13
+        ],
+        "meanDamage": 10.4,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 8.847,
+        "minMax": [
+         8,
+         9
+        ],
+        "meanDamage": 17.69,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 8.745,
+        "minMax": [
+         4,
+         13
+        ],
+        "meanDamage": 17.49,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 8.903,
+        "minMax": [
+         5,
+         13
+        ],
+        "meanDamage": 17.81,
+        "pKill": 0.0
+       }
+      }
+     },
+     "maxAbsDiffMeanPelletsVsSite": {
+      "area-random": 3.7,
+      "cells-mid": 0.44,
+      "cells-jitter-area": 0.16,
+      "cells-jitter-radius": 0.02
+     },
+     "lastRangePKillAtLeast50pct": {
+      "site-random": null,
+      "area-random": null,
+      "cells-mid": null,
+      "cells-jitter-area": null,
+      "cells-jitter-radius": null
+     },
+     "lastRangePKillAtLeast95pct": {
+      "site-random": null,
+      "area-random": null,
+      "cells-mid": null,
+      "cells-jitter-area": null,
+      "cells-jitter-radius": null
+     },
+     "siteOneShotRangeAllPelletsHit": null
+    },
+    "db12": {
+     "pellets": 16,
+     "dispersionDeg": 1.2,
+     "countA": 1,
+     "countB": 2,
+     "cells": "(A+1)*B = 4 cells, 4 pellets per cell",
+     "byRange": {
+      "3": {
+       "radiusCm": 6.3,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       }
+      },
+      "5": {
+       "radiusCm": 10.5,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       }
+      },
+      "8": {
+       "radiusCm": 16.8,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       }
+      },
+      "10": {
+       "radiusCm": 20.9,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       }
+      },
+      "12": {
+       "radiusCm": 25.1,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 15.772,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 88.32,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 15.56,
+        "minMax": [
+         11,
+         16
+        ],
+        "meanDamage": 87.14,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 16.0,
+        "minMax": [
+         16,
+         16
+        ],
+        "meanDamage": 89.6,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 15.704,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 87.94,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 15.774,
+        "minMax": [
+         12,
+         16
+        ],
+        "meanDamage": 88.33,
+        "pKill": 0.0
+       }
+      },
+      "15": {
+       "radiusCm": 31.4,
+       "dmgPerPellet": 5.6,
+       "siteAllPelletsDamage": 89.6,
+       "site-random": {
+        "meanPellets": 14.511,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 81.26,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 13.314,
+        "minMax": [
+         6,
+         16
+        ],
+        "meanDamage": 74.56,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 15.0,
+        "minMax": [
+         14,
+         16
+        ],
+        "meanDamage": 84.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 14.224,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 79.66,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 14.519,
+        "minMax": [
+         10,
+         16
+        ],
+        "meanDamage": 81.31,
+        "pKill": 0.0
+       }
+      },
+      "18": {
+       "radiusCm": 37.7,
+       "dmgPerPellet": 3.3,
+       "siteAllPelletsDamage": 52.8,
+       "site-random": {
+        "meanPellets": 12.797,
+        "minMax": [
+         6,
+         16
+        ],
+        "meanDamage": 42.23,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 10.52,
+        "minMax": [
+         2,
+         16
+        ],
+        "meanDamage": 34.72,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 12.922,
+        "minMax": [
+         12,
+         14
+        ],
+        "meanDamage": 42.64,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 12.336,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 40.71,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 12.789,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 42.2,
+        "pKill": 0.0
+       }
+      },
+      "20": {
+       "radiusCm": 41.9,
+       "dmgPerPellet": 3.3,
+       "siteAllPelletsDamage": 52.8,
+       "site-random": {
+        "meanPellets": 11.772,
+        "minMax": [
+         4,
+         16
+        ],
+        "meanDamage": 38.85,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 9.045,
+        "minMax": [
+         1,
+         16
+        ],
+        "meanDamage": 29.85,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 11.299,
+        "minMax": [
+         11,
+         12
+        ],
+        "meanDamage": 37.29,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 11.363,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 37.5,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 11.798,
+        "minMax": [
+         8,
+         16
+        ],
+        "meanDamage": 38.93,
+        "pKill": 0.0
+       }
+      },
+      "25": {
+       "radiusCm": 52.4,
+       "dmgPerPellet": 2.5,
+       "siteAllPelletsDamage": 40.0,
+       "site-random": {
+        "meanPellets": 9.506,
+        "minMax": [
+         1,
+         16
+        ],
+        "meanDamage": 23.76,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 5.905,
+        "minMax": [
+         0,
+         14
+        ],
+        "meanDamage": 14.76,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 9.542,
+        "minMax": [
+         9,
+         10
+        ],
+        "meanDamage": 23.85,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 9.024,
+        "minMax": [
+         4,
+         14
+        ],
+        "meanDamage": 22.56,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 9.488,
+        "minMax": [
+         5,
+         15
+        ],
+        "meanDamage": 23.72,
+        "pKill": 0.0
+       }
+      },
+      "30": {
+       "radiusCm": 62.8,
+       "dmgPerPellet": 2.5,
+       "siteAllPelletsDamage": 40.0,
+       "site-random": {
+        "meanPellets": 7.925,
+        "minMax": [
+         0,
+         16
+        ],
+        "meanDamage": 19.81,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 4.103,
+        "minMax": [
+         0,
+         13
+        ],
+        "meanDamage": 10.26,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 8.0,
+        "minMax": [
+         8,
+         8
+        ],
+        "meanDamage": 20.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 7.174,
+        "minMax": [
+         2,
+         12
+        ],
+        "meanDamage": 17.93,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 7.916,
+        "minMax": [
+         2,
+         13
+        ],
+        "meanDamage": 19.79,
+        "pKill": 0.0
+       }
+      },
+      "35": {
+       "radiusCm": 73.3,
+       "dmgPerPellet": 2.5,
+       "siteAllPelletsDamage": 40.0,
+       "site-random": {
+        "meanPellets": 6.801,
+        "minMax": [
+         0,
+         15
+        ],
+        "meanDamage": 17.0,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 3.015,
+        "minMax": [
+         0,
+         11
+        ],
+        "meanDamage": 7.54,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 8.0,
+        "minMax": [
+         8,
+         8
+        ],
+        "meanDamage": 20.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 5.665,
+        "minMax": [
+         0,
+         11
+        ],
+        "meanDamage": 14.16,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 6.777,
+        "minMax": [
+         1,
+         11
+        ],
+        "meanDamage": 16.94,
+        "pKill": 0.0
+       }
+      },
+      "40": {
+       "radiusCm": 83.8,
+       "dmgPerPellet": 2.5,
+       "siteAllPelletsDamage": 40.0,
+       "site-random": {
+        "meanPellets": 5.944,
+        "minMax": [
+         0,
+         15
+        ],
+        "meanDamage": 14.86,
+        "pKill": 0.0
+       },
+       "area-random": {
+        "meanPellets": 2.308,
+        "minMax": [
+         0,
+         9
+        ],
+        "meanDamage": 5.77,
+        "pKill": 0.0
+       },
+       "cells-mid": {
+        "meanPellets": 8.0,
+        "minMax": [
+         8,
+         8
+        ],
+        "meanDamage": 20.0,
+        "pKill": 0.0
+       },
+       "cells-jitter-area": {
+        "meanPellets": 4.556,
+        "minMax": [
+         0,
+         9
+        ],
+        "meanDamage": 11.39,
+        "pKill": 0.0
+       },
+       "cells-jitter-radius": {
+        "meanPellets": 5.945,
+        "minMax": [
+         1,
+         10
+        ],
+        "meanDamage": 14.86,
+        "pKill": 0.0
+       }
+      }
+     },
+     "maxAbsDiffMeanPelletsVsSite": {
+      "area-random": 3.82,
+      "cells-mid": 2.06,
+      "cells-jitter-area": 1.39,
+      "cells-jitter-radius": 0.03
+     },
+     "lastRangePKillAtLeast50pct": {
+      "site-random": null,
+      "area-random": null,
+      "cells-mid": null,
+      "cells-jitter-area": null,
+      "cells-jitter-radius": null
+     },
+     "lastRangePKillAtLeast95pct": {
+      "site-random": null,
+      "area-random": null,
+      "cells-mid": null,
+      "cells-jitter-area": null,
+      "cells-jitter-radius": null
+     },
+     "siteOneShotRangeAllPelletsHit": null
+    }
+   },
+   "conclusion": "The site prints all-pellet damage, so BTK, TTK and the damage chart do not change under a ring pattern. Only the sampled pellets change. For the same stored angle, expected pellets on a torso differ from the current sampler by at most maxAbsDiffMeanPelletsVsSite; the radius-stratified version stays within sampling noise of the site sampler. The one-shot-kill range is set by the damage-curve steps (M87A1 15 m, M1014 8 m, none for KS-18K and DB-12 on a torso) and does not move under any pattern model."
+  }
+ },
+ "inference": [
+  "The names (EnableUniformDispersion, inner circles, subdivisions) are L4117 hypotheses; the bool being true on shotguns and their ammo only is consistent with them.",
+  "A pattern of equal-width rings with equal pellets per ring has the same radial distribution as the site's sampler; the difference is exact counts per cell against random counts. Expected pellets on a torso for the M87A1: 15.6 at 15 m, 13.5 at 20 m, 9.5 at 30 m under both; fixed cell midpoints would differ by up to 0.66 pellets on the 1.0 degree shotguns and 2.06 on the DB-12; a uniform-by-area pattern would lose up to 3.8 pellets at long range.",
+  "One-shot-kill ranges are set by the damage curve steps, not by spread, in every model (M87A1 to 15 m, M1014 to 8 m)."
+ ],
+ "unresolved": [
+  "Whether the counts drive pellet placement at all (no consumer found), which count is rings, the layout inside a cell and the remainder rule.",
+  "Whether an ammo package's bool and counts replace or add.",
+  "What Field_18f6a79f = 5.0 and the (1,4) counts mean on non-shotguns, where the bool is false."
+ ],
+ "siteImpact": "No displayed number changes. Only the sampled scatter in the Firing Range and target-stats views could change, and only if a wall test shows exact per-cell counts.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4120/l4120-census.json",
+   "sha256": "3d13bb3d0bd1fc60a48f647fa52aee1fcd55111db7ca8fa07b110c879c8c98f6"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4120/l4120-pattern-rules.json",
+   "sha256": "d356069b472330675e4bec5b13cad9642efd323275ef67da66c506f90bb8b77a"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4120/l4120-site-impact.json",
+   "sha256": "d6a8a4a5d843bd8bed75cdd39579b1a9569a7bc19226bac3d62b171e4dfad01c"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4120/l4120-rawchecks-tool.json",
+   "sha256": "e2d34857ad1cacd5a61771601904a39d450ccf86407762ef09edfd3670875926"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4120/progress.md",
+   "sha256": "f98cb4c1755e91cef1b997333123a8d2c23fc3709a9ceac460305ccfec7e4897"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4120",
+    "title": "Shotgun uniform-dispersion fields: set true with two counts on the four shotguns only; no displayed site number changes",
+    "status": "finding",
+    "summary": "The firing-dispersion struct stores a boolean true and two counts on the four site shotguns and nowhere else on the roster (M87A1 and M1014 1.0 degree with counts 3 and 2, KS-18K 0.8 with 3 and 2, DB-12 1.2 with 1 and 2; 16 pellets each); pellet count is not a function of the counts, the one rule that holds is (first count + 1) x second count cells with an equal share of pellets per cell, and under that rule pellets-on-target differs from the site's random sampler by at most 0.03 pellets when positions inside a cell are jittered, so no displayed site number changes.",
+    "reopenWhen": "A wall test at 10 m shows a fixed pellet count inside the inner ring on every shell (M87A1: exactly 4 within 4.4 cm of the shell centre), or a consumer of the counts is found."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4120",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

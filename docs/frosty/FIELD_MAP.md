@@ -515,3 +515,23 @@ The final enum method tests exact retained UI choice/value bindings. Current wid
 - Audit of earlier negative closures: 399 `Field_` hashes cited by 116 exhausted, rejected, parked or limit-worded weapon, attachment and soldier leads (112 receipts read); 28 have a registry name and all of those were already recorded. No closure is reopened.
 
 4 raw-offset checks matched.
+
+## L4117 - Naming from the engine type dump: tested and closed (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4117-engine-type-dump-naming-test.json). Tested on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4117`). **Negative on both routes.**
+
+- **No order rule.** `Bf6-Strings.txt` lists each engine type with its member names but no field types, sizes or offsets. Its member order matches no descriptor order: the best of 24 order pairings scores 25 of 117 positions, chance level. L4116 found the same on 12 structs (2 match).
+- **No hash.** About 40 hash functions and 45 parametrised variants reproduce 0 of 262 known field-hash pairs (a positive control passed). The hash is a function of the name alone, is not integer-affine or CRC-like, and has no constant relation to the dump's own name hash.
+- **The dump is old:** only 154 of 259 known field names appear in it.
+- **What works:** match a class to an engine type by its already-known field names, then eliminate names bound to other hashes. That gives 30 unique names (many generic), listed in `l4117-proposed-names.json`. The useful ones, all hypotheses:
+
+| Field | Class | Proposed name | Confidence |
+|---|---|---|---|
+| `Field_18f6a79f` | `Class_8e53cf47` (FiringDispersionData) | DecreasePerSecond | medium-high |
+| `Field_7cb2a25f` | same | EnableUniformDispersion | medium-high |
+| `Field_38941f45`, `Field_987d381c` | same | NumInnerCirclesForUniformDispersion and NumSubdividesForUniformDispersion, order unresolved | medium |
+| `Field_23637942` | `Class_64277aab` (RecoilData) | RecoilFollowsDispersion | high |
+| `Field_440ed7fa` | FireLogicData | AutomaticDelay (alternatives PreFireDelay, PendingFireWindow) | low |
+| `Field_c30df0ef` | bullet and missile data | ImpactImpulse | low to medium |
+
+- **Do not repeat:** common 32-bit hashes of the field name in any casing or with the class as seed, and ordering by offset, list position, hash or alphabet.

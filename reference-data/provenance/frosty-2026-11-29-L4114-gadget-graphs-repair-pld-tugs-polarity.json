@@ -1,0 +1,422 @@
+{
+ "lead": "L4114",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the remaining tool and deployable gadget graphs store, and what settles the open items of L4104?",
+ "sourceFacts": {
+  "control": "SimEx_Defib a4ae2ea05efef2cf: 0.5 at file offset 2108, 2.0 at 2096, 5.0 at 2112.",
+  "counts": "Of the 42 skimmed or unread gameplay graphs of the L4104 slice, 36 read (10 by template comparison, several partial); six not read (drone locomotion, two single-player graphs, tracer dart, EOD bot owner states, PLD states, one battle-royale graph).",
+  "repairEntries": "Affector_VehicleRepair entries by tunable import: 0 Repair Tool 40/s; 1 Repair Tool Active Repair 60/s; 2 and 3 battle royale 30 and 60; 4 EOD bot 40; 5 EOD bot Active 75; 6 and 7 EOD bot battle royale 30 and 60; 8 to 15 the same eight with Anti-Repair on the target (Repair Tool 30 / 45 / 15 / 30, EOD bot 30 / 45 / 15 / 30). The graph picks Active Repair ? 1 : 0 (EOD bot 5 : 4) and adds 8 when the target holds Affector_AntiRepair.",
+  "polarityRule": "GetKillSwitch returns the stored boolean unchanged: true means the named behaviour is on or allowed; a graph wanting the off case wraps it in NOT (ActSimEx_Spotting examples). Medium confidence. Team-filter argument of f8d13a7d: mode 1 owner's team, mode 2 other teams (inferred from gadget roles).",
+  "functionCorrection": "222 call sites in 54 graphs: a04ff621 takes no arguments, is called in init branches and feeds only local get and set functions, so it allocates a local-variable slot. Game time is e2eec2be. No L4095 or L4099 reading changes; only the L4095 function table line.",
+  "leadCheck": "verify-readings.py re-read the three constants this lead's JSON records with file offsets: three equal. The other values are tunable defaults and affector entries decoded from EBX, not re-read by the orchestrator.",
+  "L4114-readings.json": [
+   {
+    "graph": "SimEx_Defib (CONTROL)",
+    "resourceId": "a4ae2ea05efef2cf",
+    "meta": {
+     "resourceId": "a4ae2ea05efef2cf",
+     "bytes": 36736,
+     "sha256": "3a4f172a8dff16b05d0568f7cf78f945ca692d50b1a21bc74ab38130ab17849e",
+     "codeBase": 4264,
+     "dataDelta": 448
+    },
+    "constants": [
+     {
+      "name": "Damage apply param",
+      "slot": "0x67c",
+      "fileOffset": 2108,
+      "type": "float32",
+      "value": 0.5,
+      "verified": true
+     },
+     {
+      "name": "Revive apply param",
+      "slot": "0x670",
+      "fileOffset": 2096,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true
+     },
+     {
+      "name": "Supercharge param",
+      "slot": "0x680",
+      "fileOffset": 2112,
+      "type": "float32",
+      "value": 5.0,
+      "verified": true
+     }
+    ],
+    "label": "CONTROL PASSED: 0.5 @2108, 2.0 @2096, 5.0 @2112"
+   },
+   {
+    "item": "1a",
+    "graph": "Affector_Damage_Defibrillator + AffectorRevive_Defibrillator_Ranked + DiceEx_GetReviveValues",
+    "stored": {
+     "damage_affector_sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+     "revive_ranked_sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+     "damage_entries_InitialDamage": [
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "revive_entries": [
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "entries_each": 6,
+     "damage_other_fields": "DamageToDealPerSecond 0, DamageInterval 0, DelayInitialDamageTime 0 in every entry; each entry is bound to its own tunable row Affector_Damage_Defibrillator - [0..5].* in GRX_Gadgets_Glacier",
+     "no_clamp_field": "each object holds only the 6 entries plus header fields 003bcbca=1 and 492c22c3=3; no max-index or clamp field",
+     "DefibRevive_RankMultiplier": "GRX_Persistence_Glacier [1.0,1.1,1.2,1.3,1.4,1.5]; no read graph uses it",
+     "AffectorRevive_HealthRestored": "11 entries 100,90,80,75,70,60,50,40,30,25,20; MP_Support_ReviveHealthRank 0, MP_AssaultReconEngineer_ReviveHealthRank 6, Triage_ReviveHealthRank 0 (GRX_Glacier_Soldier); read by SimEx_DragRevive_Team",
+     "GetReviveValues": "if ReviveState==1: progress = 1 - clamp(ReviveTime / Deathflow.ReviveTotalTime, 0, 1); moving flag = CurrentSpeed < Deathflow_MovingReviveSpeedThreashold (0.2). HUD helper; holds no health, tier or clamp."
+    },
+    "reading": "Index 6 (progress==1.0 gives tier 6; CurrentAction==24 forces 6 for the revive) is one past the last entry (index 5 = 100) in both six-entry arrays. The data holds no clamp, so the engine behaviour for index 6 is not stored. Contrast: the drag-revive affector HealthRestored uses index 6 as a real entry (50). Only clamp-to-last (100) fits the operator description (tap half, full charge full health) and a full charge doing anything at all.",
+    "label": "NEW (negative stored fact: no clamp field; GetReviveValues is HUD only)",
+    "inGameCheck": "Support, full-charge revive: expect 100 HP; revive at tier 5 (0.88-0.99 of charge) also 100; tier 0 (below 0.40 of charge) 50. If a perfect full charge ever revives for 0 or not at all, the index-6 apply is dropped.",
+    "assumptions": [
+     "engine behaviour for out-of-range ApplyAffector index",
+     "CurrentAction==24 meaning"
+    ]
+   },
+   {
+    "item": "1b",
+    "graph": "SimEx_Generic_Repair (NOT ON DISK) + Affector_VehicleRepair (decoded) + SimEx_Ability_GAD_Soldier_RepairTool tick",
+    "stored": {
+     "generic_repair_graph": "Common/Hardware/Gadgets/_Logic/Repair/SimEx_Generic_Repair (ebx guid abf858e8-4c3a-4b87-acd1-1a8952c1357a from L4108 body-refs): no ebx in the 2.1.2.5 raw collection, no body among the 300 + 968 captured bodies. NEEDS CAPTURE.",
+     "Affector_VehicleRepair_sha256": "0383624d167b4bc5a3b911f1590c581be8d2cd6c05d1e51a7ced02391f93e9c0",
+     "entry_to_row": {
+      "0": "RepairTool_Default_Repair 40/s",
+      "1": "RepairTool_ActiveRepair_Repair 60/s",
+      "2": "RepairTool_DefaultBR_Repair 30/s",
+      "3": "RepairTool_ActiveRepairBR_Repair 60/s",
+      "4": "EODBot_Default_Repair 40/s",
+      "5": "EODBot_ActiveRepair_Repair 75/s",
+      "6": "EODBot_DefaultBR_Repair 30/s",
+      "7": "EODBot_ActiveRepairBR_Repair 60/s",
+      "8": "RepairTool_Default_AntiRepair 30/s",
+      "9": "RepairTool_ActiveRepair_AntiRepair 45/s",
+      "10": "RepairTool_DefaultBR_AntiRepair 15/s",
+      "11": "RepairTool_ActiveRepairBR_AntiRepair 30/s",
+      "12": "EODBot_Default_AntiRepair 30/s",
+      "13": "EODBot_ActiveRepair_AntiRepair 45/s",
+      "14": "EODBot_DefaultBR_AntiRepair 15/s",
+      "15": "EODBot_ActiveRepairBR_AntiRepair 30/s"
+     },
+     "stacking_table": "non-BR entries (0,1,4,5,8,9,12,13) carry [0.75,0.58,0.5,0.4,0.33,0.28,0.25] (scale for 2..8 repairers); BR entries carry none",
+     "tick": "RepairTool graph accumulator: local += DT / RepairTool_Apply Damage/ Repair Interval (0.1), clamp 0..1; at 1 the apply branch runs (code 0x12b8-0x13b0): one apply per 0.1 s",
+     "friendly_apply": "ApplyAffector(target, self, Affector_VehicleRepair, param 0.25, idx); idx = (ActiveRepair affector on self ? 1 : 0), +8 if target holds Affector_AntiRepair (code 0x24a8-0x2540); EOD bot graph uses 4/5 (+8 = 12/13)",
+     "enemy_apply": "ApplyAffector(target, self, Affector_RepairToolDamageVehicle, param 0.1, idx = RepairTool_Damage Vehicle Rank 3): entries 10,5,7.5,12.5,15,17.5,20 sit in the same slot as InitialDamage of Affector_Damage_Defibrillator (same class 14965f9f; per-second and interval fields 0)",
+     "weapon_heat": "RepairTool_Weapon rows: RateOfFire 600, HeatPerBullet 0.0142, HeatDropPerSecond 0.4. OverHeatThreshold, OverHeatDropDelay and OverHeatPenaltyTime are not among the RepairTool_* rows (L3353 quotes 0.15 / 0.1 / 0.5 from an M27IAR-named control; not proven for the tool). 600 rpm x 0.0142 = 0.142 heat per second while firing; drop 0.4 per second."
+    },
+    "reading": "WHICH ROW APPLIES TO WHICH TARGET is settled by the 16 entry bindings. Repair Tool on a friendly vehicle: 40/s (60/s when the tool owner has Active Repair); if the target carries Affector_AntiRepair the same tool repairs at 30/s (45/s with Active Repair). The anti-repair rows are reduced repair rates on an anti-repaired target, not damage. EOD bot: 40/75 and 30/45. Param 0.25 is the affector lifetime refreshed each 0.1 s tick, so the amounts are per-second rates. Enemy-vehicle damage is a separate affector with a one-shot InitialDamage 12.5 per application (rank 3). Whether every 0.1 s tick re-triggers it (125/s) or an active 0.1 s effect suppresses re-triggering is engine behaviour and NOT settled. Overheat lockout is NOT settled (needs the WB_RepairTool OverHeat object or SimEx_Generic_Repair).",
+    "label": "NEW: row-to-target mapping; per tick vs per second for 12.5 OPEN",
+    "inGameCheck": "Repair a friendly tank from a known health for 10 s: +400 HP at 40/s (+600 with Active Repair). Same target under enemy Anti-Repair: +300 (+450). Enemy tank: health lost in 5 s of beam: 62.5 if once per second-equivalent, 625 if every 0.1 s tick.",
+    "assumptions": [
+     "per-second unit taken from the row names",
+     "ApplyAffector parameter taken as lifetime"
+    ]
+   },
+   {
+    "item": "1c",
+    "graph": "kill-switch polarity (ActSimEx_Spotting, SimEx_PLD, SimEx_PLD_SpotTargetOnLaserPainted)",
+    "stored": {
+     "KS_AimSpotting": "KillSwitches_CH1 true (NOT then OR in ActSimEx_Spotting 0x5c4-0x64c)",
+     "KS_GraniteIS_AimSpotting": "false (NOT, 0x75c)",
+     "ManDownSpottingAllowed": "GRX_Glacier_Soldier true, ANDed raw (0x4d0-0x53c)",
+     "MUT_UI_SpottingAllowed": "true, ANDed raw (0x700)",
+     "KS_MeleeTakeDowns": "false (NOT in SimEx_FindTargets 0x1844)",
+     "PLD_SpotVehicleOnLaserPaintStarted": "GRX_Gadgets_Glacier true, read raw (SimEx_PLD 0x1c8)",
+     "PLD_SpotVehicleOnLaserPaintProgress": 0.5,
+     "PLD_Ability": "KillSwitches_CH1 false; SP_PLD_Ability KST_SP false (read by no graph)"
+    },
+    "reading": "RULE: GetKillSwitch returns the stored boolean unchanged; TRUE = the named behaviour is ON / allowed; a graph that wants the OFF case wraps the call in NOT. Evidence: ActSimEx_Spotting ANDs ManDownSpottingAllowed (true) and MUT_UI:SpottingAllowed (true) raw into the \"spotting permitted\" condition; it ORs NOT(KS_AimSpotting) with (zoom-condition AND IsZooming), so the stored true leaves NOT=false and the zoom requirement active; NOT(KS_GraniteIS_AimSpotting) is true under the stored false and opens a camera case only in Granite. Names ending in Ability (PLD_Ability, EODBot_Ability) are read by no graph: no polarity claim. PLD: vehicleSpotted = KS(PLD_SpotVehicleOnLaserPaintStarted) OR laser1Progress >= 0.5 OR laser2Progress >= 0.5 (raw, no NOT): the stored true means a painted vehicle is spotted at paint start; with false it would be spotted at 0.5 progress (0.6 s of the 1.2 s lock).",
+    "label": "CONFIRMS L4104 as a convention (medium confidence; no graph has a NOT on a PLD switch)",
+    "inGameCheck": "Paint an enemy tank with the PLD: predicted spot marker at once, not after about 0.6 s.",
+    "assumptions": [
+     "convention rests on names and on two ANDed *Allowed switches; KS_AimSpotting read as a zoom-requirement bypass"
+    ]
+   },
+   {
+    "item": "1c-team",
+    "graph": "team filter argument of f8d13a7d (sphere-hit list filter) in SimEx_MobileJammer, SimEx_UAVJammer, ProjSimEx_SniperDecoyGameplay, SimEx_PLD, DiceEx_*_DestroyedStates, SimEx_TUGS",
+    "stored": {
+     "call": "f8d13a7d(hitList, teamIdOfOwner (b19cedf0(2948b3e1(owner))), flag, mode)",
+     "MobileJammer": "mode 2 (literal dc4=2)",
+     "UAVJammer": "mode 2 (d98=2)",
+     "SniperDecoy_AntiGlint": "mode 1 (dd4=1), 5 m",
+     "PLD_list": "mode 1",
+     "Drone_PLD_DestroyedStates": "mode 1",
+     "TUGS": "(flag,mode) = (1,2), (0,0), (0,1)"
+    },
+    "reading": "mode 1 = same team as the owner, mode 2 = other teams: the jammers, which hurt enemies, use 2; the decoy anti-glint (own team) and the owner-team HUD lists use 1. Mode 0 appears only in TUGS and is unsettled. Supported by gadget roles only.",
+    "label": "NEW (medium confidence)",
+    "inGameCheck": "Teammate within 5 m of your Sniper Decoy gets anti-glint; an enemy there does not.",
+    "assumptions": [
+     "mode numbering inferred from roles"
+    ]
+   },
+   {
+    "item": "1d",
+    "graph": "function a04ff621: 222 call sites in 54 graphs (L4095 listings + L4104 listings)",
+    "reading": "a04ff621() takes no argument, is called in init / first-run branches (SimEx_KillCam 0x188-0x208: six calls in a row writing d50,d40,d60,d70,d90,da0) and returns a slot handle later passed only to local-variable functions: bool get/set 1ed1f702/83b013e3 (1245/1268 uses), int get/set eca37aa7/6575de53 (702/449), float get/set 328a61dd/47be3d90 (327/190), object/table locals bc689bf3/2b3256fd/30faaab6/1b808400 and a few others. The result is never an operand of ADD/SUB/compare. L4104 is right: it allocates (or resets) a local-variable slot. The real game time is e2eec2be() (CombatHigh 0x2d0-0x464: FLT?(e2eec2be(), local+5.0); SoldierMaster door barge 0x50fc; SniperDecoy 0x360).",
+    "changes": "Only the function table in L4095 l4095-readings.md line 12 (\"a04ff621() / e2eec2be() = game time\") changes to \"a04ff621 = allocate local slot; e2eec2be = game time\". No L4095 or L4099 reading changes: the door-barge 0.7 s timer and the Combat High 5 s window both take time from e2eec2be.",
+    "label": "CONFIRMS L4104; CONTRADICTS L4095 function table",
+    "inGameCheck": "none (internal)",
+    "assumptions": [
+     "consumer scan counts any later use of the same slot number; slots are reused so counts are upper bounds, but no arithmetic consumer exists"
+    ]
+   },
+   {
+    "item": "2-TUGS",
+    "graph": "SimEx_TUGS_DetectAndSpotTargets",
+    "resourceId": "106b96844a0db685",
+    "sha256": "6346bdc111f2db1eb73bdc08d9fe3e5d2851c17d4dd933bd32866949be878e7e",
+    "pseudo": "radius = TUGS_Spotting Radius 15 x (HasUpgrade?(424427872) ? IntelUpgradeSensorRadiusMultiplier 1.5 : 1) x (arg0 Granite ? 2.0 : 1); Affector_Hacked queried on the gadget; spot duration TUGS_Spotting Duration 2.0; kill switches TUGS_Spot Vehicles (true) and TUGS_Spot And Highlight Gadgets (true); vehicle branch spots vehicles whose LinearVelocity length exceeds an unresolved slot; soldier branch reads ShadowSpeedThreshold 4.0 inside a vector query (0xb84)",
+    "tunables": {
+     "TUGS_Spotting_Radius": 15.0,
+     "TUGS_Spotting_Duration": 2.0,
+     "TUGS_Delay_Between_Spotting_Pulses": 1.5,
+     "ShadowSpeedThreshold": 4.0,
+     "IntelUpgradeSensorRadiusMultiplier": 1.5,
+     "TUGS_Spotting_Radius_GraniteMulti": 2.0,
+     "TUGS_Vehicle_MaxHealth": 40.0,
+     "TUGS_Vehicle_RegenRate": 2.0,
+     "TUGS_Vehicle_RegenDelay": 5.0,
+     "registry": "GRX_Gadgets_Glacier"
+    },
+    "upgrade_ids": {
+     "424427872": "INTEL GADGET UPGRADE (inferred by L4108; not hash-proven)"
+    },
+    "reading": "Pulse period 1.5 s is a stored tunable that no read graph consumes. Radius 15 (22.5 with the Intel upgrade). Detection by movement state (moving, sprinting, crouched) is NOT decoded: only the 4.0 ShadowSpeedThreshold is read and its use is unresolved; the vehicle speed gate slot is unresolved.",
+    "label": "NEW (partial)",
+    "inGameCheck": "Walk steadily 10 m from a T-UGS: spotted 2.0 s per 1.5 s pulse (nearly continuous); stand 16 m away: not spotted; with Intel upgrade at 22 m: spotted.",
+    "assumptions": [
+     "metres",
+     "pulse period applies to this graph"
+    ]
+   },
+   {
+    "item": "2-MPAPS",
+    "graph": "SimEx_MPAPS_Logic_GameVolume",
+    "resourceId": "37f8a0c23195ba67",
+    "sha256": "4970f0ca3cf33c26acfc61177f0e0e33560fd70a1c997e229d1a4da7392c670c",
+    "pseudo": "aliveTime = AliveTimer 5.0 (+PerimeterDefenseTimerExtension 3.0 with perk 1070319097); timer fraction += DT/aliveTime; ends when fraction >= 1 or intercept counter >= MaxIntercepts 3 (+PerimeterDefenseProjectileAddition 2 with the perk); counter incremented at 0x6d8-0x718; owner via DeployOwnerEntityId",
+    "tunables": {
+     "AliveTimer": 5.0,
+     "PerimeterDefenseTimerExtension": 3.0,
+     "MaxIntercepts": 3,
+     "PerimeterDefenseProjectileAddition": 2,
+     "PerimeterDefenseShieldMultiplier": 1.111,
+     "MPAPS_Ability_RechargeTime": 20.0,
+     "MPAPS_WB_AutoReplenishDelay": 18.0,
+     "MPAPS_WB_MagazineCapacity": 1
+    },
+    "upgrade_ids": {
+     "1070319097": "Ability_PerimeterDefense (L4091 file mapping)"
+    },
+    "reading": "MP-APS lasts 5 s (8 s with Perimeter Defense) or 3 intercepts (5), whichever first; ability recharge 20 s, weapon-blueprint replenish delay 18 s. Intercept radius and what it intercepts are not in this graph (EIDOS reads EIDOS_Max Intercept Range 5.0). MPAPS reads AliveTimer / MaxIntercepts rows; EIDOS reads EIDOS_Alive Timer / EIDOS_Max Intercepts; the values are equal.",
+    "label": "NEW (rows joined); radius open",
+    "inGameCheck": "Deploy MP-APS and time it: 5 s (8 s with Perimeter Defense); the 4th shell through it passes (5th with the perk).",
+    "assumptions": [
+     "MPAPS = Tools/MPAPS gadget",
+     "counter semantics"
+    ]
+   },
+   {
+    "item": "2-drone",
+    "graph": "Drone / EOD / PLD owner, destroyed and HUD graphs (SimEx_Drone_OwnerStates, DiceEx_Drone_DestroyedStates, DiceEx_Drone_States, DiceEx_Vehicle_HUDInfo_ReconDrone, SimEx_Gadget_*_CheckOwnerStates, DiceEx_PLD_DestroyedStates, SimEx_LootedDrone_Removal)",
+    "stored": {
+     "Drone_MaxLifetime": 80.0,
+     "Drone_MaxLifetime_Granite": 45.0,
+     "Drone_Max_Time_Out_Of_Bounds": 3.0,
+     "Drone_Vehicle_MaxHealth": 30.0,
+     "Drone_Vehicle_RegenDelay": 5.0,
+     "Drone_Vehicle_RegenRate": 0.0,
+     "EODBot_MaxLifetime": 120.0,
+     "PLD_Controlled_Vehicle_MaxHealth": 20.0,
+     "SpawnBeacon_Vehicle_MaxHealth": 25.0,
+     "TUGS_Vehicle_MaxHealth": 40.0,
+     "Drone_Lock_On_Gadgets_Max_Distance": 80.0,
+     "Drone_Lock_On_Gadgets_Max_Angle": 2.5,
+     "Drone_GadgetSpotting_Radius": 40.0,
+     "Drone_GadgetSpotting_Interval": 1.5,
+     "Drone_RangeFinder_Max_Distance": 1000.0,
+     "Drone_Destroy_Gadget_Lock_On_Time": 0.0,
+     "Drone_AttachedProjectile_Battery_Drain_Multiplier": 7.0,
+     "Drone_AttachedProjectile_Speed_Loss": [
+      0.85,
+      0.75,
+      0.7
+     ],
+     "Drone_NearbyProjectile_Explosive_Trigger_Range": 0.5,
+     "EODBot_GadgetSpotting_Radius": 40.0,
+     "EODBot_Demining_Pitch": [
+      2.4,
+      22.5
+     ],
+     "EODBot_Demining_Split_Velocity": [
+      14.0,
+      26.0
+     ],
+     "EODBot_Arming_SpeedMultiplier": 2.0
+    },
+    "reading": "Owner graph: the drone follows DeployOwnerEntityId; DroneOwnerIsDead is raised when the owner IsDead or IsManDown (SimEx_Drone_OwnerStates 0x270-0x2f0). Signal HUD: ratio = (DroneMaxRange - DroneDistanceFromHUB) / DroneMaxRange, bars stepped at ratio >= 0.8, 0.6, 0.4, 0.2, > 0; DroneMaxRange is a channel with no stored value in the body. Drone vehicle: 30 health, no regeneration; EOD bot (lifetime 120 s), PLD unit (20), spawn beacon (25) and T-UGS (40) are separate blueprints. Owner-check and destroyed-state graphs are identical templates (0-1 differing lines between Drone, EOD and PLD). Things that destroy gadgets named in these graphs: Affector_DestroyGadget from the Defibrillator cone (2 m, 45 degrees) and the Repair Tool on enemy gadgets (L4104).",
+    "label": "NEW (values joined); signal range value needs its channel source",
+    "inGameCheck": "Fly the recon drone to its range edge: full bars at the owner, one bar in the last 20 percent; leave it up 80 s and it expires (45 s in Granite).",
+    "assumptions": [
+     "bar mapping for the 5th threshold",
+     "EOD bot health not found under a gadget-registry name"
+    ]
+   },
+   {
+    "item": "2-PLD-lock",
+    "graph": "PLD locking (tunables + affectors; no read SimEx graph does the lock timing)",
+    "stored": {
+     "PLD_PrimaryLockingController": {
+      "LockTime": 1.2,
+      "ReleaseTime": 1.0,
+      "ReleaseOnNewTargetTime": 1.5,
+      "UnLockTime": -1.0,
+      "RayLength": 750.0,
+      "MinimumRange": 0.0
+     },
+     "PLD_SecondaryLockingController": {
+      "LockTime": 1.2,
+      "ReleaseTime": 1.0,
+      "ReleaseOnNewTargetTime": 1.5,
+      "UnLockTime": -1.0,
+      "RayLength": 650.0,
+      "MinimumRange": 0.0
+     },
+     "spot_distance_by_zoom": [
+      80,
+      180,
+      360,
+      540
+     ],
+     "spot_angle_by_zoom": [
+      10,
+      3.75,
+      1.875,
+      1.25
+     ],
+     "spot_duration": {
+      "soldier": 5.0,
+      "vehicle": 30.0,
+      "gadget": 20.0
+     },
+     "Affector_LockingType_LaserPainted": "class 12ca74a7: grants locking-type tag LockingType_LaserPainted (id 2517764305) to the target; Affector_Remove_LaserPainted (class 67e230e3) removes tag 3045647938; Affector_TracerDart is the same class and also grants LaserPainted",
+     "files_that_list_LockingType_LaserPainted": "WB_Javelin, WB_Stinger, WB_IGLA, LTLMII_WB, PB_MBTLAW, PBNS_M720A1, PBNS_M722, PB_PLD_WorldPainted, PB_NS_TracerDart, GBU39 bombs, 120mm mortar shells, PrSM, M31A2 MLRS, and 20 vehicle blueprints (AH64E, AH6M, Eurocopter, F14, F16, F22, FA18F, JAS39, SU57, B1B, Bradley, CV90, Gepard, CB90, SSM battery)",
+     "MarkTarget_V2": "Affector_MarkTarget_V2 (perk 1949121316, inferred MARK TARGET) holds one scalar 1.34; applied for MarkTargetDuration 15"
+    },
+    "reading": "Lock: the laser holds a target 1.2 s (both controllers) at up to 750 m (primary) / 650 m (secondary); after the laser is released the lock type stays on the target for ReleaseTime 1.0 s; switching to a new target keeps the old one 1.5 s. A painted target receives the LaserPainted locking-type tag; the launchers and vehicle weapons that list LockingType_LaserPainted (Javelin, Stinger, IGLA, MBTLAW, mortar shells, 20 vehicles) can lock to it. The three controller numbers (5.0, 5.0, 0.5 in Javelin and Stinger entries) are unnamed and unsettled. Mark Target 1.34 is stored; what it scales is unproved.",
+    "label": "NEW (stored); numeric lock effect on launchers open",
+    "inGameCheck": "Paint a tank 600 m away for 1.2 s: lock cue appears; stop painting: the tag persists about 1.0 s.",
+    "assumptions": [
+     "two controllers = PLD primary/secondary",
+     "list membership = lock accepted (no graph shows it)"
+    ]
+   },
+   {
+    "item": "2-misc",
+    "graph": "Ladder, mobile jammer, sniper decoy, adrenaline, NVG, soft armor, cover, beacons, EOD weapon, mortar, defib SPAI",
+    "stored": {
+     "ProjSimEx_Ladder": "stat throttle only: PlayerGadgetWasUsed_ThrottleCooldown 30.0, CacheDuration 6.0 (0x17c-0x378); Granite ladder replenish delay multiplier 4.0",
+     "MobileJammer": "Jammed + scout-heli + ProjectileJammed affectors param 0.2 (refreshed per tick); radius x ImprovedJammerRadiusMulti 2.0 with perk 3453019406 (weak inference); JammingDuration_Self 15.0 (L4104); BR recon filter perk 3152962786 = Ability_CallBlocked",
+     "SniperDecoy": "deployment: three probes (forward 1.5 m, left and right 0.75 m offsets) pick one of 14 placements by CurrentStance; gameplay: 5 m friendly sphere, Affector_DecoyAntiGlint param 2.1 each tick; 3 magazines, replenish 12 s",
+     "Adrenaline": "Affector_Flak_AdrenalineShot 0.8, Affector_Suppression_AdrenalineShot -100, RemoveAffector_Debuffs_AdrenalineShot, each AdrenalineShot_Duration 8.0; Affector_SelfHeal_AdrenalineShot holds six entries 5,10,12.5,15,17.5,20 (AdrenalineShot_Rank 5 -> entry 5 = 20) but no read graph applies it",
+     "NVG": "SimEx_TriggerNVG applies RemoveAffector_NVGForceOff / ForceOn by queried state; SimEx_PLD_Deployed_Thermal toggles ThermalOptic_Active on InputToggleWeaponLight while EntryActive_Driver",
+     "DeployableCover": "GigaShield (perk 2211486645, inferred): Affector_ExplosiveDamage_GigaShield and Affector_SuppressionClense_GigaShield, param 1.333; GigaShieldMultiplier 1.5 in GRX_Glacier_Soldier",
+     "SoftArmor": "plates via Affector_Gadget_SoftArmor index SoftArmor_ReplateAmountIndex; SoftArmor_ArmorType switch 0..4; removes ceramic armour upgrades on apply; Affector_Mandown_DamageMod",
+     "EOD_weapon": "demining charge: pitch clamped 2.4..22.5 deg, split projectiles base velocity 14 / max 26, ability asset U_Ability_EodBot_PrimaryWeapon_DeminingCharge",
+     "EOD_OutOfBounds": "adds 0.25 per step to a float local while out of bounds (0x324-0x348); threshold compare is in a step not decoded",
+     "Defib_SPAI": "same charge tunables, Defibrillators_SP_Max Range 4.0, Supercharge perk 2964503376",
+     "SpawnBeacon": "graph only sets DisablePickup; beacon spawn rules are not in these graphs",
+     "RepairerPlayerID": "queries Affector_RepairTool_HealVehicle and returns repairer id and squad for the UI"
+    },
+    "label": "mixed NEW / CONFIRMS",
+    "inGameCheck": "Adrenaline shot: explosive damage taken x0.8 and suppression cleared for 8 s.",
+    "assumptions": [
+     "perk ids per L4108 (mostly inferred)"
+    ]
+   },
+   {
+    "item": "3",
+    "graph": "unresolved perk ids",
+    "reading": {
+     "2964503376": "Supercharge (L4108 inferred by affector name; folder has no Ability_ file)",
+     "1949121316": "MARK TARGET (L4108 inferred; Affector_MarkTarget_V2 1.34, 15 s)",
+     "2950279720": "unknown, no proof (spots entities that hold it; ActSimEx_Spotting, PLD spotting setup, Drone_AimSpotting)",
+     "3940033551": "Traceback-range upgrade (30 m), no UI match, no proof",
+     "2211486645": "GigaShield (L4108 inferred)",
+     "1896226198": "GasMask filter upgrade, weak (EnhancedFiltering candidate)",
+     "1748331426": "GasMask_ClassGadget_Ability, proved by DJB hash of the instance GUID",
+     "424427872": "INTEL GADGET UPGRADE (inferred by L4108 from tunables)"
+    },
+    "method": "read ..\\L4108\\l4108-id-owners.json (rule h=5381; h=(h*33)^c over the lowercase hyphenated instance guid, 14,895 of 14,895 matched pairs); re-ran the rule over all 10 raw files in InRoundProgression/{Supercharge,MarkTarget,GigaShield,EnhancedFiltering,IntelUpgrade,Ripple}: 0 hits, so those perks have no Ability_ asset in the raw collection.",
+    "label": "CONFIRMS L4108"
+   }
+  ]
+ },
+ "inference": [
+  "The Anti-Repair rows are reduced repair rates on a friendly vehicle under Anti-Repair (30 per second, 45 with Active Repair), not damage.",
+  "Repair is a per-second rate applied by a 0.1 s tick that refreshes a 0.25 s affector. Enemy vehicles get a separate affector of 12.5 in the initial-damage slot; whether each 0.1 s tick re-triggers it (125 per second) is engine behaviour.",
+  "Defibrillator: index 6 is one past the six entries (50 to 100); only clamp-to-last fits a full charge reviving at all. The drag-revive affector has 11 entries and uses index 6 as a real entry (50).",
+  "Weapons listing the LaserPainted lock type (Javelin, Stinger, IGLA, MBT LAW, mortar shells, about 20 vehicles) can lock a PLD-painted target; inferred from list membership."
+ ],
+ "unresolved": [
+  "SimEx_Generic_Repair is on disk in no build (needs capture); repair tool overheat threshold, drop delay and penalty.",
+  "T-UGS detection of moving, sprinting or crouched soldiers; its pulse delay 1.5 s is read by no graph read here.",
+  "MP-APS radius and what it intercepts.",
+  "Perk ids: 2950279720 and 3940033551 without proof; 1748331426 is GasMask_ClassGadget_Ability by hash; the rest inferred from what they gate."
+ ],
+ "siteImpact": "None (gadgets are not on the site).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4114/L4114-readings.json",
+   "sha256": "c463954f65a15c053db99dfca64e5111a586df857f275fefdfb3ca7f564ba437"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4114/L4114-census.json",
+   "sha256": "d973ab5e19863342d9304aabbf775f470ea789b25431165cec55ad31da4e38eb"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4114/progress.md",
+   "sha256": "6c2c60f8ef6e1d4625cdf5f1de7c14a76f41e6cd18cb1e92234b61f1ab1a5890"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4114",
+    "title": "Tool gadget graphs, second pass: repair rate table, PLD lock numbers, T-UGS, MP-APS, the kill-switch polarity rule and a function-table correction",
+    "status": "finding",
+    "summary": "Thirty-six more tool gadget graphs were read: the vehicle repair affector's 16 entries map to named per-second rows (Repair Tool 40, 60 with Active Repair, and reduced 30 / 45 on a target under Anti-Repair), the PLD locks in 1.2 s over a 750 m ray, the T-UGS covers 15 m with 2.0 s spots, the defibrillator affectors hold exactly six entries so the full-charge index is one past the end, kill switches are read raw with true meaning on, and function a04ff621 allocates a local slot (game time is e2eec2be).",
+    "reopenWhen": "SimEx_Generic_Repair is captured and read (repair tool overheat and the enemy-damage tick), or the T-UGS detection rule and the remaining six graphs are wanted."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4114",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,2907 @@
+{
+ "lead": "L4116",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What suppression values does each site weapon and ammo type store, what are the fields, and what model do the stored values describe?",
+ "sourceFacts": {
+  "control": "GS_VSSM Field_1cf8a610 = 1.0 at file offset 1544 (bytes 0000803f); GS_M39EMR 0.9 at 1544; GS_HK433 and GS_M2010ESR 0.9.",
+  "leadCheck": "The orchestrator re-read the VSSM and M39 EMR thresholds at offset 1544 (1.0 and 0.9) and 400 of the lead's projectile raw checks: 400 equal, 0 mismatched.",
+  "projectileStruct": "Class_3d3dd0d2, reached through Field_538b9219 of Class_23637dce: +24 Field_2f621799, +28 Field_1f61855d, +32 Field_f8149be8, +36 Field_832e839f, +40 Field_97755b2a. All 95 PD_* files read raw.",
+  "projectileValues": "Field_1f61855d 0.1 and Field_97755b2a 12 on all 95. Field_2f621799 100, except 70 on .416 and .375 and 25 on 4.6x30. Field_f8149be8 1, except 2 on .416 and .375. Field_832e839f by cartridge: 1 or 2 buckshot and flechette; 3.5 4.6x30; 6 5.7x28; 8 9 mm, .45, .40, .32 and semi-auto slugs; 9 10 mm and 7.62x39 PDW; 10 5.56, 5.45, 7.62x39, .300 BLK, 5.8x42, 9x39 and .357 (including 5.56 and 5.45 LMGs); 12 .44 Magnum and 5.56 bolt; 15 7.62x51, 7.62x54R, 6.5, 6.8 and pump slugs; 20 .300 Win Mag, .338 Lapua and .338 Norma; 50 .416 and .375.",
+  "ammoTypes": "Only shotgun slugs change suppression (2 to 15 on pump guns, 1 or 2 to 8 on semi-automatic guns). Subsonic, hollow point, frangible, tungsten, polymer, ballistic tip, supersonic, flechette, #00 buck and Match give the default projectile's values. 25 WPM files import a PD_* file (the swap mechanism).",
+  "noModifier": "The suppression hashes live only in Class_3d3dd0d2 and the projectile roots, the penalty hashes only in the gun-sway root; no modifier class can target them.",
+  "penaltySet": "Per zoom block, a minimum and maximum angle by stance and movement state. 51 site weapons: zoomed minimum 0.05, maximum 1.0. 16 weapons: zoomed minimum 0.2 (M39 EMR, SVDM, SVK-8.6, LMR27, GRT-CPS, ELR-40, Interdictor, L115, M2010 ESR, PSR, SV-98, Mini Scout, M87A1, M1014, KS-18K, DB-12). Hip block minimum 0.5, maximum 1.0. Zoomed exponent offset -0.67. Relative penalties 0.1 / 0.1 / 0.2. VSSM all zero, threshold 1.0. Non-weapon owners: launchers minimum 2.0 and maximum 3.0 zoomed; railgun, payload drone, laser designator and MQ-9 all zero like the VSSM.",
+  "orderRuleTest": "Bf6-Strings.txt format: lines 1 to 47984 are 'decimal hash,name'; then per type a hash line, a member-count line and 'memberhash,name' lines. Its hashes are not the EBX field hashes (about 25 hash variants tested, none match). SDK member order equals descriptor offset order on only 2 of 12 registry-named structs (93 concordant against 57 discordant anchored pairs): member order is not layout order.",
+  "caveat": "The ammo-choice to projectile join is the 1.4.3.5 L589 and L590 join carried forward; five newer weapons and nine choices are assigned their default projectile because no swap package is imported.",
+  "l4116-naming.json": {
+   "lead": "L4116",
+   "build": "2.1.2.5",
+   "sdkFileFormat": "Bf6-Strings.txt (104,354 lines): lines 1-47984 are \"<decimal name hash>,<name>\" for types and members in one flat list; from line 47985 a second section lists each type as a bare type-hash line, a bare member-count line, then count lines \"<member hash>,<member name>\". 36,084 names, 8,664 typed lists parsed. Member hashes are the SDK name hash, NOT the EBX Field_ hash: same name gives a different number (VerticalRecoilIncrease 0x1fbdec98 in the SDK vs Field_9546447c in EBX). 25 hash functions/variants tried (FNV1/1a 32/64, djb2, sdbm, OAAT, murmur3, CRC32, adler; case and seed variants) neither reproduce the SDK hash nor the EBX field hash, so no name can be derived by hashing.",
+   "orderRuleTest": {
+    "rule": "SDK member order == descriptor offset order",
+    "structsTested": 12,
+    "structsExactOrder": 2,
+    "pooledConcordantPairs": 93,
+    "pooledDiscordantPairs": 57,
+    "tests": [
+     {
+      "sdkType": "GunSwaySuppressionSettingsZoomTypes",
+      "anchoredMembers": 2,
+      "sdkOrderOfAnchored": [
+       "Unzoomed",
+       "Zoomed"
+      ],
+      "offsetOrderOfAnchored": [
+       "Unzoomed",
+       "Zoomed"
+      ],
+      "concordantPairs": 1,
+      "discordantPairs": 0,
+      "exactSameOrder": true,
+      "anchorBasis": "FIELD_MAP registry names 7b609515/6b84de87"
+     },
+     {
+      "sdkType": "GunSwaySuppressionSettingsStanding",
+      "anchoredMembers": 3,
+      "sdkOrderOfAnchored": [
+       "JumpingSprinting",
+       "Stationary",
+       "Moving"
+      ],
+      "offsetOrderOfAnchored": [
+       "JumpingSprinting",
+       "Stationary",
+       "Moving"
+      ],
+      "concordantPairs": 3,
+      "discordantPairs": 0,
+      "exactSameOrder": true,
+      "anchorBasis": "FIELD_MAP registry names a059dd20/0a160c57/e2ae7c09"
+     },
+     {
+      "sdkType": "GunSwaySuppressionSettingsNonStanding",
+      "anchoredMembers": 2,
+      "sdkOrderOfAnchored": [
+       "Stationary",
+       "Moving"
+      ],
+      "offsetOrderOfAnchored": [
+       "Moving",
+       "Stationary"
+      ],
+      "concordantPairs": 0,
+      "discordantPairs": 1,
+      "exactSameOrder": false,
+      "anchorBasis": "registry names 0a160c57/e2ae7c09"
+     },
+     {
+      "sdkType": "GunSwaySuppressionSettingsAbsolute",
+      "anchoredMembers": 3,
+      "sdkOrderOfAnchored": [
+       "Standing",
+       "Prone",
+       "Crouching"
+      ],
+      "offsetOrderOfAnchored": [
+       "Standing",
+       "Crouching",
+       "Prone"
+      ],
+      "concordantPairs": 2,
+      "discordantPairs": 1,
+      "exactSameOrder": false,
+      "anchorBasis": "registry names 8c7ee85a/956304be/97ff0ca4"
+     },
+     {
+      "sdkType": "GunSwayData",
+      "anchoredMembers": 6,
+      "sdkOrderOfAnchored": [
+       "Recoil",
+       "SuppressionPenalties",
+       "DispersionBehavior",
+       "MinMaxDispersion",
+       "StanceChangePenalties",
+       "CameraRecoilWhenZoomedAmount"
+      ],
+      "offsetOrderOfAnchored": [
+       "MinMaxDispersion",
+       "DispersionBehavior",
+       "Recoil",
+       "SuppressionPenalties",
+       "StanceChangePenalties",
+       "CameraRecoilWhenZoomedAmount"
+      ],
+      "concordantPairs": 10,
+      "discordantPairs": 5,
+      "exactSameOrder": false,
+      "anchorBasis": "registry names c5d1c8fe/0a5922e0/3ed1c995/9532eb28; 5c6d9405 per L4111 (Duration/MinAngleOffset); 61fdaea7 by nested shape"
+     },
+     {
+      "sdkType": "AmmoConfigData",
+      "owner": "Struct_598cc52c",
+      "anchoredMembers": 3,
+      "concordantPairs": 2,
+      "discordantPairs": 1,
+      "exactSameOrder": false,
+      "anchorBasis": "FIELD_MAP registry names"
+     },
+     {
+      "sdkType": "ExplosionEntityData",
+      "owner": "Class_9966532d",
+      "anchoredMembers": 5,
+      "concordantPairs": 7,
+      "discordantPairs": 3,
+      "exactSameOrder": false,
+      "anchorBasis": "FIELD_MAP registry names"
+     },
+     {
+      "sdkType": "FireLogicData",
+      "owner": "Struct_30331789",
+      "anchoredMembers": 4,
+      "concordantPairs": 2,
+      "discordantPairs": 4,
+      "exactSameOrder": false,
+      "anchorBasis": "FIELD_MAP registry names"
+     },
+     {
+      "sdkType": "BulletEntityData",
+      "owner": "Class_23637dce",
+      "anchoredMembers": 5,
+      "concordantPairs": 7,
+      "discordantPairs": 3,
+      "exactSameOrder": false,
+      "anchorBasis": "FIELD_MAP registry names"
+     },
+     {
+      "sdkType": "GunSwayDispersionSettings",
+      "owner": "Struct_3ee1d169",
+      "anchoredMembers": 6,
+      "concordantPairs": 8,
+      "discordantPairs": 7,
+      "exactSameOrder": false,
+      "anchorBasis": "FIELD_MAP registry names"
+     },
+     {
+      "sdkType": "GunSwayRecoilData",
+      "owner": "Struct_bcfafb0d",
+      "anchoredMembers": 11,
+      "concordantPairs": 36,
+      "discordantPairs": 19,
+      "exactSameOrder": false,
+      "anchorBasis": "FIELD_MAP registry names"
+     },
+     {
+      "sdkType": "ReloadInfo",
+      "owner": "Struct_b50f190f",
+      "anchoredMembers": 8,
+      "concordantPairs": 15,
+      "discordantPairs": 13,
+      "exactSameOrder": false,
+      "anchorBasis": "FIELD_MAP registry names"
+     }
+    ],
+    "otherRulesPooledOnRegistryAnchoredStructs(ord2)": {
+     "offset": [
+      77,
+      50
+     ],
+     "alpha": [
+      57,
+      70
+     ],
+     "fieldHash": [
+      60,
+      67
+     ],
+     "sdkHash": [
+      60,
+      67
+     ]
+    }
+   },
+   "orderRuleConclusion": "No order rule validated. SDK member order equals descriptor offset order exactly in 2 of 12 registry-anchored structs (ZoomTypes with 2 anchors, Standing with 3) and fails in 10 (NonStanding reversed, Absolute Crouching/Prone swapped, GunSwayData, recoil 11 anchors, dispersion, reload, bullet, explosion, fire logic, ammo config). Pooled anchored pairs: 93 concordant to 57 discordant (62%), alphabetical and hash orders are no better (57:70, 60:67, 60:67 on the 7-struct subset where all were computed; offset order 77:50 on that subset). The SDK dump predates BF6 (WeaponSuppressionData 4 members vs 5 floats; GunSwayRecoilData 19 vs 34) and its list order is not layout order. Consistent with the earlier statement in WEAPONS.md that names cannot be assigned by order.",
+   "assignments": [
+    {
+     "hash": "61fdaea7",
+     "name": "GunSwayData.SuppressionPenalties",
+     "basis": "nested shape: root->4 blocks + threshold float; inner leaves are registry-named (Standing, Crouching, Prone, Stationary, Moving, JumpingSprinting, Unzoomed, Zoomed); engine type GunSwaySuppressionSettingsZoomTypes has exactly this shape",
+     "status": "strong structural fit (not order based)"
+    },
+    {
+     "hash": "7b609515",
+     "name": "Unzoomed",
+     "basis": "registry name (FIELD_MAP Named)",
+     "status": "registry-named"
+    },
+    {
+     "hash": "6b84de87",
+     "name": "Zoomed",
+     "basis": "registry name",
+     "status": "registry-named"
+    },
+    {
+     "hash": "8a5e3c5b",
+     "name": "ZoomedWithThreshold",
+     "basis": "SDK order [ZoomedWithThreshold, Unzoomed, Zoomed, UnzoomedWithThreshold, SuppressionThresholdLevel] equals offset order 0/80/160/240/320 once Unzoomed/Zoomed are fixed; value side: smaller angle penalty (0.05/0.2) fits ADS",
+     "status": "hypothesis (order holds on this struct only; order rule not validated)"
+    },
+    {
+     "hash": "38b10e54",
+     "name": "UnzoomedWithThreshold",
+     "basis": "same; hip-fire block with 0.5 angle penalty and exponent offset 0",
+     "status": "hypothesis"
+    },
+    {
+     "hash": "1cf8a610",
+     "name": "SuppressionThresholdLevel",
+     "basis": "last member in both orders; value 0.9 (VSSM 1.0) is a level in [0,1]",
+     "status": "hypothesis, fairly strong"
+    },
+    {
+     "hash": "4ee6ad48",
+     "name": "AbsolutePenalties",
+     "basis": "type with Standing/Crouching/Prone + DistributionExponentOffset float matches GunSwaySuppressionSettingsAbsolute by member set",
+     "status": "strong structural fit"
+    },
+    {
+     "hash": "61197a34",
+     "name": "RelativePenalties",
+     "basis": "five-float struct vs GunSwaySuppressionSettingsRelative (four named members)",
+     "status": "structural fit"
+    },
+    {
+     "hash": "29ce9478",
+     "name": "DistributionExponentOffset",
+     "basis": "only float member beside the three stance structs; -0.67 in one block",
+     "status": "structural fit"
+    },
+    {
+     "hash": "576de37b",
+     "name": "MinAnglePenalty",
+     "basis": "value order: in all 1,204 non-zero cells 576de37b <= cd15814e; opposes offset order (+4 vs +0)",
+     "status": "hypothesis from values"
+    },
+    {
+     "hash": "cd15814e",
+     "name": "MaxAnglePenalty",
+     "basis": "same; always >= partner",
+     "status": "hypothesis from values"
+    },
+    {
+     "hash": "c28e1ab0 / a2f4c9ed / cf355745 / be2b7016 / 9d79158e",
+     "name": "Relative: HorizontalRecoilMultiplierPenalty, IncreasePerShotPenalty, VerticalRecoilPenalty, FirstShotMultiplierVerticalRecoilPenalty + one BF6-added member",
+     "basis": "values 0.1 / 0 / 0.2 / 0.1 / 0 on every non-zero owner; two zero members (a2f4c9ed, 9d79158e) are zero everywhere; four names for five floats",
+     "status": "UNRESOLVED: three non-zero values (0.1, 0.1, 0.2) cannot be tied to names"
+    },
+    {
+     "hash": "2f621799",
+     "name": "MaxDistance",
+     "basis": "hash shared with 23 other classes (generic name); co-occurs with 97755b2a in 17 classes; value 100/70/25 is larger than partner in all 199 3d3dd0d2 instances in Common (100% of the instances; other co-occurring classes are not instantiated in Common)",
+     "status": "hypothesis, fairly strong (name reuse + value order, no order rule)"
+    },
+    {
+     "hash": "97755b2a",
+     "name": "MinDistance",
+     "basis": "hash shared with 19 other classes; always 12 here; smaller than 2f621799 in 199/199",
+     "status": "hypothesis, fairly strong"
+    },
+    {
+     "hash": "1f61855d",
+     "name": "BelowMinDistanceSuppression or AboveMaxDistanceSuppression",
+     "basis": "unique hash, constant 0.1 on all 95 PD; offset order (+28 right after MaxDistance) would give BelowMin=0.1, AboveMax=f8149be8; physical sense (strong near, weak far) gives the reverse",
+     "status": "UNRESOLVED (two candidate assignments)"
+    },
+    {
+     "hash": "f8149be8",
+     "name": "AboveMaxDistanceSuppression or BelowMinDistanceSuppression",
+     "basis": "unique hash; 1.0, or 2.0 on .416 Barrett and .375 EnABELR",
+     "status": "UNRESOLVED"
+    },
+    {
+     "hash": "832e839f",
+     "name": "BF6-added member (no SDK name): per-projectile suppression amount",
+     "basis": "unique hash, the only field that varies with cartridge (1 to 50), and the only one changed by an ammo type (slugs); the SDK has four names and BF6 has five floats so one float is a new member",
+     "status": "role by value (hypothesis); name unknown"
+    }
+   ],
+   "notes": [
+    "A name from layout fit stays a hypothesis; none of these names is used by a registry row.",
+    "The two-name anchor in ZoomTypes plus Standing give order agreement, but the same SDK order fails on NonStanding and Absolute, so order evidence is NOT used to decide Min/Max angle or Below/Above."
+   ]
+  },
+  "l4116-site-table.json": {
+   "lead": "L4116",
+   "build": "2.1.2.5",
+   "caveat": "Conditional on the name-based reading that 832e839f is a per-projectile suppression amount. Rate = site weapons.json rpm (effective rate, includes bolt/pump cycle). Nothing here is a live-game claim; suppression accumulation, distance falloff and the receiving threshold are native.",
+   "ranking": [
+    {
+     "weapon": "tr7",
+     "name": "TR-7",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x51mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 179.9998,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 179.9998,
+     "rank": 1,
+     "rankIfPelletsCount": 2
+    },
+    {
+     "weapon": "m277",
+     "name": "M277",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_68x51mm_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 179.9998,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 179.9998,
+     "rank": 2,
+     "rankIfPelletsCount": 3
+    },
+    {
+     "weapon": "z84m",
+     "name": "Z84M",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x54mmR_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 179.9998,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 179.9998,
+     "rank": 3,
+     "rankIfPelletsCount": 4
+    },
+    {
+     "weapon": "m250",
+     "name": "M250",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_68x51mm_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 674.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 168.7498,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 168.7498,
+     "rank": 4,
+     "rankIfPelletsCount": 5
+    },
+    {
+     "weapon": "m417a2",
+     "name": "M417 A2",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x51mmNATO_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 654.545,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 163.6362,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 163.6362,
+     "rank": 5,
+     "rankIfPelletsCount": 6
+    },
+    {
+     "weapon": "m121a2",
+     "name": "M121 A2",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x51mmNATO_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 654.545,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 163.6362,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 163.6362,
+     "rank": 6,
+     "rankIfPelletsCount": 7
+    },
+    {
+     "weapon": "mk24",
+     "name": "Mk 24",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_65x48mm",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 635.294,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 158.8235,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 158.8235,
+     "rank": 7,
+     "rankIfPelletsCount": 8
+    },
+    {
+     "weapon": "kord6p67",
+     "name": "KORD 6P67",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_545x39mm",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 899.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 149.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 149.9998,
+     "rank": 8,
+     "rankIfPelletsCount": 9
+    },
+    {
+     "weapon": "vcr2",
+     "name": "VCR-2",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 899.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 149.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 149.9998,
+     "rank": 9,
+     "rankIfPelletsCount": 10
+    },
+    {
+     "weapon": "m4a1",
+     "name": "M4A1",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 899.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 149.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 149.9998,
+     "rank": 10,
+     "rankIfPelletsCount": 11
+    },
+    {
+     "weapon": "m240l",
+     "name": "M240L",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x51mmNATO_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 599.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 149.9998,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 149.9998,
+     "rank": 11,
+     "rankIfPelletsCount": 12
+    },
+    {
+     "weapon": "kv9",
+     "name": "KV9",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_9x19mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 1079.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 143.9999,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 143.9999,
+     "rank": 12,
+     "rankIfPelletsCount": 13
+    },
+    {
+     "weapon": "m433",
+     "name": "M433",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 830.769,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 138.4615,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 138.4615,
+     "rank": 13,
+     "rankIfPelletsCount": 14
+    },
+    {
+     "weapon": "grtbc",
+     "name": "GRT-BC",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 830.769,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 138.4615,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 138.4615,
+     "rank": 14,
+     "rankIfPelletsCount": 15
+    },
+    {
+     "weapon": "m123k",
+     "name": "M123K",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 830.769,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 138.4615,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 138.4615,
+     "rank": 15,
+     "rankIfPelletsCount": 16
+    },
+    {
+     "weapon": "brod3",
+     "name": "BROD 3",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 830.769,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 138.4615,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 138.4615,
+     "rank": 16,
+     "rankIfPelletsCount": 17
+    },
+    {
+     "weapon": "cz3a1",
+     "name": "CZ3A1",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_9x19mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 981.818,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 130.9091,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 130.9091,
+     "rank": 17,
+     "rankIfPelletsCount": 18
+    },
+    {
+     "weapon": "m16a4",
+     "name": "M16A4",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 771.428,
+     "fireMode": "burst",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 128.5713,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 128.5713,
+     "rank": 18,
+     "rankIfPelletsCount": 19
+    },
+    {
+     "weapon": "qbz192",
+     "name": "QBZ-192",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_58x42mm_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 771.428,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 128.5713,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 128.5713,
+     "rank": 19,
+     "rankIfPelletsCount": 20
+    },
+    {
+     "weapon": "drsiar",
+     "name": "DRS-IAR",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 771.428,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 128.5713,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 128.5713,
+     "rank": 20,
+     "rankIfPelletsCount": 21
+    },
+    {
+     "weapon": "ak4d",
+     "name": "AK4D",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x51mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 514.285,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 128.5712,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 128.5712,
+     "rank": 21,
+     "rankIfPelletsCount": 22
+    },
+    {
+     "weapon": "m60",
+     "name": "M/60",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x51mmNATO_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 514.285,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 128.5712,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 128.5712,
+     "rank": 22,
+     "rankIfPelletsCount": 23
+    },
+    {
+     "weapon": "b36a4",
+     "name": "B36A4",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 119.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 119.9998,
+     "rank": 23,
+     "rankIfPelletsCount": 24
+    },
+    {
+     "weapon": "ak205",
+     "name": "AK-205",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_545x39mm_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 119.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 119.9998,
+     "rank": 24,
+     "rankIfPelletsCount": 25
+    },
+    {
+     "weapon": "sg553r",
+     "name": "SG 553R",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x39mm_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 119.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 119.9998,
+     "rank": 25,
+     "rankIfPelletsCount": 26
+    },
+    {
+     "weapon": "scw10",
+     "name": "SCW-10",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_10x25mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 9.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 799.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 9.0,
+     "amountTimesRatePerSecond": 119.9998,
+     "amountPerShotAllPellets": 9.0,
+     "amountPerSecondAllPellets": 119.9998,
+     "rank": 26,
+     "rankIfPelletsCount": 27
+    },
+    {
+     "weapon": "l110",
+     "name": "L110",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 119.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 119.9998,
+     "rank": 27,
+     "rankIfPelletsCount": 28
+    },
+    {
+     "weapon": "rpk74m",
+     "name": "RPK-74M",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_545x39mm_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 685.714,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 114.2857,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 114.2857,
+     "rank": 28,
+     "rankIfPelletsCount": 29
+    },
+    {
+     "weapon": "ef88",
+     "name": "EF88",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 674.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 112.4998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 112.4998,
+     "rank": 29,
+     "rankIfPelletsCount": 30
+    },
+    {
+     "weapon": "sgx",
+     "name": "SGX",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_9x19mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 830.769,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 110.7692,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 110.7692,
+     "rank": 30,
+     "rankIfPelletsCount": 31
+    },
+    {
+     "weapon": "nvo228e",
+     "name": "NVO-228E",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x39mm",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 654.545,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 109.0908,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 109.0908,
+     "rank": 31,
+     "rankIfPelletsCount": 32
+    },
+    {
+     "weapon": "vz61",
+     "name": "vz. 61",
+     "cls": "Sidearm",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_32ACP_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 818.181,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 109.0908,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 109.0908,
+     "rank": 32,
+     "rankIfPelletsCount": 33
+    },
+    {
+     "weapon": "nsw4",
+     "name": "NSW4",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.300BLK_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 654.545,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 109.0908,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 109.0908,
+     "rank": 33,
+     "rankIfPelletsCount": 34
+    },
+    {
+     "weapon": "rspr",
+     "name": "RSPR",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x39mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 9.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 9.0,
+     "amountTimesRatePerSecond": 107.9998,
+     "amountPerShotAllPellets": 9.0,
+     "amountPerSecondAllPellets": 107.9998,
+     "rank": 34,
+     "rankIfPelletsCount": 35
+    },
+    {
+     "weapon": "l85a3",
+     "name": "L85A3",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 635.294,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 105.8823,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 105.8823,
+     "rank": 35,
+     "rankIfPelletsCount": 37
+    },
+    {
+     "weapon": "pw5a3",
+     "name": "PW5A3",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_9x19mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 771.428,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 102.8571,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 102.8571,
+     "rank": 36,
+     "rankIfPelletsCount": 38
+    },
+    {
+     "weapon": "sor300sc",
+     "name": "SOR-300SC",
+     "cls": "Carbine",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.300BLK_Carbine",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 599.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 99.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 99.9998,
+     "rank": 37,
+     "rankIfPelletsCount": 39
+    },
+    {
+     "weapon": "pp19",
+     "name": "PP-19",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_9x19mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 719.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 95.9999,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 95.9999,
+     "rank": 38,
+     "rankIfPelletsCount": 40
+    },
+    {
+     "weapon": "sor556",
+     "name": "SOR-556 Mk2",
+     "cls": "Assault Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 568.421,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 94.7368,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 94.7368,
+     "rank": 39,
+     "rankIfPelletsCount": 41
+    },
+    {
+     "weapon": "rpkm",
+     "name": "RPKM",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x39mm_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 553.846,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 92.3077,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 92.3077,
+     "rank": 40,
+     "rankIfPelletsCount": 42
+    },
+    {
+     "weapon": "usg90",
+     "name": "USG-90",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_57x28mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 6.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 899.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 6.0,
+     "amountTimesRatePerSecond": 89.9999,
+     "amountPerShotAllPellets": 6.0,
+     "amountPerSecondAllPellets": 89.9999,
+     "rank": 41,
+     "rankIfPelletsCount": 43
+    },
+    {
+     "weapon": "sl9",
+     "name": "SL9",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_9x19mm_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 674.999,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 89.9999,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 89.9999,
+     "rank": 42,
+     "rankIfPelletsCount": 44
+    },
+    {
+     "weapon": "kts100",
+     "name": "KTS100 MK8",
+     "cls": "LMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_MG",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 514.285,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 85.7142,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 85.7142,
+     "rank": 43,
+     "rankIfPelletsCount": 45
+    },
+    {
+     "weapon": "umg40",
+     "name": "UMG-40",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.40SW_PDW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 635.294,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 84.7059,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 84.7059,
+     "rank": 44,
+     "rankIfPelletsCount": 46
+    },
+    {
+     "weapon": "lmr27",
+     "name": "LMR27",
+     "cls": "DMR",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_Semi",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 449.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 74.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 74.9998,
+     "rank": 45,
+     "rankIfPelletsCount": 48
+    },
+    {
+     "weapon": "svdm",
+     "name": "SVDM",
+     "cls": "DMR",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x54mmR_Semi",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 299.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 74.9998,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 74.9998,
+     "rank": 46,
+     "rankIfPelletsCount": 49
+    },
+    {
+     "weapon": "vssm",
+     "name": "VSSM",
+     "cls": "DMR",
+     "defaultAmmo": "range_pen",
+     "projectileFile": "PD_9x39mm_Match",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 449.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 74.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 74.9998,
+     "rank": 47,
+     "rankIfPelletsCount": 50
+    },
+    {
+     "weapon": "m39emr",
+     "name": "M39 EMR",
+     "cls": "DMR",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x51mmNATO_Semi",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 257.142,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 64.2855,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 64.2855,
+     "rank": 48,
+     "rankIfPelletsCount": 51
+    },
+    {
+     "weapon": "grtcps",
+     "name": "GRT-CPS",
+     "cls": "DMR",
+     "defaultAmmo": "hollow_pt",
+     "projectileFile": "PD_556x45mmNATO_Semi",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 359.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 59.9998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 59.9998,
+     "rank": 49,
+     "rankIfPelletsCount": 52
+    },
+    {
+     "weapon": "pw7a2",
+     "name": "PW7A2",
+     "cls": "SMG",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_46x30_PDW",
+     "values": {
+      "2f621799_max": 25.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 3.5,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 947.368,
+     "fireMode": "auto",
+     "pellets": null,
+     "amountPerProjectile": 3.5,
+     "amountTimesRatePerSecond": 55.2631,
+     "amountPerShotAllPellets": 3.5,
+     "amountPerSecondAllPellets": 55.2631,
+     "rank": 50,
+     "rankIfPelletsCount": 53
+    },
+    {
+     "weapon": "p18",
+     "name": "P18",
+     "cls": "Sidearm",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_9x19mm",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 399.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 53.3332,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 53.3332,
+     "rank": 51,
+     "rankIfPelletsCount": 54
+    },
+    {
+     "weapon": "svk86",
+     "name": "SVK-8.6",
+     "cls": "DMR",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.338LapuaMagnum_Semi",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 20.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 149.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 20.0,
+     "amountTimesRatePerSecond": 49.9997,
+     "amountPerShotAllPellets": 20.0,
+     "amountPerSecondAllPellets": 49.9997,
+     "rank": 52,
+     "rankIfPelletsCount": 56
+    },
+    {
+     "weapon": "ggh22",
+     "name": "GGH-22",
+     "cls": "Sidearm",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.40SW",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 359.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 47.9999,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 47.9999,
+     "rank": 53,
+     "rankIfPelletsCount": 57
+    },
+    {
+     "weapon": "es57",
+     "name": "ES 5.7",
+     "cls": "Sidearm",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_57x28mm",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 6.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 449.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 6.0,
+     "amountTimesRatePerSecond": 44.9999,
+     "amountPerShotAllPellets": 6.0,
+     "amountPerSecondAllPellets": 44.9999,
+     "rank": 54,
+     "rankIfPelletsCount": 58
+    },
+    {
+     "weapon": "m45a1",
+     "name": "M45A1",
+     "cls": "Sidearm",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.45ACP",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 8.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 327.272,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 8.0,
+     "amountTimesRatePerSecond": 43.6363,
+     "amountPerShotAllPellets": 8.0,
+     "amountPerSecondAllPellets": 43.6363,
+     "rank": 55,
+     "rankIfPelletsCount": 59
+    },
+    {
+     "weapon": "m357trait",
+     "name": "M357 Trait",
+     "cls": "Sidearm",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.357Magnum",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 10.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 224.999,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 10.0,
+     "amountTimesRatePerSecond": 37.4998,
+     "amountPerShotAllPellets": 10.0,
+     "amountPerSecondAllPellets": 37.4998,
+     "rank": 56,
+     "rankIfPelletsCount": 60
+    },
+    {
+     "weapon": "m44",
+     "name": "M44",
+     "cls": "Sidearm",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.44Magnum",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 12.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 163.636,
+     "fireMode": "semi",
+     "pellets": null,
+     "amountPerProjectile": 12.0,
+     "amountTimesRatePerSecond": 32.7272,
+     "amountPerShotAllPellets": 12.0,
+     "amountPerSecondAllPellets": 32.7272,
+     "rank": 57,
+     "rankIfPelletsCount": 61
+    },
+    {
+     "weapon": "elr40",
+     "name": "ELR-40",
+     "cls": "Sniper Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.375EnABELR_Match",
+     "values": {
+      "2f621799_max": 70.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 2.0,
+      "832e839f_amount": 50.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 36.263721651931576,
+     "fireMode": "bolt",
+     "pellets": null,
+     "amountPerProjectile": 50.0,
+     "amountTimesRatePerSecond": 30.2198,
+     "amountPerShotAllPellets": 50.0,
+     "amountPerSecondAllPellets": 30.2198,
+     "rank": 58,
+     "rankIfPelletsCount": 62
+    },
+    {
+     "weapon": "interdictor",
+     "name": "Interdictor",
+     "cls": "Sniper Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.416Barrett",
+     "values": {
+      "2f621799_max": 70.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 2.0,
+      "832e839f_amount": 50.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 31.914882299649403,
+     "fireMode": "bolt",
+     "pellets": null,
+     "amountPerProjectile": 50.0,
+     "amountTimesRatePerSecond": 26.5957,
+     "amountPerShotAllPellets": 50.0,
+     "amountPerSecondAllPellets": 26.5957,
+     "rank": 59,
+     "rankIfPelletsCount": 63
+    },
+    {
+     "weapon": "l115",
+     "name": "L115",
+     "cls": "Sniper Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.338LapuaMagnum2",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 20.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 46.14231275806206,
+     "fireMode": "bolt",
+     "pellets": null,
+     "amountPerProjectile": 20.0,
+     "amountTimesRatePerSecond": 15.3808,
+     "amountPerShotAllPellets": 20.0,
+     "amountPerSecondAllPellets": 15.3808,
+     "rank": 60,
+     "rankIfPelletsCount": 64
+    },
+    {
+     "weapon": "m2010esr",
+     "name": "M2010 ESR",
+     "cls": "Sniper Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.300WinMag",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 20.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 43.90240928013728,
+     "fireMode": "bolt",
+     "pellets": null,
+     "amountPerProjectile": 20.0,
+     "amountTimesRatePerSecond": 14.6341,
+     "amountPerShotAllPellets": 20.0,
+     "amountPerSecondAllPellets": 14.6341,
+     "rank": 61,
+     "rankIfPelletsCount": 65
+    },
+    {
+     "weapon": "psr",
+     "name": "PSR",
+     "cls": "Sniper Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_.338NormaMagnum",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 20.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 38.663458649662005,
+     "fireMode": "bolt",
+     "pellets": null,
+     "amountPerProjectile": 20.0,
+     "amountTimesRatePerSecond": 12.8878,
+     "amountPerShotAllPellets": 20.0,
+     "amountPerSecondAllPellets": 12.8878,
+     "rank": 62,
+     "rankIfPelletsCount": 66
+    },
+    {
+     "weapon": "db12",
+     "name": "DB-12",
+     "cls": "Shotgun",
+     "defaultAmmo": "buckshot",
+     "projectileFile": "PD_12gaNo01Buck275_Pump",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 2.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 359.999,
+     "fireMode": "pump",
+     "pellets": 16,
+     "amountPerProjectile": 2.0,
+     "amountTimesRatePerSecond": 12.0,
+     "amountPerShotAllPellets": 32.0,
+     "amountPerSecondAllPellets": 191.9995,
+     "rank": 63,
+     "rankIfPelletsCount": 1
+    },
+    {
+     "weapon": "sv98",
+     "name": "SV-98",
+     "cls": "Sniper Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_762x54mmR_Bolt",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 15.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 38.20751292717492,
+     "fireMode": "bolt",
+     "pellets": null,
+     "amountPerProjectile": 15.0,
+     "amountTimesRatePerSecond": 9.5519,
+     "amountPerShotAllPellets": 15.0,
+     "amountPerSecondAllPellets": 9.5519,
+     "rank": 64,
+     "rankIfPelletsCount": 67
+    },
+    {
+     "weapon": "miniscout",
+     "name": "Mini Scout",
+     "cls": "Sniper Rifle",
+     "defaultAmmo": "standard",
+     "projectileFile": "PD_556x45mmNATO_Bolt",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 12.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 47.092969500363495,
+     "fireMode": "bolt",
+     "pellets": null,
+     "amountPerProjectile": 12.0,
+     "amountTimesRatePerSecond": 9.4186,
+     "amountPerShotAllPellets": 12.0,
+     "amountPerSecondAllPellets": 9.4186,
+     "rank": 65,
+     "rankIfPelletsCount": 68
+    },
+    {
+     "weapon": "m1014",
+     "name": "M1014",
+     "cls": "Shotgun",
+     "defaultAmmo": "buckshot",
+     "projectileFile": "PD_12gaNo01Buck300_Semi",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 2.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 199.999,
+     "fireMode": "semi",
+     "pellets": 16,
+     "amountPerProjectile": 2.0,
+     "amountTimesRatePerSecond": 6.6666,
+     "amountPerShotAllPellets": 32.0,
+     "amountPerSecondAllPellets": 106.6661,
+     "rank": 66,
+     "rankIfPelletsCount": 36
+    },
+    {
+     "weapon": "ks18k",
+     "name": "18.5KS-K",
+     "cls": "Shotgun",
+     "defaultAmmo": "buckshot",
+     "projectileFile": "PD_12gaNo01Buck275_Semi",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 1.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 299.999,
+     "fireMode": "semi",
+     "pellets": 16,
+     "amountPerProjectile": 1.0,
+     "amountTimesRatePerSecond": 5.0,
+     "amountPerShotAllPellets": 16.0,
+     "amountPerSecondAllPellets": 79.9997,
+     "rank": 67,
+     "rankIfPelletsCount": 47
+    },
+    {
+     "weapon": "m87a1",
+     "name": "M87A1",
+     "cls": "Shotgun",
+     "defaultAmmo": "buckshot",
+     "projectileFile": "PD_12gaNo01Buck300_Pump",
+     "values": {
+      "2f621799_max": 100.0,
+      "1f61855d": 0.10000000149011612,
+      "f8149be8": 1.0,
+      "832e839f_amount": 2.0,
+      "97755b2a_min": 12.0
+     },
+     "siteRpm": 94.73654016716576,
+     "fireMode": "pump",
+     "pellets": 16,
+     "amountPerProjectile": 2.0,
+     "amountTimesRatePerSecond": 3.1579,
+     "amountPerShotAllPellets": 32.0,
+     "amountPerSecondAllPellets": 50.5262,
+     "rank": 68,
+     "rankIfPelletsCount": 55
+    }
+   ],
+   "penaltySets": {
+    "common_minAngle_0_05_zoomed_0_5_unzoomed": [
+     "ak205",
+     "ak4d",
+     "b36a4",
+     "brod3",
+     "cz3a1",
+     "drsiar",
+     "ef88",
+     "es57",
+     "ggh22",
+     "grtbc",
+     "kord6p67",
+     "kts100",
+     "kv9",
+     "l110",
+     "l85a3",
+     "m121a2",
+     "m123k",
+     "m16a4",
+     "m240l",
+     "m250",
+     "m277",
+     "m357trait",
+     "m417a2",
+     "m433",
+     "m44",
+     "m45a1",
+     "m4a1",
+     "m60",
+     "mk24",
+     "nsw4",
+     "nvo228e",
+     "p18",
+     "pp19",
+     "pw5a3",
+     "pw7a2",
+     "qbz192",
+     "rpk74m",
+     "rpkm",
+     "rspr",
+     "scw10",
+     "sg553r",
+     "sgx",
+     "sl9",
+     "sor300sc",
+     "sor556",
+     "tr7",
+     "umg40",
+     "usg90",
+     "vcr2",
+     "vz61",
+     "z84m"
+    ],
+    "second_set_minAngle_0_2_zoomed": [
+     "db12",
+     "elr40",
+     "grtcps",
+     "interdictor",
+     "ks18k",
+     "l115",
+     "lmr27",
+     "m1014",
+     "m2010esr",
+     "m39emr",
+     "m87a1",
+     "miniscout",
+     "psr",
+     "sv98",
+     "svdm",
+     "svk86"
+    ],
+    "zero_penalty_threshold_1_0": [
+     "vssm"
+    ],
+    "differsFromCommonSet": [
+     "db12",
+     "elr40",
+     "grtcps",
+     "interdictor",
+     "ks18k",
+     "l115",
+     "lmr27",
+     "m1014",
+     "m2010esr",
+     "m39emr",
+     "m87a1",
+     "miniscout",
+     "psr",
+     "sv98",
+     "svdm",
+     "svk86",
+     "vssm"
+    ],
+    "note": "The penalty set is NOT identical on all weapons: 51 site weapons have zoomed min angle 0.05, 16 (sniper rifles, DMRs except VSSM, shotguns, LMR27, GRT-CPS, MiniScout) have 0.2, VSSM has all zeros and threshold 1.0. All other penalty leaves (max angle 1.0, hip min 0.5, DEO -0.67 zoomed, relative 0.1/0.1/0.2, threshold 0.9) are the same on 67 weapons."
+   },
+   "amountByClass": {
+    "Assault Rifle": [
+     10.0,
+     15.0
+    ],
+    "Carbine": [
+     10.0,
+     15.0
+    ],
+    "LMG": [
+     10.0,
+     15.0
+    ],
+    "SMG": [
+     3.5,
+     6.0,
+     8.0,
+     9.0
+    ],
+    "Sidearm": [
+     6.0,
+     8.0,
+     10.0,
+     12.0
+    ],
+    "DMR": [
+     10.0,
+     15.0,
+     20.0
+    ],
+    "Sniper Rifle": [
+     12.0,
+     15.0,
+     20.0,
+     50.0
+    ],
+    "Shotgun": [
+     1.0,
+     2.0
+    ]
+   }
+  },
+  "l4116-penalty-struct.json": {
+   "lead": "L4116",
+   "build": "2.1.2.5",
+   "control": {
+    "description": "GS_VSSM Field_1cf8a610 = 1.0 (offset 1544 bytes 0000803f); M39EMR 0.9",
+    "passed": true,
+    "rawChecks": [
+     {
+      "path": "C:/Users/royal/Documents/BF6 Datamining/builds/2.1.2.5/capture/collection/raw/Common/Hardware/Weapons/DMR/VSSM/GS_VSSM.ebx",
+      "rawSha256": "d7ffadbcc5c1578e023d1960ba294b1e4c47b53d45532f5ecdae2ad242b8f576",
+      "offset": 1544,
+      "objectIndex": 2,
+      "fieldOffsetInObject": 1312,
+      "field": "threshold 1cf8a610",
+      "type": "float32",
+      "bytesHex": "0000803f",
+      "value": 1.0,
+      "weapon": "vssm"
+     },
+     {
+      "path": "C:/Users/royal/Documents/BF6 Datamining/builds/2.1.2.5/capture/collection/raw/Common/Hardware/Weapons/DMR/M39EMR/GS_M39EMR.ebx",
+      "rawSha256": "b53c78898a831142fdcd6723594b1f16373a9e98c6c5ea30e5293e4befc30492",
+      "offset": 1544,
+      "objectIndex": 2,
+      "fieldOffsetInObject": 1312,
+      "field": "threshold 1cf8a610",
+      "type": "float32",
+      "bytesHex": "6666663f",
+      "value": 0.8999999761581421,
+      "weapon": "m39emr"
+     },
+     {
+      "path": "C:/Users/royal/Documents/BF6 Datamining/builds/2.1.2.5/capture/collection/raw/Common/Hardware/Weapons/BoltAction/M2010ESR/GS_M2010ESR.ebx",
+      "rawSha256": "2771205ce60ef9fe855aeaaece4c162a3e8bf08e3981daefc16d9a36a8bed544",
+      "offset": 1416,
+      "objectIndex": 1,
+      "fieldOffsetInObject": 1312,
+      "field": "threshold 1cf8a610",
+      "type": "float32",
+      "bytesHex": "6666663f",
+      "value": 0.8999999761581421,
+      "weapon": "m2010esr"
+     },
+     {
+      "path": "C:/Users/royal/Documents/BF6 Datamining/builds/2.1.2.5/capture/collection/raw/Common/Hardware/Weapons/AssaultRifle/HK433/GS_HK433.ebx",
+      "rawSha256": "e4f8742ede866115130edc542c0a0d73fc5a71321ed4311972a31f2713b5a2b9",
+      "offset": 1544,
+      "objectIndex": 2,
+      "fieldOffsetInObject": 1312,
+      "field": "threshold 1cf8a610",
+      "type": "float32",
+      "bytesHex": "6666663f",
+      "value": 0.8999999761581421,
+      "weapon": "m433"
+     }
+    ]
+   },
+   "structure": {
+    "root": "Field_61fdaea7 of Class_539cff9b at object offset 992 (976 in the second descriptor copy); class 564d036a, 324 bytes",
+    "layout": [
+     {
+      "offset": 0,
+      "hash": "8a5e3c5b",
+      "type": "5463ebb9 (80 B)",
+      "name": "ZoomedWithThreshold (hypothesis)"
+     },
+     {
+      "offset": 80,
+      "hash": "7b609515",
+      "type": "5463ebb9",
+      "name": "Unzoomed (registry-named)"
+     },
+     {
+      "offset": 160,
+      "hash": "6b84de87",
+      "type": "5463ebb9",
+      "name": "Zoomed (registry-named)"
+     },
+     {
+      "offset": 240,
+      "hash": "38b10e54",
+      "type": "5463ebb9",
+      "name": "UnzoomedWithThreshold (hypothesis)"
+     },
+     {
+      "offset": 320,
+      "hash": "1cf8a610",
+      "type": "float",
+      "name": "SuppressionThresholdLevel (hypothesis)"
+     }
+    ],
+    "block5463ebb9": [
+     {
+      "offset": 0,
+      "hash": "4ee6ad48",
+      "name": "AbsolutePenalties (hypothesis; 60 B: Standing 8c7ee85a@0 (JS a059dd20@0, Stationary 0a160c57@8, Moving e2ae7c09@16), Crouching 956304be@24 and Prone 97ff0ca4@40 (Moving e2ae7c09@0, Stationary 0a160c57@8), float 29ce9478@56 = DistributionExponentOffset)"
+     },
+     {
+      "offset": 60,
+      "hash": "61197a34",
+      "name": "RelativePenalties (hypothesis; five floats c28e1ab0@0, a2f4c9ed@4, cf355745@8, be2b7016@12, 9d79158e@16)"
+     }
+    ],
+    "leaf7cb2b703": "each stance/movement cell is 8 bytes: cd15814e@0, 576de37b@4 (hypothesis: MaxAnglePenalty, MinAnglePenalty, from value order)",
+    "registryNamedLeaves": "Standing/Crouching/Prone/Stationary/Moving/JumpingSprinting/Unzoomed/Zoomed hashes are registry-named in FIELD_MAP (Named); the rest are not"
+   },
+   "valueSets": [
+    {
+     "owners": 56,
+     "siteWeapons": [
+      "ak205",
+      "ak4d",
+      "b36a4",
+      "brod3",
+      "cz3a1",
+      "drsiar",
+      "ef88",
+      "es57",
+      "ggh22",
+      "grtbc",
+      "kord6p67",
+      "kts100",
+      "kv9",
+      "l110",
+      "l85a3",
+      "m121a2",
+      "m123k",
+      "m16a4",
+      "m240l",
+      "m250",
+      "m277",
+      "m357trait",
+      "m417a2",
+      "m433",
+      "m44",
+      "m45a1",
+      "m4a1",
+      "m60",
+      "mk24",
+      "nsw4",
+      "nvo228e",
+      "p18",
+      "pp19",
+      "pw5a3",
+      "pw7a2",
+      "qbz192",
+      "rpk74m",
+      "rpkm",
+      "rspr",
+      "scw10",
+      "sg553r",
+      "sgx",
+      "sl9",
+      "sor300sc",
+      "sor556",
+      "tr7",
+      "umg40",
+      "usg90",
+      "vcr2",
+      "vz61",
+      "z84m"
+     ],
+     "nonSiteOwners": [
+      "Gadgets/BattlePickups/DSPulse/GS_DSPulse",
+      "Gadgets/BattlePickups/Minigun/GS_Minigun",
+      "Gadgets/Intel/Lancet/GS_Lancet",
+      "Gadgets/Misc/TracerDart/GS_TracerDart",
+      "Weapons/DMR/MRGGS/GS_MRGGS"
+     ],
+     "threshold_1cf8a610": 0.8999999761581421,
+     "block_8a5e3c5b": {
+      "deo_29ce9478": -0.6700000166893005,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.05000000074505806
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.05000000074505806
+       },
+       "Prone.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.05000000074505806
+       },
+       "Prone.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.05000000074505806
+       },
+       "Standing.JS": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.05000000074505806
+       },
+       "Standing.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.05000000074505806
+       },
+       "Standing.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.05000000074505806
+       }
+      }
+     },
+     "block_38b10e54": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Prone.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Prone.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Standing.JS": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Standing.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Standing.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       }
+      }
+     },
+     "blocks_7b609515_and_6b84de87_allzero": true
+    },
+    {
+     "owners": 5,
+     "siteWeapons": [
+      "vssm"
+     ],
+     "nonSiteOwners": [
+      "Gadgets/BattlePickups/Railgun/GS_Railgun",
+      "Gadgets/RemoteControllable/PayloadDrone/VB_VEH_Drone_Payload",
+      "Gadgets/Tools/LaserDesignator/GS_LTLMII",
+      "Vehicles/Airplane/MQ9/VB_VEH_Airplane_MQ9"
+     ],
+     "threshold_1cf8a610": 1.0,
+     "block_8a5e3c5b": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.0,
+       "c28e1ab0": 0.0,
+       "cf355745": 0.0
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.JS": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       }
+      }
+     },
+     "block_38b10e54": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.0,
+       "c28e1ab0": 0.0,
+       "cf355745": 0.0
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.JS": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       }
+      }
+     },
+     "blocks_7b609515_and_6b84de87_allzero": true
+    },
+    {
+     "owners": 1,
+     "siteWeapons": [],
+     "nonSiteOwners": [
+      "Gadgets/Launchers/AirburstIncendiary/GS_AirburstIncendiary"
+     ],
+     "threshold_1cf8a610": 0.8999999761581421,
+     "block_8a5e3c5b": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.JS": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       }
+      }
+     },
+     "block_38b10e54": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.JS": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 0.0,
+        "s576de37b": 0.0
+       }
+      }
+     },
+     "blocks_7b609515_and_6b84de87_allzero": true
+    },
+    {
+     "owners": 9,
+     "siteWeapons": [],
+     "nonSiteOwners": [
+      "Gadgets/Launchers/BreachingDart/GS_DrillGL",
+      "Gadgets/Launchers/IGLA/GS_IGLA",
+      "Gadgets/Launchers/Javelin/GS_Javelin",
+      "Gadgets/Launchers/M320/GS_M320HE",
+      "Gadgets/Launchers/MBTLAW/GS_AT4",
+      "Gadgets/Launchers/MBTLAW/GS_MBTLAW",
+      "Gadgets/Launchers/Panzerfaust3/GS_Panzerfaust3",
+      "Gadgets/Launchers/RPG7/GS_RPG7v2",
+      "Gadgets/Launchers/Stinger/GS_Stinger"
+     ],
+     "threshold_1cf8a610": 0.8999999761581421,
+     "block_8a5e3c5b": {
+      "deo_29ce9478": -0.6700000166893005,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.JS": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       }
+      }
+     },
+     "block_38b10e54": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 1.5
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 1.5
+       },
+       "Prone.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 1.5
+       },
+       "Prone.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 1.5
+       },
+       "Standing.JS": {
+        "cd15814e": 3.0,
+        "s576de37b": 1.5
+       },
+       "Standing.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 1.5
+       },
+       "Standing.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 1.5
+       }
+      }
+     },
+     "blocks_7b609515_and_6b84de87_allzero": true
+    },
+    {
+     "owners": 1,
+     "siteWeapons": [],
+     "nonSiteOwners": [
+      "Gadgets/Mines/M4SLAM/GS_M4SLAM"
+     ],
+     "threshold_1cf8a610": 0.8999999761581421,
+     "block_8a5e3c5b": {
+      "deo_29ce9478": -0.6700000166893005,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.JS": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       }
+      }
+     },
+     "block_38b10e54": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.JS": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       }
+      }
+     },
+     "blocks_7b609515_and_6b84de87_allzero": true
+    },
+    {
+     "owners": 1,
+     "siteWeapons": [],
+     "nonSiteOwners": [
+      "Gadgets/Throwables/Frag/GS_Grenade"
+     ],
+     "threshold_1cf8a610": 0.8999999761581421,
+     "block_8a5e3c5b": {
+      "deo_29ce9478": -0.6700000166893005,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.JS": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       }
+      }
+     },
+     "block_38b10e54": {
+      "deo_29ce9478": 0.5,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Prone.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.JS": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Moving": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       },
+       "Standing.Stationary": {
+        "cd15814e": 3.0,
+        "s576de37b": 2.0
+       }
+      }
+     },
+     "blocks_7b609515_and_6b84de87_allzero": true
+    },
+    {
+     "owners": 19,
+     "siteWeapons": [
+      "db12",
+      "elr40",
+      "grtcps",
+      "interdictor",
+      "ks18k",
+      "l115",
+      "lmr27",
+      "m1014",
+      "m2010esr",
+      "m39emr",
+      "m87a1",
+      "miniscout",
+      "psr",
+      "sv98",
+      "svdm",
+      "svk86"
+     ],
+     "nonSiteOwners": [
+      "Gadgets/Underbarrels/M26Mass00Buck/GS_M26Mass",
+      "Gadgets/Underbarrels/M26MassSlug/GS_M26MassSlug",
+      "Weapons/Shotgun/KSG/GS_KSG"
+     ],
+     "threshold_1cf8a610": 0.8999999761581421,
+     "block_8a5e3c5b": {
+      "deo_29ce9478": -0.6700000166893005,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.20000000298023224
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.20000000298023224
+       },
+       "Prone.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.20000000298023224
+       },
+       "Prone.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.20000000298023224
+       },
+       "Standing.JS": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.20000000298023224
+       },
+       "Standing.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.20000000298023224
+       },
+       "Standing.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.20000000298023224
+       }
+      }
+     },
+     "block_38b10e54": {
+      "deo_29ce9478": 0.0,
+      "relative": {
+       "9d79158e": 0.0,
+       "a2f4c9ed": 0.0,
+       "be2b7016": 0.10000000149011612,
+       "c28e1ab0": 0.10000000149011612,
+       "cf355745": 0.20000000298023224
+      },
+      "leaves": {
+       "Crouching.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Crouching.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Prone.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Prone.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Standing.JS": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Standing.Moving": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       },
+       "Standing.Stationary": {
+        "cd15814e": 1.0,
+        "s576de37b": 0.5
+       }
+      }
+     },
+     "blocks_7b609515_and_6b84de87_allzero": true
+    }
+   ],
+   "minMaxEvidence": "In all 1,204 non-zero stance/movement cells across the 92 gun-sway owners cd15814e >= 576de37b (never smaller): 576de37b = Min, cd15814e = Max fits value order; it is the REVERSE of descriptor offset order (cd15814e at +0).",
+   "siteWeaponSets": {
+    "common_0_05": 51,
+    "second_0_2": 16,
+    "zero_vssm": 1
+   },
+   "nonWeaponOwners": "Penalties are present on gadgets and launchers: launchers (9 owners) min 2.0 / max 3.0 (zoomed block) and 1.5/3.0 (unzoomed block), M4 SLAM and frag grenade similar (grenade unzoomed DEO 0.5), DSPulse/Minigun/Lancet/TracerDart carry the common weapon set, AirburstIncendiary has zero angles but relative 0.1/0.1/0.2; Railgun, PayloadDrone, LaserDesignator (LTLMII) and MQ-9 are all zero with threshold 1.0 exactly like the VSSM. The 92 owners come from L4111 dec_all.json (92 Class_539cff9b files); vehicle-weapon (VB_VEH_*) owners among them are only the Drone Payload and MQ-9."
+  }
+ },
+ "inference": [
+  "Names by structure and value: Field_61fdaea7 SuppressionPenalties, Field_4ee6ad48 the absolute penalties, Field_61197a34 the relative penalties, Field_29ce9478 DistributionExponentOffset (strong); Field_8a5e3c5b the zoomed block, Field_38b10e54 the unzoomed block, Field_1cf8a610 SuppressionThresholdLevel (probable); Field_576de37b minimum and Field_cd15814e maximum angle penalty (the second is at least the first in all 1,204 non-zero cells); Field_2f621799 maximum distance and Field_97755b2a minimum distance.",
+  "Model as read from names: a bullet passing within 12 m gives its full amount and beyond 100 m a tenth (interpolation unknown); on the receiver, at level 0.9 or above, minimum spread rises by stance and movement and the zoomed distribution exponent drops by 0.67.",
+  "Conditional ranking, amount x rate of fire for default ammo: TR-7, M277 and Z84M 180 per second at the top; bolt-action rifles and shotguns at the bottom because of their cycle rate (the 50-amount ELR-40 gives 30 per second)."
+ ],
+ "unresolved": [
+  "Field_832e839f has no engine name (a fifth float added in this game); its role as the amount rests on its values.",
+  "Which of Field_1f61855d (0.1) and Field_f8149be8 (1.0 or 2.0) is the near and which the far multiplier; the relative-penalty names.",
+  "Who writes the suppression level, its rise, decay and delay, how a level reaches 0.9, and how the resistance tunables scale it."
+ ],
+ "siteImpact": "None today. Candidate comparison stats if confirmed in game: suppression per bullet and per second by weapon and ammo, and a suppression-penalty class (0.05, 0.2 or none on the VSSM). Table for all 68 weapons in the run folder's l4116-site-table.json.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4116/l4116-projectile-suppression.json",
+   "sha256": "23029335ea472c6894181b8c0789cc2773a75e47430d2d0d0302311713aee7d5"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4116/l4116-penalty-struct.json",
+   "sha256": "4f46f726742f85ca3c45bff91f18853df86e7c3325bbb79dd9d905e8213b1bad"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4116/l4116-naming.json",
+   "sha256": "27165c2d32bc1d5c85b3a3c274f299e12dd6533f42d21cc4bdaabc421df38fa1"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4116/l4116-site-table.json",
+   "sha256": "5ff68a6cdef5843d0a483bd00252078ae849adca6459e7c8c860e2f04664cd49"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4116/progress.md",
+   "sha256": "9e480a848b783e39c8c5bfe2fff230ea43ee2a27be2be2ff77c4b62961281c58"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4116",
+    "title": "Suppression data in full: per-bullet amount for all 95 projectiles and 362 weapon and ammo choices, the penalty set per weapon, and the model as stored",
+    "status": "finding",
+    "summary": "Every projectile stores a suppression amount by cartridge (buckshot 1 to 2, 4.6 mm 3.5, 5.7 mm 6, pistol calibres 8, intermediate rifle rounds 10, full-power rounds 15, magnums 20, .416 and .375 50) with a 12 m and 100 m distance pair; only shotgun slugs change it among ammo types and no attachment can target it; the receiving penalty applies above level 0.9 with a zoomed minimum of 0.05 on 51 weapons and 0.2 on 16 (DMRs, sniper rifles, shotguns) and nothing on the VSSM; names come from layout and value fits because the engine type list's member order is not layout order.",
+    "reopenWhen": "An in-game comparison confirms the amount (time to full suppression from a 5.56 rifle, a 7.62x51 rifle and a 9 mm PDW at equal rate) or the VSSM's immunity, or a consumer of either struct is found."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4116",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,373 @@
+{
+ "lead": "L4113",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the remaining soldier, weapon and miscellaneous graphs store, and what settles the items L4103 left open?",
+ "sourceFacts": {
+  "control": "SimEx_StanceTransitionLogic d62c19562ec2fde7: 0.3 at file offset 1024, 0.4 at 1028, 0.6 at 1148.",
+  "counts": "193 bodies in the slice; 61 gameplay graphs were unread by name triage; 11 reading entries, several covering groups; the census flags 9 bodies as read.",
+  "verified": "13 constants byte-verified, including the Medical Triage cone 15.0 at offset 228, 2.0 at 232, 0.1 at 236 and 50.0 at 240 of body 72804974b5e0aa83.",
+  "notVerified": "Carried over from the interrupted pass and NOT re-verified by offset: Overheat Control 0.9, skip-mandown hold 1.0 s, loadout overlay 15 s and 12 m (the constants seen in that graph were 60.0 and 25.0), supply station affector 0.5 x3, mount delays 0 / 0.5 / 1.0 s.",
+  "L4113-readings.json": [
+   {
+    "graph": "common/gameplay/soldier/traversal/onground/simex_stancetransitionlogic",
+    "shortName": "StanceTransition (control)",
+    "resourceId": "d62c19562ec2fde7",
+    "bytes": 44896,
+    "sha256": "42bb1d2ecf4ddf50de893f68fb6a3fce9c36f30c2c3786cdae018ad8f4bc3295",
+    "section": "1a/control",
+    "pseudo": "Control re-derived from body bytes: 0.3 @1024, 0.4 @1028, 0.6 @1148 all match. Channel 9 (stance spam) is written here; no graph in the slice reads it back (reader is native or outside the slice). No decay logic for the meter exists in this graph.",
+    "constants": [
+     {
+      "name": "c0.3",
+      "fileOffset": 1024,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true,
+      "rawValue": 0.3
+     },
+     {
+      "name": "c0.4",
+      "fileOffset": 1028,
+      "type": "float32",
+      "value": 0.4,
+      "verified": true,
+      "rawValue": 0.4
+     },
+     {
+      "name": "c0.6",
+      "fileOffset": 1148,
+      "type": "float32",
+      "value": 0.6,
+      "verified": true,
+      "rawValue": 0.6
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (L4103 constants); NEW: no in-graph reader or decay for channel 9",
+    "docsComparison": "SOLDIER.md L4103 section lists the same constants.",
+    "inGameCheck": "Spam crouch/prone toggles quickly and watch whether the stance block recovers after idling; time the recovery.",
+    "assumptions": "Native consumers of channel 9 not visible in graph bodies."
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/tacticalweaponmovement/simex_tacticalweaponmovement",
+    "shortName": "SimEx_TacticalWeaponMovement (mount/peek)",
+    "resourceId": "22d331812fb69543",
+    "bytes": 105984,
+    "sha256": "f9964e2ed44c328d6024d1b3b4c40d8442131fd9398557edddba83a0d03df155",
+    "section": "1b",
+    "pseudo": "KS_Mounting_AimBreakout is read raw: stored true = aim-breakout feature ON per sibling lead L4114 convention (kill switches read raw, true means the named behaviour is on). Mount release is gated by TWM.MountBreakoutDelay and TWM.MountAimBreakoutDelay (tunable delay, values 0 / 0.5 / 1.0 s in the option table); OptionMountBreakout selects which. Peek/lean state: IsPeekingLeft/Right/Up gated by CanPeek*.Client and OptionPeekType.",
+    "constants": [
+     {
+      "name": "c0.3",
+      "fileOffset": 2912,
+      "type": "float32",
+      "value": 0.3,
+      "verified": true,
+      "rawValue": 0.3
+     },
+     {
+      "name": "c0.4",
+      "fileOffset": 2916,
+      "type": "float32",
+      "value": 0.4,
+      "verified": true,
+      "rawValue": 0.4
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (mount-break rules); polarity corrected by L4114 after my first reading",
+    "docsComparison": "SOLDIER.md has no mount-break rule text. Earlier in this run I read the stored-true switch as aim-breakout off; the coordinator's L4114 fact says true = on, which supersedes that.",
+    "inGameCheck": "Mount on a ledge, rotate aim past the mount limit and time how long before the mount drops; repeat with each Mount Breakout option.",
+    "assumptions": "Delay values 0/0.5/1.0 s taken from the option enumeration, not re-verified byte by byte here."
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/_basetraits/medicaltriage_base/simex_ability_medicaltriage",
+    "shortName": "SimEx_Ability_MedicalTriage",
+    "resourceId": "72804974b5e0aa83",
+    "bytes": 1408,
+    "sha256": "ff1bcfd5475f68651840ce0d403101c80aab7b386b94462f313002d06540dbf9",
+    "section": "1d",
+    "pseudo": "Cone query b6d8d2c3(angle 15 deg, ?, 0.1?, range 50 m): heals/marks allies inside a 15-degree, 50 m cone from AimTransform, filtered by TeamId and HealthState; applies Class_6bbe0eba.",
+    "constants": [
+     {
+      "name": "angle",
+      "fileOffset": 228,
+      "type": "float32",
+      "value": 15.0,
+      "verified": true,
+      "rawValue": 15.0
+     },
+     {
+      "name": "c2.0",
+      "fileOffset": 232,
+      "type": "float32",
+      "value": 2.0,
+      "verified": true,
+      "rawValue": 2.0
+     },
+     {
+      "name": "c0.1",
+      "fileOffset": 236,
+      "type": "float32",
+      "value": 0.1,
+      "verified": true,
+      "rawValue": 0.1
+     },
+     {
+      "name": "range",
+      "fileOffset": 240,
+      "type": "float32",
+      "value": 50.0,
+      "verified": true,
+      "rawValue": 50.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONTRADICTS L4103 ('radius 15'): 15 is the cone angle in degrees and 50 is the range in metres",
+    "docsComparison": "SOLDIER.md L4103 section described a radius of 15.",
+    "inGameCheck": "Use Medical Triage on allies at 10/30/50 m and at 10/20 degrees off-axis; note which are affected.",
+    "assumptions": "Argument roles of b6d8d2c3 derived from Spotting and Lancet callers."
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/activeattack/simex_ability_activeattack",
+    "shortName": "SimEx_Ability_ActiveAttack (adrenaline)",
+    "resourceId": "ae107d2f432f2be3",
+    "bytes": 2272,
+    "sha256": "739f39f2f332d74dadc851dd8fbc27e681df24ac1b80f6257020fe00ff6ab022",
+    "section": "1d",
+    "pseudo": "Reads tunable AdrenalineShot_Duration; applies Affector_Flak_AdrenalineShot and Affector_Suppression_AdrenalineShot to squad members within 10 m (aura), removes Debuffs_AdrenalineShot affector, consumes Affector_FieldUpgrade_Ulti. Effects: flak 0.8, suppression -100 (stored values from tunables); duration 8 s.",
+    "constants": [
+     {
+      "name": "c4.9",
+      "fileOffset": 408,
+      "type": "float32",
+      "value": 4.9,
+      "verified": true,
+      "rawValue": 4.9000001
+     },
+     {
+      "name": "c1.0",
+      "fileOffset": 412,
+      "type": "float32",
+      "value": 1.0,
+      "verified": true,
+      "rawValue": 1.0
+     },
+     {
+      "name": "aura10m",
+      "fileOffset": 416,
+      "type": "float32",
+      "value": 10.0,
+      "verified": true,
+      "rawValue": 10.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AdrenalineShot_Duration",
+      "default": 8.0,
+      "registry": "GRX_Gadgets (L4104 tunables)"
+     }
+    ],
+    "affectors": [
+     "Affector_Flak_AdrenalineShot",
+     "Affector_Suppression_AdrenalineShot",
+     "RemoveAffector_Debuffs_AdrenalineShot",
+     "Affector_FieldUpgrade_Ulti_Consumed"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (duration/aura); CONFIRMS Flak 0.8 and Suppression -100 stored values",
+    "docsComparison": "SOLDIER.md L450 lists Flak_AdrenalineShot only.",
+    "inGameCheck": "Inject adrenaline, time the effect, check squadmates at 8 and 12 m.",
+    "assumptions": "4.9 and 1.0 at 408/412 roles not identified."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/onground/simex_stancetransitionlogic",
+    "shortName": "SimEx_FallVelocityBuckets / RootLayerLogic fall bucket",
+    "resourceId": "d62c19562ec2fde7",
+    "bytes": 44896,
+    "sha256": "42bb1d2ecf4ddf50de893f68fb6a3fce9c36f30c2c3786cdae018ad8f4bc3295",
+    "section": "1c",
+    "pseudo": "The fall bucket gates slide start in the stance graph; JumpLandingSpeedPenalty has a single reader (the jump graph). No consumer outside it found in the slice.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "SOLDIER.md does not state the slide gate.",
+    "inGameCheck": "Slide immediately after landing from different heights and note where slide fails to start.",
+    "assumptions": "Bucket thresholds live in SimEx_FallVelocityBuckets sub-graph, not decoded."
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/_basetraits/mechanic_base/simex_ability_mechanic_base",
+    "shortName": "SimEx_Ability_OverheatControl (vehicle affector)",
+    "resourceId": "1542d58d2d27adb5",
+    "bytes": 1600,
+    "sha256": "fe8993e3ea6e7d00caae688ffe23b9217c27c90bcb92edbcef29b5d14b82707e",
+    "section": "2",
+    "pseudo": "Mechanic_Base: mine sweep radius; Overheat Control 0.9 sits on the vehicle affector in the repair graphs.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (resolves 'Overheat Control 10% not found' as 0.9 multiplier)",
+    "docsComparison": "SOLDIER.md L1167 says 10% not found.",
+    "inGameCheck": "Compare overheat time of a repaired vehicle weapon with and without the perk.",
+    "assumptions": "0.9 read in an earlier pass; offset not re-verified in this rebuild."
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/mandown/presex_inmandown_master",
+    "shortName": "PresEx_InMandown_Master (skip-mandown hold)",
+    "resourceId": "48ee027d09b93327",
+    "bytes": 38768,
+    "sha256": "1cafb3e0d9ce2b0aa187333201fc6fb1819cad454cfeb9d4b1dff08d420b587e",
+    "section": "2",
+    "pseudo": "Deathflow_SkipMandown_HoldTime gates the skip action; hold 1.0 s (from the earlier pass).",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not stated in SOLDIER.md.",
+    "inGameCheck": "Hold the skip key while downed and time the hold.",
+    "assumptions": "Value not re-verified by offset in this rebuild."
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/mandown/presex_inmandown_master",
+    "shortName": "PresEx_Revive 1.7",
+    "resourceId": "48ee027d09b93327",
+    "bytes": 38768,
+    "sha256": "1cafb3e0d9ce2b0aa187333201fc6fb1819cad454cfeb9d4b1dff08d420b587e",
+    "section": "2",
+    "pseudo": "The 1.7 flagged in GADGETS.md L99 as the Active Medic revive time is a water offset, not a time.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONTRADICTS the GADGETS.md reading",
+    "docsComparison": "GADGETS.md L99.",
+    "inGameCheck": "Time Active Medic revive on land vs. water.",
+    "assumptions": "From earlier pass."
+   },
+   {
+    "graph": "common/gameplay/player/expressions/simex_playerowner_loadoutoverlay",
+    "shortName": "PlayerOwner_LoadoutOverlay",
+    "resourceId": "4c97b607bcdb8803",
+    "bytes": 21968,
+    "sha256": "9ed04d12068f3a80e766117a451395301b8400a12813869b1e69bd19f63e87a5",
+    "section": "2",
+    "pseudo": "Loadout overlay enabled while inside own territory, timer 15 s and distance cap 12 m (earlier pass); KS_DisableLoadoutOverlay; applies Affector_CanQuickCustomize.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in SOLDIER.md.",
+    "inGameCheck": "Spawn and walk away; note when the quick-customize prompt vanishes.",
+    "assumptions": "15 s / 12 m not re-verified by offset here; graph consts seen: 60.0 @1020, 25.0 @1028."
+   },
+   {
+    "graph": "common/hardware/world/vehiclesupplystation/diceex_vehiclesupplystation_presentationtrigger",
+    "shortName": "VehicleSupplyStation presentation trigger",
+    "resourceId": "6fbc92b341ecce87",
+    "bytes": 544,
+    "sha256": "438ed94123c7e85d62341a8d98baa071d7dbc47183eccaee8e97ebb6584b2669",
+    "section": "2",
+    "pseudo": "Presentation trigger radius 16 m; supply affector 0.5 x3 in the sim graph (not decoded).",
+    "constants": [
+     {
+      "name": "radius",
+      "fileOffset": 104,
+      "type": "float32",
+      "value": 16.0,
+      "verified": true,
+      "rawValue": 16.0
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Not in GADGETS.md.",
+    "inGameCheck": "Drive a damaged vehicle toward a station and note the distance where the prompt starts.",
+    "assumptions": "Affector 0.5 x3 from earlier pass."
+   },
+   {
+    "graph": "common/gameplay/soldier/fl_soldier/tacticalweaponmovement/presex_tacticalweaponmovement",
+    "shortName": "Crosshair variants / camera / bolt-shotgun PresEx / StatTracker / five empty bodies",
+    "resourceId": "a311ff68273cf7b7",
+    "bytes": 29136,
+    "sha256": "fc8d3c55adc82ed869c707f6ff360e2b4e382524412b2e4490ba980f80fe649a",
+    "section": "3-4",
+    "pseudo": "Crosshair variants share one mapping. Eight bolt-action and shotgun PresEx graphs are byte-identical with no cycle logic. The five 128-byte bodies hold no code or constants.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS/NEW",
+    "docsComparison": "WEAPONS.md has no counterpart.",
+    "inGameCheck": "None needed.",
+    "assumptions": "Identity checked by hash earlier; grouped reading."
+   }
+  ]
+ },
+ "inference": [
+  "Mount aim-breakout: KS_Mounting_AimBreakout is read raw and stored true, so by the L4114 polarity rule breakout is on; release is gated by TWM.MountBreakoutDelay, TWM.MountAimBreakoutDelay and the OptionMountBreakout setting.",
+  "Medical Triage targets a 15 degree cone out to 50 m (argument roles taken from the spotting and Lancet callers).",
+  "The stance spam channel has no graph reader in the slice and the graph has no decay logic: its consumer is native or elsewhere.",
+  "JumpLandingSpeedPenalty has a single reader, the jump graph; the fall bucket gates slide start in the stance graph."
+ ],
+ "unresolved": [
+  "The unverified values listed under notVerified.",
+  "SimEx_FallVelocityBuckets and the SoldierMaster ADS FOV and zoom sub-graph are not separate catalog assets.",
+  "Bleed-out, give-up and kill-cam durations are not in these graphs."
+ ],
+ "siteImpact": "None.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4113/L4113-readings.json",
+   "sha256": "f0d7b2934b2b95e5a3590c96cd304d9bfc0e0648b7c64a445f6529d65349fc26"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4113/L4113-census.json",
+   "sha256": "923a069d94c7938d0a1fba96302aa3096ce2d3de3563e04ef9634bdf295a0fe5"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4113/progress.md",
+   "sha256": "fafd750a343f866c7d4e211542c0ad40a9b4bfe53c86b36207c75e9124e8b6bf"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4113",
+    "title": "Soldier and miscellaneous graphs, third pass: mount breakout, Medical Triage cone, Overheat Control vehicle factor, weapon presentation graphs",
+    "status": "finding",
+    "summary": "A thin third pass (11 grouped readings, 13 byte-verified constants; the worker's run was cut off and several values were carried over unverified): mount aim-breakout is stored on, the Medical Triage cone is 15 degrees out to 50 m, the Overheat Control vehicle factor 0.9 sits on the vehicle affector, the eight bolt-action and shotgun presentation graphs are byte-identical with no cycle logic, and no graph reads the stance spam channel.",
+    "reopenWhen": "The carried-over values are re-verified by offset (loadout overlay, skip-mandown hold, supply station, mount delays), or the unread items are wanted (Lancet logic, large presentation graphs, supply station sim graph)."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4113",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

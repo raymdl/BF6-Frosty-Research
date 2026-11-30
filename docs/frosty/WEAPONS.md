@@ -2867,3 +2867,111 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 
 - **Single-weapon outliers, unexplained:** the VSSM has seven gun-sway values zeroed that every other weapon sets (unchanged since 1.4.3.5); the Interdictor stores -0.0254 and -0.0762 (one and three inches in metres) in two recoil-struct fields beside its known 20 / 6 pair. Forty-two outliers are listed in the run folder; 21 follow from the projectile choice.
 - **Timing comparisons that would test the ladders:** sprint-exit to first shot on a P18, PW5A3, M4A1 and M60 (0.2 / 0.3 / 0.4 / 0.8 s if `Field_79600a6a` is that delay); ADS-exit to first shot on an L110, M2010 ESR and AK-205.
+
+## L4111 - Suppression penalties in the gun-sway data, recoil position offsets and projectile suppression and impulse (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4111-suppression-penalties-recoil-offsets-projectile-scalars.json). Follow-up to L4102 (run folder `2026-11-29-reopen-sweep/L4111`). Struct identities come from layout fits against the engine type dump (`Bf6-Strings.txt`); member order inside each struct is not matched, so leaf names are tentative.
+
+- **Suppression penalties (new mechanic in the weapon data).** `Field_61fdaea7` of the gun-sway class fits `GunSwayData.SuppressionPenalties`: a threshold level, angle penalties by stance and movement state, an exponent offset and relative penalties. On 67 weapons the threshold is 0.9 and the penalties are one shared set (angle 0.5 / 1.0 in one block and 0.05 or 0.2 / 1.0 in the other, exponent offset -0.67, relative 0.1 / 0.1 / 0.2). **The VSSM stores zero penalties and a threshold of 1.0.** Reading: above suppression level 0.9 every weapon but the VSSM gets added minimum spread. No modifier class targets the struct and no registry row names it.
+- **Correction to L4081:** it labelled `Field_61fdaea7` as the stance-change penalties. Those are `Field_5c6d9405`.
+- **Suppression is separate from sway.** L4099 found suppression sway stored switched off; this is a spread penalty in the weapon's own data, read natively.
+- **Interdictor recoil position offsets:** in the `RecoilData` struct (`Field_c5d1c8fe`) the Interdictor alone stores -0.0254 and -0.0762 m (one and three inches): a rearward weapon or view displacement range. The 20 / 6 pair is another member of the same struct, angle-like.
+- **Projectile scalars:** `Field_832e839f` sits in a five-float struct that fits `WeaponSuppressionData`: a per-projectile suppression amount in tiers (buckshot 1 to 2, SMG 3.5 to 6, pistol 8, rifle 10, MG 15, sniper 20, .416 and .375 50), with distance-like siblings (12, and 100 / 70 / 50 / 35 / 25). `Field_c30df0ef` reads as `ImpactImpulse` (shotgun 5, standard 35, tank APFSDS 3500; repair tools 15, so it is not suppression). Moderate confidence for both.
+- **Firing-profile ladder undecided:** `Field_79600a6a` (0.2 sidearm to 0.8 LMG, DMR and sniper; the VSSM 0.7) sits in an object referenced from the weapon-firing container and has the same form on vehicle weapons and underbarrel packages: a per-firing-mode handling time, role not chosen.
+- **Checks:** under suppressing fire compare the group size of an SVDM or M39 EMR with a VSSM (the VSSM should not widen); compare suppression build-up from an LMG and an SMG passing a stationary observer.
+
+## L4116 - Suppression data in full: per-bullet amount, penalty set per weapon, model as stored (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4116-suppression-per-bullet-and-penalty-table.json). Extends L4111 (run folder `2026-11-29-reopen-sweep/L4116`; the lead re-read 400 of its projectile raw checks, all equal). Field roles are layout and value fits, not stored names.
+
+- **Per-bullet suppression amount (`Field_832e839f`), by cartridge, all 95 projectile files:**
+
+| Amount | Cartridges |
+|---|---|
+| 1 or 2 | buckshot, flechette |
+| 3.5 | 4.6x30 |
+| 6 | 5.7x28 |
+| 8 | 9 mm, .45, .40, .32, semi-automatic shotgun slugs |
+| 9 | 10 mm, 7.62x39 PDW |
+| 10 | 5.56, 5.45, 7.62x39, .300 BLK, 5.8x42, 9x39, .357 (LMGs in 5.56 and 5.45 too) |
+| 12 | .44 Magnum, 5.56 bolt |
+| 15 | 7.62x51, 7.62x54R, 6.5, 6.8, pump shotgun slugs |
+| 20 | .300 Win Mag, .338 Lapua, .338 Norma |
+| 50 | .416, .375 |
+
+- **Other projectile values:** minimum distance 12 and maximum distance 100 on nearly all (70 on .416 and .375, 25 on 4.6x30); two multipliers 0.1 and 1.0 (2.0 on .416 and .375).
+- **Ammo types and attachments:** only shotgun slugs change it. Subsonic, hollow point, frangible, tungsten, polymer, ballistic tip, supersonic and Match use the default projectile's values, and no modifier class can target these fields, so no attachment changes suppression.
+- **Receiving penalty by weapon:** above level 0.9, a minimum and maximum angle by stance and movement. Zoomed minimum 0.05 on 51 weapons and **0.2 on 16** (M39 EMR, SVDM, SVK-8.6, LMR27, GRT-CPS, ELR-40, Interdictor, L115, M2010 ESR, PSR, SV-98, Mini Scout, M87A1, M1014, KS-18K, DB-12); hip minimum 0.5; maximum 1.0; zoomed exponent offset -0.67; relative penalties 0.1 / 0.1 / 0.2. **VSSM: none.** Launchers store 2.0 to 3.0; the railgun, payload drone, laser designator and MQ-9 store none.
+- **Model as read:** a bullet passing within 12 m gives its full amount, beyond 100 m a tenth; at level 0.9 or above the receiver's minimum spread rises and the zoomed spread distribution widens. Who writes the level, how it rises and decays, and how the resistance perks scale it are not stored in any file read.
+- **Conditional ranking (amount x rate of fire, default ammo):** TR-7, M277 and Z84M 180 per second; M250 169; M417 A2 and M121 A2 164; most assault rifles 138 to 150; bolt-action rifles 9 to 30; shotguns 3 to 12 (DB-12 192 if every pellet counts). All 68 in `l4116-site-table.json`.
+- **Naming limit:** the engine type list's member order is not layout order (2 of 12 known structs match) and its hashes are not the file hashes, so names cannot be assigned by order or by hashing.
+- **Checks without a recording:** a stationary observer takes equal-rate fire from a 5.56 rifle, a 7.62x51 rifle and a 9 mm PDW and notes the time to the full suppression indicator (ratio 10 : 15 : 8); passes at 3 m, 30 m and 110 m for the 12 m and 100 m breakpoints; VSSM against an SVDM under fire.
+
+## L4118 - Selector-key census: class traits, perks and states that change a weapon (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4118-selector-key-census-perks-on-weapons.json). Every selector key in the 68 weapons' WB and GS files and the shared parts they import (run folder `2026-11-29-reopen-sweep/L4118`). A key match is a stored link; run-time activation is not shown.
+
+- **Census:** 441 keys, 10,257 occurrences. 327 are attachment packages or optic selectors; 68 are each weapon's own base ability; 8 are abilities (four class traits, four perks); 4 are state tokens (mounted up, mounted side, bipod active, and the semi-auto condition); 19 have no owner in the catalog.
+- **Class traits, on and off, in site terms:**
+
+| Trait | Weapons | Effect |
+|---|---|---|
+| Assault | 12 assault rifles | sprint recovery 166.7 to 133.3 ms; deploy 533.3 to 466.7 ms; holster 200.0 to 166.7 ms |
+| Engineer | 11 SMGs | hip spread 1.804 to 1.352 standing, 2.255 to 1.69 moving |
+| Support | 11 LMGs | ADS one tier faster (for example 433.3 to 366.7 ms on seven of them) |
+| Recon | 7 bolt-action rifles | sway x2.25 to x1.0, and a rechamber override |
+
+- **Recon rechamber numbers (L4115 found only a flag in `WM_ReconTrait`; the override itself is in each weapon's WB, and agrees with the Recon rechamber block of the September timing receipt, for example Mini Scout 47.1 to 51.4 RPM):** each bolt-action rifle's WB holds an inline override selected only by the Recon key, raising `BoltActionSpeed`: Mini Scout 0.931 to 1.034, ELR-40 0.825 to 0.9, Interdictor 1.0 to 1.143, PSR 0.9 to 1.0, L115 1.03 to 1.15, SV-98 0.9 to 1.0, M2010 ESR 1.029 to 1.143 (ratios 1.09 to 1.14).
+- **Training-path perks that select a weapon modifier (4 of 28):**
+  - **Steady Aim** (Support, Fire Support) is the MountedPlus modifier (L108): while mounted, recoil amount exponent +3 and direction variation exponent -2, on all 68 weapons.
+  - **Confirmed Kill** (Recon, Sniper): a flag on the seven bolt-action rifles; no stat.
+  - **Extra Grenades** (Assault, Breacher): +1 on the M320 underbarrel packages of 29 weapons.
+  - **Unrelenting Reload** (Assault, Breacher): a 1.1 reload multiplier in each of the five underbarrel `WPM_UBL_*_Reload` packages, while `WM_AssaultGadgetReload` stores 1.15, the game text's 15% (both re-read by the lead).
+  - The other 24 path perks select no weapon modifier.
+- **Not perks:** DLC Bolt and canted sights are attachment packages; bipod and grip-pod deployed is the `CMU_BipodActive` state token; the Match Trigger and burst tokens are fire-mode conditions.
+- **No owner found:** WeaponSwap (a +1 deploy step on 65 weapons; no kit or path lists it) and `U_DualPrimary` (all 68 weapons, a 0.5 magazine-count multiplier).
+- **Leftovers:** 919 weapon and attachment-key pairs where the weapon carries a key none of its own abilities unlocks, mostly sight keys on sidearms from shared templates; a carried key is not an offer.
+- **Stat-screen checks:** M433 sprint recovery 167 against 133 ms and deploy 533 against 467 ms (Support against Assault); LMG ADS time as Support against another class; SMG hip spread as Engineer against another class; launcher reload with and without the Breacher path (1.1 against 15%).
+
+## L4120 - Shotgun uniform-dispersion fields and the pellet pattern (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4120-shotgun-uniform-dispersion-pattern.json). Follow-up to L4117's names for the firing-dispersion struct (run folder `2026-11-29-reopen-sweep/L4120`; 85 raw reads match). The names are hypotheses; this adds what the pellet counts say.
+
+- **Stored:** a boolean that is true on the four shotguns and false on the other 64 weapons, with two counts and one angle (minimum equals maximum):
+
+| Weapon | Angle | Count A | Count B | Pellets |
+|---|---|---|---|---|
+| M87A1, M1014 | 1.0 | 3 | 2 | 16 |
+| KS-18K (and KSG) | 0.8 | 3 | 2 | 16 |
+| DB-12 | 1.2 | 1 | 2 | 16 |
+| #00 Buck package | as base | 0 | 2 | 8 |
+| M26 underbarrel | 0.8 | 2 | 2 | 12 |
+
+  Slug packages set the boolean false with one pellet; flechette and #01 Buck keep the base block. All 12 instances per weapon are identical: no hip, ADS or stance difference.
+- **What the counts are:** pellet count is not a function of the two counts (22 formulas fail). The one rule that holds: (A + 1) x B cells with an equal number of pellets per cell (2 or 4), which fits A as inner circles and B as subdivisions. A shuffle test passes a quarter of the time, so this is weak evidence.
+- **The site:** `samplePellets` scatters each pellet at a random radius up to `shotgunDispersion`, which equals the stored angle. A ring pattern with equal pellets per ring has the same radial distribution, so expected pellets on target differ by at most 0.03 (M87A1 torso: 15.6 at 15 m, 13.5 at 20 m, 9.5 at 30 m either way). **No displayed number changes**; one-shot-kill ranges are set by the damage-curve steps. This also fits the operator's 22 October wall measurements.
+- **Also on non-shotguns:** counts (1,4) with `Field_18f6a79f` = 5.0 on all sniper rifles and most LMGs, DMRs and sidearms, with the boolean false; meaning unknown.
+- **Wall test that would show a stratified pattern:** M87A1 or M1014 at exactly 10 m, single shells: exactly 4 pellets within 4.4 cm of the shell centre every time (a random scatter gives 4 plus or minus 1.7) and 8 in each half. DB-12: 8 within 10.5 cm and 8 outside.
+
+## L4125 - Carried ammunition on 2.1.2.5 and the stored resupply payloads (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4125-ammo-carried-and-resupply.json). Extends L110 and L4068 to 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4125`; 87 raw checks through the repo tool).
+
+- **Carried rounds:** capacity x number of magazines for 318 of 319 site magazine choices (the Z84M 100 Rnd package is not in the raw tree). M4A1: 20 Rnd 21 x 10 = 210; default 31 x 7 = 217; 40 Rnd 41 x 6 = 246. The carried total differs between magazines on 60 of 68 weapons. Table in `l4125-ammo-table.json`.
+- **Chambered round:** there is no flag. The +1 is inside the stored capacity: +1 on 290 choices, +0 on 28 (belt LMGs, M44, M357 Trait, ELR-40 single shot), +2 on the DB-12.
+- **Stripper clip size (`Field_bd024e1d`, named by registry link):** -1 for a whole-magazine reload; 99 on the bolt-action 7 Rnd and pump packages (round by round); 5 on the M87A1 5 Fast and 4 on the M1014 4 Fast speed-loader packages; 2 on the DB-12.
+- **Seconds of continuous fire from the carried total** (cyclic rate, no reloads): sniper rifles median 69 s, DMRs 28 s, LMGs 18 s, assault rifles and SMGs 17 s, carbines 16 s, shotguns 14 s, sidearms 11 s. Longest: ELR-40 92.7 s; shortest: vz. 61 4.8 s.
+- **Resupply payloads, decoded:** Support supply crate amount 1.0 to primary and sidearm on a 5.0 s tick; supply pouch rows 2.0, 3.0 and 4.0 (which row a recipient gets is not shown); Restock Allies applies the crate payload every 1.0 s within 7.0 for 10 s; corpse drop 0.5. **The unit of these amounts is not stored** (magazines, a fraction of the carried total, or a multiplier on a rounds value), so rounds per resupply are not established. Battle-royale rows store plain rounds: crate 20 for rifles and 5 for bolt-action, DMR and shotgun.
+- **Not found:** a cap on refilling past the carried total; any soldier ammunition effect on the vehicle supply station; numbers for Active Resupply.
+- **Unnamed fields:** `Field_d3385e74` (3 on rifles and SMGs, 1 on snipers and shotguns, 4 on belt LMGs) reads as a tracer frequency, low confidence; the package multipliers `54315b82`, `d1d55a1b`, `49ac3d27`, `e767b8cb` are 1.0 on every weapon package.
+- **HUD check that fixes the unit:** empty the reserve, stand on a supply crate and read the rounds added at each 5 s step: 20 (or 5 on a shotgun) means the rounds rows, 31 on the M4A1 means one magazine, a jump to full means a fraction.
+
+## L4127 - Mode and mutator overrides: no standard mode changes a site number (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4127-mode-and-mutator-overrides.json). Answers the parked mode question (G1) from stored data (run folder `2026-11-29-reopen-sweep/L4127`; 4,926 mutator rows raw-checked by the worker).
+
+- **Plain answer:** no standard multiplayer mode changes soldier health, body-part or headshot multipliers, regeneration, spot-on-fire ranges or movement speeds. Every per-team damage, health, regeneration and movement multiplier is stored at 1.0 with no per-mode counterpart, and no hardcore preset is stored. The site's numbers apply in every standard mode, on stored data.
+- **What a mode does carry** (each mode's own registry): the down-state type (crawling in Strikepoint, the other type elsewhere), squad-wipe bleed-out (off in TDM, SDM, Domination, King of the Hill and Sabotage), auto-request revive (Strikepoint), and retreater spotting (on in Breakthrough and Rush, off in Escalation). None is a number the site shows.
+- **What the mode-setting graphs can set:** death-flow rules only (skip man-down, request revive, bleed-out on squad wipe, quick respawn, customise while down) and the diving breath time. Battle royale differs in down state and a 20 s skip-mandown time; single-player has a 0.87 movement modifier.
+- **Limit:** a stored default is not proof of a live server's setting; playlists and Portal can set 69 listed rows. Dark and winter mode switches are stored false.
+- **Census:** 5,365 mutator rows in 63 registries, 567 read by a graph; tables by topic in `L4127-mutator-census.json`.

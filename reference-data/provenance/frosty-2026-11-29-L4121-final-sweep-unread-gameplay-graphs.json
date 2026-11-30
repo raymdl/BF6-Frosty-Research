@@ -1,0 +1,1612 @@
+{
+ "lead": "L4121",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "After the topic passes, which graph bodies with gameplay logic were never read, and what do the most promising hold?",
+ "sourceFacts": {
+  "control": "SimEx_StanceTransitionLogic d62c19562ec2fde7 (sha256 42bb1d2ecf4ddf50de893f68fb6a3fce9c36f30c2c3786cdae018ad8f4bc3295): 0.3 at file offset 1024, 0.4 at 1028, 0.6 at 1148.",
+  "counts": "1,268 bodies. Read before by the strict rule (a readings entry names the id or graph): 216; after this pass 240. Unread multiplayer: gameplay 56, tunable-only 42, presentation 693, empty 42. Battle royale, single-player and XP graphs listed only. 41 bodies have no decodable code. Class labels are heuristic scores from listings.",
+  "leadCheck": "verify-readings.py re-read the recorded constants: 77 equal, 1 mismatched, 3 skipped. The mismatch is an offset slip: the worker recorded the bleed-out 200 at offset 2040 of body ca654dde39bbf333; the orchestrator found float 200.0 at offset 2124, beside the rate table 1.6667, 2.2222, 3.3333, 1.1111 at 2128 to 2140, 0.5 at 2144 and -90.0 at 2152 (all re-read).",
+  "L4121-readings.json": [
+   {
+    "graph": "common/gameplay/soldier/deathflow/mandown/simex_isinmandown",
+    "resourceId": "ca654dde39bbf333",
+    "bytes": 31408,
+    "sha256": "28f21efc9a814ec6a61027ba7000d6e42856eb7c1fb38b340fd654df2251f927",
+    "section": "bleed-out",
+    "pseudo": "State machine on HealthState. Bleed-out drain per second: state0 (crawling, inferred from tunable name and the IsImmuneWhileCrawling branch) = (KS Deathflow_Bleedout_Incremental AND unresolved bool t33c7) ? table[ManDownExperienceType 1,2,3,else] (1.66667,2.22222,3.33333,1.11111) : Deathflow_BleedOut_Crawling; state1 (downed, inferred) = Deathflow_BleedOut_Mandown; underwater non-improved swimming = Deathflow_BleedOut_Underwater; customizing while down (KS Deathflow_BleedoutOnCustomizing) = 200. drain = rate*dt / (request-revive pending ? Deathflow_MP_Bleedout_RequestReviveSlowdownRate : 1) / (hemostatic smoke active ? HemostaticSmoke_BleedoutMulti : 1); applied through U_Affector_InManDown_BleedOut. IsBledout when HealthValue < -90. Resilient perk (id 3455366450) applies Affector_Deathflow_SkipMandownAfterRevive scaled by ResilientDownedDurationMultiplier. While downed the graph polls for potential revivers (radius CheckRadius every CheckFrequency s) and applies Affector_SpottedByReviver (parameter 0.5).",
+    "constants": [
+     {
+      "name": "bleedout threshold (HealthValue <)",
+      "fileOffset": 2152,
+      "type": "f32",
+      "value": -90
+     },
+     {
+      "name": "rate table 1",
+      "fileOffset": 2128,
+      "type": "f32",
+      "value": 1.66667
+     },
+     {
+      "name": "rate table 2",
+      "fileOffset": 2132,
+      "type": "f32",
+      "value": 2.22222
+     },
+     {
+      "name": "rate table 3",
+      "fileOffset": 2136,
+      "type": "f32",
+      "value": 3.33333
+     },
+     {
+      "name": "rate table else",
+      "fileOffset": 2140,
+      "type": "f32",
+      "value": 1.11111
+     },
+     {
+      "name": "SpottedByReviver param",
+      "fileOffset": 2144,
+      "type": "f32",
+      "value": 0.5
+     },
+     {
+      "name": "unknown CALLX arg",
+      "fileOffset": 2188,
+      "type": "f32",
+      "value": 114.392
+     },
+     {
+      "name": "customizing rate",
+      "fileOffset": 2040,
+      "type": "f32",
+      "value": 200
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Deathflow_BleedOut_Mandown",
+      "default": 6.7,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_BleedOut_Crawling",
+      "default": 1.5,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_BleedOut_Underwater",
+      "default": 100,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_MP_Bleedout_RequestReviveSlowdownRate",
+      "default": 4,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_Granite_/Gauntlet_Bleedout_RequestReviveSlowdownRate",
+      "default": 1,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "HemostaticSmoke_BleedoutMulti",
+      "default": 4,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Deathflow_CrawlingImmunity",
+      "default": 3,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_SkipMandown_HoldTime",
+      "default": 1,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_AllowMandownUnderWaterDistance",
+      "default": 1.3,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_SpotPotentialRevivers_CheckRadius",
+      "default": 50,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Deathflow_SpotPotentialRevivers_CheckFrequency",
+      "default": 1,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "RevivePauseBeforeDecayTime",
+      "default": 1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ReviveProcessDecayRate",
+      "default": 1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ResilientDownedDurationMultiplier",
+      "default": 0.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "KS Deathflow_Bleedout_Incremental (raw)",
+      "default": false,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "KS Deathflow_BleedoutOnCustomizing (raw)",
+      "default": true,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "KS Deathflow_SetHoldInDeath (raw)",
+      "default": true,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "KS_DisableMenuInputStopsCustomizingWhileDead (raw)",
+      "default": true,
+      "registry": "KillSwitches_CH1"
+     }
+    ],
+    "affectors": [
+     "Affector_Downed_MaterialSwap",
+     "Affector_Mandown_DamageModifier (+_Remove)",
+     "Affector_Deathflow_SkipMandownAfterRevive",
+     "Affector_Deathflow_ThankYouAfterRevive",
+     "Affector_SpottedByReviver (param 0.5)",
+     "U_Affector_InManDown_BleedOut",
+     "Affector_CanRedeploy"
+    ],
+    "upgradeIds": [
+     "3455366450 Ability_Resilient"
+    ],
+    "label": "CONFIRMS (threshold -90, rate table values, smoke divisor) + CONTRADICTS (rate-table gating) + NEW (MP tunable values, reviver spotting)",
+    "docsComparison": "SOLDIER.md L4023: 'Rate table 1.6667, 2.2222, 3.3333, 1.1111, selected by ManDownExperienceType; a fast case uses 200. Divided by a request-revive slowdown tunable'. Reading: the table sits behind AND(KS Deathflow_Bleedout_Incremental, t33c7) and that kill switch is stored False in MutatorDatabase_CH1, so on stored defaults the table is not reached; the live branches use Deathflow_BleedOut_Crawling 1.5 and _Mandown 6.7. The MP slowdown value 4 and the smoke multiplier 4 are not stated in the doc. SpotPotentialRevivers, SpottedByReviver and CrawlingImmunity have no doc mention.",
+    "inGameCheck": "Go down in a private match without pressing Request Revive and time the bleed-out; repeat after pressing Request Revive: predicted ratio of the two durations is 4.0 (drain divided by 4). Inside Hemostatic Smoke a further x4. Crawling versus stationary drain ratio 6.7 : 1.5 = 4.47 (state assignment inferred).",
+    "assumptions": "State 0 = crawling and state 1 = downed inferred from tunable names; t33c7 not resolved; HealthValue at the moment of going down is not read here so absolute seconds are not predicted; kill switches read raw (False = behaviour off); offset of the 200 constant approximate (slot d6fc + D 336)."
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+    "resourceId": "c3a821e0f7757aeb",
+    "bytes": 17136,
+    "sha256": "f88af9d05bf51acb87c3e27461d704fcb38a6bd46c97f46324dd2d87a9e06b63",
+    "section": "revive",
+    "pseudo": "Total revive time = Support (HasUpgrade chain) ? clamp(Support_ReviveTotalTime - ActiveReviveTimeReduction?, 0.1, Support_ReviveTotalTime) : ReviveTotalTime (Granite variants for battle royale). Remaining ReviveTime counts down by dt * modifier; modifier = DraggingReviveTimeMovingModifier if CurrentSpeed >= Deathflow_MovingReviveSpeedThreashold and elapsed >= 0.75 and remaining >= 0.7, else 1. ReviveStarting = elapsed < 0.75; StartBufferTime compared with elapsed (< 0.4). Aborts if water depth > DragReviveWaterDepthAbort; jump blocks revive for ReviveJumpBlockTime. On completion: AffectorRevive_HealthRestored, AffectorRevive_Regen, ceramic armor 0.1 when the upgrade is present.",
+    "constants": [
+     {
+      "name": "first segment",
+      "fileOffset": 1248,
+      "type": "f32",
+      "value": 0.75
+     },
+     {
+      "name": "floor",
+      "fileOffset": 1260,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "last segment",
+      "fileOffset": 1264,
+      "type": "f32",
+      "value": 0.7
+     },
+     {
+      "name": "untraced",
+      "fileOffset": 1268,
+      "type": "f32",
+      "value": 0.2
+     },
+     {
+      "name": "ceramic armor param",
+      "fileOffset": 1260,
+      "type": "f32",
+      "value": 0.1
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ReviveTotalTime",
+      "default": 4.72,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Support_ReviveTotalTime",
+      "default": 2.2,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ActiveReviveTimeReduction",
+      "default": 0.7,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "DraggingReviveTimeMovingModifier",
+      "default": 1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "StartBufferTime",
+      "default": 0.4,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Deathflow_MovingReviveSpeedThreashold",
+      "default": 0.2,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "ReviveJumpBlockTime",
+      "default": 2,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "DragReviveWaterDepthAbort",
+      "default": 1.1,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "PostRevive_RegenerationDuration",
+      "default": 0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     "AffectorRevive_HealthRestored",
+     "AffectorRevive_Regen",
+     "Affector_Gadget_CeramicArmor (0.1, entry 2)",
+     "Affector_ActiveMedic (CALLX)",
+     "Class_1486fe7f",
+     "Class_67e230e3"
+    ],
+    "upgradeIds": [
+     "2392087581 MedicalTriage (URGENT AID)",
+     "4089494908 SwiftTriage",
+     "813030009 ReviveHealthRegen",
+     "652838367 Triage (SWIFT RECOVERY)"
+    ],
+    "label": "CONFIRMS (4.72, 2.2, 0.7, 0.1 floor, 0.75/0.7 segments, ceramic 0.1) + NEW (StartBufferTime 0.4, ReviveJumpBlockTime 2, DragReviveWaterDepthAbort 1.1, MovingReviveSpeedThreashold 0.2)",
+    "docsComparison": "SOLDIER.md L4023 gives total time, the 0.75 s and 0.7 s segments and the moving modifier; StartBufferTime, ReviveJumpBlockTime, DragReviveWaterDepthAbort and DragReviveMaxShootSpaceDistance appear in none of the four topic docs.",
+    "inGameCheck": "Jump while reviving a teammate: revive is blocked for 2.0 s after the jump (predicted). Start a revive in water deeper than 1.1 m below the surface: it aborts. DraggingReviveTimeMovingModifier is 1, so moving does not change the revive time.",
+    "assumptions": "Which perk id selects the Support timing is taken from the earlier L4023 reading; the 0.2 constant and the clamp argument order not traced."
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/mandown/simex_getrevive",
+    "resourceId": "c9abcc343692e0b7",
+    "bytes": 4880,
+    "sha256": "09b8a219eee3b6c6f1aa52706c7e0baba0aa4408dbd937062370d37e37c0ba0c",
+    "section": "revive",
+    "pseudo": "Defibrillator revive receiver: queries AffectorRevive_Defibrillator_Ranked, applies AffectorRevive_Defibrillator_Revive with parameter 0.5; sets KilledByRedeploy / WasSelfKill / SelfKillDataSet; DragReviveMaxShootSpaceDistance 2.5 plus 0.5 used as a distance.",
+    "constants": [
+     {
+      "name": "defib revive param",
+      "fileOffset": 492,
+      "type": "f32",
+      "value": 0.5
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DragReviveMaxShootSpaceDistance",
+      "default": 2.5,
+      "registry": "MutatorDatabase_CH1"
+     }
+    ],
+    "affectors": [
+     "AffectorRevive_Defibrillator_Revive (0.5)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS (0.5) + NEW (DragReviveMaxShootSpaceDistance 2.5)",
+    "docsComparison": "SOLDIER.md L4023: 'Defibrillator revive (SimEx_GetRevive) applies AffectorRevive_Defibrillator_Revive with parameter 0.5.' DragReviveMaxShootSpaceDistance is not in the topic docs.",
+    "inGameCheck": "None for the 0.5 (already listed).",
+    "assumptions": "Role of the 3.0 sum not traced."
+   },
+   {
+    "graph": "common/gameplay/soldier/melee/simex_findtargets",
+    "resourceId": "ec30cfc33e8272a9",
+    "bytes": 14304,
+    "sha256": "33a57a0f2a52f022956c690d0dd84a7969adc197e9fc881be033beaece02e12b",
+    "section": "melee",
+    "pseudo": "Melee target search. reach = Melee MaxDistance (2.5) + (speed >= 2 ? 0.3 : 0); cone half-angle = Melee Attack Angle (25) + (fast ? 5 : 0); min distance -0.1; targets filtered by action list, vehicle states, health state (downed targets by ManDownExperienceType), prone AimToLegPhase band 0.35..0.65; second pass scales vectors by 0.8 and -0.1 and by 0.85 when crouched; TakeDown BackAngle -120, takedown offset -15; sets MeleeTargetIsManDown; KS_MeleeTakeDowns read (stored False) and its negation gates the take-down branch.",
+    "constants": [
+     {
+      "name": "fast reach bonus",
+      "fileOffset": 1636,
+      "type": "f32",
+      "value": 0.3
+     },
+     {
+      "name": "fast speed threshold",
+      "fileOffset": null,
+      "type": "f32",
+      "value": 2
+     },
+     {
+      "name": "fast angle bonus",
+      "fileOffset": null,
+      "type": "f32",
+      "value": 5
+     },
+     {
+      "name": "scale",
+      "fileOffset": 1640,
+      "type": "f32",
+      "value": 1.5
+     },
+     {
+      "name": "scale alt",
+      "fileOffset": 1644,
+      "type": "f32",
+      "value": 2.4
+     },
+     {
+      "name": "prone low",
+      "fileOffset": 1648,
+      "type": "f32",
+      "value": 0.35
+     },
+     {
+      "name": "prone high",
+      "fileOffset": 1652,
+      "type": "f32",
+      "value": 0.65
+     },
+     {
+      "name": "vec a",
+      "fileOffset": 1656,
+      "type": "f32",
+      "value": 0.8
+     },
+     {
+      "name": "vec b",
+      "fileOffset": 1660,
+      "type": "f32",
+      "value": -0.1
+     },
+     {
+      "name": "step",
+      "fileOffset": 1664,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "gate",
+      "fileOffset": 1668,
+      "type": "f32",
+      "value": 1.4
+     },
+     {
+      "name": "crouch scale",
+      "fileOffset": 1692,
+      "type": "f32",
+      "value": 0.85
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Melee MaxDistance",
+      "default": 2.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Melee MinDistance",
+      "default": -0.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Melee Attack Angle",
+      "default": 25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "TakeDown BackAngle",
+      "default": -120,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Melee takedown Offset - NORMAL",
+      "default": -15,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "KS_MeleeTakeDowns (raw)",
+      "default": false,
+      "registry": "KillSwitches_CH1"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     "3592375619 Ability_SP_AI_Deviation_Friendly (single-player AI)"
+    ],
+    "label": "NEW (logic and constants)",
+    "docsComparison": "SOLDIER.md lines 428 and 553-555 list Melee MaxDistance 2.5 and MeleeSecondChance_* as registry rows only; the +0.3 reach and +5 degree bonus at speed >= 2, the prone band and KS_MeleeTakeDowns are in no topic doc.",
+    "inGameCheck": "Melee a target at 2.6 m while standing still (predicted miss) then while sprinting at it (predicted to connect up to 2.8 m).",
+    "assumptions": "Which velocity the speed >= 2 test uses (attacker or target) is assumed to be the attacker's; NOT() polarity of KS_MeleeTakeDowns at 0x1844 unresolved (kill switch read raw: False = behaviour off)."
+   },
+   {
+    "graph": "common/gameplay/soldier/melee/simex_findtargets_quickfind",
+    "resourceId": "b7c2fc7e2f86fa07",
+    "bytes": 7744,
+    "sha256": "3a9b02b68d6b7258f4ed379d406d05db69c5f0d7a802227b2068afd1f7823b86",
+    "section": "melee",
+    "pseudo": "Melee second-chance search: same shape as FindTargets with MeleeSecondChance_MaxDistance 2 (in air 2) and MeleeSecondChance_Angle 25; +0.3 reach / +5 deg when fast; 0.35..0.65 prone band.",
+    "constants": [
+     {
+      "name": "fast reach bonus",
+      "fileOffset": 904,
+      "type": "f32",
+      "value": 0.3
+     },
+     {
+      "name": "scale",
+      "fileOffset": 912,
+      "type": "f32",
+      "value": 1.5
+     },
+     {
+      "name": "scale alt",
+      "fileOffset": 916,
+      "type": "f32",
+      "value": 2.4
+     },
+     {
+      "name": "prone low",
+      "fileOffset": 920,
+      "type": "f32",
+      "value": 0.35
+     },
+     {
+      "name": "prone high",
+      "fileOffset": 924,
+      "type": "f32",
+      "value": 0.65
+     }
+    ],
+    "tunables": [
+     {
+      "name": "MeleeSecondChance_MaxDistance",
+      "default": 2,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "MeleeSecondChance_MaxDistance_InAir",
+      "default": 2,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "MeleeSecondChance_Angle",
+      "default": 25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Melee MinDistance",
+      "default": -0.1,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (logic); registry rows already in SOLDIER.md",
+    "docsComparison": "Rows at SOLDIER.md 553-555; graph logic not described.",
+    "inGameCheck": "Second-chance reach 2.0 m (+0.3 moving) against 2.5 m for the first pass.",
+    "assumptions": "Which pass runs first not traced."
+   },
+   {
+    "graph": "Common/Gameplay/Soldier/Melee/PresEx_Melee_ViewedPlayer",
+    "resourceId": "aba459e1e16d5fe7",
+    "bytes": 14096,
+    "sha256": "54ce5dd877afe6a0b969f4e5542832ded1bb666016bba0729c8d6b55c3f2e6c9",
+    "section": "melee",
+    "pseudo": "Presentation copy of the melee search: sets Melee_HasTakedownTarget from reach (MaxDistance - 0.1, +0.3 when fast), angle 25, KS_MeleeTakeDowns, then drives takedown/blood presentation (holds the numbers the player sees).",
+    "constants": [
+     {
+      "name": "reach margin",
+      "fileOffset": 1600,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "fast bonus",
+      "fileOffset": 1612,
+      "type": "f32",
+      "value": 0.3
+     },
+     {
+      "name": "gate",
+      "fileOffset": 1616,
+      "type": "f32",
+      "value": 1.4
+     },
+     {
+      "name": "vec a",
+      "fileOffset": 1624,
+      "type": "f32",
+      "value": 0.8
+     },
+     {
+      "name": "vec b",
+      "fileOffset": 1628,
+      "type": "f32",
+      "value": -0.1
+     },
+     {
+      "name": "crouch",
+      "fileOffset": 1640,
+      "type": "f32",
+      "value": 0.85
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Melee MaxDistance",
+      "default": 2.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Melee Attack Angle",
+      "default": 25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "TakeDown BackAngle",
+      "default": -120,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "KS_MeleeTakeDowns (raw)",
+      "default": false,
+      "registry": "KillSwitches_CH1"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     "3592375619 SP AI deviation friendly"
+    ],
+    "label": "NEW",
+    "docsComparison": "Not in topic docs.",
+    "inGameCheck": "Takedown prompt distance predicted 2.4 m standing, 2.7 m moving.",
+    "assumptions": "KS polarity unresolved."
+   },
+   {
+    "graph": "common/gameplay/soldier/features/thermals/simex_soldier_thermalsignature",
+    "resourceId": "ad64850bbfa55b4b",
+    "bytes": 2288,
+    "sha256": "0d43ea8cec3f92f9d11f2da4a6b3230d5edcbc62c2daee47d4d2851b40b4a608",
+    "section": "thermal",
+    "pseudo": "Thermal signature: target = map(CurrentSpeed, 0..6 -> Min(stance) .. Max) with Min Standing 0.5 / Crouched 0.25 / Prone 0.1 / InWater 0.1 and Max 1 on land, InWater 0.6, Underwater 0.4; downed (interaction types 2 and 7) target = Mandown_Max 0.1; revive progress scales it (clamp 0.05..1); sig moves toward target by 0.25 per update, clamped 0.05..1.",
+    "constants": [
+     {
+      "name": "smoothing",
+      "fileOffset": 172,
+      "type": "f32",
+      "value": 0.25
+     },
+     {
+      "name": "min clamp",
+      "fileOffset": 180,
+      "type": "f32",
+      "value": 0.01
+     },
+     {
+      "name": "signature floor",
+      "fileOffset": 192,
+      "type": "f32",
+      "value": 0.05
+     },
+     {
+      "name": "revive factor knee",
+      "fileOffset": 196,
+      "type": "f32",
+      "value": 0.5
+     },
+     {
+      "name": "speed range top",
+      "fileOffset": null,
+      "type": "f32",
+      "value": 6
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ThermalSignature_Standing_Min",
+      "default": 0.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Crouched_Min",
+      "default": 0.25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Prone_Min",
+      "default": 0.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_InWater_Min",
+      "default": 0.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_InWater_Max",
+      "default": 0.6,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Underwater_Max",
+      "default": 0.4,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Mandown_Max",
+      "default": 0.1,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (formula); registry rows CONFIRM SOLDIER.md 372 and 571-573",
+    "docsComparison": "SOLDIER.md lists the tunable values only; the combination (0..6 speed ramp, 0.25 smoothing, 0.05 floor) is not described.",
+    "inGameCheck": "On a thermal scope a still standing soldier reads 0.5 on the relative scale, a sprinting one up to 1.0, a prone still one 0.1.",
+    "assumptions": "c0d19a52 assumed a linear map-range (value, in0, in1, out0, out1); the display scale is not read."
+   },
+   {
+    "graph": "Common/Gameplay/Soldier/Traversal/SimEx_Legacy_UnderWaterSwimmingPhysics",
+    "resourceId": "03f9e8a9ca2dea01",
+    "bytes": 5872,
+    "sha256": "66e3785425749b8ec5d234246cd62cc8d9c50b8ed713cd95a74a3ecbe39b8dc6",
+    "section": "swim",
+    "pseudo": "Legacy underwater swimming physics: SwimVelocity 3.33 and SwimSprintVelocity 7.65 scaled by SoldierMovementSpeedMultiplier; ThrottleStrength 1.5, StrafeStrength 1.1, UpStrength 1, DownStrength 0.7, DiveSpeed 1.5 over DivingPhaseDuration 1, DisallowUpwardTime 1, MaxDepth 2.5, AccelerationGain 0.05; free dive gated by KS Swimming_FreeDiveEnabled (stored False).",
+    "constants": [
+     {
+      "name": "throttle dead zone",
+      "fileOffset": 300,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "LinearAcceleration limit",
+      "fileOffset": 308,
+      "type": "f32",
+      "value": 259.635
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Swimming_SwimVelocity",
+      "default": 3.33,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_SwimSprintVelocity",
+      "default": 7.65,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_ThrottleStrength",
+      "default": 1.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_StrafeStrength",
+      "default": 1.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_UpStrength",
+      "default": 1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_DownStrenght",
+      "default": 0.7,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_DiveSpeed",
+      "default": 1.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_DivingPhaseDuration",
+      "default": 1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_DisallowUpwardTime",
+      "default": 1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_AccelerationGain",
+      "default": 0.05,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Swimming_MaxDepth",
+      "default": 2.5,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "KS Swimming_FreeDiveEnabled (raw)",
+      "default": false,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS (SwimVelocity) + NEW (other swim values, free dive off, MaxDepth 2.5)",
+    "docsComparison": "SOLDIER.md has Swimming_SwimVelocity; Swimming_FreeDiveEnabled and Swimming_MaxDepth are absent. Whether a 'Legacy' graph runs when SwimmingImproved is on is not established.",
+    "inGameCheck": "Underwater swim speed 3.33 m/s, 7.65 m/s with sprint.",
+    "assumptions": "Whether the graph is active in the shipped build is unknown."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/vault/ziplineandrope/zipline/simex_movewithzipline_master",
+    "resourceId": "f5a9de5ebe715b99",
+    "bytes": 12896,
+    "sha256": "dba96d207662c50c5f6be61bc519a40e61b349635ea261ad9439226fc4387edf",
+    "section": "traversal",
+    "pseudo": "Zipline movement: TravelSpeed 6.5, FastTravelSpeed 12.5, MovementGain 3, MinimumAttachTime 0.5; further constants 0.15, 1.5, 2.75, 0.033, 0.6, 0.3.",
+    "constants": [
+     {
+      "name": "c1",
+      "fileOffset": 760,
+      "type": "f32",
+      "value": 0.15
+     },
+     {
+      "name": "c2",
+      "fileOffset": 768,
+      "type": "f32",
+      "value": 1.5
+     },
+     {
+      "name": "c3",
+      "fileOffset": 784,
+      "type": "f32",
+      "value": 0.033
+     },
+     {
+      "name": "c4",
+      "fileOffset": 788,
+      "type": "f32",
+      "value": 0.6
+     },
+     {
+      "name": "threshold",
+      "fileOffset": 792,
+      "type": "f32",
+      "value": 2.75
+     },
+     {
+      "name": "c5",
+      "fileOffset": 824,
+      "type": "f32",
+      "value": 0.3
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Zipline_TravelSpeed",
+      "default": 6.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Zipline_FastTravelSpeed",
+      "default": 12.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Zipline_MovementGain",
+      "default": 3,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Zipline_MinimumAttachTime",
+      "default": 0.5,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS registry rows, NEW constants",
+    "docsComparison": "SOLDIER.md has 8 Zipline_ mentions (registry rows); graph constants not.",
+    "inGameCheck": "Zipline speed 6.5 m/s; 12.5 m/s when the fast-travel condition holds (condition not read).",
+    "assumptions": "Fast-travel condition not traced."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/vault/ziplineandrope/rope/simex_movewithrope_master",
+    "resourceId": "cf2a88f72ee1444b",
+    "bytes": 12480,
+    "sha256": "61618dbbc496526ab2b8251458686cd3164a036dfff939a7bc5534e9ed6d4fb1",
+    "section": "traversal",
+    "pseudo": "Rope and launcher-zipline movement: Zipline_LauncherTravelSpeed 15 vs HangingRope_TravelSpeed 10; Zipline_LauncherMovementGain 10 vs HangingRope_MovementGain 3; Zipline_LauncherVerticalLift 25.",
+    "constants": [
+     {
+      "name": "c",
+      "fileOffset": 864,
+      "type": "f32",
+      "value": 0.25
+     },
+     {
+      "name": "c",
+      "fileOffset": 872,
+      "type": "f32",
+      "value": 0.5
+     },
+     {
+      "name": "c",
+      "fileOffset": 900,
+      "type": "f32",
+      "value": 0.27
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Zipline_LauncherTravelSpeed",
+      "default": 15,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "HangingRope_TravelSpeed",
+      "default": 10,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Zipline_LauncherMovementGain",
+      "default": 10,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "HangingRope_MovementGain",
+      "default": 3,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Zipline_LauncherVerticalLift",
+      "default": 25,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (graph)",
+    "docsComparison": "Not described in the four topic docs.",
+    "inGameCheck": "Rope travel 10 m/s vs launcher zipline 15 m/s.",
+    "assumptions": "None."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/inair/simex_inairexpressions",
+    "resourceId": "9aa40afea391d5df",
+    "bytes": 25936,
+    "sha256": "0ce2d169037c38ed49529a3fb6da65398853b04472f634cbbe663c97c9de1248",
+    "section": "traversal",
+    "pseudo": "InAir landing classes: vertical speed thresholds -6.2, -15.7, -18.45, -21.23, -29.5 (and -13 elsewhere); constants 60, 0.258819 (sin 15 deg) and 0.3 also present.",
+    "constants": [
+     {
+      "name": "v1",
+      "fileOffset": 1184,
+      "type": "f32",
+      "value": -6.2
+     },
+     {
+      "name": "v2",
+      "fileOffset": 1188,
+      "type": "f32",
+      "value": -15.7
+     },
+     {
+      "name": "v3",
+      "fileOffset": 1192,
+      "type": "f32",
+      "value": -18.45
+     },
+     {
+      "name": "v4",
+      "fileOffset": 1196,
+      "type": "f32",
+      "value": -21.23
+     },
+     {
+      "name": "v5",
+      "fileOffset": 1200,
+      "type": "f32",
+      "value": -29.5
+     },
+     {
+      "name": "sin15",
+      "fileOffset": 1172,
+      "type": "f32",
+      "value": 0.258819
+     },
+     {
+      "name": "c",
+      "fileOffset": 1176,
+      "type": "f32",
+      "value": 0.3
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "SOLDIER.md L4024 lists exactly these bands.",
+    "inGameCheck": "Already documented.",
+    "assumptions": "Only constants re-derived, not the whole graph."
+   },
+   {
+    "graph": "common/hardware/gadgets/intel/lancet/simex_lancet_trackanddestroy",
+    "resourceId": "d7cbf17f1a0d10e5",
+    "bytes": 25440,
+    "sha256": "4c843e3b14974782a31417d5d725aeca1645d53d5b8f00bc9cd128050c630621",
+    "section": "gadget",
+    "pseudo": "Lancet track-and-destroy targeting: allowed angle from view ZoomLevel1 15 / ZoomLevel2 5.2 / HipFire 90 degrees; UI shows lock when within ShowUIAngle (6.5 / 3) x 1.2; distance-banded depth offsets 0: 12 m / 8, 1: 18 m / 2.5, 2: 25 m / 1.5, 3: 0.2; time to full track 0.25 s general, 0.025 s projectiles; line of sight required (KS stored True) with LoS offset 5; UAV max detection 450.",
+    "constants": [
+     {
+      "name": "UI angle scale",
+      "fileOffset": 2236,
+      "type": "f32",
+      "value": 1.2
+     },
+     {
+      "name": "smooth",
+      "fileOffset": 2228,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "smooth alt",
+      "fileOffset": 2232,
+      "type": "f32",
+      "value": 0.25
+     },
+     {
+      "name": "effect arg",
+      "fileOffset": 2240,
+      "type": "f32",
+      "value": 0.3
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Lancet_ZoomLevel1_Spotting Max Angle",
+      "default": 15,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_ZoomLevel2_Spotting Max Angle",
+      "default": 5.2,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_HipFire_Spotting Max Angle",
+      "default": 90,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_ZoomLevel1_ShowUIAngle",
+      "default": 6.5,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_ZoomLevel2_ShowUIAngle",
+      "default": 3,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_DistanceThreshold_0..2 MaxDistance/DepthOffset",
+      "default": "12/8, 18/2.5, 25/1.5; 3: 0.2",
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_Time To Full Track_General",
+      "default": 0.25,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_Time To Full Track_Projectiles",
+      "default": 0.025,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_LoS Distance Offset",
+      "default": 5,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "KS Lancet_RequiresLOStoTrackedTargets (raw)",
+      "default": true,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_MaxDetectionRange_UAV",
+      "default": 450,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     "3263448740 Lancet track-and-destroy upgrade (unnamed)"
+    ],
+    "label": "NEW (logic)",
+    "docsComparison": "GADGETS.md L228-229 gives Lancet detection distances 30/60/80 and UAV 450; angles, distance-band offsets, track times and the LoS switch are absent.",
+    "inGameCheck": "Lancet lock cone is 5.2 degrees at zoom 2; time to full lock 0.25 s (non-projectile).",
+    "assumptions": "DepthOffset meaning (assumed a depth tolerance around the target) and the zoom-level selector are inferred."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/TracerDart/SimEx_TracerDart",
+    "resourceId": "657a2f0c3d9afde9",
+    "bytes": 9936,
+    "sha256": "66374b143ce06efdc648611f4293f81f0fbedf8f2a2bc713309a97d9671aa48b",
+    "section": "gadget",
+    "pseudo": "Tracer dart: on hit applies Affector_TracerDart (and attached-to-player variant) and Affector_LockingSignatureMultiplier_TracerDart; removal by Affector_TracerDart_RemoveTeam; 'TracerDart_Removed By Countermeasures' stored False; state SWITCH 0..5. Payloads not decoded.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "KS TracerDart_Removed By Countermeasures (raw)",
+      "default": false,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_TracerDart",
+     "Affector_TracerDartAttachedToPlayer",
+     "Affector_LockingSignatureMultiplier_TracerDart",
+     "Affector_TracerDart_RemoveTeam"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (flow); kill switch already in VEHICLES.md",
+    "docsComparison": "Kill switch in VEHICLES.md; graph flow not read before.",
+    "inGameCheck": "A tracer dart on a vehicle is not removed by countermeasures (raw False).",
+    "assumptions": "Payloads undecoded; state meanings assumed."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Tools/DeployableCover/SimEx_DeployableCover",
+    "resourceId": "00e1d9d9a66250f5",
+    "bytes": 1376,
+    "sha256": "2ef5677626bf46c88a3fc650e36cf2fcb9678a7eeaf25c7fb7a07c205218e6f0",
+    "section": "gadget",
+    "pseudo": "Deployable cover: with upgrade id 2211486645 (GigaShield, inferred in L4108) applies Affector_ExplosiveDamage_GigaShield and Affector_SuppressionClense_GigaShield with parameter 1.333.",
+    "constants": [
+     {
+      "name": "param",
+      "fileOffset": 252,
+      "type": "f32",
+      "value": 1.333
+     },
+     {
+      "name": "min clamp",
+      "fileOffset": 248,
+      "type": "f32",
+      "value": 0.01
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_ExplosiveDamage_GigaShield (1.333)",
+     "Affector_SuppressionClense_GigaShield (1.333)"
+    ],
+    "upgradeIds": [
+     "2211486645 GigaShield (inferred, L4108)"
+    ],
+    "label": "NEW",
+    "docsComparison": "GigaShield is absent from the four topic docs.",
+    "inGameCheck": "Payload meaning of 1.333 undecoded; no player check proposed.",
+    "assumptions": "Payloads undecoded."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/SoftArmor/SimEx_SoftArmor",
+    "resourceId": "f950e86b444b2a6d",
+    "bytes": 3104,
+    "sha256": "87e6107e3c0638f3018d5f1652498a16664010df315df7e0c92cd212b16fc144",
+    "section": "gadget",
+    "pseudo": "Soft armor: sets ArmorGadgetActive, applies Affector_Gadget_SoftArmor, removes all armor upgrades and the man-down modifier, applies Affector_Gadget_SoldierArmorVestTier; constants 0.1 and 0.25.",
+    "constants": [
+     {
+      "name": "a",
+      "fileOffset": 416,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "b",
+      "fileOffset": 432,
+      "type": "f32",
+      "value": 0.25
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Gadget_SoftArmor",
+     "RemoveAffector_AllArmorUpgrades",
+     "Affector_Mandown_DamageModifier_Remove",
+     "Affector_Gadget_SoldierArmorVestTier"
+    ],
+    "upgradeIds": [
+     "SoftArmor_Ability (L4108)"
+    ],
+    "label": "CONFIRMS-partial",
+    "docsComparison": "SOLDIER.md L4023 cites Affector_Gadget_CeramicArmor parameter 0.1.",
+    "inGameCheck": "None.",
+    "assumptions": "Payloads undecoded."
+   },
+   {
+    "graph": "Common/GameSetup/Tweakables/Mutators/SimEx_SetSoldierMutators",
+    "resourceId": "c16fb3037eb165e7",
+    "bytes": 2640,
+    "sha256": "1175aed8c7dcacef9ef088b6a50a4fd133152fb8d8671184e57f3f6cd77da649",
+    "section": "revive",
+    "pseudo": "Soldier spawn mutator setup: Mutator.Deathflow.SkipMandownAfterReviveTime = Granite ? 20 : 5; SP movement speed modifiers; Granite flags; PassiveAmmoRequestEnabled from KS Granite_PassiveAmmoRequestEnabled (stored False).",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Deathflow_SkipMandown_AfterReviveTime",
+      "default": 5,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Granite_Deathflow_SkipMandownAfterReviveTime",
+      "default": 20,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "KS Granite_PassiveAmmoRequestEnabled (raw)",
+      "default": false,
+      "registry": "MutatorDatabase_CH1"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "Deathflow_SkipMandown_AfterReviveTime absent from topic docs (SkipMandownAfterRevive mentioned).",
+    "inGameCheck": "Meaning (a 5 s window after a revive) is assumed from the name; no check proposed.",
+    "assumptions": "Channel semantics assumed."
+   },
+   {
+    "graph": "Common/Gameplay/Shared/CommoRose/Expressions/Soldier/PresEx_ProviderRequests_Soldier",
+    "resourceId": "15c081a75255b885",
+    "bytes": 6080,
+    "sha256": "8578b25366efc2802c166cb9b41f0d328fe2b9f8db25e04a957550d4ae8f9911",
+    "section": "hud",
+    "pseudo": "Commo-rose provider requests: needs ammo when ammo fraction < Provider_MP_LowAmmo_Primary/Secondary 0.25 (BR 0.2), needs healing when HealthNormalized < 0.4; sets PlayerNeedsAmmo / Healing / Repair / Pickup (one at a time) and Fulfilled flags.",
+    "constants": [
+     {
+      "name": "low health fraction",
+      "fileOffset": 600,
+      "type": "f32",
+      "value": 0.4
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Provider_MP_LowAmmo_Primary",
+      "default": 0.25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Provider_MP_LowAmmo_Secondary",
+      "default": 0.25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Provider_BR_LowAmmo_Primary",
+      "default": 0.2,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Provider_BR_LowAmmo_Secondary",
+      "default": 0.2,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS registry + NEW (0.4 health threshold)",
+    "docsComparison": "SOLDIER.md lists Provider_MP_LowAmmo_Primary; the 0.4 health threshold is not documented.",
+    "inGameCheck": "The commo-rose 'need healing' option highlights below 40 percent health (predicted).",
+    "assumptions": "UI graph; which ammo fraction is tested not traced."
+   },
+   {
+    "graph": "common/gameplay/features/freeze/simex_heatzone",
+    "resourceId": "1503104810f0660f",
+    "bytes": 10528,
+    "sha256": "b5b94df1a4705a589db5cedb9a30678550fa57c942d21907190df23e7fcd96b7",
+    "section": "event",
+    "pseudo": "Heat zone (event feature): inside a zone for >= TimeSpentInArea_TriggerThreshold 2 s, every InsideHeatZone_ExecutionInterval 0.45 s apply Affector_Heat_StatusEffect with parameter 0.5.",
+    "constants": [
+     {
+      "name": "param",
+      "fileOffset": 948,
+      "type": "f32",
+      "value": 0.5
+     }
+    ],
+    "tunables": [
+     {
+      "name": "TimeSpentInArea_TriggerThreshold",
+      "default": 2,
+      "registry": "GRX_Persistence_Glacier"
+     },
+     {
+      "name": "InsideHeatZone_ExecutionInterval",
+      "default": 0.45,
+      "registry": "GRX_Persistence_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Heat_StatusEffect (0.5)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS-partial",
+    "docsComparison": "SOLDIER.md names Heat_StatusEffect and the interval; trigger threshold absent.",
+    "inGameCheck": "Not for standard modes.",
+    "assumptions": "Mode scope unknown."
+   },
+   {
+    "graph": "common/gameplay/features/psygas/simex_applygas_dynamic",
+    "resourceId": "a34bf2e71b94601b",
+    "bytes": 9808,
+    "sha256": "cdf9919c58681519426f386b267ace93fb36cd3744035851b77c9a1b874f5e84",
+    "section": "event",
+    "pseudo": "Psy gas application (event feature): applies Affector_PsyGas_InGas_Spottable or _Unspottable (KS MP_PsyGas_Unspottable stored True, Granite_PsyGas_Unspottable False), Affector_PsyGas_Loot, Affector_PsyGas_Damage with parameter 1.1 when health fraction >= FumigatorHealthGate 0.35, Affector_RemoveBlockHealthRegen on exit; 0.95 gas-level threshold.",
+    "constants": [
+     {
+      "name": "gas-level exit",
+      "fileOffset": 1360,
+      "type": "f32",
+      "value": 0.95
+     },
+     {
+      "name": "damage param",
+      "fileOffset": 1368,
+      "type": "f32",
+      "value": 1.1
+     }
+    ],
+    "tunables": [
+     {
+      "name": "FumigatorHealthGate",
+      "default": 0.35,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "KS MP_PsyGas_Unspottable (raw)",
+      "default": true,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "KS Granite_PsyGas_Unspottable (raw)",
+      "default": false,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "affectors": [
+     "Affector_PsyGas_InGas_Spottable/Unspottable",
+     "Affector_PsyGas_Loot",
+     "Affector_PsyGas_Damage (1.1)",
+     "RemoveAffector_PsyGas_InGas",
+     "Affector_RemoveBlockHealthRegen"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS-partial",
+    "docsComparison": "SOLDIER.md L1100 and GADGETS.md describe gas damage and the health gate; the 1.1 damage parameter and MP_PsyGas_Unspottable are not stated.",
+    "inGameCheck": "Not for standard modes.",
+    "assumptions": "Mode scope unknown."
+   },
+   {
+    "graph": "common/gameplay/player/expressions/simex_playerowner",
+    "resourceId": "30dbc3d09dfb7f8b",
+    "bytes": 46976,
+    "sha256": "c4d2c4a5d9f6b119dc9abbdee29c180cb3ac5815e37c1c15dd8f8f7baeffa732",
+    "section": "spotting",
+    "pseudo": "Player-owner graph (ping, spotting, redeploy), tunables and gates traced only. Spot durations: DefaultSpotDuration 5, AdvancedSpotDurationIncrease 3 (perk 4093449804), SurveillanceCamera_SpotDuration 5, TrackerBaseSpottedDurationMulti 0.66 (perk 2501060622), MarkTargetDuration 15 (perk 1949121316 applies Affector_MarkTarget_V2). Reviver spotting max distance 200. Pinging from vehicles gated by a kill switch (stored False). ManDownSpottingAllowed stored True. MinRespawnTime 1.5.",
+    "constants": [
+     {
+      "name": "spot param",
+      "fileOffset": 4072,
+      "type": "f32",
+      "value": 0.9
+     },
+     {
+      "name": "c",
+      "fileOffset": 4080,
+      "type": "f32",
+      "value": 0.166667
+     },
+     {
+      "name": "c",
+      "fileOffset": 4064,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "c",
+      "fileOffset": 4092,
+      "type": "f32",
+      "value": 0.2
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DefaultSpotDuration",
+      "default": 5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "AdvancedSpotDurationIncrease",
+      "default": 3,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "SurveillanceCamera_SpotDuration",
+      "default": 5,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "TrackerBaseSpottedDurationMulti",
+      "default": 0.66,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "MarkTargetDuration",
+      "default": 15,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Deathflow_ReviverSpottingMaxDistance",
+      "default": 200,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "MinRespawnTime",
+      "default": 1.5,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "KS Ping - Pinging From Vehicles (raw)",
+      "default": false,
+      "registry": "KillSwitches_CH1"
+     },
+     {
+      "name": "KS ManDownSpottingAllowed (raw)",
+      "default": true,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     "Affector_MarkTarget_V2",
+     "Affector_DisablePing (query)",
+     "Affector_CanRedeploy",
+     "Affector_Deathflow_ThankYouAfterRevive_Remove"
+    ],
+    "upgradeIds": [
+     "2501060622 TrackerBase (Stealth)",
+     "4093449804 AdvancedSpot (ENHANCED PERCEPTION)",
+     "1949121316 MarkTarget"
+    ],
+    "label": "CONFIRMS registry + NEW (Deathflow_ReviverSpottingMaxDistance 200, MarkTargetDuration 15, vehicle-ping kill switch)",
+    "docsComparison": "SOLDIER.md lists DefaultSpotDuration, AdvancedSpotDurationIncrease, TrackerBaseSpottedDurationMulti, MinRespawnTime; MarkTargetDuration, Deathflow_ReviverSpottingMaxDistance and SurveillanceCamera_SpotDuration are absent from the four docs.",
+    "inGameCheck": "A ping lasts 5 s; with Enhanced Perception 8 s (5+3); Mark Target 15 s.",
+    "assumptions": "Only tunables and gates traced; the ping decision tree (46,976 B) was not read in full; additive use of the +3 is assumed."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/Drone/Locomotion/SimEx_MP_Drone_Locomotion",
+    "resourceId": "de45dcab73d1ab13",
+    "bytes": 11552,
+    "sha256": "b8e1dcacf12270cb915e2c8fa4ce69eba2238be34cd3c4da2f46158c96b44495",
+    "section": "gadget",
+    "pseudo": "Drone locomotion: MaxVelocity 8.5, lean limit 25 deg pitch and roll, yaw acceleration x8, initial upward momentum 1.5 s, min flight height 1, down force with a soldier on top -1.5, speed loss with attached projectiles x0.85 / 0.75 / 0.7 for 1 / 2 / 3.",
+    "constants": [
+     {
+      "name": "c",
+      "fileOffset": 664,
+      "type": "f32",
+      "value": 0.4
+     },
+     {
+      "name": "c",
+      "fileOffset": 684,
+      "type": "f32",
+      "value": 1.1
+     },
+     {
+      "name": "c",
+      "fileOffset": 688,
+      "type": "f32",
+      "value": 0.333
+     },
+     {
+      "name": "deg2rad",
+      "fileOffset": 704,
+      "type": "f32",
+      "value": 0.0174528
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DroneMovement_MaxVelocity",
+      "default": 8.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Max Pitch Angle Leaning",
+      "default": 25,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Initial Upward Momentum Duration",
+      "default": 1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_MinFlightHeight",
+      "default": 1,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "DroneMovement_Down Force When Soldier Ontop",
+      "default": -1.5,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Drone_AttachedProjectile_Speed Loss Multiplier_01/02/03",
+      "default": "0.85/0.75/0.7",
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (values not in GADGETS.md)",
+    "docsComparison": "DroneMovement appears in GADGETS.md only in passing.",
+    "inGameCheck": "Recon drone top speed 8.5 m/s; with one attached projectile 7.2 m/s, two 6.4, three 5.95 (multiplicative use assumed).",
+    "assumptions": "Multiplicative use assumed."
+   },
+   {
+    "graph": "game/glaciermp/gamemodes/_shared/gems/mcom/logic/simex_mcom_eodbotinteract",
+    "resourceId": "6ef19bdc46fd7777",
+    "bytes": 3984,
+    "sha256": "8972838d9a93de67686629c31acf21a82712292dc9186f512d95270e463acf8f",
+    "section": "gadget",
+    "pseudo": "MCOM EOD bot interaction: EODBot_Arming_SpeedMultiplier 2; applies Affector_EODBot_CanInteract and its removal.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "EODBot_Arming_SpeedMultiplier",
+      "default": 2,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_EODBot_CanInteract",
+     "RemoveAffector_EODBot_CanInteract"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "EODBot arming multiplier not in topic docs.",
+    "inGameCheck": "An EOD bot arms or disarms an MCOM at 2x speed (predicted).",
+    "assumptions": "Mode logic (Breakthrough/Rush) assumed."
+   },
+   {
+    "graph": "Common/Gameplay/Soldier/DeathFlow/PresEx_DeathFlowStates",
+    "resourceId": "df97c33650a059ff",
+    "bytes": 1632,
+    "sha256": "854883fa6c15dfd728bd604fb53c672f51341999308e0843d36f5efc5238ac94",
+    "section": "hud",
+    "pseudo": "Death-flow presentation states: derives HasHealingAbility, HasAmmoAbility, HasRepairAbility, DeathFlow.CanReviveSquad and CanReviveTeam booleans for the downed screen (no numbers).",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "PRESENTATION (no numbers)",
+    "docsComparison": "n/a",
+    "inGameCheck": "n/a",
+    "assumptions": "Gating terms not traced."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/GasMask/PresEx_GasMask",
+    "resourceId": "b3b395d6260edc5d",
+    "bytes": 7696,
+    "sha256": "dd389a86378a9654d5b23a2e450a29c39a7903ac58b616f808308a95c359a433",
+    "section": "event",
+    "pseudo": "Gas mask timers (Gauntlet / BR / default variants): BaseMask_MaxDuration 40 (Gauntlet and default), 20 (BR); consumption 1; extra mask 11 (Gauntlet) / 5 (BR) per pickup; unlimited-use switches stored False. Event/BR scope.",
+    "constants": [
+     {
+      "name": "c",
+      "fileOffset": 488,
+      "type": "f32",
+      "value": 0.001
+     }
+    ],
+    "tunables": [
+     {
+      "name": "GasMask_BaseMask_MaxDuration",
+      "default": 40,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "GasMask_BaseMask_MaxDuration_BR",
+      "default": 20,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "GasMask_ExtraMask_DurationPerPickup_Gauntlet",
+      "default": 11,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "GasMask_ExtraMask_DurationPerPickup_BR",
+      "default": 5,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (event/BR scope)",
+    "docsComparison": "Not in topic docs.",
+    "inGameCheck": "n/a",
+    "assumptions": "Mode-scoped."
+   }
+  ]
+ },
+ "inference": [
+  "Bleed-out (SimEx_IsInMandown): the 1.6667 / 2.2222 / 3.3333 / 1.1111 table is reached only when the kill switch Deathflow_Bleedout_Incremental is on, and it is stored false; on stored defaults the rate is Deathflow_BleedOut_Crawling 1.5 or Deathflow_BleedOut_Mandown 6.7 (state meanings inferred from the tunable names), 100 underwater, 200 while customizing; the drain is divided by 4 while a revive request is pending and by 4 again inside Hemostatic Smoke.",
+  "Revive (team graph): an elapsed-time buffer of 0.4 s, ReviveJumpBlockTime 2 s, abort in water deeper than 1.1 m; DraggingReviveTimeMovingModifier is 1, so moving does not change revive time.",
+  "Melee targeting: reach 2.5 m plus 0.3 when the speed is 2 or more, cone 25 degrees plus 5; a second pass at 2 m; takedowns are behind KS_MeleeTakeDowns, stored false (polarity of its use unresolved).",
+  "Thermal signature: maps speed 0 to 6 onto a minimum by stance (0.5 standing, 0.25 crouched, 0.1 prone) and a maximum of 1 on land (0.6 in water, 0.4 underwater, 0.1 downed), smoothed at 0.25."
+ ],
+ "unresolved": [
+  "The second gate on the bleed-out table (an unresolved boolean) and the starting health value, so absolute bleed-out seconds are not predicted.",
+  "Whether the legacy underwater swimming graph is the active path.",
+  "56 multiplayer gameplay graphs unread (ranked in the worker's report and scored in the master table)."
+ ],
+ "siteImpact": "None.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4121/L4121-master-table.json",
+   "sha256": "a3940ff014c183ca2a003a7ea99e6ea0c91c6e3fb44a4398b2b2840d98321a07"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4121/L4121-readings.json",
+   "sha256": "5c0f9f15619d25fcd7877d76b63f1c086aa9040768e548c29241437bfb8ed760"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4121/progress.md",
+   "sha256": "64db955e98e2775dc596bc629401d3365aecf0aad02c75f606b4ce907e71cf17"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4121",
+    "title": "Final sweep of all 1,268 graph bodies by content: bleed-out rate gating, revive blocks, melee reach, thermal signature, Lancet lock",
+    "status": "finding",
+    "summary": "A content-scored master table of all 1,268 bodies finds 240 read and, among multiplayer graphs, 56 gameplay graphs still unread; 24 more were read: the bleed-out rate table is behind a kill switch stored false so the stored defaults give crawling 1.5 and downed 6.7 with a x4 slowdown on a revive request, jumping blocks a revive for 2.0 s, melee reach is 2.5 m plus 0.3 when moving fast, thermal signature scales with speed and stance, and the Lancet locks within 15 or 5.2 degrees by zoom level.",
+    "reopenWhen": "The 56 unread multiplayer gameplay graphs listed in the master table are wanted (player-owner graphs, perk graphs such as Ripple and Active Repair, vehicle templates, weapon presentation graphs)."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4121",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

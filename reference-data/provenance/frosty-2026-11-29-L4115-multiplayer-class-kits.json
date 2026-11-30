@@ -1,0 +1,1702 @@
+{
+ "lead": "L4115",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What does each multiplayer class kit grant, is the class-to-weapon-trait link complete in stored data, and do the kits resolve the unidentified perk ids or the UI-to-gameplay join?",
+ "sourceFacts": {
+  "control": "Ability_SupportClass instance GUID 712ad279-3053-4f49-b2fc-d06e8131609e hashes by the DJB-xor rule to 1166278481, equal to its stored Field_de6f63b3 (raw offset 332, bytes 51ff8345).",
+  "inventory": "135 files: 54 class files (13 per class, Recon 11) and 81 Vehicle_* kit files (listed with hashes only). Per class: Ability_<C>Class, five spawn contexts, two Soldier_<Faction>_<C>, default-loadout PDAISC files.",
+  "abilityGroup": "Spawn-context ability group, same order in all classes: Ability_Spotting; Ability_SquadRevive (Support: Ability_TeamRevive); Ability_<C>Class; a class-specific ability (Assault CommandingPresence, Engineer MechanizedInfantry, Recon ReconSniper_Base, Support HealthPackInteract); Ability_<C>Trait. Class index: Assault 0, Engineer 1, Support 2, Recon 3.",
+  "traitChain": "Ability_<C>Trait.Field_f86e0433 imports U_Ability_<C>Trait, whose instance GUID is stored as a raw selector key in the weapon-side assets: Assault WM_AssaultTrait (13 assault-rifle WB files); Support WPM_SupportTrait and 11 LMG GS files; Engineer 11 SMG GS files (selection entry 9, tier 100); Recon WM_ReconTrait and 7 bolt-action WB files. The weapon-category restriction is stored only as that membership.",
+  "operands": "Assault: WM_AssaultTrait two steps of 1 (sprint recovery and deploy by L100 to L104). Support: WME_ADSTime_Anim_P10 and WME_ADSTime_FOV_P10 step 1; sprint exemption by HasUpgrade? id 2164090389 in SimEx_RootLayerLogic (0.95 at 4656). Engineer: GDM_Array_HipDispersion_TRAIT step 1. Recon: WPM_SwayPenalty 2.25 always on, cancelled by 0.444444 selected by the Recon key; WM_ReconTrait rechamber object holds a flag only.",
+  "loadoutStructure": "Each Soldier file imports three loadout presets and their ClassLock versions; each loadout holds seven equipment slots and two training paths (FieldUpgradePath_<C>_1 and _2) as ordered perk lists with no unlock levels stored. The primary slot lists every weapon category for every class.",
+  "notChecked": "The orchestrator did not re-read these values; raw checks are in l4115-kits.json under traitChains.",
+  "l4115-id-matches.json": {
+   "idRule": "DJB-xor of lowercase hyphenated instance GUID",
+   "abilitiesHashed": 43,
+   "abilityTable": {
+    "Common/Gameplay/Spotting/Ability_Spotting": {
+     "id": 2637113832,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive": {
+     "id": 3377915174,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Game/GlacierMP/Kits/Assault/Ability_AssaultClass": {
+     "id": 4282093096,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Ability_CommandingPresence": {
+     "id": 3809521388,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/WeaponTraits/Assault/Ability_AssaultTrait": {
+     "id": 3892781507,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/SpawnAdrenaline/Ability_SpawnAdrenaline": {
+     "id": 2374273167,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/Featherweight/Ability_Featherweight": {
+     "id": 1330920292,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/Adrenaline/Ability_FasterHealing": {
+     "id": 1307973472,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/ActiveAttack/Ability_ActiveAttack": {
+     "id": 2294422024,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/_BaseTraits/Grenadier_Base/Ability_Grenadier_Base": {
+     "id": 3646445400,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/_BaseTraits/Commando_Base/Ability_Commando_Base": {
+     "id": 3818758163,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/AssaultGadgetReload/Ability_AssaultGadgetReload": {
+     "id": 2612814850,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Game/GlacierMP/Kits/Engineer/Ability_EngineerClass": {
+     "id": 3868600229,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry": {
+     "id": 2959643147,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/WeaponTraits/Engineer/Ability_EngineerTrait": {
+     "id": 1121365394,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/_BaseTraits/CombatEngineer_Base/Ability_EngineerBase": {
+     "id": 2903040724,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/Dogpile/Ability_Dogpile": {
+     "id": 1181001178,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/AntiRepair/Ability_AntiRepair": {
+     "id": 2066330725,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/ActiveRepair/Ability_ActiveRepair": {
+     "id": 2220864656,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/GadgetOverrepair/Ability_GadgetOverrepair": {
+     "id": 1759056871,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/MechanicOverheat/Ability_MechanicOverheat": {
+     "id": 3685922436,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/_BaseTraits/Mechanic_Base/Ability_Mechanic_Base": {
+     "id": 1148372664,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Game/GlacierMP/Kits/Recon/Ability_ReconClass": {
+     "id": 3804395383,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/_BaseTraits/ReconSniper_Base/Ability_ReconSniper_Base": {
+     "id": 717402653,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/WeaponTraits/Recon/Ability_ReconTrait": {
+     "id": 3240525689,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/AdvancedSpot/Ability_AdvancedSpot": {
+     "id": 4093449804,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/DamageSpot/Ability_DamageSpot": {
+     "id": 3324075206,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/Killshot/Ability_Killshot": {
+     "id": 679624271,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/ActiveUAVCallin/Ability_ActiveUAVOverwatch": {
+     "id": 3560249592,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/SilentMovement/Ability_SilentMovement": {
+     "id": 33125277,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/GadgetAwareness/Ability_GadgetAwareness": {
+     "id": 3277268851,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/LowProfile/Ability_LowProfile": {
+     "id": 3458223936,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Hardware/Gadgets/Misc/RevivePen/Ability_TeamRevive": {
+     "id": 2413428185,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Game/GlacierMP/Kits/Support/Ability_SupportClass": {
+     "id": 1166278481,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/HealthPackInteract/Ability_HealthPackInteract": {
+     "id": 2863560363,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/WeaponTraits/Support/Ability_SupportTrait": {
+     "id": 2164090389,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/_BaseTraits/MedicalTriage_Base/Ability_MedicalTriage": {
+     "id": 2392087581,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/ReviveHealthRegen/Ability_ReviveHealthRegen": {
+     "id": 813030009,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/PerimeterDefense/Ability_PerimeterDefense": {
+     "id": 1070319097,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": true
+    },
+    "Common/Gameplay/InRoundProgression/ActiveMedic/Ability_ActiveMedic": {
+     "id": 1715673537,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/CrateResupplyPlus/Ability_CrateResupplyPlus": {
+     "id": 2117637847,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/StanceFlak/Ability_StanceFlak": {
+     "id": 2274010492,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    },
+    "Common/Gameplay/InRoundProgression/MountedPlus/Ability_MountedPlus": {
+     "id": 562837962,
+     "idEqualsDjb": true,
+     "inHasUpgradeChecks": false
+    }
+   },
+   "abilitiesMatchingHasUpgradeIds": [
+    {
+     "ability": "Common/Gameplay/InRoundProgression/Featherweight/Ability_Featherweight",
+     "id": 1330920292,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/soldier/fl_soldier/soldiermaster/simex_soldiermaster",
+       "resourceId": "d8d8012b799f73bd",
+       "idPayloadFileOffset": 3188,
+       "gate": "fallDamageScale = ((fallHeight)^2/32) * FallDamageHeightMultiplier_PerTeam * (HasUpgrade(Featherweight/Soft Landing,self) ? 0.85 : 1) * (other factors); post-landing speed modifier value = HasUpgrade ? 1.0 : MutatorDatabase_CH1 FallDamageSpeedMod.Value[level]"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/_BaseTraits/Commando_Base/Ability_Commando_Base",
+     "id": 3818758163,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+       "resourceId": "65ab9d85ed98f317",
+       "idPayloadFileOffset": 6296,
+       "gate": "firingFactor target = (IsFiring AND NOT HasUpgrade(Commando_Base/Agile Shooter,self) AND weapon type in {0,3..7}) ? 0.8 : 1; eased: v = 2ae5ca1e(prev, target, ffe1e419(60, dt, 0.1)); output = m * v"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry",
+     "id": 2959643147,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/inroundprogression/mechanizedinfantry/simex_vehicle_mechanizedinfantrylock",
+       "resourceId": "52206b364281048d",
+       "idPayloadFileOffset": 216,
+       "gate": "vehicle seat lock: if HasUpgrade(MechanizedInfantry): sets a value 5 (d48) else 0"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/GadgetOverrepair/Ability_GadgetOverrepair",
+     "id": 1759056871,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "Common/Hardware/Gadgets/Misc/EODBot/Repair/SimEx_EoDBot_RepairTool.ebx",
+       "resourceId": "50db7bedcd7fb63d",
+       "idPayloadFileOffset": 2604,
+       "gate": "EOD-bot repair tool: if HasUpgrade(GadgetOverrepair,owner): after a repair tick on a friendly gadget, ApplyAffector(Affector_GadgetOverrepair, payload 20) to the repaired gadget"
+      },
+      {
+       "graph": "Common/Hardware/Gadgets/Tools/Repair/Logic/SimEx_Ability_GAD_Soldier_RepairTool.ebx",
+       "resourceId": "af0b63d814bcf113",
+       "idPayloadFileOffset": 2356,
+       "gate": "soldier repair tool: HasUpgrade(GadgetOverrepair,owner) -> ApplyAffector(Affector_GadgetOverrepair, payload 20) on a repaired friendly gadget (same body also applies Affector_AntiRepair 0.25 / 0.1 and Affector_Heat_StatusEffect 0.5)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/MechanicOverheat/Ability_MechanicOverheat",
+     "id": 3685922436,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/inroundprogression/mechanicoverheat/simex_ability_mechanicoverheat_eodbot",
+       "resourceId": "f032967b77b7d4e9",
+       "idPayloadFileOffset": 112,
+       "gate": "HeatMultiplier = HasUpgrade(MechanicOverheat,self) ? 0.5 : 1; bHasOverheat output"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/_BaseTraits/ReconSniper_Base/Ability_ReconSniper_Base",
+     "id": 717402653,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/spotting/actsimex__spotting",
+       "resourceId": "ace8e4f3692d75e1",
+       "idPayloadFileOffset": 2512,
+       "gate": "aimSpottingAllowed |= HasUpgrade(ReconSniper_Base, spotter) (OR with other terms, AND MUT_UI SpottingAllowed)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/AdvancedSpot/Ability_AdvancedSpot",
+     "id": 4093449804,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/player/expressions/simex_playerowner",
+       "resourceId": "30dbc3d09dfb7f8b",
+       "idPayloadFileOffset": 4756,
+       "gate": "spotDuration = DefaultSpotDuration + (HasUpgrade(AdvancedSpot) ? AdvancedSpotDurationIncrease : 0); then x TrackerBaseSpottedDurationMulti(0.66) if the 2501060622 check holds"
+      },
+      {
+       "graph": "common/gameplay/spotting/actsimex__spotting",
+       "resourceId": "ace8e4f3692d75e1",
+       "idPayloadFileOffset": 2560,
+       "gate": "spotter = DQD_AimSpotting provider; if HasUpgrade(AdvancedSpot,spotter): spotAngle *= AdvancedSpotAngleMultiplier(1.1); spotRange *= AdvancedSpotRangeMultiplier(1.33); spotBaseTime = AdvancedSpotBaseTime(0.25) else TimeToSpot(0.5)"
+      },
+      {
+       "graph": "common/gameplay/spotting/actsimex__spotting",
+       "resourceId": "ace8e4f3692d75e1",
+       "idPayloadFileOffset": 2936,
+       "gate": "if HasUpgrade(AdvancedSpot, spotter): spot duration += AdvancedSpotDurationIncrease (3) for default, vehicle and gadget spots"
+      },
+      {
+       "graph": "Common/Hardware/Gadgets/Misc/PLD/SimEx_PLD_Deployed_Spotting_Setup.ebx",
+       "resourceId": "2db9a33203c5cbc1",
+       "idPayloadFileOffset": 1600,
+       "gate": "AimSpotting (PLD deployed): if HasUpgrade(AdvancedSpot,spotter): spotAngle *= AdvancedSpotAngleMultiplier(1.1) and spotRange *= AdvancedSpotRangeMultiplier(1.33)"
+      },
+      {
+       "graph": "Common/Hardware/Gadgets/Misc/PLD/SimEx_PLD_Deployed_Spotting_Setup.ebx",
+       "resourceId": "2db9a33203c5cbc1",
+       "idPayloadFileOffset": 1912,
+       "gate": "AimSpotting (PLD deployed): HasUpgrade(AdvancedSpot,spotter) selects the spot base-time and duration branch (AdvancedSpotBaseTime 0.25, +3 s duration per the old reading); same structure as ActSimEx_Spotting 0x91c / 0x207c"
+      },
+      {
+       "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_AimSpotting/SimEx_Drone_AimSpotting.ebx",
+       "resourceId": "6ed852c8637511fb",
+       "idPayloadFileOffset": 1700,
+       "gate": "AimSpotting (recon drone): if HasUpgrade(AdvancedSpot,spotter): spotAngle *= 1.1 and spotRange *= 1.33"
+      },
+      {
+       "graph": "Common/Hardware/Gadgets/RemoteControllable/Shared/Feature_AimSpotting/SimEx_Drone_AimSpotting.ebx",
+       "resourceId": "6ed852c8637511fb",
+       "idPayloadFileOffset": 2008,
+       "gate": "AimSpotting (recon drone): HasUpgrade(AdvancedSpot,spotter) selects the base-time / duration branch (0.25 s, +3 s)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/Killshot/Ability_Killshot",
+     "id": 679624271,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/soldier/fl_soldier/damageevents/simex_damagereceived",
+       "resourceId": "81272047955fed4f",
+       "idPayloadFileOffset": 700,
+       "gate": "for each damage entry: if weapon has category BoltActionRifle AND enum[0.9]==3 (assumed headshot): channelBool[1.65755] = HasUpgrade(Killshot, entity0) else false"
+      },
+      {
+       "graph": "common/gameplay/soldier/fl_soldier/damageevents/simex_damagereceived",
+       "resourceId": "81272047955fed4f",
+       "idPayloadFileOffset": 724,
+       "gate": "second Killshot check: bolt-action weapon AND HasUpgrade(Killshot): SetBool[0.121]=true and SetBool[1.113]=true (channels unnamed)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/SilentMovement/Ability_SilentMovement",
+     "id": 33125277,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/soldier/fl_soldier/damageevents/simex_damagereceived",
+       "resourceId": "81272047955fed4f",
+       "idPayloadFileOffset": 712,
+       "gate": "if HasUpgrade(SilentMovement, entity1): ApplyAffector(Affector_PathfinderSilence, param 5)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/WeaponTraits/Support/Ability_SupportTrait",
+     "id": 2164090389,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+       "resourceId": "65ab9d85ed98f317",
+       "idPayloadFileOffset": 6284,
+       "gate": "lmgPenalty = NOT HasUpgrade(SupportTrait,self) AND weapon has category LMG or MachineGun AND 9132cd71(CurrentStance,..) [stance test, function unread]; sprintFactor = lmgPenalty ? 0.95 : 1  (inside the branch that also reads GetBool[0.89], assumed sprint state)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/_BaseTraits/MedicalTriage_Base/Ability_MedicalTriage",
+     "id": 2392087581,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/soldier/traversal/simex_rootlayerlogic",
+       "resourceId": "65ab9d85ed98f317",
+       "idPayloadFileOffset": 6308,
+       "gate": "dragging = (CurrentAction == 23) AND (HasUpgrade(MedicalTriage/Urgent Aid) OR HasUpgrade(SwiftTriage)); if dragging: moveSpeedMultiplier = Tweak DraggingSpeedModifier (1.2) and every other multiplier in the chain is skipped"
+      },
+      {
+       "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+       "resourceId": "c3a821e0f7757aeb",
+       "idPayloadFileOffset": 1524,
+       "gate": "perk = HasUpgrade(MedicalTriage,self) OR HasUpgrade(SwiftTriage,self); reviveTime = perk ? clamp(Support_ReviveTotalTime - (ActiveMedicAffectorPresent ? ActiveReviveTimeReduction : 0), 0.1, Support_ReviveTotalTime) : ReviveTotalTime  (Granite_* tunables in battle royale mode)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/ReviveHealthRegen/Ability_ReviveHealthRegen",
+     "id": 813030009,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+       "resourceId": "c3a821e0f7757aeb",
+       "idPayloadFileOffset": 1800,
+       "gate": "switch(reviveStage==0): if HasUpgrade(ReviveHealthRegen,self): ApplyAffector(Affector_Healing_MedicalTriage, self, params 0 and 1)"
+      },
+      {
+       "graph": "common/gameplay/soldier/deathflow/dragrevive/simex_dragrevive_team",
+       "resourceId": "c3a821e0f7757aeb",
+       "idPayloadFileOffset": 1852,
+       "gate": "switch(reviveStage==2): if HasUpgrade(ReviveHealthRegen,self): ApplyAffector(RemoveAffector_MedicalTriage)"
+      }
+     ]
+    },
+    {
+     "ability": "Common/Gameplay/InRoundProgression/PerimeterDefense/Ability_PerimeterDefense",
+     "id": 1070319097,
+     "idEqualsDjb": true,
+     "l4108Status": "identified by hash",
+     "sites": [
+      {
+       "graph": "Common/Hardware/Gadgets/Tools/MPAPS/Gameplay/SimEx_MPAPS_Logic_GameVolume.ebx",
+       "resourceId": "37f8a0c23195ba67",
+       "idPayloadFileOffset": 340,
+       "gate": "MP-APS alive time = AliveTimer(5) + (HasUpgrade(PerimeterDefense,owner) ? PerimeterDefenseTimerExtension(3.0) : 0); the intercept count = MaxIntercepts(3) + PerimeterDefenseProjectileAddition(2) in the same body"
+      },
+      {
+       "graph": "Common/Hardware/Gadgets/Tools/EIDOS/Gameplay/SimEx_EIDOS_Logic_GameVolume.ebx",
+       "resourceId": "bdd8f985f9d82023",
+       "idPayloadFileOffset": 408,
+       "gate": "EIDOS alive time = EIDOS_Alive Timer(5) + (HasUpgrade(PerimeterDefense,owner) ? PerimeterDefenseTimerExtension(3.0) : 0)"
+      }
+     ]
+    }
+   ],
+   "unresolvedIds": [
+    265749456,
+    424427872,
+    652838367,
+    1509410261,
+    1896226198,
+    1934801895,
+    1949121316,
+    2211486645,
+    2450732528,
+    2501060622,
+    2950279720,
+    2964503376,
+    3165132080,
+    3263448740,
+    3318450748,
+    3453019406,
+    3685419771,
+    3940033551
+   ],
+   "unresolvedIdsResolvedByKits": [],
+   "tests": {
+    "djbOfEveryGuidInKitFiles(1403 guids incl. file guids, instance guids, import class guids)": "3 hits (Support trait, ReconSniper_Base, MechanizedInfantry), all already status identified by hash; 0 of the 18 unresolved",
+    "djbOfEvery12374 string values in kit and first-level target files (3 case variants)": "same 3 hits only",
+    "rawBytesSearchOfAll68Ids(LE,BE) in all 135 kit files": "0 hits"
+   },
+   "uiToGameplayJoin": {
+    "result": "no stored join found",
+    "tests": [
+     "UI class/ability/path/preset metadata (4 assets) hold 271 non-string uint32 values; none occurs as raw LE bytes in 2178 gameplay files under Loadouts, InRoundProgression, Classes, Spotting, GlacierMP kits, Gadgets/Misc",
+     "no UI value equals any kit or ability Field_de6f63b3 or DJB of its guid (0 of 1734 ability-record, 184 class, 72 path, 128 preset ints)",
+     "UI metadata imports are only images/unresolved assets; none import an Ability, Class, FieldUpgradePath or U_ asset",
+     "kit objects import U_ selector assets (Ability.Field_f86e0433), not UI metadata",
+     "only link: UI Field_55aded8d internal-name string equals the kit file basename (Ability_AssaultClass etc., and 33 of 102 ability records by exact basename); UIMetadata_FieldUpgradePath_<Class> is not unique so _1/_2 cannot be told apart"
+    ]
+   }
+  },
+  "l4115-class-diff.json": {
+   "method": "objects expanded through local refs, instance guids dropped, imports compared by target name with class name masked; classes compared leaf by leaf",
+   "files": {
+    "Ability_<C>Class": {
+     "leavesPerClass": {
+      "Assault": 52,
+      "Engineer": 52,
+      "Recon": 52,
+      "Support": 52
+     },
+     "differingLeaves": 2,
+     "diff": {
+      ".Field_9a433a49[0].Field_8cf424e7": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      },
+      ".Field_de6f63b3": {
+       "Assault": "4282093096",
+       "Engineer": "3868600229",
+       "Recon": "3804395383",
+       "Support": "1166278481"
+      }
+     }
+    },
+    "SoldierSpawnContext_MP_<C>": {
+     "leavesPerClass": {
+      "Assault": 22,
+      "Engineer": 22,
+      "Recon": 22,
+      "Support": 22
+     },
+     "differingLeaves": 5,
+     "diff": {
+      ".Field_338e5aa3.Field_ba52a009[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Engineer": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Recon": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Support": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_TeamRevive"
+      },
+      ".Field_338e5aa3.Field_ba52a009[3]": {
+       "Assault": "->Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Ability_CommandingPresence",
+       "Engineer": "->Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry",
+       "Recon": "->Common/Gameplay/InRoundProgression/_BaseTraits/<C>Sniper_Base/Ability_<C>Sniper_Base",
+       "Support": "->Common/Gameplay/InRoundProgression/HealthPackInteract/Ability_HealthPackInteract"
+      },
+      ".Field_49fb503b[0].Field_8cf424e7": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      },
+      ".Field_49fb503b[0].Field_bf5b20d1": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      },
+      ".Field_a920ccd6": {
+       "Assault": "->UNRESOLVED:1b8886fc-e4cf-454c-951b-e9520b5031ec",
+       "Engineer": "->UNRESOLVED:64dfada2-9d4b-4ca6-bf8e-996db555354f",
+       "Recon": "->UNRESOLVED:66b85a8a-a458-48d0-b45f-c2e18206d1d4",
+       "Support": "->UNRESOLVED:c8052b24-7744-4221-9c37-2ed19b945ab0"
+      }
+     }
+    },
+    "SoldierSpawnContext_MP_<C>_Alliance": {
+     "leavesPerClass": {
+      "Assault": 57,
+      "Engineer": 57,
+      "Recon": 57,
+      "Support": 57
+     },
+     "differingLeaves": 4,
+     "diff": {
+      ".Field_338e5aa3.Field_ba52a009[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Engineer": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Recon": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Support": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_TeamRevive"
+      },
+      ".Field_338e5aa3.Field_ba52a009[3]": {
+       "Assault": "->Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Ability_CommandingPresence",
+       "Engineer": "->Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry",
+       "Recon": "->Common/Gameplay/InRoundProgression/_BaseTraits/<C>Sniper_Base/Ability_<C>Sniper_Base",
+       "Support": "->Common/Gameplay/InRoundProgression/HealthPackInteract/Ability_HealthPackInteract"
+      },
+      ".Field_49fb503b[0].Field_8cf424e7": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      },
+      ".Field_49fb503b[0].Field_bf5b20d1": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      }
+     }
+    },
+    "SoldierSpawnContext_MP_<C>_Coalition": {
+     "leavesPerClass": {
+      "Assault": 53,
+      "Engineer": 53,
+      "Recon": 53,
+      "Support": 53
+     },
+     "differingLeaves": 4,
+     "diff": {
+      ".Field_338e5aa3.Field_ba52a009[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Engineer": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Recon": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Support": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_TeamRevive"
+      },
+      ".Field_338e5aa3.Field_ba52a009[3]": {
+       "Assault": "->Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Ability_CommandingPresence",
+       "Engineer": "->Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry",
+       "Recon": "->Common/Gameplay/InRoundProgression/_BaseTraits/<C>Sniper_Base/Ability_<C>Sniper_Base",
+       "Support": "->Common/Gameplay/InRoundProgression/HealthPackInteract/Ability_HealthPackInteract"
+      },
+      ".Field_49fb503b[0].Field_8cf424e7": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      },
+      ".Field_49fb503b[0].Field_bf5b20d1": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      }
+     }
+    },
+    "SoldierSpawnContext_MP_<C>_Alliance_Spooky": {
+     "leavesPerClass": {
+      "Assault": 57,
+      "Engineer": 57,
+      "Recon": 57,
+      "Support": 57
+     },
+     "differingLeaves": 4,
+     "diff": {
+      ".Field_338e5aa3.Field_ba52a009[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Engineer": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Recon": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Support": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_TeamRevive"
+      },
+      ".Field_338e5aa3.Field_ba52a009[3]": {
+       "Assault": "->Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Ability_CommandingPresence",
+       "Engineer": "->Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry",
+       "Recon": "->Common/Gameplay/InRoundProgression/_BaseTraits/<C>Sniper_Base/Ability_<C>Sniper_Base",
+       "Support": "->Common/Gameplay/InRoundProgression/HealthPackInteract/Ability_HealthPackInteract"
+      },
+      ".Field_49fb503b[0].Field_8cf424e7": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      },
+      ".Field_49fb503b[0].Field_bf5b20d1": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      }
+     }
+    },
+    "SoldierSpawnContext_MP_<C>_Coalition_Spooky": {
+     "leavesPerClass": {
+      "Assault": 61,
+      "Engineer": 61,
+      "Recon": 61,
+      "Support": 61
+     },
+     "differingLeaves": 6,
+     "diff": {
+      ".Field_0c20c4ee.Field_a21a7b29[0].Field_db828743": {
+       "Assault": "->UNRESOLVED:e4e995dc-d7f8-49dd-bf67-a506213152b3",
+       "Engineer": "->UNRESOLVED:e4e995dc-d7f8-49dd-bf67-a506213152b3",
+       "Recon": "->UNRESOLVED:e4e995dc-d7f8-49dd-bf67-a506213152b3",
+       "Support": "->UNRESOLVED:f18cc07b-11ee-41e8-ac6d-912fbef1fdfd"
+      },
+      ".Field_0c20c4ee.Field_a21a7b29[1].Field_db828743": {
+       "Assault": "->UNRESOLVED:919850d2-eb2e-4758-b486-dc531c27fcb0",
+       "Engineer": "->UNRESOLVED:9f2ba276-216c-414c-9717-57bcbb12477b",
+       "Recon": "->UNRESOLVED:49c94497-eb27-4272-8d04-3b902a820c6f",
+       "Support": "->UNRESOLVED:e4e995dc-d7f8-49dd-bf67-a506213152b3"
+      },
+      ".Field_338e5aa3.Field_ba52a009[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Engineer": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Recon": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+       "Support": "->Common/Hardware/Gadgets/Misc/RevivePen/Ability_TeamRevive"
+      },
+      ".Field_338e5aa3.Field_ba52a009[3]": {
+       "Assault": "->Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Ability_CommandingPresence",
+       "Engineer": "->Common/Gameplay/InRoundProgression/MechanizedInfantry/Ability_MechanizedInfantry",
+       "Recon": "->Common/Gameplay/InRoundProgression/_BaseTraits/<C>Sniper_Base/Ability_<C>Sniper_Base",
+       "Support": "->Common/Gameplay/InRoundProgression/HealthPackInteract/Ability_HealthPackInteract"
+      },
+      ".Field_49fb503b[0].Field_8cf424e7": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      },
+      ".Field_49fb503b[0].Field_bf5b20d1": {
+       "Assault": "0",
+       "Engineer": "1",
+       "Recon": "3",
+       "Support": "2"
+      }
+     }
+    },
+    "Soldier_Alliance_<C>": {
+     "leavesPerClass": {
+      "Assault": 21,
+      "Engineer": 21,
+      "Recon": 21,
+      "Support": 21
+     },
+     "differingLeaves": 4,
+     "diff": {
+      ".Field_168c6cdf": {
+       "Assault": "2630777228",
+       "Engineer": "1369508307",
+       "Recon": "1136836806",
+       "Support": "32890986"
+      },
+      ".Field_2529c827": {
+       "Assault": "->UNRESOLVED:9ca842c1-6c57-455d-b960-4de30c4d27c9",
+       "Engineer": "->UNRESOLVED:099f79be-c684-4ac4-8650-7044fa918ad7",
+       "Recon": "->UNRESOLVED:eab430a9-5d46-4b9a-8d87-a36dd4eef178",
+       "Support": "->UNRESOLVED:c995615a-f759-4a61-b6e4-6fa8164711c1"
+      },
+      ".Field_c57abf42": {
+       "Assault": "697968887",
+       "Engineer": "1679020182",
+       "Recon": "2834035634",
+       "Support": "4025314966"
+      },
+      ".Field_de6f63b3": {
+       "Assault": "4233420838",
+       "Engineer": "4055187138",
+       "Recon": "1142985238",
+       "Support": "2343451118"
+      }
+     }
+    },
+    "Soldier_Coalition_<C>": {
+     "leavesPerClass": {
+      "Assault": 21,
+      "Engineer": 21,
+      "Recon": 21,
+      "Support": 21
+     },
+     "differingLeaves": 4,
+     "diff": {
+      ".Field_168c6cdf": {
+       "Assault": "2630777228",
+       "Engineer": "1369508307",
+       "Recon": "1136836806",
+       "Support": "32890986"
+      },
+      ".Field_2529c827": {
+       "Assault": "->UNRESOLVED:2b494c94-1da3-4b49-92e1-8c69d173cbbb",
+       "Engineer": "->UNRESOLVED:d74022fb-f76c-4188-9914-df63daaf85c4",
+       "Recon": "->UNRESOLVED:8c7f128f-55c2-4c72-80d4-953dccfec517",
+       "Support": "->UNRESOLVED:9594dd84-9575-46bb-9ce2-cec02270d2d0"
+      },
+      ".Field_c57abf42": {
+       "Assault": "852250808",
+       "Engineer": "3396590869",
+       "Recon": "691220163",
+       "Support": "2832859863"
+      },
+      ".Field_de6f63b3": {
+       "Assault": "1354713351",
+       "Engineer": "1891750785",
+       "Recon": "3499091474",
+       "Support": "4096371968"
+      }
+     }
+    },
+    "PDAISC_MP_<C>_Alliance": {
+     "leavesPerClass": {
+      "Assault": 60,
+      "Engineer": 59,
+      "Recon": 54,
+      "Support": 58
+     },
+     "differingLeaves": 27,
+     "diff": {
+      ".Field_04652e81[0].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/G36/Equipment_G36",
+       "Engineer": "->Common/Hardware/Weapons/SMG/P90/Equipment_P90",
+       "Recon": "->Common/Hardware/Weapons/DMR/M39EMR/Equipment_M39EMR",
+       "Support": "->Common/Hardware/Weapons/MG/Minimi/Equipment_Minimi"
+      },
+      ".Field_04652e81[0].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/L85A3/Equipment_L85A3",
+       "Engineer": "->Common/Hardware/Weapons/SMG/MP5MLI/Equipment_MP5MLI",
+       "Recon": "->Common/Hardware/Weapons/DMR/ARADMR/Equipment_ARADMR",
+       "Support": "->Common/Hardware/Weapons/MG/Ultimax/Equipment_Ultimax"
+      },
+      ".Field_04652e81[0].Field_156dc6a6[2]": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/HK433/Equipment_HK433",
+       "Engineer": "->Common/Hardware/Weapons/SMG/UMP40/Equipment_UMP40",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Weapons/Carbine/QBZ192/Equipment_QBZ192"
+      },
+      ".Field_04652e81[0].Field_156dc6a6[3]": {
+       "Assault": "->Common/Hardware/Weapons/Carbine/QBZ192/Equipment_QBZ192",
+       "Engineer": "->Common/Hardware/Weapons/Carbine/SIG553R/Equipment_SIG553R",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[0].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/L85A3/L85A3_Ability",
+       "Engineer": "->Common/Hardware/Weapons/SMG/P90/P90_Ability",
+       "Recon": "->Common/Hardware/Weapons/DMR/M39EMR/M39EMR_Ability",
+       "Support": "->Common/Hardware/Weapons/MG/Ultimax/Ultimax_Ability"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18",
+       "Engineer": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18",
+       "Recon": "->Common/Hardware/Weapons/Secondary/M45A1/Equipment_M45A1",
+       "Support": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/M45A1/Equipment_M45A1",
+       "Engineer": "->Common/Hardware/Weapons/Secondary/RagingHunter/Equipment_RagingHunter",
+       "Recon": "->Common/Hardware/Weapons/Secondary/RagingHunter/Equipment_RagingHunter",
+       "Support": "->Common/Hardware/Weapons/Secondary/M45A1/Equipment_M45A1"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[2]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/FiveSeven/Equipment_FiveSeven",
+       "Engineer": "<absent>",
+       "Recon": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18",
+       "Support": "->Common/Hardware/Weapons/Secondary/FiveSeven/Equipment_FiveSeven"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[3]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/G22/Equipment_G22",
+       "Engineer": "<absent>",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Weapons/Secondary/G22/Equipment_G22"
+      },
+      ".Field_04652e81[1].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/M18/M18_Ability",
+       "Engineer": "->Common/Hardware/Weapons/Secondary/M18/M18_Ability",
+       "Recon": "->Common/Hardware/Weapons/Secondary/RagingHunter/RagingHunter_Ability",
+       "Support": "->Common/Hardware/Weapons/Secondary/M18/M18_Ability"
+      },
+      ".Field_04652e81[2].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Misc/AdrenalineShot/Ability_AdrenalineShot",
+       "Engineer": "->Common/Hardware/Gadgets/Tools/Repair/Basic/RepairTool_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Tools/TUGS/TUGS_Ability",
+       "Support": "->Common/Hardware/Gadgets/Throwables/SupplyCrate/Gadget_SupplyCrate_Ability"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[0]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/RPG7/Equipment_RPG7V2",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Gadgets/Misc/Defibrillator/Equipment_Defibrillator_Equipped"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[1]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/MBTLAW/Equipment_MBTLAW",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Gadgets/Supply/SupplyPouch/Equipment_SupplyPouch"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[2]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/Javelin/Equipment_Javelin",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[3]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/Stinger/Equipment_Stinger",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[3].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Launchers/M320/M320HE_Ability",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/RPG7/RPG7V2_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/C4/Gadget_C4_Ability",
+       "Support": "->Common/Hardware/Gadgets/Misc/Defibrillator/Ability_Defibrillator_Equipped"
+      },
+      ".Field_04652e81[4].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Gadgets/Tools/SpawnBeacon/Equipment_SpawnBeacon",
+       "Engineer": "->Common/Hardware/Gadgets/Supply/VehicleSupplyCrate/Equipment_Gadget_VehicleSupplyCrate",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[4].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Tools/Ladder/Equipment_Ladder",
+       "Engineer": "<absent>",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[4].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Underbarrels/M26MassDragonbreath/M26MassIncendiary_Ability",
+       "Engineer": "->Common/Hardware/Gadgets/Supply/VehicleSupplyCrate/Gadget_VehicleSupplyCrate_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Misc/TracerDart/TracerDart_Ability",
+       "Support": "->Common/Hardware/Gadgets/Launchers/M320Smoke/M320Smoke_Ability"
+      },
+      ".Field_04652e81[5].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/Frag/Equipment_FragGrenade",
+       "Engineer": "->Common/Hardware/Gadgets/Throwables/AntiTank/Equipment_AntiTankGrenade",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/Frag/Equipment_FragGrenade",
+       "Support": "->Common/Hardware/Gadgets/Throwables/Smoke/Equipment_SmokeGrenade"
+      },
+      ".Field_04652e81[5].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/Concussion/Equipment_ConcussionGrenade",
+       "Engineer": "<absent>",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/Proximity/Equipment_Proximity",
+       "Support": "->Common/Hardware/Gadgets/Throwables/Incendiary/Equipment_Grenade_IncendiaryGrenade"
+      },
+      ".Field_04652e81[5].Field_156dc6a6[2]": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/FlashBang/Equipment_Flashbang",
+       "Engineer": "<absent>",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[5].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/Frag/FragGrenade_Ability",
+       "Engineer": "->Common/Hardware/Gadgets/Throwables/AntiTank/AntiTankGrenade_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/Proximity/Proximity_Ability",
+       "Support": "None"
+      },
+      ".Field_168c6cdf": {
+       "Assault": "2630777228",
+       "Engineer": "1369508307",
+       "Recon": "1136836806",
+       "Support": "32890986"
+      },
+      ".Field_2529c827": {
+       "Assault": "->UNRESOLVED:9ca842c1-6c57-455d-b960-4de30c4d27c9",
+       "Engineer": "->UNRESOLVED:099f79be-c684-4ac4-8650-7044fa918ad7",
+       "Recon": "->UNRESOLVED:eab430a9-5d46-4b9a-8d87-a36dd4eef178",
+       "Support": "->UNRESOLVED:c995615a-f759-4a61-b6e4-6fa8164711c1"
+      },
+      ".Field_a920ccd6": {
+       "Assault": "->UNRESOLVED:1b8886fc-e4cf-454c-951b-e9520b5031ec",
+       "Engineer": "->UNRESOLVED:64dfada2-9d4b-4ca6-bf8e-996db555354f",
+       "Recon": "->UNRESOLVED:66b85a8a-a458-48d0-b45f-c2e18206d1d4",
+       "Support": "->UNRESOLVED:c8052b24-7744-4221-9c37-2ed19b945ab0"
+      },
+      ".Field_de6f63b3": {
+       "Assault": "395792955",
+       "Engineer": "2191769099",
+       "Recon": "4289079299",
+       "Support": "239931474"
+      }
+     }
+    },
+    "PDAISC_MP_<C>_Coalition": {
+     "leavesPerClass": {
+      "Assault": 60,
+      "Engineer": 59,
+      "Recon": 54,
+      "Support": 58
+     },
+     "differingLeaves": 27,
+     "diff": {
+      ".Field_04652e81[0].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/G36/Equipment_G36",
+       "Engineer": "->Common/Hardware/Weapons/SMG/P90/Equipment_P90",
+       "Recon": "->Common/Hardware/Weapons/DMR/M39EMR/Equipment_M39EMR",
+       "Support": "->Common/Hardware/Weapons/MG/Minimi/Equipment_Minimi"
+      },
+      ".Field_04652e81[0].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/L85A3/Equipment_L85A3",
+       "Engineer": "->Common/Hardware/Weapons/SMG/MP5MLI/Equipment_MP5MLI",
+       "Recon": "->Common/Hardware/Weapons/DMR/ARADMR/Equipment_ARADMR",
+       "Support": "->Common/Hardware/Weapons/MG/Ultimax/Equipment_Ultimax"
+      },
+      ".Field_04652e81[0].Field_156dc6a6[2]": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/HK433/Equipment_HK433",
+       "Engineer": "->Common/Hardware/Weapons/SMG/UMP40/Equipment_UMP40",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Weapons/Carbine/QBZ192/Equipment_QBZ192"
+      },
+      ".Field_04652e81[0].Field_156dc6a6[3]": {
+       "Assault": "->Common/Hardware/Weapons/Carbine/QBZ192/Equipment_QBZ192",
+       "Engineer": "->Common/Hardware/Weapons/Carbine/SIG553R/Equipment_SIG553R",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[0].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Weapons/<C>Rifle/L85A3/L85A3_Ability",
+       "Engineer": "->Common/Hardware/Weapons/SMG/P90/P90_Ability",
+       "Recon": "->Common/Hardware/Weapons/DMR/M39EMR/M39EMR_Ability",
+       "Support": "->Common/Hardware/Weapons/MG/Ultimax/Ultimax_Ability"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18",
+       "Engineer": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18",
+       "Recon": "->Common/Hardware/Weapons/Secondary/M45A1/Equipment_M45A1",
+       "Support": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/M45A1/Equipment_M45A1",
+       "Engineer": "->Common/Hardware/Weapons/Secondary/RagingHunter/Equipment_RagingHunter",
+       "Recon": "->Common/Hardware/Weapons/Secondary/RagingHunter/Equipment_RagingHunter",
+       "Support": "->Common/Hardware/Weapons/Secondary/M45A1/Equipment_M45A1"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[2]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/FiveSeven/Equipment_FiveSeven",
+       "Engineer": "<absent>",
+       "Recon": "->Common/Hardware/Weapons/Secondary/M18/Equipment_M18",
+       "Support": "->Common/Hardware/Weapons/Secondary/FiveSeven/Equipment_FiveSeven"
+      },
+      ".Field_04652e81[1].Field_156dc6a6[3]": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/G22/Equipment_G22",
+       "Engineer": "<absent>",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Weapons/Secondary/G22/Equipment_G22"
+      },
+      ".Field_04652e81[1].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Weapons/Secondary/M18/M18_Ability",
+       "Engineer": "->Common/Hardware/Weapons/Secondary/M18/M18_Ability",
+       "Recon": "->Common/Hardware/Weapons/Secondary/RagingHunter/RagingHunter_Ability",
+       "Support": "->Common/Hardware/Weapons/Secondary/M18/M18_Ability"
+      },
+      ".Field_04652e81[2].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Misc/AdrenalineShot/Ability_AdrenalineShot",
+       "Engineer": "->Common/Hardware/Gadgets/Tools/Repair/Basic/RepairTool_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Tools/TUGS/TUGS_Ability",
+       "Support": "->Common/Hardware/Gadgets/Throwables/SupplyCrate/Gadget_SupplyCrate_Ability"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[0]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/RPG7/Equipment_RPG7V2",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Gadgets/Misc/Defibrillator/Equipment_Defibrillator_Equipped"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[1]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/MBTLAW/Equipment_MBTLAW",
+       "Recon": "<absent>",
+       "Support": "->Common/Hardware/Gadgets/Supply/SupplyPouch/Equipment_SupplyPouch"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[2]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/Javelin/Equipment_Javelin",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[3].Field_156dc6a6[3]": {
+       "Assault": "<absent>",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/Stinger/Equipment_Stinger",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[3].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Launchers/M320/M320HE_Ability",
+       "Engineer": "->Common/Hardware/Gadgets/Launchers/RPG7/RPG7V2_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/C4/Gadget_C4_Ability",
+       "Support": "->Common/Hardware/Gadgets/Misc/Defibrillator/Ability_Defibrillator_Equipped"
+      },
+      ".Field_04652e81[4].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Gadgets/Tools/SpawnBeacon/Equipment_SpawnBeacon",
+       "Engineer": "->Common/Hardware/Gadgets/Supply/VehicleSupplyCrate/Equipment_Gadget_VehicleSupplyCrate",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[4].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Tools/Ladder/Equipment_Ladder",
+       "Engineer": "<absent>",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[4].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Underbarrels/M26MassDragonbreath/M26MassIncendiary_Ability",
+       "Engineer": "->Common/Hardware/Gadgets/Supply/VehicleSupplyCrate/Gadget_VehicleSupplyCrate_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Misc/TracerDart/TracerDart_Ability",
+       "Support": "->Common/Hardware/Gadgets/Launchers/M320Smoke/M320Smoke_Ability"
+      },
+      ".Field_04652e81[5].Field_156dc6a6[0]": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/Frag/Equipment_FragGrenade",
+       "Engineer": "->Common/Hardware/Gadgets/Throwables/AntiTank/Equipment_AntiTankGrenade",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/Frag/Equipment_FragGrenade",
+       "Support": "->Common/Hardware/Gadgets/Throwables/Smoke/Equipment_SmokeGrenade"
+      },
+      ".Field_04652e81[5].Field_156dc6a6[1]": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/Concussion/Equipment_ConcussionGrenade",
+       "Engineer": "<absent>",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/Proximity/Equipment_Proximity",
+       "Support": "->Common/Hardware/Gadgets/Throwables/Incendiary/Equipment_Grenade_IncendiaryGrenade"
+      },
+      ".Field_04652e81[5].Field_156dc6a6[2]": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/FlashBang/Equipment_Flashbang",
+       "Engineer": "<absent>",
+       "Recon": "<absent>",
+       "Support": "<absent>"
+      },
+      ".Field_04652e81[5].Field_bf67ccc6.Field_5847ee91": {
+       "Assault": "->Common/Hardware/Gadgets/Throwables/Frag/FragGrenade_Ability",
+       "Engineer": "->Common/Hardware/Gadgets/Throwables/AntiTank/AntiTankGrenade_Ability",
+       "Recon": "->Common/Hardware/Gadgets/Throwables/Proximity/Proximity_Ability",
+       "Support": "None"
+      },
+      ".Field_168c6cdf": {
+       "Assault": "2630777228",
+       "Engineer": "1369508307",
+       "Recon": "1136836806",
+       "Support": "32890986"
+      },
+      ".Field_2529c827": {
+       "Assault": "->UNRESOLVED:6e265ca4-f44e-4ce7-a48d-057497da3549",
+       "Engineer": "->UNRESOLVED:aafff754-a7aa-4a40-8973-a81ca83e33b1",
+       "Recon": "->UNRESOLVED:62f210f8-57db-48f9-9c09-f0d1224f0f95",
+       "Support": "->UNRESOLVED:dafd4fc7-e075-4db7-9151-cc0ff4e634b7"
+      },
+      ".Field_a920ccd6": {
+       "Assault": "->UNRESOLVED:1b8886fc-e4cf-454c-951b-e9520b5031ec",
+       "Engineer": "->UNRESOLVED:64dfada2-9d4b-4ca6-bf8e-996db555354f",
+       "Recon": "->UNRESOLVED:66b85a8a-a458-48d0-b45f-c2e18206d1d4",
+       "Support": "->UNRESOLVED:c8052b24-7744-4221-9c37-2ed19b945ab0"
+      },
+      ".Field_de6f63b3": {
+       "Assault": "1674275145",
+       "Engineer": "441352567",
+       "Recon": "3076381762",
+       "Support": "67024104"
+      }
+     }
+    }
+   },
+   "reviveAbilityPair(SquadRevive vs TeamRevive)": {
+    ".Field_0c59fa06": {
+     "a": "Common/Hardware/Gadgets/Misc/RevivePen/Ability_SquadRevive",
+     "b": "Common/Hardware/Gadgets/Misc/RevivePen/Ability_TeamRevive"
+    },
+    ".Field_1b6098b3[1].Field_8cf424e7": {
+     "a": "False",
+     "b": "True"
+    },
+    ".Field_3150c257": {
+     "a": "->Common/Hardware/Gadgets/Misc/RevivePen/CUST_SquadRevive",
+     "b": "->Common/Hardware/Gadgets/Misc/RevivePen/CUST_TeamRevive"
+    },
+    ".Field_5aec774f.Field_605f79af[2].Field_6b28f68f": {
+     "a": "<absent>",
+     "b": "->Common/GameSetup/GameConfigurations/DefaultCategorizationTags"
+    },
+    ".Field_5aec774f.Field_605f79af[3].Field_6b28f68f": {
+     "a": "<absent>",
+     "b": "->Common/GameSetup/GameConfigurations/DefaultCategorizationTags"
+    },
+    ".Field_5aec774f.Field_605f79af[4].Field_6b28f68f": {
+     "a": "<absent>",
+     "b": "->Common/GameSetup/GameConfigurations/DefaultCategorizationTags"
+    },
+    ".Field_5aec774f.Field_605f79af[5].Field_6b28f68f": {
+     "a": "<absent>",
+     "b": "->Common/GameSetup/GameConfigurations/DefaultCategorizationTags"
+    },
+    ".Field_6cce2f25.Field_d2b8fc26": {
+     "a": "->Common/Gameplay/Soldier/DeathFlow/DragRevive/Feature_DragRevive_Squad",
+     "b": "->Common/Gameplay/Soldier/DeathFlow/DragRevive/Feature_DragRevive_Team"
+    },
+    ".Field_de6f63b3": {
+     "a": "3377915174",
+     "b": "2413428185"
+    },
+    ".Field_f86e0433": {
+     "a": "->Common/Hardware/Gadgets/Misc/RevivePen/U_SquadRevive",
+     "b": "->Common/Hardware/Gadgets/Misc/RevivePen/U_TeamRevive"
+    }
+   },
+   "loadoutWeaponCategoryPermissions(primary slot of preset 1; counts of equipment entries by weapon folder)": {
+    "Assault": {
+     "Weapons/AssaultRifle": 12,
+     "Weapons/BoltAction": 7,
+     "Weapons/Carbine": 10,
+     "Weapons/DMR": 6,
+     "Weapons/MG": 11,
+     "Weapons/Shotgun": 4,
+     "Weapons/SMG": 11
+    },
+    "Engineer": {
+     "Weapons/SMG": 11,
+     "Weapons/AssaultRifle": 12,
+     "Weapons/BoltAction": 7,
+     "Weapons/Carbine": 10,
+     "Weapons/DMR": 6,
+     "Weapons/MG": 11,
+     "Weapons/Shotgun": 4
+    },
+    "Recon": {
+     "Weapons/BoltAction": 7,
+     "Weapons/AssaultRifle": 12,
+     "Weapons/Carbine": 10,
+     "Weapons/DMR": 6,
+     "Weapons/MG": 11,
+     "Weapons/Shotgun": 4,
+     "Weapons/SMG": 11
+    },
+    "Support": {
+     "Weapons/MG": 11,
+     "Weapons/AssaultRifle": 12,
+     "Weapons/BoltAction": 7,
+     "Weapons/Carbine": 10,
+     "Weapons/DMR": 6,
+     "Weapons/Shotgun": 4,
+     "Weapons/SMG": 11
+    }
+   },
+   "loadoutSlotEquipmentCounts": {
+    "Assault": [
+     {
+      "preset": 1,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        26
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        26
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 2,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        26
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        26
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 3,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        26
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        26
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     }
+    ],
+    "Engineer": [
+     {
+      "preset": 1,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        11
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        11
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 2,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        11
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        11
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 3,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        11
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        11
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     }
+    ],
+    "Recon": [
+     {
+      "preset": 1,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        11
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        11
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 2,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        11
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        11
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 3,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        11
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        11
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     }
+    ],
+    "Support": [
+     {
+      "preset": 1,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        8
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        8
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 2,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        8
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        8
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     },
+     {
+      "preset": 3,
+      "slots": [
+       [
+        "LoadoutSlot_PrimaryWeapon",
+        61
+       ],
+       [
+        "LoadoutSlot_SecondaryWeapon",
+        7
+       ],
+       [
+        "LoadoutSlot_Gadget1",
+        8
+       ],
+       [
+        "LoadoutSlot_Gadget2",
+        8
+       ],
+       [
+        "LoadoutSlot_Throwable",
+        3
+       ],
+       [
+        "LoadoutSlot_ClassGadget",
+        1
+       ],
+       [
+        "LoadoutSlot_Melee",
+        7
+       ]
+      ]
+     }
+    ]
+   },
+   "summary": "Across the four kits and spawn contexts the only differing leaves are: instance/class ids (hash of guids), class enum (Assault 0, Engineer 1, Support 2, Recon 3), unresolved file-guid imports (class-specific objects not captured), revive ability (Support TeamRevive vs SquadRevive), the fourth ability (CommandingPresence, MechanizedInfantry, ReconSniper_Base, HealthPackInteract), the trait ability, and Coalition Spooky freeze/affector guid targets. No health, regeneration, movement, spotting, resupply or damage number is stored in the kit or spawn-context files; any such per-class numbers live in the class-specific ability/affector/graph assets listed under classSpecificAbilities."
+  }
+ },
+ "inference": [
+  "The class-to-trait-to-weapon-to-operand link is complete in stored data for Assault, Support and Engineer; for Recon the sway pair is complete and the rechamber has no numeric operand.",
+  "Run-time activation (the game switching a selector on when a player holds the ability) is inferred from the shared GUID, not decoded.",
+  "Support alone has team revive; the other classes have squad revive. Recon's class-specific ability imports the breath-hold affector, the first stored link for breath control, but the affector holds no number."
+ ],
+ "unresolved": [
+  "The selector consumer.",
+  "Imports to file GUIDs in no raw collection (class-specific Soldier and PDAISC objects, spawn-context imports).",
+  "Which UI path title is path 1 and which is path 2.",
+  "Assault CommandingPresence: an affector with a stored 3.5, unit unknown."
+ ],
+ "siteImpact": "None today. It completes the source side of the class-trait chip proposal (L4070): the trait operands are now tied to the class by stored links, with activation still unverified.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4115/l4115-kits.json",
+   "sha256": "c4f6e12a3aa258e8b203e1c6b2f0d253af1c2e74e254072143b0bbf5bf8fc3a4"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4115/l4115-class-diff.json",
+   "sha256": "8287151f58849b383e150b876dbaac94a8eb364079cff1551744652336bd6c1c"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4115/l4115-id-matches.json",
+   "sha256": "bcce45c3d1502b8c0d3bc3616d1b5382ed2a17b4f6ba197eb99e4aa5604b2626"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4115/progress.md",
+   "sha256": "44c4eed846ba6ec0ee4411051e6e9a696dd3c05b00b339bfceb9d551dad3be9a"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4115",
+    "title": "Multiplayer class kits: the stored chain from class to weapon trait to operand, kit contents, and no per-class numbers",
+    "status": "finding",
+    "summary": "The 135 class-kit files captured on 29 November store the full chain class spawn context -> Ability_<Class>Trait -> U_Ability_<Class>Trait -> selector key carried by the class's signature weapon files -> operand for Assault, Support and Engineer (Recon lacks only a numeric rechamber operand); every class has Spotting, a revive ability (Support team revive, the others squad revive), its class ability, one class-specific ability and its trait; the kits hold no health, movement or damage numbers, resolve none of the 18 unidentified perk ids and give no UI-to-gameplay join.",
+    "reopenWhen": "The selector consumer is found (run-time activation of a trait when the class holds the ability), or the unresolved kit imports are captured."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4115",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

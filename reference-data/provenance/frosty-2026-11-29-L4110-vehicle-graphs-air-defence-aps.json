@@ -1,0 +1,239 @@
+{
+ "lead": "L4110",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the remaining vehicle graphs say about automatic air defence, active protection, damage states, entry and exit, and the lock-on resistance conflict?",
+ "sourceFacts": {
+  "control": "UH-60 flare body 8e16725befd33171: int 12 at file offset 1068, float 400.0 at 1008.",
+  "counts": "About 29 gameplay graphs read here; 60 read earlier in L4106 and L4107. The readings file is terse: 10 summary entries with the tunable and affector fields left empty.",
+  "notInCatalog": "SimEx_AutoAA_FindAndValidateTargets (21235c33-e073-4cf3-9bca-f5efcc3cff5e), SimEx_AutoAA_FindMissileTargets (30e8dd2d-6fd6-4aa9-bf05-fdc5609c058c), SimEx_Phalanx_ControlFiring (2828b7af-51b3-478b-a31b-faa306d5c54a) and SimEx_Vehicle_MBT_AmmoToggle_Logic (94273668-5fe9-47d1-b28e-7f84497b7c05) are referenced but absent from the 2.1.2.5 catalog of 518,914 assets (orchestrator search by GUID and by name), so they cannot be captured.",
+  "lockOnBinding": "Each anti-lock-on affector stores 0.8 as its own first rank value (offset 184 for IFV and AA, 176 for attack helicopter) and imports a GRX_Vehicles row: IFV 0.6, AA 0.6 (a duplicate row named Passives_Vehicles_IFV_Antispotting_LockOnTime), attack helicopter 0.7; the scout helicopter shares the attack helicopter affector.",
+  "notChecked": "The orchestrator did not re-read this lead's constants beyond the catalog search.",
+  "L4110-readings.json": [
+   {
+    "graph": "control UH-60 flares",
+    "resourceId": "8e16725befd33171",
+    "pseudo": "flare count and interval",
+    "constants": {
+     "int32@1068": 12,
+     "float32@1008": 400.0
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "control passed",
+    "inGameCheck": "n/a",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "Phalanx",
+    "resourceId": "221949f15568012f",
+    "pseudo": "state machine; target search when (frame+entityhash)%4==0; children FindAndValidateTargets/FindMissileTargets/ControlFiring not on disk",
+    "constants": {
+     "1.1@4472": 1.1,
+     "0.35@4500": 0.35,
+     "1.35@4504": 1.35,
+     "int4@4532": 4,
+     "minClamp": 0.01
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (partial)",
+    "docsComparison": "Phalanx aim doc valid; engage types/range/reaction time unanswered, need child capture",
+    "inGameCheck": "Fly jet/heli/missile into range, time first shots; test below-radar (jet<50m, heli<25m)",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "AMWKS / MBT APS",
+    "resourceId": "3f80f84378af8e4d",
+    "pseudo": "AMWKS samples RWS bone pos + fwd*5 to channel 9; no projectile test; APS ability only applies StateTime affector; interception native",
+    "constants": {
+     "int20@176": 20,
+     "float5.0@148": 5.0,
+     "APS active/recharge": [
+      5.0,
+      32
+     ],
+     "AMWKS": [
+      3.6,
+      20
+     ]
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "no doc states where interception happens",
+    "inGameCheck": "Fire lock-on missiles at APS tank; count intercepts, recharge 32 s",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "Trophy volume",
+    "resourceId": "d30fb70431c809bb",
+    "pseudo": "charge accounting in graph, consume event decrements; interception native",
+    "constants": {
+     "MaxCharges": 3,
+     "Cooldown": 10,
+     "radius": 13.5
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "matches VEHICLES.md",
+    "inGameCheck": "shoot 4 projectiles in succession",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "ATDS / Seismic / Thermal",
+    "resourceId": "ef96da27ad46f685",
+    "pseudo": "ATDS = PassiveThreatDetection: mark 5 s buffer, spot 4 s, active 10 s LaserPainted; Seismic 3 mode gates, radius 36, pulse 3, spot 2, x1.35 uplink",
+    "constants": {
+     "seismic 0.5@1080": 0.5,
+     "2.5@1084": 2.5,
+     "thermal period": 0.04,
+     "range": 135
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS/NEW detail",
+    "docsComparison": "",
+    "inGameCheck": "Stand still vs move near Seismic scanner",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "Ammo toggles (8) and missile-logic (20)",
+    "resourceId": "8 + 20 bodies",
+    "pseudo": "toggle applies/removes Affector_MBT_AmmoType_X; missile logic increments launcher index and wraps",
+    "constants": {
+     "switch recharge": 0.5
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docsComparison": "L4032; VEHICLES.md 1381/2422",
+    "inGameCheck": "switch ammo repeatedly",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "HIMARS main, B1, AAV7A1",
+    "resourceId": "33fdd9f6c77e2d39",
+    "pseudo": "locomotion only; RocketArtilleryCanFireFromHQ gate",
+    "constants": {
+     "MaxHealth": 600,
+     "cookoffProb": 70
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "",
+    "inGameCheck": "n/a",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "Range finders",
+    "resourceId": "38da1959b97c5981",
+    "pseudo": "raycast every 5th staggered frame, 1000 m, shown max(hit,40)",
+    "constants": {
+     "1000.0@272": 1000.0,
+     "40.0@276": 40.0,
+     "int5@288": 5,
+     "128@292": 128
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docsComparison": "VEHICLES.md 2374-2376 caps",
+    "inGameCheck": "read range on target closer than 40 m",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "Lock-on resistance conflict",
+    "resourceId": "IFV/AA/AttackHeli affectors",
+    "pseudo": "file RankData 0.8 bound by import to GRX_Vehicles row: IFV 0.6, AA 0.6 (IFV-named duplicate), attack heli 0.7; precedence unproved",
+    "constants": {
+     "file": 0.8,
+     "IFV/AA": 0.6,
+     "heli": 0.7
+    },
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONTRADICTS (partial)",
+    "docsComparison": "VEHICLES.md 2865 says unknown; binding now shown",
+    "inGameCheck": "measure lock time with/without passive",
+    "assumptions": "function meanings assumed"
+   },
+   {
+    "graph": "Vehicle rules (item 5)",
+    "resourceId": "various",
+    "pseudo": "no entry/exit/seat/flip/water graph; abandon 5/15 s; AI repair health<0.9 speed<2.5; mandown damage 2 at height>=25 else 1; ForcedBail graph unread",
+    "constants": {},
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (negative)",
+    "docsComparison": "",
+    "inGameCheck": "n/a",
+    "assumptions": "function meanings assumed"
+   }
+  ]
+ },
+ "inference": [
+  "Interception by the MBT Active Protection System, the missile warning and kill system, Mobile Trophy and the soldier-carried equivalent is native; graphs only apply a state-time affector and count charges (Mobile Trophy 3 charges, 10 s each, 13.5 m friendly radius; soldier version 3 intercepts and a 5.0 s timer).",
+  "Lock-on resistance: by the registry-over-own pattern (L3355) the registry rows 0.6 and 0.7 are the likely live values, not the 0.8 in the files; not proved.",
+  "The HIMARS main graph is locomotion only; RocketArtilleryCanFireFromHQ is stored true."
+ ],
+ "unresolved": [
+  "What the Phalanx engages, its range (a 300.0 default sits in its prefab; which of two offsets is the range default is not determined) and reaction time.",
+  "The forced-bail and forced-crash persistence graph was listed but not read; supply-station prefab number roles.",
+  "Function meanings are assumed throughout this lead."
+ ],
+ "siteImpact": "None (vehicles are not on the site).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4110/L4110-readings.json",
+   "sha256": "29e5ca1d86f761f5a883f308c687a653a328dde94690ecc711f5984d349f4f48"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4110/L4110-census.json",
+   "sha256": "d38812fcf3a1a0b1c2905da77828442af46e90bfa47f0ebe150f12a9eeb2c38b"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4110/progress.md",
+   "sha256": "cd1e4949e88565bfb7d3fb5f746b28fa5f0877c110426940305669d9757f90d3"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4110",
+    "title": "Vehicle graphs, second pass: interception is native, Phalanx target finding is in graphs absent from the catalog, lock-on resistance bindings, range finders",
+    "status": "finding",
+    "summary": "Active protection and missile-warning interception is in no graph or asset (the graphs only keep state and charges), the Phalanx target-finding logic sits in three child graphs that are not in the build catalog, each lock-on resistance passive stores 0.8 in its own file while importing a registry row of 0.6 (IFV, AA) or 0.7 (helicopters), range finders show at least 40 m from a 1,000 m ray, and no graph holds vehicle entry, exit, seat-switch, flip or resupply values.",
+    "reopenWhen": "The Phalanx child graphs or the ammo-toggle logic graph appear in a build catalog, or an in-game lock-time measurement decides between the file 0.8 and the registry 0.6 / 0.7."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4110",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

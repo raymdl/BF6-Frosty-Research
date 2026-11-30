@@ -1,0 +1,2131 @@
+{
+ "lead": "L4122",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the unread perk graphs store, what stands behind the perks L4119 could not trace, and do the four contradictions hold?",
+ "sourceFacts": {
+  "control": "SimEx_Ability_CombatHigh e106f9a390f80c27: float 5.0 at file offset 296, int 5 at offset 316.",
+  "verification": "The worker's build script checks every recorded constant against the body bytes (all match after one bad entry was dropped); role labels such as 'duration' are assumptions and several function meanings are unconfirmed. The orchestrator did not re-read these.",
+  "catalog": "40 of the 49 perks have no ability file in any raw collection; nine have a selector-only file. 28 InRoundProgression sub-folders hold no Ability_* asset (25 by an earlier counting basis).",
+  "L4122-perks-final.json": {
+   "lead": "L4122",
+   "build": "2.1.2.5",
+   "control": {
+    "body": "e106f9a390f80c27",
+    "float32_5_0_offset": 296,
+    "int32_5_offset": 316,
+    "result": "PASSED"
+   },
+   "counts": {
+    "no stored effect": 35,
+    "vaguer": 11,
+    "match": 3
+   },
+   "perks": [
+    {
+     "internal": "Ability_ActiveFlak",
+     "inGameNames": [
+      "RALLY SQUAD",
+      "HEAVY FLAK"
+     ],
+     "inGameText": [
+      "You and nearby squad members gain a temporary adrenaline effect. Its effects on you can be extended with kills.",
+      "Press [special-ability key] to temporarily gain extreme damage resistance against explosives"
+     ],
+     "group": "dmg",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "Not in catalog. Rally Squad text matches SimEx_Ability_ActiveAttack (adrenaline 8 s, squad radius 10 m, consume +4.9 s). Giga Shield is applied in SimEx_DeployableCover under id 2211486645 (no ability file; affector explosive 0.5 @224, suppression -100 @176, param 1.333 @252). No link to ActiveFlak. Heavy Flak text has no stored number.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ReviveHealthRegen",
+     "inGameNames": [],
+     "inGameText": [],
+     "group": "heal",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/ReviveHealthRegen/Ability_ReviveHealthRegen"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "id 813030009 is consumed by SimEx_DragRevive_Team, which applies Affector_Healing_MedicalTriage (20.0 @208, 1.0 @224) and removes it later. 1.0 may be the 1 s halt of the REVIVE RECOVERY text (inferred).",
+     "storedNumbers": [
+      "20.0 hp/s",
+      "1.0"
+     ]
+    },
+    {
+     "internal": "Ability_HealthPackInteract",
+     "inGameNames": [
+      "FIELD SUSTAINMENT"
+     ],
+     "inGameText": [
+      "Distribute health packs to teammates when they directly interact with you."
+     ],
+     "group": "heal",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/HealthPackInteract/Ability_HealthPackInteract"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_SilentMovement",
+     "inGameNames": [],
+     "inGameText": [],
+     "group": "spot",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/SilentMovement/Ability_SilentMovement"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "SimEx_DamageReceived applies Affector_PathfinderSilence (empty) with parameter 5 when id 33125277 is held; no UI text found.",
+     "storedNumbers": [
+      "5 (parameter)"
+     ]
+    },
+    {
+     "internal": "Ability_ReconTwo",
+     "inGameNames": [
+      "BOMBARDIER",
+      "GADGET AWARENESS"
+     ],
+     "inGameText": [
+      "Recon Drone can drop explosive payloads.",
+      "Spot nearby enemy gadgets, marking their position in-world and on the minimap. Ability inactive while sprinting."
+     ],
+     "group": "spot",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_CovertOperator",
+     "inGameNames": [
+      "COVERT OPERATOR"
+     ],
+     "inGameText": [
+      "Resistance to spotting when using using your drone"
+     ],
+     "group": "spot",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_WeaponSwap",
+     "inGameNames": [
+      "WEAPON SWAP"
+     ],
+     "inGameText": [
+      "Primary and Secondary weapons swap faster"
+     ],
+     "group": "weap",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "WM_WeaponSwap Class_4aac041b field 9540bd8e = +1 (int) @216, imported by 67 weapon WBs: the draw step. Matches the text direction, no unit.",
+     "storedNumbers": [
+      "+1 draw step"
+     ]
+    },
+    {
+     "internal": "Ability_CBRNTraining",
+     "inGameNames": [
+      "HARDENED"
+     ],
+     "inGameText": [
+      "Resistance to visual impairment effects"
+     ],
+     "group": "supp",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/CBRNTraining/Ability_CBRNTraining"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_Pointman_Base",
+     "inGameNames": [
+      "QUICK PLATING"
+     ],
+     "inGameText": [
+      "Armor replating is 25% faster."
+     ],
+     "group": "gadget",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/_BaseTraits/Pointman_Base/Ability_Pointman_Base"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "match",
+     "evidence": "Quick Plating: key-35 plate time x(1.76/2.34)=0.752 (25% faster); the 1.5 is the upper clamp of stat 34 in SimEx_Ability_Pointman_Base @100, not applied to plating.",
+     "storedNumbers": [
+      "1.76",
+      "2.34",
+      "0.752",
+      "1.5 clamp (stat 34)"
+     ]
+    },
+    {
+     "internal": "Ability_AssaultFour",
+     "inGameNames": [
+      "CLUSTER MUNITIONS"
+     ],
+     "inGameText": [
+      "High Explosive Launcher explosions generate 3 fused submunitions."
+     ],
+     "group": "gadget",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "match",
+     "evidence": "Cluster Munitions: ProjSimEx_M320HECluster loops 3 times (@412), spawning PB_NS_M320_BR_Submunition; ability is imported only by FieldUpgradePath_BR_Assault_Y2.",
+     "storedNumbers": [
+      "3 submunitions (loop count @412)"
+     ]
+    },
+    {
+     "internal": "Ability_ImprovedDrone",
+     "inGameNames": [
+      "LOITERING MUNITION"
+     ],
+     "inGameText": [
+      "Recon Drone can self-destruct for additional damage."
+     ],
+     "group": "gadget",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/ImprovedDrone/Ability_ImprovedDrone"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_VehicleHealthPlus",
+     "inGameNames": [
+      "VEHICLE REGENERATION"
+     ],
+     "inGameText": [
+      "Occupy a vehicle to start regenerating its health. Will activate if above its critical damage state."
+     ],
+     "group": "vehicle",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/VehicleHealthPlus/Ability_VehicleHealthPlus"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "Tick 2 s applies empty Affector_VehicleHealthPlus to the occupied vehicle. No health comparison in the graph; the \"above critical state\" gate and the regen value are not stored here.",
+     "storedNumbers": [
+      "2 s tick"
+     ]
+    },
+    {
+     "internal": "Ability_EngineerThree",
+     "inGameNames": [
+      "MOBILITY-KILL WARHEAD"
+     ],
+     "inGameText": [
+      "Aim-Guided Launcher hits temporarily immobilize vehicles for 5s."
+     ],
+     "group": "vehicle",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_Insight",
+     "inGameNames": [
+      "INSIGHT"
+     ],
+     "inGameText": [
+      "Ring position is revealed in advance."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ActiveResupply",
+     "inGameNames": [
+      "ACTIVE RESUPPLY"
+     ],
+     "inGameText": [
+      "Press [special-ability key] to drop a crate that instantly resupplies teammates once"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ActiveSelfRevive",
+     "inGameNames": [
+      "SELF-REVIVE"
+     ],
+     "inGameText": [
+      "While downed, press [special-ability key] to revive yourself."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ActiveUAVOverwatch",
+     "inGameNames": [
+      "UAV OVERWATCH"
+     ],
+     "inGameText": [
+      "Call in a UAV to shadow you in a 100m radius and spot enemy combatants for 60s."
+     ],
+     "group": "other",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/ActiveUAVCallin/Ability_ActiveUAVOverwatch"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "match",
+     "evidence": "UAV Overwatch: 60 s @416 (SimEx_MQ9_UAVOverwatch_Gameplay) and 100 m @680 (SimEx_UAVOverwatch_Spot_Trigger) hardcoded in the false branch of unidentified id 3453019406; Granite rows 45 s / 250 m belong to the other branch. Spawn delay 0.5 s.",
+     "storedNumbers": [
+      "60 s",
+      "100 m",
+      "0.5 s spawn"
+     ]
+    },
+    {
+     "internal": "Ability_AmmoInteractPlus",
+     "inGameNames": [
+      "AMMO INTERACT PLUS"
+     ],
+     "inGameText": [
+      "Increased radius for teammates to pick up ammo from you"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_AssaultFive",
+     "inGameNames": [
+      "+1 Gadget Ammo"
+     ],
+     "inGameText": [
+      "+1 Ammo on M320 HE"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_AssaultThree",
+     "inGameNames": [
+      "GRENADIER"
+     ],
+     "inGameText": [
+      "High Explosive Launcher carrying capacity increased to 4 rounds."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_AssaultTwo",
+     "inGameNames": [
+      null
+     ],
+     "inGameText": [
+      ""
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_CommandoShot",
+     "inGameNames": [
+      "COMBAT STIMULANT"
+     ],
+     "inGameText": [
+      "Press [special-ability key] to highlight enemy sounds and reveal nearby enemies. (5s extends with kills)"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_CrateHealPlus",
+     "inGameNames": [
+      "REVIVE RECOVERY",
+      "CRATE HEAL PLUS"
+     ],
+     "inGameText": [
+      "Reviving downed teammates triggers passive health regeneration. Incoming damage temporarily halts the effect for 1s.",
+      "Improve the Supply Crate's healing"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "REVIVE RECOVERY half maps to the ReviveHealthRegen graph path (20 hp/s, 1.0) by inference; no asset named CrateHealPlus, and \"Improve the Supply Crate healing\" has no stored number.",
+     "storedNumbers": [
+      "20.0",
+      "1.0 (inferred)"
+     ]
+    },
+    {
+     "internal": "Ability_EngineerFive",
+     "inGameNames": [
+      "+1 Gadget Ammo"
+     ],
+     "inGameText": [
+      "+1 Ammo on Javelin"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_EngineerFour",
+     "inGameNames": [
+      null
+     ],
+     "inGameText": [
+      ""
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_EnhancedMortars",
+     "inGameNames": [
+      "ENHANCED MORTARS"
+     ],
+     "inGameText": [
+      "Mortar rounds have increased effectiveness."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "Artillery_IncreaseShellCountPerVolley 1.25 multiplies mortar shells per volley when graph arg0 is true (SimEx_ActiveMortar); WM_ArtilleryMastery 0.75 is a separate mortar-mastery class. Linkage to this perk is by name only.",
+     "storedNumbers": [
+      "1.25 shell count",
+      "0.75 (mastery)"
+     ]
+    },
+    {
+     "internal": "Ability_EnhancedSmoke",
+     "inGameNames": [
+      "CLOUD COVER"
+     ],
+     "inGameText": [
+      "Smoke lasts longer, carry more smoke rounds"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "Smokescreen_IncreaseShellCountPerVolley 1.5 is consumed only by SimEx_ArtillerySmokeScreen (shells x1.5 rounded, dispersion radius x1.5 with arg0). \"Lasts longer\" and \"carry more rounds\" are not supported.",
+     "storedNumbers": [
+      "1.5 shells",
+      "1.5 radius"
+     ]
+    },
+    {
+     "internal": "Ability_ExperiementialGrenades",
+     "inGameNames": [
+      "PROTOTYPE EXPLOSIVES"
+     ],
+     "inGameText": [
+      "Experimential 40mm rounds for enhanced destruction"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ExpertSaboteur",
+     "inGameNames": [
+      "EXPERT SABOTEUR"
+     ],
+     "inGameText": [
+      "Improved C-4 deploy limit, ammo regeneration, carry capacity"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ExplosivesPlacedPlus",
+     "inGameNames": [
+      "SAPPER"
+     ],
+     "inGameText": [
+      "Increased limit on placed explosives"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_FieldMechanic_Base",
+     "inGameNames": [
+      "Masterkey"
+     ],
+     "inGameText": [
+      "Repair tool can access locked safes"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_FieldMechanic_Heated",
+     "inGameNames": [
+      "Heated"
+     ],
+     "inGameText": [
+      "Damaging vehicles applies burning and improves launcher reloading"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_FieldMechanic_ImprovedTargeting",
+     "inGameNames": [
+      "ENHANCED TARGETING"
+     ],
+     "inGameText": [
+      "Launcher is now aim-guided via magnified optic."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_FireSupport",
+     "inGameNames": [
+      "FIRE SUPPORT"
+     ],
+     "inGameText": [
+      "Enhanced Call-ins for all squadmates."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_FireSupport_Base",
+     "inGameNames": [
+      "FIRE SUPPORT"
+     ],
+     "inGameText": [
+      "Allies can resupply themselves by interacting with you"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_Granite_Perk_Awereness",
+     "inGameNames": [
+      "AWARENESS"
+     ],
+     "inGameText": [
+      "Nearby enemy equipment is auto-spotted."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_Grenadier",
+     "inGameNames": [
+      "EXTRA GRENADES"
+     ],
+     "inGameText": [
+      "Increases the amount of grenades carried by one."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "Class_700f0abc 30 / 6 are class defaults on 11 WM/WPM assets (not perk values). Field ca77c408 = 1 in WM_Grenadier @244 (and other grenade assets), 2 in EngineerBase, 0 in DualPrimary; role unnamed, may be the +1 grenade.",
+     "storedNumbers": [
+      "ca77c408 = 1"
+     ]
+    },
+    {
+     "internal": "Ability_IntelReport",
+     "inGameNames": [
+      "INTEL REPORT"
+     ],
+     "inGameText": [
+      "Routinely reveal enemy squad locations."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "ReportInterval 30 and ReportRadius 1000 exist as rows with no consumer; name-only link.",
+     "storedNumbers": [
+      "30 s",
+      "1000 m (no consumer)"
+     ]
+    },
+    {
+     "internal": "Ability_Momentum",
+     "inGameNames": [
+      "MOMENTUM"
+     ],
+     "inGameText": [
+      "Damaging a vehicle temporarily increases gadget regeneration rate"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_MoreLootedATAmmo",
+     "inGameNames": [
+      "ROCKET SCAVENGER"
+     ],
+     "inGameText": [
+      "Additional ammo for looted anti-vehicle launchers"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_Painter",
+     "inGameNames": [
+      "PAINTER"
+     ],
+     "inGameText": [
+      "Damaging a vehicle spots it for your team"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_Pointman_Breacher",
+     "inGameNames": [
+      "Breacher"
+     ],
+     "inGameText": [
+      "Nearby enemy devices are revealed"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_Pointman_Grenadier",
+     "inGameNames": [
+      "Grenadier"
+     ],
+     "inGameText": [
+      "Improved M320 reload speed and ammo regeneration"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "WM_GrenadeAssault (Class_9705264b) 348b8cd1 = 1.1 @156, a reload multiplier (1.15 in WM_AssaultGadgetReload and WM_Dogpile), imported only by WB_M320: fits \"improved M320 reload\", not the capacity text. Ammo regeneration unrepresented.",
+     "storedNumbers": [
+      "1.1 reload"
+     ]
+    },
+    {
+     "internal": "Ability_PrepperBase",
+     "inGameNames": [
+      "SUPPLY LINE"
+     ],
+     "inGameText": [
+      "Armor carrying capacity increased by 2 plates. Ammo carrying capacity increased for all ammo types."
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ReconFive",
+     "inGameNames": [
+      "+1 Gadget Ammo"
+     ],
+     "inGameText": [
+      "+1 Ammo on Drone"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_ReconSniper_Base",
+     "inGameNames": [
+      null
+     ],
+     "inGameText": [
+      ""
+     ],
+     "group": "other",
+     "abilityFiles": [
+      "Common/Gameplay/InRoundProgression/_BaseTraits/ReconSniper_Base/Ability_ReconSniper_Base"
+     ],
+     "l4119Verdict": "none",
+     "finalVerdict": "vaguer",
+     "evidence": "id 717402653 is OR-ed into the aim-spotting gate of ActSimEx_Spotting (code 0x3dc, file offset 1088); no numbers.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_SupportFive",
+     "inGameNames": [
+      "+1 Gadget Ammo"
+     ],
+     "inGameText": [
+      "+1 Ammo on M320 Smoke"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "Ability_VehicleEquipmentRecharge",
+     "inGameNames": [
+      "EQUIPMENT RECHARGE"
+     ],
+     "inGameText": [
+      "Vehicle Equipment recharges faster"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    },
+    {
+     "internal": "ThermiteDrone_Ability",
+     "inGameNames": [
+      "EXPLOSIVE DRONE"
+     ],
+     "inGameText": [
+      "Press [special-ability key] to deploy an explosive drone capable of disrupting vehicles upon detonation"
+     ],
+     "group": "other",
+     "abilityFiles": [],
+     "l4119Verdict": "none",
+     "finalVerdict": "no stored effect",
+     "evidence": "No ability asset or no stored number reachable by name, folder, importer or registry search; see L4119 record for search list.",
+     "storedNumbers": []
+    }
+   ],
+   "contradictionRereads": [
+    {
+     "perk": "Quick Recovery (Ability_FasterHealing)",
+     "status": "stands",
+     "stored": "Affector_FasterRegen Class_911c1f2e: rate 30.0 @184, delay 2.5 @200, amount 0",
+     "text": "50% faster",
+     "compositionEvidence": [
+      "Resilient affector is identical (30 / 2.5).",
+      "HemostaticSmoke affector 12.5 / 2.5 enum 2, text states 12.5 hp/s after 2.5 s as the absolute value.",
+      "AffectorRevive_Regen fills the same three fields from baseline rows: rate RegenerationRate 10 @10364, delay PostRevive_RegenerationDelay 0, amount RegenerationAmount 0.",
+      "An additive delay would give 7.5 s, slower than baseline 5, so delay at least replaces. Replace is most likely; no graph was found that composes the class."
+     ],
+     "expectedFromText": "3.33 s and 15 hp/s if 50% faster than baseline 5 s / 10 hp/s"
+    },
+    {
+     "perk": "Restock Allies",
+     "status": "stands",
+     "stored": "SimEx_DragRevive_Team: Support_ReviveTotalTime 2.2 - ActiveReviveTimeReduction 0.7 = 1.5, CLAMP(.., 0.1 @1260, 2.2); duration 10 s matches",
+     "text": "1.7",
+     "note": "Stored 1.5 s versus text 1.7 s."
+    },
+    {
+     "perk": "Adrenaline Rush",
+     "status": "stands",
+     "stored": "LPF_SquadSpawnAdrenaline and LPF_BeaconSpawnAdrenaline: three Class_bad794b0 entries each with 5.0 (ed10e827 @296/456/616); SpawnAdrenalineDuration 5.0 (@23660); gadget AdrenalineShot_Duration 8 is separate",
+     "text": "2 s",
+     "note": "Stored 5 s versus text 2 s."
+    },
+    {
+     "perk": "Defense-Focused (Ability_PerimeterDefense id 1070319097)",
+     "status": "stands",
+     "stored": "SimEx_MPAPS_Logic_GameVolume and SimEx_EIDOS_Logic_GameVolume: AliveTimer 5 + PerimeterDefenseTimerExtension 3 = 8 s; MaxIntercepts + PerimeterDefenseProjectileAddition 2; id stored at offset 340 of the MPAPS body",
+     "text": "+5 s",
+     "note": "Stored +3.0 versus text +5. Cover side: ShieldMultiplier 1.111 (10% less damage), WM_PerimeterDefense 0.75."
+    }
+   ],
+   "foldersWithoutAbilityAsset": [
+    "ActiveDrone",
+    "ActiveMortar",
+    "ActiveRockets",
+    "AdrenalineAmmo",
+    "AntiTamperDevices",
+    "ArtilleryMastery",
+    "Bombardier",
+    "BreachingTraining",
+    "Chaff",
+    "EnhancedFiltering",
+    "GigaShield",
+    "GrenadeAssault",
+    "Grenadier",
+    "HemostaticSmoke",
+    "HoldBreath",
+    "ImprovedJammer",
+    "Insight",
+    "IntelUpgrade",
+    "MarkTarget",
+    "MoralSupport",
+    "NoPressure",
+    "PerimeterAlarm",
+    "Pilferer",
+    "Reciprocity",
+    "ReservesF2P",
+    "Shadow",
+    "Supercharge",
+    "WeaponSwap"
+   ],
+   "foldersNote": "Count is 28 on my basis (brief says 25).",
+   "absentFromCatalog": [
+    "Ability_ActiveFlak",
+    "Ability_ReconTwo",
+    "Ability_CovertOperator",
+    "Ability_WeaponSwap",
+    "Ability_AssaultFour",
+    "Ability_EngineerThree",
+    "Ability_Insight",
+    "Ability_ActiveResupply",
+    "Ability_ActiveSelfRevive",
+    "Ability_AmmoInteractPlus",
+    "Ability_AssaultFive",
+    "Ability_AssaultThree",
+    "Ability_AssaultTwo",
+    "Ability_CommandoShot",
+    "Ability_CrateHealPlus",
+    "Ability_EngineerFive",
+    "Ability_EngineerFour",
+    "Ability_EnhancedMortars",
+    "Ability_EnhancedSmoke",
+    "Ability_ExperiementialGrenades",
+    "Ability_ExpertSaboteur",
+    "Ability_ExplosivesPlacedPlus",
+    "Ability_FieldMechanic_Base",
+    "Ability_FieldMechanic_Heated",
+    "Ability_FieldMechanic_ImprovedTargeting",
+    "Ability_FireSupport",
+    "Ability_FireSupport_Base",
+    "Ability_Granite_Perk_Awereness",
+    "Ability_Grenadier",
+    "Ability_IntelReport",
+    "Ability_Momentum",
+    "Ability_MoreLootedATAmmo",
+    "Ability_Painter",
+    "Ability_Pointman_Breacher",
+    "Ability_Pointman_Grenadier",
+    "Ability_PrepperBase",
+    "Ability_ReconFive",
+    "Ability_SupportFive",
+    "Ability_VehicleEquipmentRecharge",
+    "ThermiteDrone_Ability"
+   ]
+  },
+  "L4122-perk-graphs.json": [
+   {
+    "graph": "common/gameplay/inroundprogression/activemortar/simex_activemortar",
+    "resourceId": "edb0e3dc4de21a23",
+    "bytes": 5456,
+    "sha256": "d62e69c391ab8bc37df9953496319da1f84a07eb3864c10c95ede67ac7513a7e",
+    "dataDelta": 128,
+    "pseudo": "MORTAR SUPPORT field upgrade (ground-designated mortar). Local state: bool run flag, bool 'ranging phase', int shell index, int volley index, int ranging-shot index, float next-fire timer, vector target.\nRanging phase (de0 true): while rangingIdx < Mortar_RangeingShotCount (0): wait until lastShot + rangingIdx*Mortar_RangeingTimeBetweenShots(1) + Mortar_RangeingShotDelay(1.5), fire a ranging shell; default count 0 so the phase ends at once.\nMain phase: N = Mortar_ShellCountPerVolley (2); if graph argument arg0 is true, N = f(N * Artillery_IncreaseShellCountPerVolley 1.25) with 77d2b6e0 (float to int, rounding mode unknown: 2.5 gives 2 or 3).\nShell k of volley v fires when now >= timerBase + (v>=1 ? Mortar_TimeBetweenVolleys 4 : Mortar_FireDelay 3) + k*Mortar_TimeBetweenShells 1 + random(-0.333,+0.333). Spawn: CALLX(... PB_Recon_ActiveMortarShell, U_Ability_ActiveMortar) at the designated point plus a random offset: angle uniform [0, 2*pi), radius uniform [0, Mortar_DispersionRadius 8], offset = (cos*r, sin*r). After the last shell of a volley volleyIdx++; when volleyIdx >= Mortar_VolleyCount (2) the run ends (bool local set).\nTotals at stored defaults: 2 volleys x 2 shells = 4 shells, first at 3 s, second volley opens 4 s after the first volley's base timer; with arg0 true and rounding up, 2 x 3 = 6.",
+    "constants": [
+     {
+      "name": "2 pi (random angle range)",
+      "slot": "d1ec",
+      "fileOffset": 620,
+      "type": "f32",
+      "value": 6.28318,
+      "rawMatches": true,
+      "role": "angle range"
+     },
+     {
+      "name": "shell spawn argument",
+      "slot": "d1d4",
+      "fileOffset": 596,
+      "type": "f32",
+      "value": 57.599998,
+      "rawMatches": true,
+      "role": "CALLX arg after the transform; role unknown"
+     },
+     {
+      "name": "offset constant a",
+      "slot": "d1e0",
+      "fileOffset": 608,
+      "type": "f32",
+      "value": 300.0,
+      "rawMatches": true,
+      "role": "added to a computed value; role unknown"
+     },
+     {
+      "name": "offset constant b",
+      "slot": "d1e4",
+      "fileOffset": 612,
+      "type": "f32",
+      "value": -100.0,
+      "rawMatches": true,
+      "role": "role unknown"
+     },
+     {
+      "name": "int step 1",
+      "slot": "d1f4",
+      "fileOffset": 628,
+      "type": "i32",
+      "value": 1,
+      "rawMatches": true,
+      "role": "index increment"
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Mortar_ShellCountPerVolley",
+      "default": 2,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Mortar_VolleyCount",
+      "default": 2,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Mortar_RangeingShotCount",
+      "default": 0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Mortar_FireDelay",
+      "default": 3.0,
+      "registry": "GRX_Glacier_Soldier (GRX_Granite 4)"
+     },
+     {
+      "name": "Mortar_TimeBetweenVolleys",
+      "default": 4.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Mortar_TimeBetweenShells",
+      "default": 1.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Mortar_TimeBetweenShellsVariation",
+      "default": 0.333,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Mortar_DispersionRadius",
+      "default": 8.0,
+      "registry": "GRX_Glacier_Soldier (GRX_Granite 50)"
+     },
+     {
+      "name": "Mortar_RangeingTimeBetweenShots",
+      "default": 1.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Mortar_RangeingShotDelay",
+      "default": 1.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Artillery_IncreaseShellCountPerVolley",
+      "default": 1.25,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [
+     "no affector; projectile PB_Recon_ActiveMortarShell via U_Ability_ActiveMortar"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (composition) / CONFIRMS L4119 rows",
+    "docComparison": "Ability_ActiveMortar entry of L4119 (vaguer) listed the rows; this reading adds the schedule and that Artillery_IncreaseShellCountPerVolley 1.25 is gated by a graph argument, not by a HasUpgrade? id.",
+    "inGameCheck": "Call the mortar and time shell impacts: first impact about 3 s after designation, shells 1 s apart (+-0.33 s), second volley about 4 s later; 4 shells in all (2 x 2).",
+    "assumptions": [
+     "arg0 meaning (an Enhanced Mortars perk flag passed by the caller) is assumed; 77d2b6e0 rounding unknown; role of 57.6, 300, -100 unknown."
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/improvedjammer/simex_improvedjammerunspot",
+    "resourceId": "c96d2829e7eacdfd",
+    "bytes": 2032,
+    "sha256": "bef5be43f9b300ccdde047bfefb89c3c2b59add21adb4aeae8963bb83d41e26e",
+    "dataDelta": 192,
+    "pseudo": "Two entry points on one graph. arg0 true: ta0 = a50d406e() (event tuple), element 1 = the soldier concerned; HasUpgrade?(id 1934801895, that soldier). arg0 false: CALLX(...) -> (flag, entity), HasUpgrade?(id 1934801895 slot d68, entity). If held: r = ImprovedJammerRadiusMulti (2) * k3:0 (first argument slot, ASSUMED the jammer's base radius); query soldiers within r (16e0f8da with filter {id0}); then 4fcecfb1/a1d70f8e filter; for each result ApplyAffector(Affector_ImprovedJammer_SpottingTargetDuration, param 0.66) and ApplyAffector(Affector_ImprovedJammer_SpottingTargetTimeUntilSpot, param 0.66).\nAffector payloads (decoded from raw): SpottingTargetDuration entry float 0.5 @188 (plus three hash ids 237668847 @164, 1605496306 @168, 3151903276 @172); TimeUntilSpot float 1.5 @112.",
+    "constants": [
+     {
+      "name": "affector parameter (both affectors)",
+      "slot": "da8",
+      "fileOffset": 360,
+      "type": "f32",
+      "value": 0.66,
+      "rawMatches": true,
+      "role": "ApplyAffector parameter; read as duration refreshed while in range, ASSUMED"
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ImprovedJammerRadiusMulti",
+      "default": 2.0,
+      "registry": "GRX_Glacier_Soldier [min 1.1, max 5]"
+     }
+    ],
+    "affectors": [
+     "Affector_ImprovedJammer_SpottingTargetDuration (0.5 @188 in that file)",
+     "Affector_ImprovedJammer_SpottingTargetTimeUntilSpot (1.5 @112 in that file)"
+    ],
+    "upgradeIds": [
+     1934801895
+    ],
+    "label": "NEW (maps both halves of the Improved Jammer text)",
+    "docComparison": "L4108 labelled id 1934801895 ImprovedJammer by inference. In-game text 6EF2DD2E: \"Radius of the Handheld Jammer increased by 100%. Friendly soldiers within this radius have their spotted duration reduced by 50%.\" matches radius x2.0 and duration x0.5. 1.5 on TimeUntilSpot has no text.",
+    "inGameCheck": "Stand inside a Handheld Jammer with and without the upgrade: radius doubles; time spotted by an enemy shortens to half; predicted time-to-spot x1.5 inside the radius.",
+    "assumptions": [
+     "k3:0 as the base radius; the affector fields 0.5 and 1.5 roles (duration scalar, time-until-spot scalar) are named by the affector file names only; id has no ability file in the catalog."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/MechanicOverheat/SimEx_Ability_MechanicOverheat",
+    "resourceId": "7f46468d790274dd",
+    "bytes": 1264,
+    "sha256": "1f2c402792bcce47d05e894c0661e4d20fed50a0621ccd1258b965b767c6e710",
+    "dataDelta": 80,
+    "pseudo": "Every MAX(2, 0.01) = 2 s (time-slice test 9a39505a/a5f504de/c8364385, same ticker as VehicleHealthPlus, MedicalTriage): owner t0 = entity arg 1; v = 4729820e(t0) (the vehicle or stationary the owner occupies, ASSUMED); if valid: a query on v (77e24c80) picks the branch: one branch ApplyAffector(v, owner, Affector_MechanicOverheat_Vehicles, param 2), the other Affector_MechanicOverheat_Stationaries, param 2.\nPayloads (raw): Affector_MechanicOverheat_Vehicles heat factor 0.9 @164; Affector_MechanicOverheat_Stationaries 0.5 @164; plain Affector_MechanicOverheat 0.5 @148 (gadgets; applied by SimEx_Ability_Mechanic_Base).",
+    "constants": [
+     {
+      "name": "tick period / affector parameter",
+      "slot": "d6c",
+      "fileOffset": 188,
+      "type": "f32",
+      "value": 2.0,
+      "rawMatches": true,
+      "role": "MOV d6c -> period; also the ApplyAffector parameter"
+     },
+     {
+      "name": "period floor",
+      "slot": "d74",
+      "fileOffset": 196,
+      "type": "f32",
+      "value": 0.01,
+      "rawMatches": true,
+      "role": "MAX floor"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_MechanicOverheat_Vehicles 0.9",
+     "Affector_MechanicOverheat_Stationaries 0.5"
+    ],
+    "upgradeIds": [
+     3685922436
+    ],
+    "label": "CONFIRMS L4119 (0.5 and 0.9) / NEW (Stationaries payload, tick 2 s)",
+    "docComparison": "Text: \"Heat buildup is 50% slower on gadgets and 10% slower on vehicle weapons\": 0.5 and 0.9 both stored. Stationaries file (0.5) was absent from the L4115 guid index but is on disk.",
+    "inGameCheck": "Fire a mounted MG / stationary with and without the perk: time to overheat doubles (x1/0.5); a vehicle weapon lasts 1/0.9 as long.",
+    "assumptions": [
+     "which branch maps to which affector is read from import order; 4729820e role assumed."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/ActiveRepair/SimEx_Ability_ActiveRepair",
+    "resourceId": "749371c691faef8b",
+    "bytes": 864,
+    "sha256": "8e951ce9b0daee681a459d8e1036f79b60f95a19d06f53603ee630db79a395f4",
+    "dataDelta": 80,
+    "pseudo": "Event handler on state value t30c (9c8d786f/52503fc5 compare). state==1: ApplyAffector(self, Affector_FieldUpgrade_Ulti_Consumed, param 1) (ends/consumes the field upgrade). state==4: 029c0b2a(key, self, ..) sets a value (key -1850158358, role unknown). Otherwise: f87c766a(self, filter, 1,...) tests, and if true ApplyAffector(self, Affector_ActiveRepair, param 10.0).\nAffector_ActiveRepair payload: none (flag affector, id 1818346443). The +50% repair numbers are rows RepairTool_Default_Repair 40 / RepairTool_ActiveRepair_Repair 60 (L4119).",
+    "constants": [
+     {
+      "name": "Ulti_Consumed parameter",
+      "slot": "d74",
+      "fileOffset": 196,
+      "type": "f32",
+      "value": 1.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "ActiveRepair parameter (duration)",
+      "slot": "d78",
+      "fileOffset": 200,
+      "type": "f32",
+      "value": 10.0,
+      "rawMatches": true,
+      "role": "matches the \"10s\" of the text; role ASSUMED duration"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_ActiveRepair (flags only)",
+     "Affector_FieldUpgrade_Ulti_Consumed"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 (10 s window, affector has no payload)",
+    "docComparison": "Text THERMAL OVERDRIVE \"Repair Tool fixes with +50% efficiency for 10s\": 10 s confirmed as ApplyAffector parameter @200.",
+    "inGameCheck": "Activate and time the effect on the repair beam readout: 10 s.",
+    "assumptions": [
+     "state codes 1 and 4 not named; f87c766a assumed a query."
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/ripple/simex_ability_ripple",
+    "resourceId": "23754f7098c928d7",
+    "bytes": 2368,
+    "sha256": "e91edb9d8dff299acfaf1e30c98514185fdea58b44fef73a28f404b27b99b9f3",
+    "dataDelta": 176,
+    "pseudo": "For each event in the list returned by 82e4a9e4(1, self, 256): (victim, ...). If not flagged (t293 false) and flag t294: soldiers = 16e0f8da(victim position, RippleRadius 25, filter {id0}); keep entries with fc69d4e9 filters (health state, then TeamId mode 1 = other team than the victim's); for each hit:\n if KS RippleSpotMinimapEnabled (True): CALLX spot variant 1 (id 1605496306 @356) for RippleDuration 5;\n if KS RippleSpotWorldEnabled (False): CALLX spot variant 2 (@360, hash 2.1e-30 float);\n if KS RippleSpotOcclusionEnabled (False): CALLX spot variant 3 (@364).",
+    "constants": [
+     {
+      "name": "spot variant id minimap",
+      "slot": "db4",
+      "fileOffset": 356,
+      "type": "i32",
+      "value": 1605496306,
+      "rawMatches": true,
+      "role": "hash"
+     },
+     {
+      "name": "index base",
+      "slot": "dc0",
+      "fileOffset": 368,
+      "type": "i32",
+      "value": 0,
+      "rawMatches": true,
+      "role": "loop start"
+     }
+    ],
+    "tunables": [
+     {
+      "name": "RippleRadius",
+      "default": 25.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "RippleDuration",
+      "default": 5.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "RippleSpotMinimapEnabled",
+      "default": true,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "RippleSpotWorldEnabled",
+      "default": false,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "RippleSpotOcclusionEnabled",
+      "default": false,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 (25 m, 5 s, kill switches)",
+    "docComparison": "Text TRACKING PULSE \"Downing an enemy spots others within a 25m radius for 5s\": both stored. Only the minimap variant is on by default.",
+    "inGameCheck": "Down an enemy with a squadmate watching the minimap: nearby enemies appear on the minimap for 5 s; no in-world outline (world variant off).",
+    "assumptions": [
+     "which team the filter keeps (mode 1 read as the other team than the victim) assumed."
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/mechanizedinfantry/simex_ability_mechanizedinfantry",
+    "resourceId": "ec1b4b40f69ef1d1",
+    "bytes": 1424,
+    "sha256": "098d74801665ff15d493795a33a9c03b790f72feae3fff2dd65678bdd3e73f8d",
+    "dataDelta": 128,
+    "pseudo": "MECHANIZED INFANTRY. Every 2 s: owner root transform; query within 15 m (16e0f8da, filter {id0}); team filter fc69d4e9(list, owner TeamId, mode 0); if any hit ApplyAffector(self, self, Affector_Flak, param 2.1). Affector_Flak is the explosive damage-received multiplier 0.67 (offset 216) used by the Flak perk. Ability id 2959643147 is the owner file Ability_MechanizedInfantry (L4108).\nSo: near a qualifying entity within 15 m the soldier takes x0.67 explosive damage for 2.1 s, refreshed every 2 s.",
+    "constants": [
+     {
+      "name": "tick period / re-apply interval",
+      "slot": "d74",
+      "fileOffset": 244,
+      "type": "f32",
+      "value": 2.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "query radius",
+      "slot": "d80",
+      "fileOffset": 256,
+      "type": "f32",
+      "value": 15.0,
+      "rawMatches": true,
+      "role": "m"
+     },
+     {
+      "name": "Affector_Flak parameter",
+      "slot": "d84",
+      "fileOffset": 260,
+      "type": "f32",
+      "value": 2.1,
+      "rawMatches": true,
+      "role": "duration, slightly longer than the 2 s tick, ASSUMED"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Flak (0.67 explosive multiplier @216 in that file)"
+    ],
+    "upgradeIds": [
+     2959643147
+    ],
+    "label": "NEW",
+    "docComparison": "No UI text matched by internal name. Candidate text 00305335 \"Enhanced sprinting and sabotage distance near enemy vehicles\" does not mention explosive resistance. The graph does not test HasUpgrade? itself (the Ability file attaches it).",
+    "inGameCheck": "With the perk, stand within 15 m of the gated entity (vehicle) and take the same splash as without: x0.67 predicted if the filter is what is assumed.",
+    "assumptions": [
+     "the query filter {id0} and the team mode 0 are unresolved, so who triggers the effect (friendly or enemy vehicle) is NOT established."
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/vehiclehealthplus/simex_ability_vehiclehealthplus",
+    "resourceId": "d96d0545246e6a65",
+    "bytes": 992,
+    "sha256": "2b86ebf61e5104cc4cce84227a06bc7c0a2a80b0015abdc1ffe3daa20cc63540",
+    "dataDelta": 80,
+    "pseudo": "Every 2 s (MAX(2,0.01)): owner t0 = entity arg 1; v = 4729820e(t0) (occupied vehicle, ASSUMED); if v valid ApplyAffector(v, owner, Affector_VehicleHealthPlus, param 2). Affector payload: none (id 3755868704).\nThere is NO health comparison in this graph, so L4119's phrase 'when the vehicle is above critical state' (text: 'Will activate if above its critical damage state') is not implemented here; any critical-state gate would be native or inside the affector class.",
+    "constants": [
+     {
+      "name": "tick period / parameter",
+      "slot": "d54",
+      "fileOffset": 164,
+      "type": "f32",
+      "value": 2.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "floor",
+      "slot": "d5c",
+      "fileOffset": 172,
+      "type": "f32",
+      "value": 0.01,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_VehicleHealthPlus (no payload)"
+    ],
+    "upgradeIds": [],
+    "label": "CONTRADICTS L4119 in one detail",
+    "docComparison": "L4119 (whatItDoes): graph \"applies Affector_VehicleHealthPlus to the occupied vehicle when it is above critical state\" - the listing has no compare against a health or state value.",
+    "inGameCheck": "Sit in a damaged vehicle at 40 percent and at 15 percent health: if the gate is native, regeneration starts only in the first case.",
+    "assumptions": [
+     "4729820e meaning assumed."
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/_BaseTraits/MedicalTriage_Base/SimEx_Ability_MedicalTriage",
+    "resourceId": "72804974b5e0aa83",
+    "bytes": 1408,
+    "sha256": "ff1bcfd5475f68651840ce0d403101c80aab7b386b94462f313002d06540dbf9",
+    "dataDelta": 80,
+    "pseudo": "Every MAX(1,0.01) = 1 s: cone query 'b6d8d2c3(15, 2, 0.1, 50, AimTransform of owner, filter)' (arguments 15 @228, int 2 @232, 0.1 @236, 50 @240; meaning of each ASSUMED: range 15 m, 50 maybe max results or half-angle); keep same-team entries (fc69d4e9 with TeamId, mode 0); if any: ApplyAffector(self, self, Affector_MedicalTriageSprint, param 1.1). The affector has no payload (SOLDIER.md L878: sprint multiplier 1.1 while it is present).",
+    "constants": [
+     {
+      "name": "tick period",
+      "slot": "d8c",
+      "fileOffset": 220,
+      "type": "f32",
+      "value": 1.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "param 1.1 (duration of sprint affector)",
+      "slot": "da4",
+      "fileOffset": 244,
+      "type": "f32",
+      "value": 1.1,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "cone range?",
+      "slot": "d94",
+      "fileOffset": 228,
+      "type": "f32",
+      "value": 15.0,
+      "rawMatches": true,
+      "role": "ASSUMED"
+     },
+     {
+      "name": "cone size?",
+      "slot": "d9c",
+      "fileOffset": 236,
+      "type": "f32",
+      "value": 0.1,
+      "rawMatches": true,
+      "role": "ASSUMED"
+     },
+     {
+      "name": "cone max?",
+      "slot": "da0",
+      "fileOffset": 240,
+      "type": "f32",
+      "value": 50.0,
+      "rawMatches": true,
+      "role": "ASSUMED"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_MedicalTriageSprint (flag)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4113 (cone, sprint affector)",
+    "docComparison": "L4119: no number in the ability file; here: the only stored numbers are the 15 m cone and 1.1.",
+    "inGameCheck": "Aim at a downed or injured teammate within 15 m and sprint: speed x1.1 (SOLDIER.md).",
+    "assumptions": [
+     "query function arguments"
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/AntiRepair/SimEx_Ability_AntiRepair",
+    "resourceId": "065128535e583e39",
+    "bytes": 1440,
+    "sha256": "ec47e7596fc924b861f9c8aea4d50e0fbaf8a07d0a4b5d5a37e8bfe54a17f155",
+    "dataDelta": 128,
+    "pseudo": "Loop over the list from 82e4a9e4(1, self, 0) (damage events of the owner): skip flagged entries; target vehicle t4a8 = a1d70f8e(...); if (isEnemy: EnumEQ(team, owner TeamId)? test combined with 52503fc5) then ApplyAffector(target vehicle, self, Affector_AntiRepair, param 10.0). Affector payload: none (hash token 3670055090 @148). Repair-rate effect is in tool rows (RepairTool_Default_AntiRepair 30 vs 45).",
+    "constants": [
+     {
+      "name": "AntiRepair parameter (duration)",
+      "slot": "d74",
+      "fileOffset": 244,
+      "type": "f32",
+      "value": 10.0,
+      "rawMatches": true,
+      "role": "matches text 10s"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_AntiRepair"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 (10 s)",
+    "docComparison": "Text DEVASTATING IMPACT: \"reduces their repair effectiveness by 25% for 10s\": 10 s stored; 25% not in this graph.",
+    "inGameCheck": "Damage an enemy vehicle then repair it: repair slower for 10 s.",
+    "assumptions": [
+     "team test polarity"
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/mechanizedinfantry/simex_vehicle_mechanizedinfantrylock",
+    "resourceId": "52206b364281048d",
+    "bytes": 2064,
+    "sha256": "07ac3223f090ed011989e4b204bb5c60da35b201b603d76aa9fa07acf29c1ba8",
+    "dataDelta": 80,
+    "pseudo": "Every 2 s (d38=2 @136): owner (arg 2) transform; query vehicles within 15 m (d44=15 @148) via 16e0f8da; filter by team; for each hit vehicle: HasUpgrade?(id 2959643147 = MechanizedInfantry, owner). If held, b808a294(vehicle, index) writes slot d48 (initial value 5, offset 152); otherwise slot d4c (0). So a vehicle within 15 m of an owner with the perk gets a value of 5 rather than 0 from the unnamed writer b808a294.",
+    "constants": [
+     {
+      "name": "tick period",
+      "slot": "d38",
+      "fileOffset": 136,
+      "type": "f32",
+      "value": 2.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "radius",
+      "slot": "d44",
+      "fileOffset": 148,
+      "type": "f32",
+      "value": 15.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "value written when upgrade held",
+      "slot": "d48",
+      "fileOffset": 152,
+      "type": "f32",
+      "value": 5.0,
+      "rawMatches": true,
+      "role": "role unknown"
+     },
+     {
+      "name": "value written otherwise",
+      "slot": "d4c",
+      "fileOffset": 156,
+      "type": "f32",
+      "value": 0.0,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [
+     2959643147
+    ],
+    "label": "NEW (vehicle-side gate)",
+    "docComparison": "Candidate text 00305335 \"Enhanced sprinting and sabotage distance near enemy vehicles\": 5 could be the sabotage distance in m (not established).",
+    "inGameCheck": "Sabotage (plant) next to an enemy vehicle with and without the perk: the distance allowed 5 m larger if the 5 is metres.",
+    "assumptions": [
+     "b808a294 role, units of 5, who the vehicles are"
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/HemostaticSmoke/SimEx_HemostaticSmoke_Healing",
+    "resourceId": "8294d81f3a857f9d",
+    "bytes": 960,
+    "sha256": "ef5afdd21360de23b6381827eab124c8267939c90af5f749b83ec8ca7af8d802",
+    "dataDelta": 128,
+    "pseudo": "For each soldier in the smoke volume (list from a1d70f8e): ApplyAffector(soldier, owner (event element 1), Affector_AutoRegen_HemostaticSmoke, param 1.0). Affector entry (Class_911c1f2e): rate 12.5 @192, delay 2.5 @208, enum be94b05f = 2.",
+    "constants": [
+     {
+      "name": "affector parameter",
+      "slot": "d68",
+      "fileOffset": 232,
+      "type": "f32",
+      "value": 1.0,
+      "rawMatches": true,
+      "role": "re-applied every tick, role ASSUMED duration"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_AutoRegen_HemostaticSmoke (12.5 / 2.5 / enum 2)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 (12.5 hp/s after 2.5 s)",
+    "docComparison": "Text HEMOSTATIC SMOKE: \"12.5hp/s health regen after 2.5s\": both stored. It states the affector value as the total rate (baseline rate 10), supporting replace rather than add.",
+    "inGameCheck": "Stand in the smoke: heal starts 2.5 s after last damage at 12.5/s.",
+    "assumptions": [
+     "parameter role"
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/repeatablereward/simex_repeatablereward",
+    "resourceId": "601ea4e90f735863",
+    "bytes": 912,
+    "sha256": "184b510e5c3e4f60be5141bb72f6ef72e2d1111a939a443e233ea20d89df57fd",
+    "dataDelta": 80,
+    "pseudo": "When trigger bool d40 set: QueryAffector(self, Affector_RepeatableReward) -> current stack n. If present: n' = ICLAMP(n+1, 0, 4) and ApplyAffector(Affector_RepeatableReward, entry index n'); else apply with entry 0. Also applies Affector_FieldUpgrade_Ulti_Consumed (param 1). Affector entries: five entries f86e0433 -> U_RepeatableReward_1..5 (WPM_RepeatableReward_n multipliers 0.9..0.5 in L4119).",
+    "constants": [
+     {
+      "name": "clamp low",
+      "slot": "d9c",
+      "fileOffset": 236,
+      "type": "i32",
+      "value": 0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "clamp high",
+      "slot": "d98",
+      "fileOffset": 232,
+      "type": "i32",
+      "value": 4,
+      "rawMatches": true,
+      "role": "five levels"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_RepeatableReward (5 entries)"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 (stack 0..4, five entries)",
+    "docComparison": "Text STOCKPILE: \"+10% rate with each improvement\": five levels, stored multipliers 0.9..0.5 on time (L4119).",
+    "inGameCheck": "Pick up/trigger the stock events and time gadget resupply: 5 levels, reset on death.",
+    "assumptions": [
+     "trigger event not shown"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/SimEx_Ability_120mmMortar_CycleChargeLevel",
+    "resourceId": "efe35cda391c12e5",
+    "bytes": 1184,
+    "sha256": "84a6540c48459feaac36c284d67735df2d16bfd07ab98ddfdcb750c0f114ca48",
+    "dataDelta": 80,
+    "pseudo": "120mm mortar (patrol boat) CYCLE CHARGE LEVEL: on press: level = (level_local + 1) mod 4 (IADD +1 with constant 3 @216 as reset test and 4 @220 as modulus); ApplyAffector(Affector_120mmMortar_ChargeLevel, param = new level). Charge levels 0..3.",
+    "constants": [
+     {
+      "name": "wrap value",
+      "slot": "d88",
+      "fileOffset": 216,
+      "type": "i32",
+      "value": 3,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "modulus",
+      "slot": "d8c",
+      "fileOffset": 220,
+      "type": "i32",
+      "value": 4,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_120mmMortar_ChargeLevel",
+     "Affector_120mmMortar_DirectFire"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (vehicle ability)",
+    "docComparison": "No doc comparison.",
+    "inGameCheck": "Press the charge key four times: levels cycle 0,1,2,3,0.",
+    "assumptions": [
+     "reading of constants as a modulus"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/SimEx_Ability_120mmMortar_ToggleFiringArc",
+    "resourceId": "6efd03f830002b3b",
+    "bytes": 1520,
+    "sha256": "fd2eeebc9b4a8f300f24675f0024cb1c1641b1c9b99e2a8dd008fabe86aaaf85",
+    "dataDelta": 80,
+    "pseudo": "120mm mortar TOGGLE FIRING ARC: QueryAffector for Affector_120mmMortar_IndirectFire; if present: ApplyAffector(Affector_RemoveIndirectArc, param 0.1) then apply DirectFire (param 0) and play 'CB90 120mm_mortar_direct_mode'; else the mirror (RemoveDirect 0.1, IndirectFire) and 'indirect_mode'.",
+    "constants": [
+     {
+      "name": "remove affector parameter",
+      "slot": "db8",
+      "fileOffset": 264,
+      "type": "f32",
+      "value": 0.1,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_120mmMortar_IndirectFire",
+     "Affector_120mmMortar_DirectFire",
+     "Affector_RemoveIndirectArc",
+     "Affector_RemoveDirect"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (vehicle ability)",
+    "docComparison": "No doc comparison.",
+    "inGameCheck": "Toggle arc: mode flips between direct and indirect.",
+    "assumptions": []
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/_BaseTraits/Pointman_Base/SimEx_Ability_Pointman_Base",
+    "resourceId": "b083cf0e38358e7b",
+    "bytes": 304,
+    "sha256": "e93e430c15bfe3a39d4da3e998484e591867f28e43f47447bc73fc6fd37f0aff",
+    "dataDelta": 80,
+    "pseudo": "One call: 239dc415(channel -228335752, key 34, lo d10=1.0, hi d14=1.5, flag d20=1) with its result stored back into d10 (so the value written is 1.0, clamped to [1, 1.5]); then SetBool[PointmanActive] <- true. The 1.5 @100 is the UPPER CLAMP of stat 34, not an applied multiplier. The plate-application graph SimEx_CeramicArmor (L4104) reads PointmanActive and writes a DIFFERENT stat, key 35: CLAMP(field * (PointmanActive ? 1.76 : 2.34), 0.1, 10): ratio 1.76/2.34 = 0.752, i.e. 24.8% less time (rate x1.33), matching 'Armor replating is 25% faster'. SOLDIER.md L326: the text moved from 33% (1/1.5) to 25% and the stat id from 34 to 35; this body is the stale stat-34 leftover.",
+    "constants": [
+     {
+      "name": "stat key",
+      "slot": "d18",
+      "fileOffset": 104,
+      "type": "i32",
+      "value": 34,
+      "rawMatches": true,
+      "role": "old stat id"
+     },
+     {
+      "name": "lo (value written)",
+      "slot": "d10",
+      "fileOffset": 96,
+      "type": "f32",
+      "value": 1.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "hi clamp (the 1.5)",
+      "slot": "d14",
+      "fileOffset": 100,
+      "type": "f32",
+      "value": 1.5,
+      "rawMatches": true,
+      "role": "upper clamp"
+     },
+     {
+      "name": "flag",
+      "slot": "d20",
+      "fileOffset": 112,
+      "type": "i32",
+      "value": 1,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (reconciles L4104 1.76 / 2.34 with L4119 1.5)",
+    "docComparison": "L4119: \"unexplained 1.5\". L4104: 1.76 vs 2.34 in SimEx_CeramicArmor @520/@524. SOLDIER.md L326 open item is closed: 1.5 is a dead clamp for stat 34.",
+    "inGameCheck": "Time plate replacement with and without Quick Plating: ratio 0.752.",
+    "assumptions": [
+     "239dc415 argument order (key, lo, hi) and that the result slot is the value; ASSUMED from L4095 notation"
+    ]
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/fasterarmorreplate/simex_fasterarmorreplate",
+    "resourceId": "af4b015dd580d1d1",
+    "bytes": 304,
+    "sha256": "e93e430c15bfe3a39d4da3e998484e591867f28e43f47447bc73fc6fd37f0aff",
+    "dataDelta": 80,
+    "pseudo": "Identical body shape to SimEx_Ability_Pointman_Base (FasterArmorReplate): stat 34 clamp [1, 1.5], value 1.0; SetBool[PointmanActive] true.",
+    "constants": [
+     {
+      "name": "stat key",
+      "slot": "d18",
+      "fileOffset": 104,
+      "type": "i32",
+      "value": 34,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "lo",
+      "slot": "d10",
+      "fileOffset": 96,
+      "type": "f32",
+      "value": 1.0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "hi clamp",
+      "slot": "d14",
+      "fileOffset": 100,
+      "type": "f32",
+      "value": 1.5,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (same as Pointman_Base)",
+    "docComparison": "Same as above.",
+    "inGameCheck": "Same as above.",
+    "assumptions": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/armorgrant/simex_ability_armorgrant",
+    "resourceId": "3b2135ace1c9874f",
+    "bytes": 1088,
+    "sha256": "ae1aea28ac6f4f4207f088b72c869ec47de0bf0a92a53dc4a5df1930f3dbb5c9",
+    "dataDelta": 128,
+    "pseudo": "Gated by KS ArmorGrantSpawnPlate (True). On a spawn event for entity t16c: if its class enum (258aa274(t16c, 4)) == 0 and the DeployableCover_Ability query returns flag true, then loop once (d48=1): 68b0f4b3(Ammo_Armor, amount ..., -1.5 @144, ...) i.e. a set/add of the Ammo_Armor pouch with constant -1.5 (sign and role not understood).",
+    "constants": [
+     {
+      "name": "loop count",
+      "slot": "d48",
+      "fileOffset": 200,
+      "type": "i32",
+      "value": 1,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "constant -1.5",
+      "slot": "d10",
+      "fileOffset": 144,
+      "type": "f32",
+      "value": -1.5,
+      "rawMatches": true,
+      "role": "role unknown"
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ArmorGrantSpawnPlate",
+      "default": true,
+      "registry": "GRX_Glacier_Soldier (kill switch)"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docComparison": "No UI text for the internal name.",
+    "inGameCheck": "Spawn with the trait: starting armour plates.",
+    "assumptions": [
+     "68b0f4b3 role"
+    ]
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/DamageSpot/SimEx_Ability_DamageSpot",
+    "resourceId": "a54e0c9b1102e955",
+    "bytes": 1440,
+    "sha256": "3a0dc36f827bf97be0819e588978618d9491bd0507510a40b0f8b4d14a245b3b",
+    "dataDelta": 224,
+    "pseudo": "For each damage event of the owner (82e4a9e4(0,...)): if not flagged: CALLX spot(target, DamageSpot_Duration 8, variant 1 (minimap) and variant 2 (world)).",
+    "constants": [
+     {
+      "name": "event type",
+      "slot": "d58",
+      "fileOffset": 312,
+      "type": "i32",
+      "value": 0,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "spot variant 2 id",
+      "slot": "d68",
+      "fileOffset": 328,
+      "type": "i32",
+      "value": 1605496306,
+      "rawMatches": true,
+      "role": "hash"
+     }
+    ],
+    "tunables": [
+     {
+      "name": "DamageSpot_Duration",
+      "default": 8.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 (DamageSpot_Duration 8)",
+    "docComparison": "Text TARGET ACQUIRED: no number; 8 s stored.",
+    "inGameCheck": "Damage an enemy: spotted on minimap and in world for 8 s.",
+    "assumptions": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/perimeteralarm/simex_perimeteralarm",
+    "resourceId": "a06a3f5b6d9d273f",
+    "bytes": 1152,
+    "sha256": "1d410b12c96c2a54b89ec737880a04e55444cb000a11aa6cd38b90bc34bd7713",
+    "dataDelta": 176,
+    "pseudo": "Once per trigger: query soldiers within PerimeterAlarmRadius 10 of the gadget (a50d406e event), keep other team (f8d13a7d filter, modes 0/2), CALLX spot variant 1 and 2 for DefaultSpotDuration 5.",
+    "constants": [
+     {
+      "name": "spot variant 2 id",
+      "slot": "d80",
+      "fileOffset": 304,
+      "type": "i32",
+      "value": 1605496306,
+      "rawMatches": true,
+      "role": "hash"
+     }
+    ],
+    "tunables": [
+     {
+      "name": "PerimeterAlarmRadius",
+      "default": 10.0,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "DefaultSpotDuration",
+      "default": 5.0,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 (10 m, 5 s)",
+    "docComparison": "L4119 radius 10 and spot 5 s confirmed.",
+    "inGameCheck": "Walk into a Perimeter Alarm: spotted for 5 s.",
+    "assumptions": []
+   },
+   {
+    "graph": "common/gameplay/inroundprogression/mechanicoverheat/simex_ability_mechanicoverheat_eodbot",
+    "resourceId": "f032967b77b7d4e9",
+    "bytes": 384,
+    "sha256": "9255215e3f57af301214763356ad72023fe6ff57013ff6bccab776b6609e4d53",
+    "dataDelta": 80,
+    "pseudo": "EOD bot heat: HasUpgrade?(id 3685922436 = Ability_MechanicOverheat, entity arg 1) ? 0.5 : 1.0 written to a channel (op34). Value 0.5 @92 = the same 50% as the gadget affector.",
+    "constants": [
+     {
+      "name": "heat factor with upgrade",
+      "slot": "dc",
+      "fileOffset": 92,
+      "type": "f32",
+      "value": 0.5,
+      "rawMatches": true,
+      "role": ""
+     },
+     {
+      "name": "factor without",
+      "slot": "d10",
+      "fileOffset": 96,
+      "type": "f32",
+      "value": 1.0,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [
+     3685922436
+    ],
+    "label": "NEW",
+    "docComparison": "Text: \"50% slower on gadgets\": EOD bot gets 0.5.",
+    "inGameCheck": "EOD bot weapon heat builds half as fast with the perk.",
+    "assumptions": []
+   },
+   {
+    "graph": "Common/Gameplay/InRoundProgression/ActiveAttack/SimEx_Ability_ActiveAttack",
+    "resourceId": "ae107d2f432f2be3",
+    "bytes": 2272,
+    "sha256": "739f39f2f332d74dadc851dd8fbc27e681df24ac1b80f6257020fe00ff6ab022",
+    "dataDelta": 128,
+    "pseudo": "RALLY SQUAD: when ultimate timer fires: ApplyAffector(self, Affector_Flak_AdrenalineShot, Affector_Suppression_AdrenalineShot, RemoveAffector_Debuffs_AdrenalineShot) each for AdrenalineShot_Duration 8 s; event code 5 (52503fc5(t7f4, 5)): query within 10 m of the owner's RootTransform, same squad (SquadId) and team, apply the same three affectors for 8 s to each. Extension: lastTime = now on trigger; if now > lastTime + 4.9 then ApplyAffector(Ulti_Consumed, param 1).",
+    "constants": [
+     {
+      "name": "squad radius",
+      "slot": "d120",
+      "fileOffset": 416,
+      "type": "f32",
+      "value": 10.0,
+      "rawMatches": true,
+      "role": "m"
+     },
+     {
+      "name": "consume delay",
+      "slot": "d118",
+      "fileOffset": 408,
+      "type": "f32",
+      "value": 4.9,
+      "rawMatches": true,
+      "role": "s after last trigger"
+     },
+     {
+      "name": "event code",
+      "slot": "d10c",
+      "fileOffset": 396,
+      "type": "i32",
+      "value": 5,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AdrenalineShot_Duration",
+      "default": 8.0,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_Flak_AdrenalineShot (0.8 explosive)",
+     "Affector_Suppression_AdrenalineShot (-100)",
+     "RemoveAffector_Debuffs_AdrenalineShot"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS L4119 data / maps Rally Squad text",
+    "docComparison": "Text RALLY SQUAD: \"You and nearby squad members gain a temporary adrenaline effect. Its effects on you can be extended with kills\". Stored: squad radius 10, effect 8 s, 4.9 s consume delay.",
+    "inGameCheck": "Press the ability: you and squadmates within 10 m get injector effects for 8 s.",
+    "assumptions": [
+     "event code 5 meaning; kill extension mechanism"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Tools/DeployableCover/SimEx_DeployableCover",
+    "resourceId": "00e1d9d9a66250f5",
+    "bytes": 1376,
+    "sha256": "2ef5677626bf46c88a3fc650e36cf2fcb9678a7eeaf25c7fb7a07c205218e6f0",
+    "dataDelta": 128,
+    "pseudo": "Every 1 s tick: t10c = element 1 of arg 2; HasUpgrade?(id 2211486645, t10c) AND a list-valid test: ApplyAffector(t210, t10c, Affector_ExplosiveDamage_GigaShield, 1.333) and ApplyAffector(.., Affector_SuppressionClense_GigaShield, 1.333). Payloads: explosive multiplier 0.5 @224 (flag explosive true); suppression -100 @176. id 2211486645 has no ability file in the catalog.",
+    "constants": [
+     {
+      "name": "Giga Shield parameter",
+      "slot": "d7c",
+      "fileOffset": 252,
+      "type": "f32",
+      "value": 1.333,
+      "rawMatches": true,
+      "role": "role unknown"
+     },
+     {
+      "name": "tick",
+      "slot": "d74",
+      "fileOffset": 244,
+      "type": "f32",
+      "value": 1.0,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [
+     {
+      "name": "GigaShieldMultiplier",
+      "default": 1.5,
+      "registry": "GRX_Glacier_Soldier (consumed by VEH_Gadget_DeployedCover only)"
+     }
+    ],
+    "affectors": [
+     "Affector_ExplosiveDamage_GigaShield 0.5",
+     "Affector_SuppressionClense_GigaShield -100"
+    ],
+    "upgradeIds": [
+     2211486645
+    ],
+    "label": "CONFIRMS L4121 (Giga Shield parameter 1.333)",
+    "docComparison": "The brief links this to Rally Squad / Heavy Flak; nothing in the data links the id 2211486645 to Ability_ActiveFlak or Ability_ActiveAttack.",
+    "inGameCheck": "Stand behind deployable cover with the (unidentified) upgrade: explosive damage x0.5.",
+    "assumptions": [
+     "who t210 is"
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Launchers/M320HE/ProjSimEx_M320HECluster",
+    "resourceId": "89fa6180c76edc33",
+    "bytes": 1424,
+    "sha256": "c29b64ee79eabbcf76580e0ac429fadbdde3f40c6624e8e888e35f49f8d9e955",
+    "dataDelta": 128,
+    "pseudo": "ProjSimEx_M320HECluster: on the HE grenade burst event (flags t104 and NOT t105): loop i = 0..2 (loop count constant 3 @412): per i pick a direction row from a 4-entry table (offsets 0, 0x40, 0x80, 0xc0 of a local table), compute a transform (62444429), spawn CALLX(PB_NS_M320_BR_Submunition via U_M320HE, speed 10 @400). So 3 submunitions are spawned. Source ability Ability_HEGLClusterGrenade is listed only in FieldUpgradePath_BR_Assault_Y2 (Battle Royale path).",
+    "constants": [
+     {
+      "name": "submunition count",
+      "slot": "d11c",
+      "fileOffset": 412,
+      "type": "i32",
+      "value": 3,
+      "rawMatches": true,
+      "role": "text: 3 fused submunitions"
+     },
+     {
+      "name": "spawn speed arg",
+      "slot": "d110",
+      "fileOffset": 400,
+      "type": "f32",
+      "value": 10.0,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (answers Cluster Munitions 3)",
+    "docComparison": "Text CLUSTER MUNITIONS \"explosions generate 3 fused submunitions\": 3 stored as a loop count. L4119 searched only the ability asset.",
+    "inGameCheck": "Fire the cluster HE: 3 bomblets.",
+    "assumptions": [
+     "link to Ability_AssaultFour by name; BR path only; class is PRESENTATION in L4121 but spawns projectiles."
+    ]
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/MQ9/UAVOverwatch/SimEx_MQ9_UAVOverwatch_Weapon",
+    "resourceId": "9fc50d70628716d9",
+    "bytes": 544,
+    "sha256": "98cc37291fae24a22ff738efa4c65307a20183493cb66fd521cb4721df10d5fb",
+    "dataDelta": 80,
+    "pseudo": "MQ-9 UAV call-in weapon: if flag: ApplyAffector(self, Affector_Spawn_FlyingAirplane, param 0.5) once (the UAV spawns after 0.5 s); sets IsF2PCallIn channel.",
+    "constants": [
+     {
+      "name": "spawn delay",
+      "slot": "d6c",
+      "fileOffset": 188,
+      "type": "f32",
+      "value": 0.5,
+      "rawMatches": true,
+      "role": ""
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Spawn_FlyingAirplane"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (small)",
+    "docComparison": "Complements L4107 (60 s on station, 100 m orbit in the hardcoded branch).",
+    "inGameCheck": "UAV call-in: UAV appears about 0.5 s after the throw.",
+    "assumptions": []
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/PatrolBoat/SimEx_VEH_Ability_PatrolBoat_SeaMines",
+    "resourceId": "84587ddbaab728e1",
+    "bytes": 2688,
+    "sha256": "f64a2f8d90815c5cd98e475928d3acfdc5bec5809fc204bc996fd86310c013e3",
+    "dataDelta": 128,
+    "pseudo": "Patrol boat sea mines: hysteresis on a dot product t14 (ASSUMED boat pitch or surface normal): if t14 < 0.819 @468 -> ApplyAffector(Affector_SeaMinesBlocked); if t14 > 0.866 @472 -> remove (Class_67e230e3 = Affector_RemoveSeaMinesBlocked); drop cadence tick MOV d168=10 (@ 0x168+128).",
+    "constants": [
+     {
+      "name": "block below",
+      "slot": "d154",
+      "fileOffset": 468,
+      "type": "f32",
+      "value": 0.819,
+      "rawMatches": true,
+      "role": "cos 35 deg"
+     },
+     {
+      "name": "unblock above",
+      "slot": "d158",
+      "fileOffset": 472,
+      "type": "f32",
+      "value": 0.866,
+      "rawMatches": true,
+      "role": "cos 30 deg"
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_SeaMinesBlocked"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (vehicle)",
+    "docComparison": "No doc comparison.",
+    "inGameCheck": "Tilt the boat: mines are blocked past about 35 degrees and return under 30.",
+    "assumptions": [
+     "what t14 is"
+    ]
+   }
+  ]
+ },
+ "inference": [
+  "Quick Plating: SimEx_CeramicArmor multiplies by 1.76 with the perk and 2.34 without (ratio 0.752, 24.8% faster); the 1.5 found earlier is the upper clamp of a different stat written by the Pointman graphs, not applied to plating time.",
+  "Overheat Control (MechanicOverheat): every 2 s it applies a heat factor of 0.9 for vehicles and 0.5 for stationary weapons; the EOD bot variant selects 0.5. This is the vehicle 10% that L4108 did not find and L4113 carried unverified.",
+  "Quick Recovery composition: Resilient holds the same payload, Hemostatic Smoke states 12.5 per second after 2.5 s as absolute values, the revive regeneration affector fills the same fields from baseline rows, and an additive delay would be slower than baseline, so the affector most likely replaces the baseline (delay 2.5 s, rate 30 per second); no graph composes the class directly.",
+  "Mechanized Infantry applies the x0.67 flak affector within 15 m every 2 s; its candidate game text speaks of sprinting and sabotage distance near enemy vehicles, not explosive resistance."
+ ],
+ "unresolved": [
+  "35 perks with no stored effect; 40 perk ability files absent from the catalog.",
+  "Who triggers Mechanized Infantry (friendly or enemy vehicle).",
+  "Upgrade ids 1934801895, 2211486645 and 3453019406 have no ability file."
+ ],
+ "siteImpact": "None today.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4122/L4122-perk-graphs.json",
+   "sha256": "a411a00def8f28b1708cae19bee1a987b154915bf2c5d66e28ff8eac7f76ae71"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4122/L4122-perks-final.json",
+   "sha256": "e1ac7c9721ea0a56c965d285373b612b3e34b59926cecae0a63b72adbf2e6797"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4122/progress.md",
+   "sha256": "fd8d8f34d3e423d676902fc80388a27e6cbc5c90ebd33784b22e10a46542c8db"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4122",
+    "title": "Perk graphs read, the 49 perks without a stored effect hand-searched, Quick Plating and Overheat Control settled, four text contradictions stand",
+    "status": "finding",
+    "summary": "Twenty-five perk and ability graphs were read (Active Mortar volleys, Improved Jammer, Overheat Control 0.9 on vehicles and 0.5 on stationaries, Ripple, Mechanized Infantry flak aura, Medical Triage); Quick Plating is settled as 1.76 against 2.34 with the earlier 1.5 only an upper clamp; of the 49 perks with no stored effect, 3 now match their text, 11 are vaguer and 35 have none, 40 having no ability file in the catalog; the four contradictions between game text and stored values all stand, with replacement the most likely composition for Quick Recovery.",
+    "reopenWhen": "A perk ability file absent from the catalog appears in a later build, or an in-game check decides one of the four contradictions."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4122",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

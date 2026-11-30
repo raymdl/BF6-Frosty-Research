@@ -1,0 +1,4237 @@
+{
+ "lead": "L4125",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "How much ammunition does each site weapon carry by magazine, and what does each resupply source give back?",
+ "sourceFacts": {
+  "control": "M4A1 on 2.1.2.5: 20 Rnd 21 x 10 = 210 (package WPM_MAG_020Cpt2_556_W05, offsets 152 and 156); default 30 Rnd 31 x 7 = 217 (M4A1_WB offsets 1744 and 1748); 40 Rnd 41 x 6 = 246. Equal to L110.",
+  "coverage": "68 weapons, 319 site magazine choices: 202 read from a package struct (Class_e7d2410a, 14 fields), 116 from the weapon file (Class_598cc52c, the engine's AmmoConfigData, 28 scalars), 1 unresolved (Z84M 100 Rnd: WPM_MAG_100Cpt1_PKM_W05 is not in the raw tree).",
+  "chamber": "No chambered-round flag exists; the +1 is inside the stored capacity: nominal +1 on 290 choices, +0 on 28 (belt LMGs, M44, M357 Trait, ELR-40 single shot), +2 on the DB-12.",
+  "stripperClip": "Field_bd024e1d = StripperClipSize (registry link from L4111): -1 on 192 packages (whole magazine), 99 on 8 (L115 and Interdictor 7 Rnd, M87A1, M1014), 5 on the M87A1 5 Fast package, 4 on the M1014 4 Fast package, 2 on the DB-12.",
+  "constants": "On all weapons and packages: InitialAmmo -1, AutoReplenishMagazine false, AutoReplenishRounds -1; package fields 54315b82, d1d55a1b, 49ac3d27, e767b8cb all 1.0 and ca77c408 0.",
+  "resupplyPayloads": "Effect class Class_42da642c, entry fields 5b881d59 (float), f502de34 (int rounds), with a tag list selecting PrimaryWeapon and Sidearm. Support crate (Affector_Ammunition_AmmoCrate): entry 0 tagged primary and sidearm, 5b881d59 1.0, f502de34 0; ticked every 5.0 s by a graph whose file name says Granite. Supply pouch: three rows 2.0, 3.0, 4.0 with f502de34 0; low-ammo thresholds 0.25. Restock Allies: the crate payload every 1.0 s within 7.0 for 10 s. Corpse drop: 5b881d59 0.5. Battle-royale rows: crate 20 rounds for rifles, PDWs and MGs and 5 for bolt, DMR and shotgun; pouch 60 / 60 / 50 / 10 / 5.",
+  "rawChecks": "17 of 17 and 70 of 70 through frosty-raw-check.py (l4125-rawchecks.json, l4125-affector-rawchecks.json). The orchestrator did not re-read them.",
+  "l4125-field-roles.json": {
+   "lead": "L4125",
+   "build": "2.1.2.5",
+   "structs": {
+    "WB ammo struct": "Class_598cc52c (AmmoConfigData in the engine dump), 28 scalar leaves plus 2 nested wrappers on the site weapons, reached through WB Field_4cc9e2ed",
+    "magazine package modifier": "Class_e7d2410a (WeaponMagazineModifier, ties with AmmoConfigData by anchors), 14 scalar fields; gadget files also carry Class_700f0abc (same fields plus 8dd8b91d)"
+   },
+   "weaponStructFields": [
+    {
+     "hash": "7f22bfb4",
+     "name": "MagazineCapacity",
+     "nameSource": "FIELD_MAP (Struct_598cc52c); L4117 anchor",
+     "type": "i32",
+     "wbOffsetM4A1": 1744,
+     "variation": "by weapon and by magazine (the package overrides the WB value)",
+     "role": "Rounds in a full magazine; the chambered round is inside the stored value (nominal+1 on 290 of 319 site choices).",
+     "confidence": "stored fact + name"
+    },
+    {
+     "hash": "4614adfe",
+     "name": "NumberOfMagazines",
+     "nameSource": "FIELD_MAP",
+     "type": "i32",
+     "wbOffsetM4A1": 1748,
+     "variation": "by weapon and by magazine",
+     "wbValues": {
+      "10": 1,
+      "11": 1,
+      "12": 1,
+      "13": 1,
+      "15": 1,
+      "2": 4,
+      "4": 9,
+      "5": 6,
+      "50": 1,
+      "6": 6,
+      "7": 29,
+      "8": 6,
+      "9": 2
+     },
+     "role": "Magazines carried at spawn (loaded one included under reading A: M4A1 20 Rnd 210).",
+     "confidence": "name stored; whether the loaded magazine is counted is unproved"
+    },
+    {
+     "hash": "80a58418",
+     "name": "InitialAmmo",
+     "nameSource": "FIELD_MAP",
+     "type": "i32",
+     "wbOffsetM4A1": 1756,
+     "variation": "none: -1 on all 68 weapons and on all 202 packages",
+     "wbValues": {
+      "-1": 68
+     },
+     "role": "-1 = start full (inference).",
+     "confidence": "name stored; meaning of -1 inferred"
+    },
+    {
+     "hash": "bd024e1d",
+     "name": "StripperClipSize",
+     "nameSource": "L4111 registry association (GRX row paired with the hash); dump AmmoConfigData member",
+     "type": "i32",
+     "wbOffsetM4A1": 1760,
+     "variation": "by weapon and by magazine package: WB -1 on 65, 99 on M87A1 and M1014, 2 on DB-12; packages -1 on 192 of 202, 99 on 8 (L115 7 Rnd and 7 Fast, Interdictor 7 Rnd, M87A1 5, 6 and 8 Rnd... see ammo table), 5 on M87A1 5 Fast, 4 on M1014 4 Fast",
+     "wbValues": {
+      "-1": 65,
+      "2": 1,
+      "99": 2
+     },
+     "role": "Rounds loaded per reload step: -1 = whole magazine; 99 on per-round / stripper-fed bolt-action and pump packages; the Fast speed-loader packages store their nominal 5 and 4; DB-12 2 (two barrels).",
+     "confidence": "name stored; role reading medium"
+    },
+    {
+     "hash": "7909bca5",
+     "name": "AutoReplenishMagazine",
+     "nameSource": "FIELD_MAP",
+     "type": "bool",
+     "variation": "none on weapons (false on 68); true on 78 of 196 gadget/vehicle structs",
+     "wbValues": {
+      "False": 68
+     },
+     "role": "Gadget-style auto-replenish, off on every site weapon.",
+     "confidence": "name stored"
+    },
+    {
+     "hash": "db4fa3c2",
+     "name": "AutoReplenishRounds",
+     "nameSource": "FIELD_MAP",
+     "type": "i32",
+     "variation": "none on weapons (-1 on 68)",
+     "wbValues": {
+      "-1": 68
+     },
+     "role": "-1 unset (gadgets also -1; vehicle rockets and AA 1, 3, 8, 25).",
+     "confidence": "name stored"
+    },
+    {
+     "hash": "46afa73c",
+     "name": "AutoReplenishDelay",
+     "nameSource": "FIELD_MAP; L4117 anchor",
+     "type": "f32",
+     "variation": "two values on weapons: 30.0 (41 T-template weapons), 5.0 (27 Z-template weapons); not class-pure",
+     "wbValues": {
+      "30.0": 41,
+      "5.0": 27
+     },
+     "role": "Seconds between auto-replenish steps. Inert on weapons (AutoReplenishMagazine false, rounds -1); gadgets 4 to 90 s.",
+     "confidence": "name stored; effect on weapons unproved"
+    },
+    {
+     "hash": "d3385e74",
+     "name": null,
+     "candidateNames": [
+      "TraceFrequency",
+      "AmmoBagPickupAmount",
+      "AutoReplenishMagazinesForPassiveReplenish"
+     ],
+     "proposal": "TraceFrequency (every Nth round a tracer)",
+     "type": "u32",
+     "wbOffsetM4A1": 1764,
+     "variation": "by weapon family; never by magazine and not by T/Z template",
+     "wbValues": {
+      "1": 21,
+      "3": 41,
+      "4": 6
+     },
+     "wbByClass": {
+      "AR": {
+       "3": 12
+      },
+      "CB": {
+       "3": 10
+      },
+      "SMG": {
+       "3": 11
+      },
+      "LMG": {
+       "3": 5,
+       "4": 6
+      },
+      "DMR": {
+       "1": 4,
+       "3": 2
+      },
+      "SR": {
+       "1": 7
+      },
+      "SG": {
+       "1": 4
+      },
+      "SD": {
+       "1": 6,
+       "3": 1
+      }
+     },
+     "nonWeaponValues": {
+      "1": 136,
+      "3": 44,
+      "4": 6,
+      "5": 4,
+      "0": 2
+     },
+     "evidence": [
+      "A family value: AR, carbine, SMG 3; belt LMGs 3 or 4; every sniper, shotgun, sidearm and the 11-round DMRs 1.",
+      "Heli miniguns and GAU-19 (vehicle guns nobody picks ammo up for) store 5; Minigun and Railgun battle pickups 3; thrown gadgets 1.",
+      "Belt LMGs with 100 rounds and 2 magazines (L110, M123K, M60) store 4: a pickup of 4 magazines would exceed the 2 carried.",
+      "Not tied to NumberOfMagazines or capacity."
+     ],
+     "confidence": "proposal medium-low (0.5); AmmoBagPickupAmount 0.3"
+    },
+    {
+     "hash": "507f1b88",
+     "name": null,
+     "candidateNames": [
+      "AmmoPickupMinAmount"
+     ],
+     "proposal": "AmmoPickupMinAmount (constant 1)",
+     "type": "u32",
+     "variation": "none: 1 on all 68 weapons and all 192 gadget/vehicle structs",
+     "wbValues": {
+      "1": 68
+     },
+     "confidence": "low (0.3); a constant cannot be tested"
+    },
+    {
+     "hash": "8a3bda22",
+     "name": null,
+     "candidateNames": [
+      "AmmoBagPickupAmount",
+      "AutoReplenishExtraMagazinesForActiveReplenish",
+      "AmmoPickupMaxAmount"
+     ],
+     "proposal": "small magazine count taken per ammo-box / crate pickup (AmmoBagPickupAmount)",
+     "type": "u32",
+     "wbOffsetM4A1": 1836,
+     "variation": "by weapon, never by magazine; 0 on all 27 Z-template weapons, 1 to 4 on the 41 T-template weapons; 0 on every vehicle gun; gadgets 0 to 3",
+     "wbValues": {
+      "0": 27,
+      "1": 4,
+      "2": 4,
+      "3": 22,
+      "4": 11
+     },
+     "wbByClass": {
+      "AR": {
+       "0": 2,
+       "3": 4,
+       "4": 6
+      },
+      "CB": {
+       "0": 5,
+       "3": 4,
+       "4": 1
+      },
+      "SMG": {
+       "0": 7,
+       "3": 4
+      },
+      "LMG": {
+       "0": 2,
+       "1": 3,
+       "2": 4,
+       "3": 1,
+       "4": 1
+      },
+      "DMR": {
+       "0": 1,
+       "3": 2,
+       "4": 3
+      },
+      "SR": {
+       "0": 2,
+       "3": 5
+      },
+      "SG": {
+       "0": 3,
+       "1": 1
+      },
+      "SD": {
+       "0": 5,
+       "3": 2
+      }
+     },
+     "nonWeaponValues": {
+      "0": 136,
+      "3": 26,
+      "1": 14,
+      "4": 11,
+      "2": 9
+     },
+     "evidence": [
+      "Zero on all vehicle guns and on the deployable tools that no crate effect targets (crate, ladder, cover, MP-APS, EIDOS, jammer, mortar, defibrillator, revive pen).",
+      "Non-zero on frag, flash, smoke, concussion, incendiary, anti-tank grenade (1), claymore and PTKM1R (1), M4 SLAM, pouch, throwing knife, sniper decoy, breaching dart (2), AT mine, Lancet, EOD AT mine (3): the throwables and mines that Affector_LethalGadgets_AmmoCrate and Affector_GadgetsAndThrown_AmmoCrate target.",
+      "Against: 0 on 27 site weapons that a crate does resupply in game, so 0 cannot mean \"gives nothing\"; no relation to capacity, magazines, rate or class."
+     ],
+     "confidence": "low (0.3)"
+    },
+    {
+     "hash": "a8794741",
+     "name": null,
+     "type": "enum (u32 read)",
+     "variation": "T/Z template flag",
+     "wbValues": {
+      "0": 27,
+      "3": 41
+     },
+     "nonWeaponValues": {
+      "3": 90,
+      "0": 70,
+      "1": 36
+     },
+     "role": "3 on T-template weapons (41), 0 on Z-template (27); gadgets 3 / 0 / 1; vehicles 0 / 1 / 3. Unknown enum.",
+     "confidence": "unknown"
+    },
+    {
+     "hash": "22486c02",
+     "name": null,
+     "type": "f32",
+     "variation": "T/Z template",
+     "wbValues": {
+      "1.0": 27,
+      "10.0": 41
+     },
+     "nonWeaponValues": {
+      "1.0": 132,
+      "10.0": 42,
+      "3.0": 22
+     },
+     "candidateNames": [
+      "AutoReplenishSuppressionTime",
+      "AutoReplenishSpeedupFactor"
+     ],
+     "role": "10.0 (T weapons), 3.0 (thrown gadgets), 1.0 (Z weapons, vehicles).",
+     "confidence": "unknown"
+    },
+    {
+     "hash": "e08e1282",
+     "name": null,
+     "type": "f32",
+     "variation": "T/Z template",
+     "wbValues": {
+      "0.0": 27,
+      "5.0": 41
+     },
+     "nonWeaponValues": {
+      "0.0": 130,
+      "5.0": 66
+     },
+     "candidateNames": [
+      "AutoReplenishSpeedupFactor"
+     ],
+     "role": "5.0 on T weapons and on replenishing gadgets, 0.0 otherwise. Granite modifier rows named AutoReplenishSpeedupFactorMultiplier (0.3333 on Supply Pouch, Deployable Cover, Ladder, AT4) show that an AutoReplenishSpeedupFactor float exists on this struct.",
+     "confidence": "low (0.4)"
+    },
+    {
+     "hash": "1699a8cd and f561f7dd",
+     "name": null,
+     "type": "f32 x2",
+     "variation": "T/Z template (0.5 and 0.5 versus 1.0 and 1.0)",
+     "wbValues": {
+      "0.5": 41,
+      "1.0": 27
+     },
+     "candidateNames": [
+      "AutoReplenishSuppressionFactor",
+      "AutoReplenishSuppressionSpeedupFactor"
+     ],
+     "confidence": "unknown"
+    },
+    {
+     "hash": "2b213f7d",
+     "name": null,
+     "type": "struct: registry-overridable f32 wrapper",
+     "variation": "1.0 on all 68 weapons (0.0 on 72 gadget/vehicle structs)",
+     "wbValues": {
+      "1.0": 68
+     },
+     "candidateNames": [
+      "AmmoBagPickupDelayMultiplier"
+     ],
+     "confidence": "unknown"
+    },
+    {
+     "hash": "4fcf051d and 719e605d",
+     "name": null,
+     "type": "i32",
+     "variation": "-1 on all 68 weapons; vehicles 0, 2, 4, 6, 8, 16",
+     "wbValues": {
+      "-1": 68
+     },
+     "candidateNames": [
+      "AmmoPickupMaxAmount",
+      "AutoReplenishExtraMagazinesForActiveReplenish"
+     ],
+     "confidence": "unknown (constant on site weapons)"
+    },
+    {
+     "hash": "constants",
+     "name": null,
+     "variation": "constant on all 68 weapons: 5702ee70 false, 85952c69 true, f91b80cb false, 7035fb55 false, 82c20082 false, fb100c14 true, 0f0da05f false, b06210cc true, 1aacb519 0, c2d54c7b 1.0",
+     "confidence": "no information"
+    }
+   ],
+   "packageStructFields": [
+    {
+     "hash": "3f680d24",
+     "values": {
+      "1": 202
+     },
+     "note": "1 on all 202 weapon packages (gadget files -1, 2, 3): probably an entry index."
+    },
+    {
+     "hash": "9ca063e9 and 96eb74f6",
+     "values": "false on all 202",
+     "note": "bools"
+    },
+    {
+     "hash": "7f22bfb4, 4614adfe, 80a58418, bd024e1d",
+     "note": "MagazineCapacity, NumberOfMagazines, InitialAmmo, StripperClipSize overrides; the package replaces the WB values on the 202 choices that have a package struct; 116 choices use the shared Std/Fast packages that carry no struct, so the WB values apply"
+    },
+    {
+     "hash": "54315b82",
+     "type": "f32",
+     "values": {
+      "1.0": 202
+     },
+     "note": "1.0 on all 202; never varies by weapon, class or magazine. Only dump candidate for the class is InitialAmmoMultiplier (ambiguous)."
+    },
+    {
+     "hash": "d1d55a1b",
+     "type": "f32",
+     "values": {
+      "1.0": 202
+     },
+     "note": "1.0 on all 202; 3.0 on the Frag grenade Class_700f0abc sibling"
+    },
+    {
+     "hash": "9e2714f7",
+     "type": "i32",
+     "values": {
+      "0": 202
+     },
+     "note": "0 on all 202"
+    },
+    {
+     "hash": "ca77c408",
+     "type": "i32",
+     "values": {
+      "0": 202
+     },
+     "note": "0 on all 202 weapon packages; 1 to 3 on gadget Class_700f0abc modifiers (a count or index)"
+    },
+    {
+     "hash": "49ac3d27",
+     "type": "f32",
+     "values": {
+      "1.0": 202
+     },
+     "note": "1.0 on all 202; 3.0 on Frag grenade Class_700f0abc"
+    },
+    {
+     "hash": "e767b8cb",
+     "type": "f32",
+     "values": {
+      "1.0": 202
+     },
+     "note": "1.0 on all 202"
+    },
+    {
+     "hash": "dbecaf0b",
+     "type": "u32",
+     "values": {
+      "0": 202
+     },
+     "note": "0 on all 202"
+    },
+    {
+     "hash": "d396a5f7, e8134251, 05ccf49e",
+     "type": "null-able reference wrappers",
+     "note": "null on the checked package"
+    }
+   ],
+   "templates": {
+    "T": {
+     "weapons": [
+      "ak205",
+      "ak4d",
+      "b36a4",
+      "brod3",
+      "drsiar",
+      "ef88",
+      "elr40",
+      "grtcps",
+      "interdictor",
+      "kord6p67",
+      "kts100",
+      "l110",
+      "l115",
+      "l85a3",
+      "lmr27",
+      "m121a2",
+      "m123k",
+      "m16a4",
+      "m2010esr",
+      "m250",
+      "m39emr",
+      "m417a2",
+      "m433",
+      "m45a1",
+      "m4a1",
+      "m60",
+      "m87a1",
+      "mk24",
+      "nsw4",
+      "nvo228e",
+      "p18",
+      "pp19",
+      "pw7a2",
+      "rpk74m",
+      "rspr",
+      "sgx",
+      "sv98",
+      "svdm",
+      "vcr2",
+      "vssm",
+      "z84m"
+     ],
+     "values": "a8794741=3, 22486c02=10.0, e08e1282=5.0, 1699a8cd=f561f7dd=0.5, AutoReplenishDelay 30.0"
+    },
+    "Z": {
+     "weapons": [
+      "cz3a1",
+      "db12",
+      "es57",
+      "ggh22",
+      "grtbc",
+      "ks18k",
+      "kv9",
+      "m1014",
+      "m240l",
+      "m277",
+      "m357trait",
+      "m44",
+      "miniscout",
+      "psr",
+      "pw5a3",
+      "qbz192",
+      "rpkm",
+      "scw10",
+      "sg553r",
+      "sl9",
+      "sor300sc",
+      "sor556",
+      "svk86",
+      "tr7",
+      "umg40",
+      "usg90",
+      "vz61"
+     ],
+     "values": "a8794741=0, 22486c02=1.0, e08e1282=0.0, 1699a8cd=f561f7dd=1.0, AutoReplenishDelay 5.0, 8a3bda22=0"
+    },
+    "note": "The same two bundles recur on gadgets (T-like on replenishing gadgets: delay 15 to 90, floats 0.5/3.0/5.0/0.5) and vehicles (Z-like). Both occur in most classes. Reads as an authoring template, not weapon-specific tuning."
+   },
+   "variesBy": {
+    "byClassPattern": [
+     "d3385e74 (1/3/4)",
+     "NumberOfMagazines trend: AR/CB/SMG 6-12, belt LMG 2-5, SR/SG/SD 4-8, DMR 7-15"
+    ],
+    "byWeapon": [
+     "MagazineCapacity",
+     "NumberOfMagazines",
+     "8a3bda22",
+     "a8794741 bundle",
+     "bd024e1d (65 x -1, 99 x2, 2 x1)",
+     "AutoReplenishDelay (30/5)",
+     "d3385e74"
+    ],
+    "byMagazinePackage": [
+     "MagazineCapacity",
+     "NumberOfMagazines",
+     "bd024e1d"
+    ],
+    "constant (68 weapons / 202 packages)": [
+     "InitialAmmo -1",
+     "507f1b88 1",
+     "AutoReplenishMagazine false",
+     "AutoReplenishRounds -1",
+     "54315b82 1.0",
+     "d1d55a1b 1.0",
+     "9e2714f7 0",
+     "ca77c408 0",
+     "49ac3d27 1.0",
+     "e767b8cb 1.0",
+     "dbecaf0b 0"
+    ]
+   },
+   "answerToTask3": {
+    "amountPerPickup": "8a3bda22 is the best candidate (AmmoBagPickupAmount, magazines), confidence 0.3; it is 0 on 27 weapons so it cannot be the only quantity. The supply-side amount actually stored is effect field 5b881d59 (see resupply sources).",
+    "minMax": "507f1b88 (constant 1) is the only minimum candidate; no maximum candidate has data on the site weapons (4fcf051d and 719e605d are -1).",
+    "autoReplenish": "AutoReplenishDelay is 30 s or 5 s on weapons and inert there; e08e1282 5.0 is the best AutoReplenishSpeedupFactor candidate (0.4).",
+    "shotgunContrast": "Pump shotguns differ only in StripperClipSize (99) and in template bundle: M87A1 8a3bda22=1 (T) versus M1014 0 (Z); loading shell by shell leaves no mark on the other candidates.",
+    "beltLmgContrast": "Belt LMGs (capacity 100, N 2) store d3385e74=4 and 8a3bda22 1 to 2; a magazine-count pickup of 4 would exceed the 2 carried belts, which argues against d3385e74 being a pickup count."
+   }
+  },
+  "l4125-resupply-sources.json": {
+   "lead": "L4125",
+   "build": "2.1.2.5",
+   "effectFieldRoles": {
+    "Class_42da642c": "ammunition supply effect (affector). Header: Field_003bcbca (0..3, effect kind/priority), Field_492c22c3 (3), Field_958dc613 (tag/category ids), Field_95eed6ac = array of entries (Class entry struct, wrapper fields = {Field_e0b43a29 registry reference or null, Field_043d7a08 value}).",
+    "Field_5b881d59": "f32 wrapper. 1.0 on crate/class/BR/Granite entries; 0.5 on corpse drop; 2.0, 3.0, 4.0 on the three Supply Pouch rows; 999.0 on the second Ammo Crate entry; 0 on the Lethal-gadget, vehicle crate and Ammo-on-revive entries. Hypothesis: the amount scale of the application. Unit not stored: magazines (reading M) or a multiplier on the weapon-defined amount or on f502de34 (when f502de34 > 0 the value is 1.0 on every entry, which argues for a multiplier rather than magazines).",
+    "Field_f502de34": "i32 wrapper. Rounds, absolute: Rifle/MG/PDWPistol crate class effects 20, BoltDMR and Shotgun 5 (equal to registry-named rounds elsewhere: BR pouch rows read the registry row BR_<class>_AmmoProvided: AR/Carbine 60, Pistol/SMG 60, LMG 50, Shotgun 10, DMR/Bolt 5); Granite redeploy 0 to 300 per tier; Ammo Crate entry 1: 999. Armor plates 1. Reading: rounds added per application (strong for the BR rows because of the registry name), 0 = not used.",
+    "Field_2e02f8ac": "f32 wrapper. 1.0 on Ammo Crate entry 0, LethalGadgets, VehicleSupplyCrate, SP crate, AmmoOnRevived entry 0, Granite entry 0; 7.0 on the SP GadgetsAndThrown entry 1; 0 elsewhere. Hypothesis: a count/fraction used by the non-weapon (gadget, vehicle) path; unit unknown.",
+    "Field_89e9d098": "f32 wrapper, 1.0 everywhere except VehicleSupplyCrate 0.8. Hypothesis: a multiplier on the amount (0.8 on the vehicle crate).",
+    "Field_f15f0034": "bool wrapper: true on Rifle/MG/PDWPistol/BoltDMR/Shotgun class effects, BR rows, pouch rows 0 and 2, Lethal gadget; false on Ammo Crate entries, pouch row 1, Granite entries 1-4. Role unknown.",
+    "Field_ae6c324e": "bool wrapper: true on pouch rows, corpse drop, Granite tier rows, armor refill; false on crates class effects. Role unknown.",
+    "Field_b223c6b0": "list of tag references: PrimaryWeapon (DefaultCategorizationTags 3489bb95) and Sidearm (e51f4a96) on Ammo Crate, Supply Pouch rows and SP crate; tag 163dc167 on Lethal gadgets; 4015f363 armor plates; several throwable tags on GadgetsAndThrown. Which weapons the entry applies to.",
+    "Field_e624a1d2": "reference to a GraniteSharedAmmoSetup type (AR_Carbine 176c8819, LMG d4733f78, SMG/pistol 00d5fd02, DMR/Bolt 557c14e8, Shotgun 4d6a1b81, armor 9f0300d6) on the per-class and Granite entries; null on the MP generic crate and pouch rows. Shared-ammo mode only.",
+    "Field_e8b9448a": "int list [40, 31] on the per-class and BR entries, [20] on the SP corpse/SP crate entries, empty otherwise. Unknown ids.",
+    "Field_4e5ca1a3": "int list: [0, 1] on corpse-drop entries (reading: loadout slot indices primary and secondary), [8] on armor refill. Reading only.",
+    "Field_f86e0433": "reference to an Upgrade/unlock object (U_Gadget_AmmoBox_Affector_Ammo on crate entry 0, U_WEP_SupplyPouch on pouch rows, U_CorpseDropAmmo on corpse drop; null on Ammo Crate entry 1): the entry applies when the unlock is present (reading).",
+    "Field_58bd6433 / Field_0f8a8f9d": "1 and 3 on crate/pouch/lethal entries; 0 and 0 on class effects. Unknown.",
+    "Class_5da4abda": "auto-replenish effect (Affector_AutoReplenish_AmmoCrate and _Pickup): header only plus f15f0034 false, 60ee1a43 0.0, 3b620727 0.0; no numeric payload. The numbers it uses live in the target weapon ammo struct (AutoReplenishDelay, speed-up floats) and in modifier rows."
+   },
+   "sources": [
+    {
+     "source": "Support supply crate (Gadget_SupplyCrate, thrown/placed)",
+     "storedFacts": [
+      "Supply sphere object PB_SupplyCrate local 22 (Class_86c8d676) lists seven effects: Healing_MedicCrate, AutoReplenish_AmmoCrate, Ammunition_AmmoCrate, Ammunition_ArmorPlates, SupplyBase, GasMask, NVG_Resupply. The five per-class effects Affector_Ammunition_<Rifle|PDWPistol|Shotgun|BoltDMR|MG>_AmmoCrate are not on the MP crate sphere.",
+      "Affector_Ammunition_AmmoCrate (Class_42da642c): entry 0 tags PrimaryWeapon and Sidearm, f86e0433 -> U_Gadget_AmmoBox_Affector_Ammo, 5b881d59 = 1.0, 2e02f8ac = 1.0, f502de34 = 0, 89e9d098 = 1.0; entry 1 no tag, no upgrade ref, 5b881d59 = 999.0, f502de34 = 999 (raw checks 70 of 70 in l4125-affector-rawchecks.json; offsets e.g. 304, 320, 368, 536, 600 of the file).",
+      "Graph SimEx_SupplyCrate_Granite (L4105): every 5.0 s (floor 0.01) each living soldier near the crate receives the ammunition affector for 4.95 s; the file name says Granite and the graph names the per-class variants, so whether multiplayer runs this graph is not shown.",
+      "Sphere shape Field_a5344c85[0]: Field_5cda5a37 1.75 and Field_21fab4bd 1.75 (crate; pouch 0.25 / 1.0 / 0.5); sphere interval wrapper Field_cf9689b1 5.1 (crate), 5.0 (pouch). Which of these is the radius is not stored with a name.",
+      "Gadget WB ammo struct: capacity 1, N 1, AutoReplenishMagazine true, delay 15.0; ability SupplyCrate open 0.4 s (registry SupplyCrate_OpenCrateDuration); Affector_CrateSelfSpeedup and U_CrateReplenishSpeedup exist (crate-owner replenish speed-up).",
+      "Per-class Granite variant (stored rounds): Rifle 20, PDWPistol 20, MG 20, BoltDMR 5, Shotgun 5 rounds per tick (f502de34), 5b881d59 = 1.0."
+     ],
+     "perTickToPrimaryAndSidearm": "Both PrimaryWeapon and Sidearm are selected by entry 0 with the same numbers (5b881d59 1.0). The unit is not stored.",
+     "tickPeriodS": 5.0,
+     "radiusM": "unresolved: 1.75 (shape field) is the only stored candidate",
+     "cap": "not stored as a field. Entry 1 (999 / 999, untagged) may be a clamp or an overflow entry; whether a tick can exceed the carried total is unknown. Stockpile (0.9 to 0.5) and Logistics Expert (1.5, 1.5) are time/speed multipliers on replenish and are not decoded as ammunition-per-tick values.",
+     "expressedAs": "unknown: fraction/scale 5b881d59 = 1.0 (reading M magazines; reading F fraction of carried total) or, on the shared-ammo variant, rounds (f502de34)"
+    },
+    {
+     "source": "Supply pouch (thrown pouch, supply sphere)",
+     "storedFacts": [
+      "Sphere (PBNS_SupplyPouch_SupplySphere local 11) lists ten effects: Healing_SupplyPouch, Ammunition_SupplyPouch, AutoReplenish_AmmoCrate, GasMask, NVG_Resupply and the five Ammunition_AmmoPouch_BR_* effects.",
+      "Affector_Ammunition_SupplyPouch: three rows, all tagged PrimaryWeapon and Sidearm, f86e0433 -> U_WEP_SupplyPouch, 2e02f8ac 0, f502de34 0, 5b881d59 = 2.0, 3.0, 4.0, f15f0034 true/false/true.",
+      "Graph PRJ_SimEx_SupplyPouch/SimEx_SupplyPouch_NEW: one applied ammunition call with parameter 1 (healing and auto-replenish take 10.1 or 15.1 with the upgrade 0x0fd703d0). The graph does not store which row (2, 3 or 4) a recipient gets; parameter 1 as a row index would select row 1 (3.0): a guess.",
+      "Recipient choice: first soldier passing the AutoReplenish/Ammunition affector query; registry rows Provider_MP_LowAmmo_Primary 0.25 and Provider_MP_LowAmmo_Secondary 0.25 (GRX_Glacier_Soldier) are the stored MP low-ammo thresholds (BR 0.2).",
+      "Pouch WB ammo struct: capacity 1, N 3 (three pouches), AutoReplenishMagazine true, delay 39.0; sphere TimeToLive candidate 60 (Field_5ef7b9a1).",
+      "BR effects: f502de34 reads registry BR_ARCarbine_AmmoProvided 60 (min 1, max 200), BR_PistolSMG 60, BR_LMG 50 (max 200), BR_Shotgun 10 (max 40), BR_DMRBolt 5 (max 60); shared-ammo mode only."
+     ],
+     "perPickupToPrimaryAndSidearm": "MP rows 2, 3, 4 (unit unstored; magazines under reading M); no class split in the stored rows",
+     "tickPeriodS": "single application per recipient; sphere interval wrapper 5.0",
+     "radiusM": "unresolved (0.25 / 1.0 / 0.5 in the shape struct)",
+     "cap": "not stored",
+     "expressedAs": "unknown scale 2.0/3.0/4.0"
+    },
+    {
+     "source": "Squadmate class ability Restock Allies (Support, ActiveMedic; UI \"Resupply and heal nearby friendly forces for 10 seconds\")",
+     "storedFacts": [
+      "SimEx_Ability_ActiveMedic (L4103): every 1.0 s a sphere of radius 7.0 applies Healing_MedicCrate, AutoReplenish_AmmoCrate and Ammunition_AmmoCrate, parameter 1.1 (the crate passes 4.95); self affector parameter 10.0 (the 10 s duration). Constants raw-verified at file offsets 336, 340, 344 by L4103.",
+      "It uses the same Affector_Ammunition_AmmoCrate payload as the supply crate, so per application the amounts are the crate ones, applied 1 s apart for about 10 s."
+     ],
+     "tickPeriodS": 1.0,
+     "radiusM": 7.0,
+     "cap": "not stored",
+     "expressedAs": "same as crate (unit unknown)"
+    },
+    {
+     "source": "Corpse ammo drop (dead soldier drops an ammo item)",
+     "storedFacts": [
+      "SimEx_CorpseDropAmmo (L4103): applies Affector_CorpseDropAmmo to the target when a native query returns 0; MP payload 5b881d59 = 0.5, 89e9d098 = 1.0, 2e02f8ac 0, f502de34 0, Field_4e5ca1a3 = [0, 1] (reading: primary and secondary slot), header 003bcbca = 3, f86e0433 -> U_CorpseDropAmmo.",
+      "The SP variant takes 5b881d59 from the registry (GRX_SP row) and carries e8b9448a [20]."
+     ],
+     "perPickup": "0.5 of the 5b881d59 scale (unit unknown): half the crate entry-0 amount if the same unit",
+     "radiusM": "not found",
+     "tickPeriodS": "one pickup",
+     "cap": "not stored",
+     "expressedAs": "unknown, 0.5"
+    },
+    {
+     "source": "Active Resupply (special-ability crate that instantly resupplies teammates once)",
+     "storedFacts": [
+      "Kill-switch row only (Ability_ActiveResupply, polarity unproved); no ability file in the 2.1.2.5 catalog; no numeric payload found by this lead."
+     ],
+     "cap": "unknown"
+    },
+    {
+     "source": "Vehicle supply station / Vehicle Supply Crate (vehicles)",
+     "storedFacts": [
+      "VSC_Resupply Interval 5.0 (min 0, max 20), Vehicle Supply Crate \"15 supplies\" (earlier docs); Affector_VehicleSupplyCrate_Ammo: 2e02f8ac 1.0, 5b881d59 0, f502de34 0, 89e9d098 0.8, no tags; PF_Vehicle_ResupplyStation_MP carries no soldier ammunition effect that this lead found."
+     ],
+     "toPrimaryOrSidearm": "not found: these effects target vehicle weapons, not a soldier primary/sidearm",
+     "cap": "unknown"
+    },
+    {
+     "source": "Auto-replenish (gadget-style passive regeneration)",
+     "storedFacts": [
+      "Affector_AutoReplenish_AmmoCrate and _Pickup (Class_5da4abda) hold no numbers; the target weapon struct holds AutoReplenishMagazine (false on all 68 site weapons), AutoReplenishRounds (-1) and AutoReplenishDelay (30.0 on 41 weapons, 5.0 on 27): site weapons have auto-replenish off in their stored struct, gadgets have it on (delay 4 to 90 s, e.g. frag 30, smoke 18, AT mine 10, pouch 39, crate 15, mortar 90).",
+      "Modifier rows AutoReplenishMultiplier and AutoReplenishSpeedupFactorMultiplier (Granite: 1.0 and 0.3333 on Supply Pouch, Deployable Cover, Ladder, AT4, Mobile Jammer, M320 HE); perk rows Stockpile 0.9/0.8/0.7/0.6/0.5 and Logistics Expert 1.5/1.5 (roles assumed in the perk guide)."
+     ],
+     "cap": "gadget carried count (N)"
+    },
+    {
+     "source": "Armor/Granite redeploy (not multiplayer weapons)",
+     "storedFacts": [
+      "Affector_Granite_RedeployAmmo_<Assault|Engineer|Recon|Support>: f502de34 rounds per tier, entries 1 to 4: Assault 40/100/300/300, Engineer 0/36/300/300, Recon 20/40/200/200, Support 45/90/300/300 (entry 0 is the fraction entry 2e02f8ac 1.0 with f502de34 0); Granite (REDSEC) only."
+     ]
+    }
+   ],
+   "rawChecks": {
+    "file": "l4125-affector-rawchecks.json",
+    "result": "70 of 70 decoded effect scalars match their raw bytes (repo frosty-raw-check)",
+    "headline": [
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 320,
+      "type": "f32",
+      "bytesHex": "0000803f",
+      "value": 1.0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 304,
+      "type": "f32",
+      "bytesHex": "0000803f",
+      "value": 1.0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 240,
+      "type": "bool",
+      "bytesHex": "00",
+      "value": false
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 368,
+      "type": "i32",
+      "bytesHex": "00000000",
+      "value": 0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 256,
+      "type": "f32",
+      "bytesHex": "0000803f",
+      "value": 1.0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 552,
+      "type": "f32",
+      "bytesHex": "00000000",
+      "value": 0.0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 536,
+      "type": "f32",
+      "bytesHex": "00c07944",
+      "value": 999.0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 472,
+      "type": "bool",
+      "bytesHex": "00",
+      "value": false
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 600,
+      "type": "i32",
+      "bytesHex": "e7030000",
+      "value": 999
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_AmmoCrate.ebx",
+      "rawSha256": "9181ac80111147a3943f5d21e1a8d2e9d1845c1dd446cdabf914ce378e15a8ae",
+      "offset": 488,
+      "type": "f32",
+      "bytesHex": "0000803f",
+      "value": 1.0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_Rifle_AmmoCrate.ebx",
+      "rawSha256": "b405b48ba58c1929ca62e3d73f6fb645633c8f3d7e3ff6577cfc6211d300a2cd",
+      "offset": 280,
+      "type": "f32",
+      "bytesHex": "00000000",
+      "value": 0.0
+     },
+     {
+      "path": "C:\\Users\\royal\\Documents\\BF6 Datamining\\builds\\2.1.2.5\\capture\\collection\\raw\\Common\\Hardware\\Gadgets\\Throwables\\SupplyCrate\\Affector_Ammunition_Rifle_AmmoCrate.ebx",
+      "rawSha256": "b405b48ba58c1929ca62e3d73f6fb645633c8f3d7e3ff6577cfc6211d300a2cd",
+      "offset": 264,
+      "type": "f32",
+      "bytesHex": "0000803f",
+      "value": 1.0
+     }
+    ]
+   },
+   "unitHypotheses": {
+    "M": "5b881d59 = magazines of the equipped capacity per application (crate 1 magazine per 5 s tick to primary and sidearm; pouch 2/3/4; corpse 0.5)",
+    "F": "5b881d59 = fraction of the carried total (crate refills completely every tick)",
+    "R": "5b881d59 = multiplier on f502de34 rounds where f502de34 > 0 (BR/Granite: 20/5 per tick) and on a weapon-defined pickup amount otherwise",
+    "preference": "none can be proved from the data; R fits every entry that has f502de34 > 0 (all of them carry 1.0), M and F fit only the f502de34 = 0 entries. In-game check below decides."
+   },
+   "inGameChecks": [
+    {
+     "source": "Support supply crate",
+     "check": "Spawn, empty the primary reserve (fire until the HUD shows 0 reserve), stand next to a deployed Supply Crate and read the reserve at each 5 s step. Rounds per step = 20 or 5 (reading R/rounds), one magazine (reading M: equals the shown magazine size, e.g. 31 on the M4A1 default), or a full refill (F). Repeat with a shotgun and a sidearm to see the class split and primary/sidearm simultaneity. No recording needed."
+    },
+    {
+     "source": "Supply pouch",
+     "check": "Empty primary and sidearm reserves, take a thrown pouch and read the gained rounds on each weapon; repeat with a rifle and a shotgun to see whether the three rows (2, 3, 4) map to anything."
+    },
+    {
+     "source": "Restock Allies",
+     "check": "Have a Support player use the ability while you stand within 7 m with an empty reserve; read reserve each second for 10 s."
+    },
+    {
+     "source": "Corpse ammo drop",
+     "check": "Empty reserve, pick up a dropped ammo item and read the rounds gained; compare with one crate step."
+    },
+    {
+     "source": "Spawn carried total",
+     "check": "M4A1 20 Rnd at spawn: HUD shows 21 loaded + 189 reserve (reading A: 210 total) or 21 + 210 (reading B)."
+    }
+   ],
+   "unknown": [
+    "the unit of 5b881d59 and f502de34 on the multiplayer crate, pouch and corpse entries",
+    "whether a tick overfills past the carried total (entry 1 with 999)",
+    "sphere radius for crate and pouch",
+    "Active Resupply numbers",
+    "whether multiplayer runs the Granite-named crate graph and the per-class rounds"
+   ]
+  },
+  "l4125-site-table.json": {
+   "lead": "L4125",
+   "build": "2.1.2.5",
+   "note": "One row per site weapon with the site default magazine. carriedTotal and secondsOfContinuousFire are stored values (reading A: capacity x NumberOfMagazines; rpm from data/weapons.json, cyclic, no reload time, no burst/semi gap). The resupply columns depend on the unit of effect field 5b881d59, which is not stored: reading M is a labelled assumption, not a result. Granite rounds columns use stored integers but belong to the shared-ammo variant.",
+   "rows": [
+    {
+     "siteId": "elr40",
+     "weapon": "ELR-40",
+     "class": "SR",
+     "defaultMagazine": "7_rnd",
+     "source": "package",
+     "capacity": 8,
+     "numberOfMagazines": 7,
+     "carriedTotal": 56,
+     "rpm": 36.263721651931576,
+     "roundsPerSecond": 0.604,
+     "secondsOfContinuousFire": 92.7,
+     "secondsOfFireInOneMagazine": 13.24,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 8.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 1.6,
+      "supplyCrateRefillRateOverFireRate": 2.647,
+      "restockAlliesPerTickRounds": 8.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 56,
+      "supplyPouchRoundsRows2_3_4": [
+       16,
+       24,
+       32
+      ],
+      "corpseDropRounds": 4.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 12,
+      "secondsEmptyToFull": 60.0
+     },
+     "rankBySecondsOfContinuousFire": 1,
+     "rankByCrateRefillOverFireRate_readingM": 4
+    },
+    {
+     "siteId": "interdictor",
+     "weapon": "Interdictor",
+     "class": "SR",
+     "defaultMagazine": "5_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 6,
+     "numberOfMagazines": 7,
+     "carriedTotal": 42,
+     "rpm": 31.914882299649403,
+     "roundsPerSecond": 0.532,
+     "secondsOfContinuousFire": 79.0,
+     "secondsOfFireInOneMagazine": 11.28,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 6.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 1.2,
+      "supplyCrateRefillRateOverFireRate": 2.256,
+      "restockAlliesPerTickRounds": 6.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 42,
+      "supplyPouchRoundsRows2_3_4": [
+       12,
+       18,
+       24
+      ],
+      "corpseDropRounds": 3.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 2,
+     "rankByCrateRefillOverFireRate_readingM": 6
+    },
+    {
+     "siteId": "miniscout",
+     "weapon": "Mini Scout",
+     "class": "SR",
+     "defaultMagazine": "10_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 11,
+     "numberOfMagazines": 5,
+     "carriedTotal": 55,
+     "rpm": 47.092969500363495,
+     "roundsPerSecond": 0.785,
+     "secondsOfContinuousFire": 70.1,
+     "secondsOfFireInOneMagazine": 14.01,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 11.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 5,
+      "supplyCrateSecondsEmptyToFull": 25.0,
+      "supplyCrateRoundsPerSecond": 2.2,
+      "supplyCrateRefillRateOverFireRate": 2.803,
+      "restockAlliesPerTickRounds": 11.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 55,
+      "supplyPouchRoundsRows2_3_4": [
+       22,
+       33,
+       44
+      ],
+      "corpseDropRounds": 5.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 3,
+     "rankByCrateRefillOverFireRate_readingM": 3
+    },
+    {
+     "siteId": "sv98",
+     "weapon": "SV-98",
+     "class": "SR",
+     "defaultMagazine": "10_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 11,
+     "numberOfMagazines": 4,
+     "carriedTotal": 44,
+     "rpm": 38.20751292717492,
+     "roundsPerSecond": 0.637,
+     "secondsOfContinuousFire": 69.1,
+     "secondsOfFireInOneMagazine": 17.27,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 11.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 2.2,
+      "supplyCrateRefillRateOverFireRate": 3.455,
+      "restockAlliesPerTickRounds": 11.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 44,
+      "supplyPouchRoundsRows2_3_4": [
+       22,
+       33,
+       44
+      ],
+      "corpseDropRounds": 5.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 4,
+     "rankByCrateRefillOverFireRate_readingM": 1
+    },
+    {
+     "siteId": "psr",
+     "weapon": "PSR",
+     "class": "SR",
+     "defaultMagazine": "10_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 11,
+     "numberOfMagazines": 4,
+     "carriedTotal": 44,
+     "rpm": 38.663458649662005,
+     "roundsPerSecond": 0.644,
+     "secondsOfContinuousFire": 68.3,
+     "secondsOfFireInOneMagazine": 17.07,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 11.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 2.2,
+      "supplyCrateRefillRateOverFireRate": 3.414,
+      "restockAlliesPerTickRounds": 11.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 44,
+      "supplyPouchRoundsRows2_3_4": [
+       22,
+       33,
+       44
+      ],
+      "corpseDropRounds": 5.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 5,
+     "rankByCrateRefillOverFireRate_readingM": 2
+    },
+    {
+     "siteId": "m2010esr",
+     "weapon": "M2010 ESR",
+     "class": "SR",
+     "defaultMagazine": "5_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 6,
+     "numberOfMagazines": 7,
+     "carriedTotal": 42,
+     "rpm": 43.90240928013728,
+     "roundsPerSecond": 0.732,
+     "secondsOfContinuousFire": 57.4,
+     "secondsOfFireInOneMagazine": 8.2,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 6.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 1.2,
+      "supplyCrateRefillRateOverFireRate": 1.64,
+      "restockAlliesPerTickRounds": 6.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 42,
+      "supplyPouchRoundsRows2_3_4": [
+       12,
+       18,
+       24
+      ],
+      "corpseDropRounds": 3.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 6,
+     "rankByCrateRefillOverFireRate_readingM": 9
+    },
+    {
+     "siteId": "l115",
+     "weapon": "L115",
+     "class": "SR",
+     "defaultMagazine": "5_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 6,
+     "numberOfMagazines": 7,
+     "carriedTotal": 42,
+     "rpm": 46.14231275806206,
+     "roundsPerSecond": 0.769,
+     "secondsOfContinuousFire": 54.6,
+     "secondsOfFireInOneMagazine": 7.8,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 6.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 1.2,
+      "supplyCrateRefillRateOverFireRate": 1.56,
+      "restockAlliesPerTickRounds": 6.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 42,
+      "supplyPouchRoundsRows2_3_4": [
+       12,
+       18,
+       24
+      ],
+      "corpseDropRounds": 3.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 7,
+     "rankByCrateRefillOverFireRate_readingM": 10
+    },
+    {
+     "siteId": "svk86",
+     "weapon": "SVK-8.6",
+     "class": "DMR",
+     "defaultMagazine": "10_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 11,
+     "numberOfMagazines": 9,
+     "carriedTotal": 99,
+     "rpm": 149.999,
+     "roundsPerSecond": 2.5,
+     "secondsOfContinuousFire": 39.6,
+     "secondsOfFireInOneMagazine": 4.4,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 11.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 9,
+      "supplyCrateSecondsEmptyToFull": 45.0,
+      "supplyCrateRoundsPerSecond": 2.2,
+      "supplyCrateRefillRateOverFireRate": 0.88,
+      "restockAlliesPerTickRounds": 11.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 99,
+      "supplyPouchRoundsRows2_3_4": [
+       22,
+       33,
+       44
+      ],
+      "corpseDropRounds": 5.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 20,
+      "secondsEmptyToFull": 100.0
+     },
+     "rankBySecondsOfContinuousFire": 8,
+     "rankByCrateRefillOverFireRate_readingM": 19
+    },
+    {
+     "siteId": "m39emr",
+     "weapon": "M39 EMR",
+     "class": "DMR",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 7,
+     "carriedTotal": 147,
+     "rpm": 257.142,
+     "roundsPerSecond": 4.286,
+     "secondsOfContinuousFire": 34.3,
+     "secondsOfFireInOneMagazine": 4.9,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.98,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 147,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 30,
+      "secondsEmptyToFull": 150.0
+     },
+     "rankBySecondsOfContinuousFire": 9,
+     "rankByCrateRefillOverFireRate_readingM": 15
+    },
+    {
+     "siteId": "svdm",
+     "weapon": "SVDM",
+     "class": "DMR",
+     "defaultMagazine": "10_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 11,
+     "numberOfMagazines": 13,
+     "carriedTotal": 143,
+     "rpm": 299.999,
+     "roundsPerSecond": 5.0,
+     "secondsOfContinuousFire": 28.6,
+     "secondsOfFireInOneMagazine": 2.2,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 11.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 13,
+      "supplyCrateSecondsEmptyToFull": 65.0,
+      "supplyCrateRoundsPerSecond": 2.2,
+      "supplyCrateRefillRateOverFireRate": 0.44,
+      "restockAlliesPerTickRounds": 11.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 110.0,
+      "supplyPouchRoundsRows2_3_4": [
+       22,
+       33,
+       44
+      ],
+      "corpseDropRounds": 5.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 29,
+      "secondsEmptyToFull": 145.0
+     },
+     "rankBySecondsOfContinuousFire": 10,
+     "rankByCrateRefillOverFireRate_readingM": 49
+    },
+    {
+     "siteId": "kts100",
+     "weapon": "KTS100 MK8",
+     "class": "LMG",
+     "defaultMagazine": "60_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 60,
+     "numberOfMagazines": 4,
+     "carriedTotal": 240,
+     "rpm": 514.285,
+     "roundsPerSecond": 8.571,
+     "secondsOfContinuousFire": 28.0,
+     "secondsOfFireInOneMagazine": 7.0,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 60.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 12.0,
+      "supplyCrateRefillRateOverFireRate": 1.4,
+      "restockAlliesPerTickRounds": 60.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 240,
+      "supplyPouchRoundsRows2_3_4": [
+       120,
+       180,
+       240
+      ],
+      "corpseDropRounds": 30.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 12,
+      "secondsEmptyToFull": 60.0
+     },
+     "rankBySecondsOfContinuousFire": 11,
+     "rankByCrateRefillOverFireRate_readingM": 12
+    },
+    {
+     "siteId": "grtcps",
+     "weapon": "GRT-CPS",
+     "class": "DMR",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 8,
+     "carriedTotal": 168,
+     "rpm": 359.999,
+     "roundsPerSecond": 6.0,
+     "secondsOfContinuousFire": 28.0,
+     "secondsOfFireInOneMagazine": 3.5,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 8,
+      "supplyCrateSecondsEmptyToFull": 40.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.7,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 168,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 34,
+      "secondsEmptyToFull": 170.0
+     },
+     "rankBySecondsOfContinuousFire": 12,
+     "rankByCrateRefillOverFireRate_readingM": 21
+    },
+    {
+     "siteId": "m87a1",
+     "weapon": "M87A1",
+     "class": "SG",
+     "defaultMagazine": "7_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 8,
+     "numberOfMagazines": 5,
+     "carriedTotal": 40,
+     "rpm": 94.73654016716576,
+     "roundsPerSecond": 1.579,
+     "secondsOfContinuousFire": 25.3,
+     "secondsOfFireInOneMagazine": 5.07,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 8.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 5,
+      "supplyCrateSecondsEmptyToFull": 25.0,
+      "supplyCrateRoundsPerSecond": 1.6,
+      "supplyCrateRefillRateOverFireRate": 1.013,
+      "restockAlliesPerTickRounds": 8.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 40,
+      "supplyPouchRoundsRows2_3_4": [
+       16,
+       24,
+       32
+      ],
+      "corpseDropRounds": 4.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Shotgun_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 8,
+      "secondsEmptyToFull": 40.0
+     },
+     "rankBySecondsOfContinuousFire": 13,
+     "rankByCrateRefillOverFireRate_readingM": 13
+    },
+    {
+     "siteId": "m60",
+     "weapon": "M/60",
+     "class": "LMG",
+     "defaultMagazine": "100_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 100,
+     "numberOfMagazines": 2,
+     "carriedTotal": 200,
+     "rpm": 514.285,
+     "roundsPerSecond": 8.571,
+     "secondsOfContinuousFire": 23.3,
+     "secondsOfFireInOneMagazine": 11.67,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 100.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 2,
+      "supplyCrateSecondsEmptyToFull": 10.0,
+      "supplyCrateRoundsPerSecond": 20.0,
+      "supplyCrateRefillRateOverFireRate": 2.333,
+      "restockAlliesPerTickRounds": 100.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 200,
+      "supplyPouchRoundsRows2_3_4": [
+       200,
+       300,
+       400
+      ],
+      "corpseDropRounds": 50.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 14,
+     "rankByCrateRefillOverFireRate_readingM": 5
+    },
+    {
+     "siteId": "sor556",
+     "weapon": "SOR-556 Mk2",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 568.421,
+     "roundsPerSecond": 9.474,
+     "secondsOfContinuousFire": 22.9,
+     "secondsOfFireInOneMagazine": 3.27,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.654,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 15,
+     "rankByCrateRefillOverFireRate_readingM": 23
+    },
+    {
+     "siteId": "rpkm",
+     "weapon": "RPKM",
+     "class": "LMG",
+     "defaultMagazine": "40_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 41,
+     "numberOfMagazines": 5,
+     "carriedTotal": 205,
+     "rpm": 553.846,
+     "roundsPerSecond": 9.231,
+     "secondsOfContinuousFire": 22.2,
+     "secondsOfFireInOneMagazine": 4.44,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 41.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 5,
+      "supplyCrateSecondsEmptyToFull": 25.0,
+      "supplyCrateRoundsPerSecond": 8.2,
+      "supplyCrateRefillRateOverFireRate": 0.888,
+      "restockAlliesPerTickRounds": 41.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 205,
+      "supplyPouchRoundsRows2_3_4": [
+       82,
+       123,
+       164
+      ],
+      "corpseDropRounds": 20.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 16,
+     "rankByCrateRefillOverFireRate_readingM": 18
+    },
+    {
+     "siteId": "lmr27",
+     "weapon": "LMR27",
+     "class": "DMR",
+     "defaultMagazine": "10_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 11,
+     "numberOfMagazines": 15,
+     "carriedTotal": 165,
+     "rpm": 449.999,
+     "roundsPerSecond": 7.5,
+     "secondsOfContinuousFire": 22.0,
+     "secondsOfFireInOneMagazine": 1.47,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 11.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 15,
+      "supplyCrateSecondsEmptyToFull": 75.0,
+      "supplyCrateRoundsPerSecond": 2.2,
+      "supplyCrateRefillRateOverFireRate": 0.293,
+      "restockAlliesPerTickRounds": 11.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 110.0,
+      "supplyPouchRoundsRows2_3_4": [
+       22,
+       33,
+       44
+      ],
+      "corpseDropRounds": 5.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 33,
+      "secondsEmptyToFull": 165.0
+     },
+     "rankBySecondsOfContinuousFire": 17,
+     "rankByCrateRefillOverFireRate_readingM": 64
+    },
+    {
+     "siteId": "ak205",
+     "weapon": "AK-205",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 8,
+     "carriedTotal": 248,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 20.7,
+     "secondsOfFireInOneMagazine": 2.58,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 8,
+      "supplyCrateSecondsEmptyToFull": 40.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.517,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 248,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 13,
+      "secondsEmptyToFull": 65.0
+     },
+     "rankBySecondsOfContinuousFire": 18,
+     "rankByCrateRefillOverFireRate_readingM": 36
+    },
+    {
+     "siteId": "l85a3",
+     "weapon": "L85A3",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 635.294,
+     "roundsPerSecond": 10.588,
+     "secondsOfContinuousFire": 20.5,
+     "secondsOfFireInOneMagazine": 2.93,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.586,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 19,
+     "rankByCrateRefillOverFireRate_readingM": 25
+    },
+    {
+     "siteId": "umg40",
+     "weapon": "UMG-40",
+     "class": "SMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 635.294,
+     "roundsPerSecond": 10.588,
+     "secondsOfContinuousFire": 20.5,
+     "secondsOfFireInOneMagazine": 2.93,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.586,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 20,
+     "rankByCrateRefillOverFireRate_readingM": 26
+    },
+    {
+     "siteId": "rpk74m",
+     "weapon": "RPK-74M",
+     "class": "LMG",
+     "defaultMagazine": "45_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 46,
+     "numberOfMagazines": 5,
+     "carriedTotal": 230,
+     "rpm": 685.714,
+     "roundsPerSecond": 11.429,
+     "secondsOfContinuousFire": 20.1,
+     "secondsOfFireInOneMagazine": 4.03,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 46.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 5,
+      "supplyCrateSecondsEmptyToFull": 25.0,
+      "supplyCrateRoundsPerSecond": 9.2,
+      "supplyCrateRefillRateOverFireRate": 0.805,
+      "restockAlliesPerTickRounds": 46.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 230,
+      "supplyPouchRoundsRows2_3_4": [
+       92,
+       138,
+       184
+      ],
+      "corpseDropRounds": 23.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 12,
+      "secondsEmptyToFull": 60.0
+     },
+     "rankBySecondsOfContinuousFire": 21,
+     "rankByCrateRefillOverFireRate_readingM": 20
+    },
+    {
+     "siteId": "m240l",
+     "weapon": "M240L",
+     "class": "LMG",
+     "defaultMagazine": "50_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 50,
+     "numberOfMagazines": 4,
+     "carriedTotal": 200,
+     "rpm": 599.999,
+     "roundsPerSecond": 10.0,
+     "secondsOfContinuousFire": 20.0,
+     "secondsOfFireInOneMagazine": 5.0,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 50.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 10.0,
+      "supplyCrateRefillRateOverFireRate": 1.0,
+      "restockAlliesPerTickRounds": 50.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 200,
+      "supplyPouchRoundsRows2_3_4": [
+       100,
+       150,
+       200
+      ],
+      "corpseDropRounds": 25.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 22,
+     "rankByCrateRefillOverFireRate_readingM": 14
+    },
+    {
+     "siteId": "nsw4",
+     "weapon": "NSW4",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 654.545,
+     "roundsPerSecond": 10.909,
+     "secondsOfContinuousFire": 19.9,
+     "secondsOfFireInOneMagazine": 2.84,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.568,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 23,
+     "rankByCrateRefillOverFireRate_readingM": 27
+    },
+    {
+     "siteId": "vssm",
+     "weapon": "VSSM",
+     "class": "DMR",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 7,
+     "carriedTotal": 147,
+     "rpm": 449.999,
+     "roundsPerSecond": 7.5,
+     "secondsOfContinuousFire": 19.6,
+     "secondsOfFireInOneMagazine": 2.8,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.56,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 147,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_BoltDMR_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 30,
+      "secondsEmptyToFull": 150.0
+     },
+     "rankBySecondsOfContinuousFire": 24,
+     "rankByCrateRefillOverFireRate_readingM": 29
+    },
+    {
+     "siteId": "sl9",
+     "weapon": "SL9",
+     "class": "SMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 674.999,
+     "roundsPerSecond": 11.25,
+     "secondsOfContinuousFire": 19.3,
+     "secondsOfFireInOneMagazine": 2.76,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.551,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 25,
+     "rankByCrateRefillOverFireRate_readingM": 31
+    },
+    {
+     "siteId": "ef88",
+     "weapon": "EF88",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 674.999,
+     "roundsPerSecond": 11.25,
+     "secondsOfContinuousFire": 19.3,
+     "secondsOfFireInOneMagazine": 2.76,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.551,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 26,
+     "rankByCrateRefillOverFireRate_readingM": 32
+    },
+    {
+     "siteId": "sor300sc",
+     "weapon": "SOR-300SC",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 6,
+     "carriedTotal": 186,
+     "rpm": 599.999,
+     "roundsPerSecond": 10.0,
+     "secondsOfContinuousFire": 18.6,
+     "secondsOfFireInOneMagazine": 3.1,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 6,
+      "supplyCrateSecondsEmptyToFull": 30.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.62,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 186,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 27,
+     "rankByCrateRefillOverFireRate_readingM": 24
+    },
+    {
+     "siteId": "m121a2",
+     "weapon": "M121 A2",
+     "class": "LMG",
+     "defaultMagazine": "50_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 50,
+     "numberOfMagazines": 4,
+     "carriedTotal": 200,
+     "rpm": 654.545,
+     "roundsPerSecond": 10.909,
+     "secondsOfContinuousFire": 18.3,
+     "secondsOfFireInOneMagazine": 4.58,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 50.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 10.0,
+      "supplyCrateRefillRateOverFireRate": 0.917,
+      "restockAlliesPerTickRounds": 50.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 200,
+      "supplyPouchRoundsRows2_3_4": [
+       100,
+       150,
+       200
+      ],
+      "corpseDropRounds": 25.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 28,
+     "rankByCrateRefillOverFireRate_readingM": 16
+    },
+    {
+     "siteId": "b36a4",
+     "weapon": "B36A4",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 18.1,
+     "secondsOfFireInOneMagazine": 2.58,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.517,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 29,
+     "rankByCrateRefillOverFireRate_readingM": 37
+    },
+    {
+     "siteId": "sg553r",
+     "weapon": "SG 553R",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 18.1,
+     "secondsOfFireInOneMagazine": 2.58,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.517,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 30,
+     "rankByCrateRefillOverFireRate_readingM": 38
+    },
+    {
+     "siteId": "pp19",
+     "weapon": "PP-19",
+     "class": "SMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 18.1,
+     "secondsOfFireInOneMagazine": 2.58,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.517,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 31,
+     "rankByCrateRefillOverFireRate_readingM": 39
+    },
+    {
+     "siteId": "m250",
+     "weapon": "M250",
+     "class": "LMG",
+     "defaultMagazine": "50_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 50,
+     "numberOfMagazines": 4,
+     "carriedTotal": 200,
+     "rpm": 674.999,
+     "roundsPerSecond": 11.25,
+     "secondsOfContinuousFire": 17.8,
+     "secondsOfFireInOneMagazine": 4.44,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 50.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 10.0,
+      "supplyCrateRefillRateOverFireRate": 0.889,
+      "restockAlliesPerTickRounds": 50.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 200,
+      "supplyPouchRoundsRows2_3_4": [
+       100,
+       150,
+       200
+      ],
+      "corpseDropRounds": 25.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 32,
+     "rankByCrateRefillOverFireRate_readingM": 17
+    },
+    {
+     "siteId": "pw7a2",
+     "weapon": "PW7A2",
+     "class": "SMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 9,
+     "carriedTotal": 279,
+     "rpm": 947.368,
+     "roundsPerSecond": 15.789,
+     "secondsOfContinuousFire": 17.7,
+     "secondsOfFireInOneMagazine": 1.96,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 9,
+      "supplyCrateSecondsEmptyToFull": 45.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.393,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 279,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 14,
+      "secondsEmptyToFull": 70.0
+     },
+     "rankBySecondsOfContinuousFire": 33,
+     "rankByCrateRefillOverFireRate_readingM": 57
+    },
+    {
+     "siteId": "rspr",
+     "weapon": "RSPR",
+     "class": "SMG",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 10,
+     "carriedTotal": 210,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 17.5,
+     "secondsOfFireInOneMagazine": 1.75,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 10,
+      "supplyCrateSecondsEmptyToFull": 50.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.35,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 210,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 34,
+     "rankByCrateRefillOverFireRate_readingM": 61
+    },
+    {
+     "siteId": "ak4d",
+     "weapon": "AK4D",
+     "class": "AR",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 7,
+     "carriedTotal": 147,
+     "rpm": 514.285,
+     "roundsPerSecond": 8.571,
+     "secondsOfContinuousFire": 17.2,
+     "secondsOfFireInOneMagazine": 2.45,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.49,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 147,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 8,
+      "secondsEmptyToFull": 40.0
+     },
+     "rankBySecondsOfContinuousFire": 35,
+     "rankByCrateRefillOverFireRate_readingM": 40
+    },
+    {
+     "siteId": "nvo228e",
+     "weapon": "NVO-228E",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 6,
+     "carriedTotal": 186,
+     "rpm": 654.545,
+     "roundsPerSecond": 10.909,
+     "secondsOfContinuousFire": 17.1,
+     "secondsOfFireInOneMagazine": 2.84,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 6,
+      "supplyCrateSecondsEmptyToFull": 30.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.568,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 186,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 36,
+     "rankByCrateRefillOverFireRate_readingM": 28
+    },
+    {
+     "siteId": "m357trait",
+     "weapon": "M357 Trait",
+     "class": "SD",
+     "defaultMagazine": "8_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 8,
+     "numberOfMagazines": 8,
+     "carriedTotal": 64,
+     "rpm": 224.999,
+     "roundsPerSecond": 3.75,
+     "secondsOfContinuousFire": 17.1,
+     "secondsOfFireInOneMagazine": 2.13,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 8.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 8,
+      "supplyCrateSecondsEmptyToFull": 40.0,
+      "supplyCrateRoundsPerSecond": 1.6,
+      "supplyCrateRefillRateOverFireRate": 0.427,
+      "restockAlliesPerTickRounds": 8.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 64,
+      "supplyPouchRoundsRows2_3_4": [
+       16,
+       24,
+       32
+      ],
+      "corpseDropRounds": 4.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 4,
+      "secondsEmptyToFull": 20.0
+     },
+     "rankBySecondsOfContinuousFire": 37,
+     "rankByCrateRefillOverFireRate_readingM": 51
+    },
+    {
+     "siteId": "usg90",
+     "weapon": "USG-90",
+     "class": "SMG",
+     "defaultMagazine": "50_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 51,
+     "numberOfMagazines": 5,
+     "carriedTotal": 255,
+     "rpm": 899.999,
+     "roundsPerSecond": 15.0,
+     "secondsOfContinuousFire": 17.0,
+     "secondsOfFireInOneMagazine": 3.4,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 51.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 5,
+      "supplyCrateSecondsEmptyToFull": 25.0,
+      "supplyCrateRoundsPerSecond": 10.2,
+      "supplyCrateRefillRateOverFireRate": 0.68,
+      "restockAlliesPerTickRounds": 51.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 255,
+      "supplyPouchRoundsRows2_3_4": [
+       102,
+       153,
+       204
+      ],
+      "corpseDropRounds": 25.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 13,
+      "secondsEmptyToFull": 65.0
+     },
+     "rankBySecondsOfContinuousFire": 38,
+     "rankByCrateRefillOverFireRate_readingM": 22
+    },
+    {
+     "siteId": "m16a4",
+     "weapon": "M16A4",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 771.428,
+     "roundsPerSecond": 12.857,
+     "secondsOfContinuousFire": 16.9,
+     "secondsOfFireInOneMagazine": 2.41,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.482,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 39,
+     "rankByCrateRefillOverFireRate_readingM": 41
+    },
+    {
+     "siteId": "qbz192",
+     "weapon": "QBZ-192",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 771.428,
+     "roundsPerSecond": 12.857,
+     "secondsOfContinuousFire": 16.9,
+     "secondsOfFireInOneMagazine": 2.41,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.482,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 40,
+     "rankByCrateRefillOverFireRate_readingM": 42
+    },
+    {
+     "siteId": "pw5a3",
+     "weapon": "PW5A3",
+     "class": "SMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 771.428,
+     "roundsPerSecond": 12.857,
+     "secondsOfContinuousFire": 16.9,
+     "secondsOfFireInOneMagazine": 2.41,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.482,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 41,
+     "rankByCrateRefillOverFireRate_readingM": 43
+    },
+    {
+     "siteId": "drsiar",
+     "weapon": "DRS-IAR",
+     "class": "LMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 771.428,
+     "roundsPerSecond": 12.857,
+     "secondsOfContinuousFire": 16.9,
+     "secondsOfFireInOneMagazine": 2.41,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.482,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 42,
+     "rankByCrateRefillOverFireRate_readingM": 44
+    },
+    {
+     "siteId": "z84m",
+     "weapon": "Z84M",
+     "class": "LMG",
+     "defaultMagazine": "100_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 101,
+     "numberOfMagazines": 2,
+     "carriedTotal": 202,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 16.8,
+     "secondsOfFireInOneMagazine": 8.42,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 101.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 2,
+      "supplyCrateSecondsEmptyToFull": 10.0,
+      "supplyCrateRoundsPerSecond": 20.2,
+      "supplyCrateRefillRateOverFireRate": 1.683,
+      "restockAlliesPerTickRounds": 101.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 202,
+      "supplyPouchRoundsRows2_3_4": [
+       202,
+       303,
+       404
+      ],
+      "corpseDropRounds": 50.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 43,
+     "rankByCrateRefillOverFireRate_readingM": 7
+    },
+    {
+     "siteId": "l110",
+     "weapon": "L110",
+     "class": "LMG",
+     "defaultMagazine": "100_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 100,
+     "numberOfMagazines": 2,
+     "carriedTotal": 200,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 16.7,
+     "secondsOfFireInOneMagazine": 8.33,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 100.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 2,
+      "supplyCrateSecondsEmptyToFull": 10.0,
+      "supplyCrateRoundsPerSecond": 20.0,
+      "supplyCrateRefillRateOverFireRate": 1.667,
+      "restockAlliesPerTickRounds": 100.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 200,
+      "supplyPouchRoundsRows2_3_4": [
+       200,
+       300,
+       400
+      ],
+      "corpseDropRounds": 50.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 44,
+     "rankByCrateRefillOverFireRate_readingM": 8
+    },
+    {
+     "siteId": "kord6p67",
+     "weapon": "KORD 6P67",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 8,
+     "carriedTotal": 248,
+     "rpm": 899.999,
+     "roundsPerSecond": 15.0,
+     "secondsOfContinuousFire": 16.5,
+     "secondsOfFireInOneMagazine": 2.07,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 8,
+      "supplyCrateSecondsEmptyToFull": 40.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.413,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 248,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 13,
+      "secondsEmptyToFull": 65.0
+     },
+     "rankBySecondsOfContinuousFire": 45,
+     "rankByCrateRefillOverFireRate_readingM": 53
+    },
+    {
+     "siteId": "db12",
+     "weapon": "DB-12",
+     "class": "SG",
+     "defaultMagazine": "7_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 16,
+     "numberOfMagazines": 6,
+     "carriedTotal": 96,
+     "rpm": 359.999,
+     "roundsPerSecond": 6.0,
+     "secondsOfContinuousFire": 16.0,
+     "secondsOfFireInOneMagazine": 2.67,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 16.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 6,
+      "supplyCrateSecondsEmptyToFull": 30.0,
+      "supplyCrateRoundsPerSecond": 3.2,
+      "supplyCrateRefillRateOverFireRate": 0.533,
+      "restockAlliesPerTickRounds": 16.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 96,
+      "supplyPouchRoundsRows2_3_4": [
+       32,
+       48,
+       64
+      ],
+      "corpseDropRounds": 8.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Shotgun_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 20,
+      "secondsEmptyToFull": 100.0
+     },
+     "rankBySecondsOfContinuousFire": 46,
+     "rankByCrateRefillOverFireRate_readingM": 34
+    },
+    {
+     "siteId": "mk24",
+     "weapon": "Mk 24",
+     "class": "AR",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 8,
+     "carriedTotal": 168,
+     "rpm": 635.294,
+     "roundsPerSecond": 10.588,
+     "secondsOfContinuousFire": 15.9,
+     "secondsOfFireInOneMagazine": 1.98,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 8,
+      "supplyCrateSecondsEmptyToFull": 40.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.397,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 168,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 47,
+     "rankByCrateRefillOverFireRate_readingM": 56
+    },
+    {
+     "siteId": "m433",
+     "weapon": "M433",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 830.769,
+     "roundsPerSecond": 13.846,
+     "secondsOfContinuousFire": 15.7,
+     "secondsOfFireInOneMagazine": 2.24,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.448,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 48,
+     "rankByCrateRefillOverFireRate_readingM": 45
+    },
+    {
+     "siteId": "grtbc",
+     "weapon": "GRT-BC",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 830.769,
+     "roundsPerSecond": 13.846,
+     "secondsOfContinuousFire": 15.7,
+     "secondsOfFireInOneMagazine": 2.24,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.448,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 49,
+     "rankByCrateRefillOverFireRate_readingM": 46
+    },
+    {
+     "siteId": "sgx",
+     "weapon": "SGX",
+     "class": "SMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 830.769,
+     "roundsPerSecond": 13.846,
+     "secondsOfContinuousFire": 15.7,
+     "secondsOfFireInOneMagazine": 2.24,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.448,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 50,
+     "rankByCrateRefillOverFireRate_readingM": 47
+    },
+    {
+     "siteId": "brod3",
+     "weapon": "BROD 3",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 830.769,
+     "roundsPerSecond": 13.846,
+     "secondsOfContinuousFire": 15.7,
+     "secondsOfFireInOneMagazine": 2.24,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.448,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 51,
+     "rankByCrateRefillOverFireRate_readingM": 48
+    },
+    {
+     "siteId": "vcr2",
+     "weapon": "VCR-2",
+     "class": "AR",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 899.999,
+     "roundsPerSecond": 15.0,
+     "secondsOfContinuousFire": 14.5,
+     "secondsOfFireInOneMagazine": 2.07,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.413,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 52,
+     "rankByCrateRefillOverFireRate_readingM": 54
+    },
+    {
+     "siteId": "m4a1",
+     "weapon": "M4A1",
+     "class": "CB",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 899.999,
+     "roundsPerSecond": 15.0,
+     "secondsOfContinuousFire": 14.5,
+     "secondsOfFireInOneMagazine": 2.07,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.413,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 53,
+     "rankByCrateRefillOverFireRate_readingM": 55
+    },
+    {
+     "siteId": "m123k",
+     "weapon": "M123K",
+     "class": "LMG",
+     "defaultMagazine": "100_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 100,
+     "numberOfMagazines": 2,
+     "carriedTotal": 200,
+     "rpm": 830.769,
+     "roundsPerSecond": 13.846,
+     "secondsOfContinuousFire": 14.4,
+     "secondsOfFireInOneMagazine": 7.22,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 100.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 2,
+      "supplyCrateSecondsEmptyToFull": 10.0,
+      "supplyCrateRoundsPerSecond": 20.0,
+      "supplyCrateRefillRateOverFireRate": 1.444,
+      "restockAlliesPerTickRounds": 100.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 200,
+      "supplyPouchRoundsRows2_3_4": [
+       200,
+       300,
+       400
+      ],
+      "corpseDropRounds": 50.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_MG_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 10,
+      "secondsEmptyToFull": 50.0
+     },
+     "rankBySecondsOfContinuousFire": 54,
+     "rankByCrateRefillOverFireRate_readingM": 11
+    },
+    {
+     "siteId": "m277",
+     "weapon": "M277",
+     "class": "CB",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 8,
+     "carriedTotal": 168,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 14.0,
+     "secondsOfFireInOneMagazine": 1.75,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 8,
+      "supplyCrateSecondsEmptyToFull": 40.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.35,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 168,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 55,
+     "rankByCrateRefillOverFireRate_readingM": 62
+    },
+    {
+     "siteId": "m417a2",
+     "weapon": "M417 A2",
+     "class": "CB",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 7,
+     "carriedTotal": 147,
+     "rpm": 654.545,
+     "roundsPerSecond": 10.909,
+     "secondsOfContinuousFire": 13.5,
+     "secondsOfFireInOneMagazine": 1.93,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.385,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 147,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 8,
+      "secondsEmptyToFull": 40.0
+     },
+     "rankBySecondsOfContinuousFire": 56,
+     "rankByCrateRefillOverFireRate_readingM": 58
+    },
+    {
+     "siteId": "cz3a1",
+     "weapon": "CZ3A1",
+     "class": "SMG",
+     "defaultMagazine": "30_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 31,
+     "numberOfMagazines": 7,
+     "carriedTotal": 217,
+     "rpm": 981.818,
+     "roundsPerSecond": 16.364,
+     "secondsOfContinuousFire": 13.3,
+     "secondsOfFireInOneMagazine": 1.89,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 31.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 6.2,
+      "supplyCrateRefillRateOverFireRate": 0.379,
+      "restockAlliesPerTickRounds": 31.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 217,
+      "supplyPouchRoundsRows2_3_4": [
+       62,
+       93,
+       124
+      ],
+      "corpseDropRounds": 15.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 57,
+     "rankByCrateRefillOverFireRate_readingM": 59
+    },
+    {
+     "siteId": "scw10",
+     "weapon": "SCW-10",
+     "class": "SMG",
+     "defaultMagazine": "15_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 16,
+     "numberOfMagazines": 11,
+     "carriedTotal": 176,
+     "rpm": 799.999,
+     "roundsPerSecond": 13.333,
+     "secondsOfContinuousFire": 13.2,
+     "secondsOfFireInOneMagazine": 1.2,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 16.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 11,
+      "supplyCrateSecondsEmptyToFull": 55.0,
+      "supplyCrateRoundsPerSecond": 3.2,
+      "supplyCrateRefillRateOverFireRate": 0.24,
+      "restockAlliesPerTickRounds": 16.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 160.0,
+      "supplyPouchRoundsRows2_3_4": [
+       32,
+       48,
+       64
+      ],
+      "corpseDropRounds": 8.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 58,
+     "rankByCrateRefillOverFireRate_readingM": 66
+    },
+    {
+     "siteId": "m1014",
+     "weapon": "M1014",
+     "class": "SG",
+     "defaultMagazine": "6_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 7,
+     "numberOfMagazines": 6,
+     "carriedTotal": 42,
+     "rpm": 199.999,
+     "roundsPerSecond": 3.333,
+     "secondsOfContinuousFire": 12.6,
+     "secondsOfFireInOneMagazine": 2.1,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 7.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 6,
+      "supplyCrateSecondsEmptyToFull": 30.0,
+      "supplyCrateRoundsPerSecond": 1.4,
+      "supplyCrateRefillRateOverFireRate": 0.42,
+      "restockAlliesPerTickRounds": 7.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 42,
+      "supplyPouchRoundsRows2_3_4": [
+       14,
+       21,
+       28
+      ],
+      "corpseDropRounds": 3.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Shotgun_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 9,
+      "secondsEmptyToFull": 45.0
+     },
+     "rankBySecondsOfContinuousFire": 59,
+     "rankByCrateRefillOverFireRate_readingM": 52
+    },
+    {
+     "siteId": "tr7",
+     "weapon": "TR-7",
+     "class": "AR",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 7,
+     "carriedTotal": 147,
+     "rpm": 719.999,
+     "roundsPerSecond": 12.0,
+     "secondsOfContinuousFire": 12.3,
+     "secondsOfFireInOneMagazine": 1.75,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.35,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 147,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Rifle_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 8,
+      "secondsEmptyToFull": 40.0
+     },
+     "rankBySecondsOfContinuousFire": 60,
+     "rankByCrateRefillOverFireRate_readingM": 63
+    },
+    {
+     "siteId": "kv9",
+     "weapon": "KV9",
+     "class": "SMG",
+     "defaultMagazine": "17_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 18,
+     "numberOfMagazines": 12,
+     "carriedTotal": 216,
+     "rpm": 1079.999,
+     "roundsPerSecond": 18.0,
+     "secondsOfContinuousFire": 12.0,
+     "secondsOfFireInOneMagazine": 1.0,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 18.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 12,
+      "supplyCrateSecondsEmptyToFull": 60.0,
+      "supplyCrateRoundsPerSecond": 3.6,
+      "supplyCrateRefillRateOverFireRate": 0.2,
+      "restockAlliesPerTickRounds": 18.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 180.0,
+      "supplyPouchRoundsRows2_3_4": [
+       36,
+       54,
+       72
+      ],
+      "corpseDropRounds": 9.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 61,
+     "rankByCrateRefillOverFireRate_readingM": 67
+    },
+    {
+     "siteId": "es57",
+     "weapon": "ES 5.7",
+     "class": "SD",
+     "defaultMagazine": "20_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 21,
+     "numberOfMagazines": 4,
+     "carriedTotal": 84,
+     "rpm": 449.999,
+     "roundsPerSecond": 7.5,
+     "secondsOfContinuousFire": 11.2,
+     "secondsOfFireInOneMagazine": 2.8,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 21.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 4.2,
+      "supplyCrateRefillRateOverFireRate": 0.56,
+      "restockAlliesPerTickRounds": 21.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 84,
+      "supplyPouchRoundsRows2_3_4": [
+       42,
+       63,
+       84
+      ],
+      "corpseDropRounds": 10.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 5,
+      "secondsEmptyToFull": 25.0
+     },
+     "rankBySecondsOfContinuousFire": 62,
+     "rankByCrateRefillOverFireRate_readingM": 30
+    },
+    {
+     "siteId": "m44",
+     "weapon": "M44",
+     "class": "SD",
+     "defaultMagazine": "6_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 6,
+     "numberOfMagazines": 5,
+     "carriedTotal": 30,
+     "rpm": 163.636,
+     "roundsPerSecond": 2.727,
+     "secondsOfContinuousFire": 11.0,
+     "secondsOfFireInOneMagazine": 2.2,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 6.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 5,
+      "supplyCrateSecondsEmptyToFull": 25.0,
+      "supplyCrateRoundsPerSecond": 1.2,
+      "supplyCrateRefillRateOverFireRate": 0.44,
+      "restockAlliesPerTickRounds": 6.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 30,
+      "supplyPouchRoundsRows2_3_4": [
+       12,
+       18,
+       24
+      ],
+      "corpseDropRounds": 3.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 2,
+      "secondsEmptyToFull": 10.0
+     },
+     "rankBySecondsOfContinuousFire": 63,
+     "rankByCrateRefillOverFireRate_readingM": 50
+    },
+    {
+     "siteId": "ks18k",
+     "weapon": "18.5KS-K",
+     "class": "SG",
+     "defaultMagazine": "8_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 9,
+     "numberOfMagazines": 6,
+     "carriedTotal": 54,
+     "rpm": 299.999,
+     "roundsPerSecond": 5.0,
+     "secondsOfContinuousFire": 10.8,
+     "secondsOfFireInOneMagazine": 1.8,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 9.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 6,
+      "supplyCrateSecondsEmptyToFull": 30.0,
+      "supplyCrateRoundsPerSecond": 1.8,
+      "supplyCrateRefillRateOverFireRate": 0.36,
+      "restockAlliesPerTickRounds": 9.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 54,
+      "supplyPouchRoundsRows2_3_4": [
+       18,
+       27,
+       36
+      ],
+      "corpseDropRounds": 4.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_Shotgun_AmmoCrate",
+      "roundsPerTick": 5,
+      "ticksEmptyToFull": 11,
+      "secondsEmptyToFull": 55.0
+     },
+     "rankBySecondsOfContinuousFire": 64,
+     "rankByCrateRefillOverFireRate_readingM": 60
+    },
+    {
+     "siteId": "p18",
+     "weapon": "P18",
+     "class": "SD",
+     "defaultMagazine": "17_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 18,
+     "numberOfMagazines": 4,
+     "carriedTotal": 72,
+     "rpm": 399.999,
+     "roundsPerSecond": 6.667,
+     "secondsOfContinuousFire": 10.8,
+     "secondsOfFireInOneMagazine": 2.7,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 18.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 3.6,
+      "supplyCrateRefillRateOverFireRate": 0.54,
+      "restockAlliesPerTickRounds": 18.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 72,
+      "supplyPouchRoundsRows2_3_4": [
+       36,
+       54,
+       72
+      ],
+      "corpseDropRounds": 9.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 4,
+      "secondsEmptyToFull": 20.0
+     },
+     "rankBySecondsOfContinuousFire": 65,
+     "rankByCrateRefillOverFireRate_readingM": 33
+    },
+    {
+     "siteId": "ggh22",
+     "weapon": "GGH-22",
+     "class": "SD",
+     "defaultMagazine": "15_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 16,
+     "numberOfMagazines": 4,
+     "carriedTotal": 64,
+     "rpm": 359.999,
+     "roundsPerSecond": 6.0,
+     "secondsOfContinuousFire": 10.7,
+     "secondsOfFireInOneMagazine": 2.67,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 16.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 4,
+      "supplyCrateSecondsEmptyToFull": 20.0,
+      "supplyCrateRoundsPerSecond": 3.2,
+      "supplyCrateRefillRateOverFireRate": 0.533,
+      "restockAlliesPerTickRounds": 16.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 64,
+      "supplyPouchRoundsRows2_3_4": [
+       32,
+       48,
+       64
+      ],
+      "corpseDropRounds": 8.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 4,
+      "secondsEmptyToFull": 20.0
+     },
+     "rankBySecondsOfContinuousFire": 66,
+     "rankByCrateRefillOverFireRate_readingM": 35
+    },
+    {
+     "siteId": "m45a1",
+     "weapon": "M45A1",
+     "class": "SD",
+     "defaultMagazine": "7_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 8,
+     "numberOfMagazines": 7,
+     "carriedTotal": 56,
+     "rpm": 327.272,
+     "roundsPerSecond": 5.455,
+     "secondsOfContinuousFire": 10.3,
+     "secondsOfFireInOneMagazine": 1.47,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 8.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 7,
+      "supplyCrateSecondsEmptyToFull": 35.0,
+      "supplyCrateRoundsPerSecond": 1.6,
+      "supplyCrateRefillRateOverFireRate": 0.293,
+      "restockAlliesPerTickRounds": 8.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 56,
+      "supplyPouchRoundsRows2_3_4": [
+       16,
+       24,
+       32
+      ],
+      "corpseDropRounds": 4.0
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 3,
+      "secondsEmptyToFull": 15.0
+     },
+     "rankBySecondsOfContinuousFire": 67,
+     "rankByCrateRefillOverFireRate_readingM": 65
+    },
+    {
+     "siteId": "vz61",
+     "weapon": "vz. 61",
+     "class": "SD",
+     "defaultMagazine": "10_rnd",
+     "source": "WB (package has no Ammo struct)",
+     "capacity": 11,
+     "numberOfMagazines": 6,
+     "carriedTotal": 66,
+     "rpm": 818.181,
+     "roundsPerSecond": 13.636,
+     "secondsOfContinuousFire": 4.8,
+     "secondsOfFireInOneMagazine": 0.81,
+     "underReadingM": {
+      "assumption": "5b881d59 = magazines (of the equipped capacity) added per application; unproved",
+      "supplyCratePerTickRounds": 11.0,
+      "supplyCrateTickPeriodS": 5.0,
+      "supplyCrateTicksEmptyToFull": 6,
+      "supplyCrateSecondsEmptyToFull": 30.0,
+      "supplyCrateRoundsPerSecond": 2.2,
+      "supplyCrateRefillRateOverFireRate": 0.161,
+      "restockAlliesPerTickRounds": 11.0,
+      "restockAlliesTickPeriodS": 1.0,
+      "restockAlliesTicksInTenSeconds": 10,
+      "restockAlliesRoundsInTenSeconds": 66,
+      "supplyPouchRoundsRows2_3_4": [
+       22,
+       33,
+       44
+      ],
+      "corpseDropRounds": 5.5
+     },
+     "underReadingF": {
+      "assumption": "5b881d59 1.0 = fraction of the carried total: one crate tick refills fully",
+      "supplyCrateTicksEmptyToFull": 1
+     },
+     "grantiteRoundsPath": {
+      "note": "stored rounds (f502de34) of the shared-ammo variant that SimEx_SupplyCrate_Granite names; Granite/REDSEC path, multiplayer use not shown",
+      "effect": "Affector_Ammunition_PDWPistol_AmmoCrate",
+      "roundsPerTick": 20,
+      "ticksEmptyToFull": 4,
+      "secondsEmptyToFull": 20.0
+     },
+     "rankBySecondsOfContinuousFire": 68,
+     "rankByCrateRefillOverFireRate_readingM": 68
+    }
+   ],
+   "classSummary": {
+    "SR": {
+     "n": 7,
+     "carriedTotalMedian": 44,
+     "carriedTotalRange": [
+      42,
+      56
+     ],
+     "capacityMedian": 8,
+     "magazinesMedian": 7,
+     "secondsOfContinuousFireMedian": 69.1,
+     "secondsOfContinuousFireRange": [
+      54.6,
+      92.7
+     ],
+     "crateRefillOverFireRateMedian_M": 2.647
+    },
+    "DMR": {
+     "n": 6,
+     "carriedTotalMedian": 147.0,
+     "carriedTotalRange": [
+      99,
+      168
+     ],
+     "capacityMedian": 16.0,
+     "magazinesMedian": 8.5,
+     "secondsOfContinuousFireMedian": 28.3,
+     "secondsOfContinuousFireRange": [
+      19.6,
+      39.6
+     ],
+     "crateRefillOverFireRateMedian_M": 0.63
+    },
+    "LMG": {
+     "n": 11,
+     "carriedTotalMedian": 200,
+     "carriedTotalRange": [
+      200,
+      240
+     ],
+     "capacityMedian": 50,
+     "magazinesMedian": 4,
+     "secondsOfContinuousFireMedian": 18.3,
+     "secondsOfContinuousFireRange": [
+      14.4,
+      28.0
+     ],
+     "crateRefillOverFireRateMedian_M": 1.0
+    },
+    "SG": {
+     "n": 4,
+     "carriedTotalMedian": 48.0,
+     "carriedTotalRange": [
+      40,
+      96
+     ],
+     "capacityMedian": 8.5,
+     "magazinesMedian": 6.0,
+     "secondsOfContinuousFireMedian": 14.3,
+     "secondsOfContinuousFireRange": [
+      10.8,
+      25.3
+     ],
+     "crateRefillOverFireRateMedian_M": 0.477
+    },
+    "AR": {
+     "n": 12,
+     "carriedTotalMedian": 217.0,
+     "carriedTotalRange": [
+      147,
+      248
+     ],
+     "capacityMedian": 31.0,
+     "magazinesMedian": 7.0,
+     "secondsOfContinuousFireMedian": 17.0,
+     "secondsOfContinuousFireRange": [
+      12.3,
+      22.9
+     ],
+     "crateRefillOverFireRateMedian_M": 0.486
+    },
+    "CB": {
+     "n": 10,
+     "carriedTotalMedian": 217.0,
+     "carriedTotalRange": [
+      147,
+      248
+     ],
+     "capacityMedian": 31.0,
+     "magazinesMedian": 7.0,
+     "secondsOfContinuousFireMedian": 16.3,
+     "secondsOfContinuousFireRange": [
+      13.5,
+      20.7
+     ],
+     "crateRefillOverFireRateMedian_M": 0.465
+    },
+    "SMG": {
+     "n": 11,
+     "carriedTotalMedian": 217,
+     "carriedTotalRange": [
+      176,
+      279
+     ],
+     "capacityMedian": 31,
+     "magazinesMedian": 7,
+     "secondsOfContinuousFireMedian": 17.0,
+     "secondsOfContinuousFireRange": [
+      12.0,
+      20.5
+     ],
+     "crateRefillOverFireRateMedian_M": 0.448
+    },
+    "SD": {
+     "n": 7,
+     "carriedTotalMedian": 64,
+     "carriedTotalRange": [
+      30,
+      84
+     ],
+     "capacityMedian": 11,
+     "magazinesMedian": 5,
+     "secondsOfContinuousFireMedian": 10.8,
+     "secondsOfContinuousFireRange": [
+      4.8,
+      17.1
+     ],
+     "crateRefillOverFireRateMedian_M": 0.44
+    }
+   },
+   "top5SecondsOfContinuousFire": [
+    [
+     "ELR-40",
+     92.7
+    ],
+    [
+     "Interdictor",
+     79.0
+    ],
+    [
+     "Mini Scout",
+     70.1
+    ],
+    [
+     "SV-98",
+     69.1
+    ],
+    [
+     "PSR",
+     68.3
+    ]
+   ],
+   "bottom5SecondsOfContinuousFire": [
+    [
+     "18.5KS-K",
+     10.8
+    ],
+    [
+     "P18",
+     10.8
+    ],
+    [
+     "GGH-22",
+     10.7
+    ],
+    [
+     "M45A1",
+     10.3
+    ],
+    [
+     "vz. 61",
+     4.8
+    ]
+   ],
+   "top5CrateRefillOverFireRate_M": [
+    [
+     "SV-98",
+     3.455
+    ],
+    [
+     "PSR",
+     3.414
+    ],
+    [
+     "Mini Scout",
+     2.803
+    ],
+    [
+     "ELR-40",
+     2.647
+    ],
+    [
+     "M/60",
+     2.333
+    ]
+   ],
+   "bottom5CrateRefillOverFireRate_M": [
+    [
+     "LMR27",
+     0.293
+    ],
+    [
+     "M45A1",
+     0.293
+    ],
+    [
+     "SCW-10",
+     0.24
+    ],
+    [
+     "KV9",
+     0.2
+    ],
+    [
+     "vz. 61",
+     0.161
+    ]
+   ]
+  }
+ },
+ "inference": [
+  "Seconds of continuous fire from the carried total at cyclic rate: sniper rifles median 69 s, DMRs 28 s, LMGs 18 s, assault rifles and SMGs 17 s, carbines 16 s, shotguns 14 s, sidearms 11 s.",
+  "Unnamed ammo fields, low confidence: Field_d3385e74 TraceFrequency (class-pure: 3 on rifles, carbines and SMGs, 1 on snipers and shotguns, 4 on belt LMGs, 5 on helicopter miniguns); Field_8a3bda22 magazines per ammo-box pickup.",
+  "The multiplayer resupply amount has three candidate units: magazines of the equipped capacity, a fraction of the carried total, or a multiplier on a rounds value; only the last fits the battle-royale entries."
+ ],
+ "unresolved": [
+  "The unit of the resupply amount on the multiplayer crate, pouch and corpse entries; overfill past the carried total; sphere radii; which pouch row a recipient gets; whether multiplayer uses the Granite-named crate graph.",
+  "Whether the loaded magazine is counted inside the carried total (L4068 readings A and B).",
+  "Six magazine files exist with no site choice (SOR-300SC Extended3 and Extended3 Fast, PP-19 Compact1, SV-98 Fast, PSR Fast, ES 5.7 Fast)."
+ ],
+ "siteImpact": "None today. It refreshes the reserve-rounds proposal (L110, L4068) on 2.1.2.5 for all 319 magazine choices; a resupply stat needs the crate HUD count first.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4125/l4125-ammo-table.json",
+   "sha256": "cf3270f3d5c89bf5a7dfc5e49cca2ef5f63e8d251d9314c407ae16f38313287b"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4125/l4125-field-roles.json",
+   "sha256": "d826ff14dc9c8c4c701ae71fba2ce127bebce44c9b5ae1dc190153d4c33f1ed6"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4125/l4125-resupply-sources.json",
+   "sha256": "f666d7d3ec141fa724111fa0d7328ee92fc5b7e14c9ee98db391163e2c6a8d82"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4125/l4125-site-table.json",
+   "sha256": "4f93201479c499cc6dde4b4f76581d0b504a4b8001c82d977c7c1ddccbe7a650"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4125/l4125-rawchecks.json",
+   "sha256": "c1a8d4e4b58731237bdb5bc5f565f0c6da5d2ad69ab8e28bff0dac9910d34b48"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4125/progress.md",
+   "sha256": "0474ea16326ca6f970be064c257f3ab9cb5e56af7c23601839366304c8bb1921"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4125",
+    "title": "Carried ammunition for 319 magazine choices on 2.1.2.5 and the stored resupply payloads; the resupply unit is not stored",
+    "status": "finding",
+    "summary": "Carried rounds are capacity x number of magazines with the chambered round inside the stored capacity (M4A1 20 Rnd 210, default 217, 40 Rnd 246) on 318 of 319 site magazine choices; StripperClipSize is -1 for a whole magazine, 99 on bolt-action and pump packages and 5 or 4 on the shotgun speed-loader packages; the Support crate, pouch, Restock Allies and corpse-drop affectors are decoded (crate 1.0 every 5 s, pouch rows 2.0 / 3.0 / 4.0, corpse 0.5) but the unit of those amounts is not stored, so rounds per resupply are not established.",
+    "reopenWhen": "A HUD count on a supply crate gives the rounds added per 5 s tick (20 or 5 rounds, one magazine, or a full refill), which fixes the unit of the resupply amount."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4125",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

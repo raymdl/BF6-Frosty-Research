@@ -7,6 +7,8 @@ not a record. The records are [GADGETS.md](../frosty/GADGETS.md) and the technic
 
 Written 26 November 2026 against game version 2.1.2.5.
 
+**Newer numbers:** the logic graphs read on 29 November 2026 add or change values on many cards. They are listed per card in [GADGET_OVERVIEW_ADDITIONS_2026-11-29.md](GADGET_OVERVIEW_ADDITIONS_2026-11-29.md) and are not yet merged into the cards below. Related guides: [soldier and perk overview](SOLDIER_AND_PERK_MECHANICS_OVERVIEW.md), [vehicle notes](VEHICLE_MECHANICS_NOTES.md).
+
 ## How far to trust it
 
 - **Where the cards come from.** Four worker models wrote them from the technical guide (last updated 10 October

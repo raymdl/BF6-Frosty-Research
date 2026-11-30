@@ -1,0 +1,67 @@
+{
+ "lead": "L4118",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "Which selector keys in the weapon files resolve to abilities, perks, class traits or states rather than attachments, and what does each change?",
+ "sourceFacts": {
+  "control": "U_Ability_AssaultTrait instance GUID 522998ef-a940-480c-9550-b5712f737064 is WM_AssaultTrait.Field_819acc98[0] (raw offset 356, file sha256 43581673c4e6fd4c2d89788c09c55f92d9e5de41a4a6ec819b3a1cb68a6c04dc); WM_AssaultTrait is imported by 13 WB files (12 site assault rifles and MRGGS).",
+  "scope": "68 WB and 68 GS files plus imports two levels deep (772 files decoded). Keys read from the GS binding struct Field_6d011165 (9,008 occurrences), the part-selector list Field_819acc98 (1,105) and 144 token-definition objects. Resolved against the instance GUIDs of all 42,220 catalog files (265,108 GUIDs).",
+  "census": "441 keys, 10,257 occurrences: attachment packages 304 keys; optic or progression selectors 23; attachment-derived state tokens 3; weapon base abilities 68; built-in bipod abilities 4; abilities, perks or class traits 8; soldier or weapon state tokens 4; gadget or soldier abilities 2; mode abilities with the U asset not in the catalog 5; unresolved 19. Separately 919 weapon and attachment-key pairs are leftovers (a key no ability in the weapon's own folder unlocks), mostly sights on sidearms: a shared-template effect.",
+  "reconRechamber": "Each of the seven sniper WB files holds an inline Class_582cbe36 override selected only by the Recon trait key, overriding BoltActionSpeed (Field_1c57216a): Mini Scout 0.9310 to 1.0345, ELR-40 0.825 to 0.9, Interdictor 1.0 to 1.1429, PSR 0.9 to 1.0, L115 1.03 to 1.15, SV-98 0.9 to 1.0, M2010 ESR 1.0286 to 1.1429; the completed fraction also changes on the Interdictor and L115 (0.71 to 0.75).",
+  "leadCheck": "The worker re-read two headline offsets with frosty-raw-check.py (GRM_MountedPlusVertical offset 1144 = 3; WM_AssaultTrait offset 356). The orchestrator did not re-read further.",
+  "l4118-ability-keys.json": "not embedded (1112271 bytes); sha256 f1f5c64f4341e4b75d536435192c994798b2699a6979ef3bf47210c1fcfc3afd, in the run folder"
+ },
+ "inference": [
+  "Class traits in site terms: Assault sprint recovery 166.667 to 133.334 ms, deploy 533.334 to 466.667 ms and holster 200.001 to 166.667 ms on 12 assault rifles; Engineer hip spread 1.804 to 1.352 standing and 2.255 to 1.69 moving on 11 SMGs; Support ADS one tier faster on 11 LMGs; Recon sway 2.25 to 1.0 and the rechamber override on 7 bolt-action rifles.",
+  "Steady Aim (Support, Fire Support path) is U_Ability_MountedPlus: mounted recoil amount exponent +3 and direction variation exponent -2 on all 68 weapons; the site applies the amount and leaves the variation out.",
+  "Unrelenting Reload stores a 1.1 reload multiplier on the underbarrel launchers where the game text says 15%.",
+  "A two-key selector list on a part is read as both conditions required (perk and state, or perk and launcher); inferred."
+ ],
+ "unresolved": [
+  "WeaponSwap (key 7727fe65, a +1 deploy step on 65 weapons): no kit, training path or field upgrade lists it.",
+  "U_DualPrimary on all 68 weapons (a 0.5 magazine-count multiplier): no kit lists it and no UI string was found.",
+  "Nineteen keys with no owner in the catalog, including the SemiAuto condition key (42 weapons) and six inline packages on single weapons.",
+  "Run-time activation of any key."
+ ],
+ "siteImpact": "None today. It supplies the missing piece of the class-trait chip proposal (L4070): per-weapon Recon rechamber numbers, and on and off values for all four traits computed with the site's own tier tables (l4118-ability-keys.json, onOff).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4118/l4118-key-census.json",
+   "sha256": "0d396321acbeb7ce19c6bfa8800753da8d27883ae0fdebd315fa3f533c8edbc2"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4118/l4118-ability-keys.json",
+   "sha256": "f1f5c64f4341e4b75d536435192c994798b2699a6979ef3bf47210c1fcfc3afd"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4118/progress.md",
+   "sha256": "50480fa04dcacb954713394241e49d724d2e44061da15a458c211150207eeee8"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4118",
+    "title": "Census of every selector key in the weapon files: which class traits, perks and states change a weapon, and the Recon rechamber numbers",
+    "status": "finding",
+    "summary": "Across the 68 weapons 441 selector keys occur 10,257 times; beyond attachments, eight are abilities: the four class traits and four training-path perks (Steady Aim is the MountedPlus recoil modifier, Confirmed Kill a flag on snipers, Extra Grenades and Unrelenting Reload act on underbarrel launchers). The Recon trait also selects a per-weapon rechamber override on each of the seven bolt-action rifles (bolt action speed up by 1.09 to 1.14), the numeric operand earlier leads did not find; the other 24 path perks select no weapon modifier.",
+    "reopenWhen": "The owner of the WeaponSwap key or of the 19 unresolved keys appears in a catalog, or a stat-screen check contradicts a trait's on and off numbers."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4118",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

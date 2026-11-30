@@ -1237,7 +1237,7 @@ not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 - **Perimeter Defense (conflict with text):** lifetime 5 s plus `PerimeterDefenseTimerExtension` 3.0 with the Defense-Focused perk; the text says extended by 5 s. Intercepts 3 plus 2 match the text.
 - **PLD:** a painted vehicle is spotted at paint start when `PLD_SpotVehicleOnLaserPaintStarted` is on (stored true; polarity assumed), otherwise at half the lock. Enhanced Perception adds 3 s to the soldier 5 s, vehicle 30 s and gadget 20 s spot durations, with range x1.33 and angle x1.1.
 - **Signal (UAV) jammer:** radius 21 m; the jammed state is re-applied with a 2.1 s parameter, so it clears about 2 s after leaving. Handheld jammer self-use 15 s.
-- **EOD bot:** the 120 s lifetime stops draining while it is arming an objective; arm distance 3.0; repair range falls back to 4.0.
+- **EOD bot:** the 120 s lifetime stops draining while it is arming an objective; arm distance 3.0; repair range is the tunable 3.2 (the graph's 4.0 is an unreached fallback, L4126).
 - **Repair tool:** rank 3 selects 12.5 from the damage table; parameters 0.1 (damage) and 0.25 (repair). Per tick or per second is not settled here.
 - **Drone:** top speed 8.5, slowed to 0.85 / 0.75 / 0.70 with one, two or three stuck items. **Sniper Decoy:** hides scope glint for friendlies within 5 m. **Tracer dart:** Interact within 4 m removes an attached dart.
 - **Checks without a recording:** tap-revive against a full-charge revive (50 against 100 health); NVG shuts off after about 51 s; in gas with Fumigator the mask lasts 40 s, not 48; Perimeter Defense lasts 8 s with the perk, not 10.
@@ -1250,6 +1250,37 @@ not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 - **Proximity sensor, vehicle rule:** vehicles in the sphere are spotted only when moving faster than 0.5, whatever the soldier threshold of 4.0; parked vehicles are dropped. Radius 7.0 (10.5 with the Intel upgrade), spot 2.0 s. Rests on two assumed set operations.
 - **Breaching and gas dart:** drills a surface thinner than `MaxDrillDepth` 0.4 m (up to 10 surfaces, 0.1 m apart), taking `DrillTime` 2.0 s, then stuns after 0.5 s; surface angle threshold about 58 degrees. The gas dart hard-codes its 0.5 s. The stun flash reuses the flashbang rule with its own rows.
 - **Payload drone (TRV-150):** maximum velocity 6.0, minimum height 1.0 (rows in the free-to-play registry; multiplayer use not shown); speed x0.85 / 0.75 / 0.7 with one, two or three attached projectiles.
-- **Smaller:** M4 SLAM placement ray 2.5 m; supply crate parachute cut 0.35 above ground or after 6.0 s below 20; decoy fake shots every 0.5 to 2.5 s; an explosion removes tracer darts in its radius and disarms incendiary grenades; destroying a UAV call-in starts a 3.0 s ramp before the ability is removed.
+- **Smaller:** M4 SLAM placement ray 2.5 m; supply crate parachute cut 0.35 above ground or after 6.0 s below 20; a throwable Decoy that is in no loadout fires fake shots every 0.5 to 2.5 s (the Sniper Decoy is 1.5 to 6 s, L4126); an explosion removes tracer darts in its radius and disarms incendiary grenades; destroying a UAV call-in starts a 3.0 s ramp before the ability is removed.
 - **Not in any graph:** mobile respawn placement rules, spawn delay and maximum deployed. Nine projectile bodies (C-4, supply crate and pouch, AT mine, Claymore and others) are empty graphs.
 - **Checks without a recording:** throw a proximity sensor beside a parked and a slowly moving tank (only the moving one is spotted); a breaching dart on a thin wall drills through about 2.0 s after sticking.
+
+## L4114 - Tool gadget graphs, second pass: repair rates, PLD lock, T-UGS, MP-APS, reading rules (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4114-gadget-graphs-repair-pld-tugs-polarity.json). Continues L4104 (run folder `2026-11-29-reopen-sweep/L4114`; 36 more graphs read). Stored logic; not checked in game.
+
+- **Repair rates, keyed:** `Affector_VehicleRepair` has 16 entries, each bound to a named per-second row: Repair Tool 40, 60 with Active Repair; EOD bot 40, 75 with Active Repair; and the same with Anti-Repair on the target, 30 and 45. So the "anti-repair" rows are reduced repair on a friendly vehicle under Anti-Repair, not damage. A 0.1 s tick refreshes the repair affector, making it a per-second rate. Against an enemy vehicle a separate affector applies 12.5 (rank 3) in the initial-damage slot; whether every tick re-triggers it is not stored. `SimEx_Generic_Repair` is in no capture.
+- **Defibrillator index:** both affectors hold exactly six entries (50 to 100) with no clamp field; the full-charge index 6 is one past the end, and only clamp-to-last fits a full charge reviving at all. `DefibRevive_RankMultiplier` is read by no graph.
+- **PLD:** lock time 1.2 s on both controllers, ray 750 m primary and 650 m secondary (confirmed from the registry and the PLD's own file, L4126), release 1.0 s, new-target hold 1.5 s. Painting grants the LaserPainted lock type, which 48 raw files list (Javelin, Stinger, IGLA, MBT LAW, mortar shells, about 20 vehicles): those can lock a painted target (inferred from list membership). A tracer dart grants the same tag.
+- **T-UGS:** radius 15 m (x1.5 with the Intel upgrade), spot 2.0 s, health 40 regenerating 2 per second after 5 s; spots vehicles and gadgets (both switches true). Its detection rule for moving, sprinting or crouched soldiers is not decoded.
+- **MP-APS:** 5 s alive (+3 with Perimeter Defense), ends at 3 intercepts (+2), recharge 20 s. Radius and what it intercepts are not in this graph.
+- **Gadget vehicles:** drone health 30, lifetime 80 s, removed when its owner is dead or downed; EOD bot 120 s; PLD health 20; spawn beacon 25.
+- **Adrenaline shot:** flak 0.8, suppression cleared and debuffs removed, each for 8 s.
+- **Reading rules for later readers:** behaviour switches read by graphs (`KS_*` and named mutator rows) are read raw, true meaning the named behaviour is on (a graph wanting the off case uses NOT); this is a different thing from the `KST_*` unlock rows of the availability registries, where a stored true means the item is switched off (L4097); team-filter mode 1 is the owner's team and 2 other teams; function `a04ff621` allocates a local-variable slot and game time is `e2eec2be` (corrects the L4095 function table; no reading changes).
+- **Checks without a recording:** 10 s of repair on a friendly tank adds 400 health (600 with Active Repair); a PLD-painted tank is spotted at once; a teammate within 5 m of a Sniper Decoy has no scope glint.
+
+## L4126 - Conflicting values reconciled from raw (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4126-reconciled-conflicting-values.json). Ten places where two records disagreed, each re-read from raw on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4126`). These supersede the conflicting lines in the sections above and in the plain-English guides.
+
+| Item | Verdict |
+|---|---|
+| PLD second ray | **650** (primary 750, lock 1.2 s on both). The older "750 on both" came from two copies removed after 2.1.1.0; the deployed unit's blueprint still matches 750 by value. |
+| Decoy fake-shot interval | Two gadgets. The **Sniper Decoy is 1.5 to 6 s** (the older guide is right). The 0.5 to 2.5 s read in L4109 belongs to a throwable Decoy that is in no loadout. |
+| Incendiary interval | Two quantities: the exit affector's stored tick 0.2 (burn affector 0.1), and a 0.25 argument when the fire-radius graph applies it. |
+| EOD bot repair range | **3.2** (the tunable). The 4.0 in L4104 is a fallback the graph never reaches. |
+| AT mine 1.8 and 2.0 | Two quantities: 1.8 is the ability file's active field; 2.0 is the arming value in the mine's graph. |
+| Quick Plating | 1.76 with the perk against 2.34 without, ratio 0.752; the 1.5 is a clamp on another stat. Battle royale path. |
+| Overheat Control vehicle factor | **0.9**, in the perk's vehicle affector; 0.5 for stationary weapons. Matches the text. |
+| Mission Focused 3.5 | The same affector as Commanding Presence (Mission Focused is its in-game name): regeneration delay 3.5 s against 5 s; Low Profile applies the same affector. |
+| Lock-on resistance | The registry value is live for IFV and AA: **0.6** (EA's 1.3.1.0 line gives 40% locking resistance; the file's own 0.8 fits neither 30% nor 40%). Helicopters likely 0.7, with no EA figure. |
+| Defibrillator index 6 | **Decided by operator observation (29 November 2026, in game, not recorded):** a fully charged defibrillator revives to 100 health and an uncharged tap to 50. Index 6 therefore resolves to the last entry (100), as clamp-to-last predicts. Six entries, no seventh, no clamp flag stored. Index 6 is also passed when the target is being dragged, so a tap on a dragged teammate should also give 100; that case is not observed. |

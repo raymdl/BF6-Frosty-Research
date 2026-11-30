@@ -379,7 +379,7 @@ Open, with the test that would settle each:
 
 - Use and units: look at a stationary enemy from 90 m and 110 m while zoomed and note whether a marker appears (stored 100) and after how long (stored 0.5); then break line of sight and time the marker (stored 5, vehicles 30, gadgets 20).
 - Which trait or field upgrade applies the `Tracker`, `Bloodhound`, `Ripple`, `Ruthless` and `Despicable` rows: no stored link was traced. `AdvancedSpot` is Enhanced Perception, read in [L4091](#l4091---perk-and-trait-checks-in-the-compiled-graphs-29-november-2026).
-- Seven `Q...Spot_Duration` rows store no readable default and are not recorded.
+- Seven `Q...Spot_Duration` rows: each is a six-entry table, read on 29 November (L4123 below: enemy and revive pings 15 s, objective 600 s, location and danger 15 or 120 s).
 
 ## L3311 - Soldier rule values in the soldier registry (9 October 2026)
 
@@ -929,7 +929,7 @@ time = perk ? clamp(Support_ReviveTotalTime 2.2 - (Active Medic aura ? ActiveRev
 ```
 
   The Urgent Aid text "revive them 2.5s quicker" is 4.72 - 2.2. `MedicalTriageTimeReduction` 0.5 is named by none of the 17 calling graphs.
-- **Revive health:** an upgrade test (id 652838367, unidentified; the "Swift Recovery" text fits) selects `Triage_ReviveHealthRank` 0 before the per-class ranks (Support 0, the other three classes 6). With the restored-health entries 100, 90, 80, 75, 70, 60, 50, rank 0 restores 100 and rank 6 restores 50. **Confirmed in game by the operator (29 November 2026): a revive by a Support restores 100 health, a revive by any other class 50.** The role of the unidentified upgrade test stays assumed.
+- **Revive health:** an upgrade test (id 652838367, unidentified; the "Swift Recovery" text fits) selects `Triage_ReviveHealthRank` 0 before the per-class ranks (Support 0, the other three classes 6). The restored-health affector has 11 entries, 100 down to 20 (L4114); its first seven are 100, 90, 80, 75, 70, 60, 50, so rank 0 restores 100 and rank 6 restores 50. **Confirmed in game by the operator (29 November 2026): a revive by a Support restores 100 health, a revive by any other class 50.** The role of the unidentified upgrade test stays assumed.
 - **Soft Landing** (`Ability_Featherweight`, id 1330920292; `SimEx_FallDamage` section of `SimEx_SoldierMaster`): the fall quantity `(height^2 / 32) x FallDamageHeightMultiplier_PerTeam` is multiplied by 0.85 and the landing speed modifier is 1.0 instead of the table value (see L4095 below). That the scaled quantity is damage is inferred from the tunable names.
 - **Enhanced Perception** (AdvancedSpot): spot cone x1.1, range x1.33, spot time 0.25 instead of 0.5, spot duration +3 s (default 5, vehicle 30, gadget 20). Matches the game text.
 - **Resilient:** the parameter of `Affector_Deathflow_SkipMandownAfterRevive` is multiplied by `ResilientDownedDurationMultiplier` 0.5.
@@ -1056,7 +1056,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 
 [Receipt](../../reference-data/provenance/frosty-2026-10-10-L4023-mandown-bleedout-and-revive-graphs.json). Read from compiled expression graphs with `exgraph.py`; detail in the run folder (`expression-graphs/findings/soldier-state.md`).
 
-- `SimEx_IsInManDown`: `IsBledout` is set when `HealthValue` < -90. Drain = rate x frame time. Rate table 1.6667, 2.2222, 3.3333, 1.1111, selected by `ManDownExperienceType`; a fast case uses 200. Divided by a request-revive slowdown tunable (separate values for multiplayer, battle royale, Gauntlet and single player) and by `HemostaticSmoke_BleedoutMulti`.
+- `SimEx_IsInManDown`: `IsBledout` is set when `HealthValue` < -90. Drain = rate x frame time. Rate table 1.6667, 2.2222, 3.3333, 1.1111, selected by `ManDownExperienceType`; a fast case uses 200. (L4121, 29 November: that table is reached only when the kill switch `Deathflow_Bleedout_Incremental` is on, and it is stored false; the stored defaults give crawling 1.5 and downed 6.7. See the L4121 section below.) Divided by a request-revive slowdown tunable (separate values for multiplayer, battle royale, Gauntlet and single player) and by `HemostaticSmoke_BleedoutMulti`.
 - `SimEx_DragRevive_Team`: total time from `ReviveTotalTime`, the Support and battle royale variants and `ActiveReviveTimeReduction`, floored at 0.1. Remaining time counts down by frame time x modifier; the modifier is `DraggingReviveTimeMovingModifier` when the reviver's speed is at least `Deathflow_MovingReviveSpeedThreashold` and the revive is past its first 0.75 s and before its last 0.7 s, otherwise 1.
 - Revive completion applies `AffectorRevive_HealthRestored` (entry chosen by a per-class health rank tunable, after an upgrade test that selects the Triage rank first, [L4091](#l4091---perk-and-trait-checks-in-the-compiled-graphs-29-november-2026)), `AffectorRevive_Regen` (parameter `PostRevive_RegenerationDuration`), conditionally `Affector_Gadget_CeramicArmor` (parameter 0.1, entry 2), and removes the man-down damage modifier.
 - Defibrillator revive (`SimEx_GetRevive`) applies `AffectorRevive_Defibrillator_Revive` with parameter 0.5.
@@ -1179,3 +1179,102 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 - **Vehicle graph:** mouse output = clamp(vehicle mouse option 0.3 x the seat category's option x a coefficient, 0, 3.0). The coefficient is 1.0 for plane pilot, helicopter pilot and insertion transport when not in freelook, and 0.05 for turret, tank, transport and jet and in freelook. Joystick output has no coefficient.
 - **Zoom rule:** no compiled graph reads the Uniform aiming, coefficient, zoom sensitivity or FOV-scale options; they sit in the aiming controllers and are read natively. The graph route is closed.
 - **Measurement that would settle it:** at sensitivity 15 and 800 DPI hipfire is 40.3 cm per 360 degrees; at 4x with Uniform aiming off the candidates predict 161.2 cm (1 / magnification), 80.6 cm (square root) and 129.0 cm (tangent rule).
+
+## L4115 - Multiplayer class kits and the stored class-trait chain (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4115-multiplayer-class-kits.json). Read from the 135 files under `Game/GlacierMP/Kits`, captured on 29 November (`reports/class-kits-2026-11-29`; run folder `2026-11-29-reopen-sweep/L4115`).
+
+- **What every class has** (spawn-context ability group, same order): Spotting; a revive ability (**Support has team revive, the other three squad revive**); the class ability; one class-specific ability; the class weapon trait.
+
+| Class | Class-specific ability | Trait weapons | Trait operands |
+|---|---|---|---|
+| Assault | Commanding Presence (affector with a stored 3.5, unit unknown) | 13 assault-rifle files | two +1 steps (sprint recovery and deploy) |
+| Engineer | Mechanized Infantry (tested in the vehicle seat-lock graph) | 11 SMG files | hip dispersion +1 step |
+| Support | Health Pack Interact (leads to the Medical Triage graph) | 11 LMG files | ADS time +1 step; skips the LMG x0.95 sprint penalty |
+| Recon | Recon Sniper base (tested in the aim-spotting gate; imports the breath-hold affector) | 7 bolt-action files | cancels the x2.25 sway penalty (x0.4444); rechamber is a flag only |
+
+- **The class-trait chain is stored end to end** for Assault, Support and Engineer: spawn context -> `Ability_<Class>Trait` -> `U_Ability_<Class>Trait` -> that asset's GUID as a selector key in the class's signature weapon files -> the operand. For Recon only a numeric rechamber operand is missing. The weapon-category restriction is stored as membership (which weapon files carry the key), not as a category test. Run-time activation is still inferred.
+- **Loadouts:** three presets per class, each with seven equipment slots and two training paths stored as ordered perk lists; no unlock levels are stored. The primary slot lists every weapon category for every class.
+- **No per-class numbers.** The kits and spawn contexts hold no health, regeneration, movement, spotting or damage values; every differing leaf is an id, a class index (Assault 0, Engineer 1, Support 2, Recon 3), the revive ability, the class-specific ability, the trait or the loadout lists.
+- **Ids and joins:** all 43 abilities the kits reference follow the GUID-hash rule; none of the 18 unidentified perk ids is among them. No stored UI-to-gameplay join exists: the only link is the UI internal name equalling the gameplay file name.
+- **Checks without a recording:** M433 sprint recovery on an Assault against a Support soldier (133 against 167 ms expected); scope sway on a bolt-action as Recon against another class (x1.0 against x2.25); whether a Support revive reaches teammates outside the squad.
+
+## L4113 - Soldier graphs, third pass: mount breakout, Medical Triage cone, presentation graphs (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4113-soldier-graphs-third-pass.json). A thin pass over what L4103 left (run folder `2026-11-29-reopen-sweep/L4113`). The worker's run was interrupted; values marked unverified below were carried over from its first pass and not re-read by offset.
+
+- **Mount aim-breakout:** `KS_Mounting_AimBreakout` is stored true and read raw, so breakout is on; release is gated by two delay tunables and the player's mount-breakout option. Peek and lean state exists only as channels (`IsPeeking*`, `CanPeek*`, `OptionPeekType`); no numbers.
+- **Medical Triage cone:** 15 degrees, out to 50 m (constants 15.0, 2.0, 0.1, 50.0 at offsets 228 to 240 of body `72804974b5e0aa83`; verified).
+- **Adrenaline package (Active Attack graph):** duration tunable 8 s, flak 0.8, suppression cleared, debuffs removed; a 10.0 constant read as a 10 m squad radius.
+- **Bolt-action and shotgun presentation graphs:** the eight `PresEx_<weapon>` bodies are byte-identical and hold no cycle logic. The crosshair variants share one mapping.
+- **Stance spam channel:** no graph in the slice reads it and nothing decays the meter; its consumer is native or elsewhere. `JumpLandingSpeedPenalty` has one reader, the jump graph.
+- **`PresEx_Revive` 1.7** is a water offset, not a revive time.
+- **Unverified carry-overs:** Overheat Control vehicle factor 0.9 (since verified in the perk's own graph by L4122 below); skip-mandown hold 1.0 s; supply-station trigger radius 16.0 m with an affector 0.5 x3; mount delays 0 / 0.5 / 1.0 s; loadout overlay 15 s and 12 m.
+- **Five 128-byte bodies** hold no code or constants.
+
+## L4119 - Stored numbers behind every perk, by the data route (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4119-perk-data-side-numbers.json). Each perk followed from its ability file to affectors, tunable rows and its own graph (run folder `2026-11-29-reopen-sweep/L4119`, `l4119-perks.json`: 102 entries with raw checks). Roles are named by registry row unless marked assumed there. Not checked in game.
+
+- **Verdicts:** 14 match the game text, 33 are vaguer than the data, 4 contradict it, 49 have no stored effect read (about 36 searched only automatically; several ability files are absent from the catalog).
+- **Contradictions:**
+
+| Perk | Game text | Stored |
+|---|---|---|
+| Quick Recovery | triggers 50% faster, 50% more healing | delay 2.5 s against 5 s (half the wait); rate 30 against 10 per second (x3, or x4 if added) |
+| Restock Allies | revives take 1.7 s | 2.2 - 0.7 = 1.5 s |
+| Adrenaline Rush | 2 s of adrenaline effects | `SpawnAdrenalineDuration` 5.0 |
+| Defense-Focused | tracking extended by 5 s | 3.0 s |
+
+- **Damage resistance:** Flak x0.67 explosive damage; Explosives Resistant x0.75; adrenaline flak x0.8.
+- **Healing and regeneration:** Low Profile and Mission Focused regeneration delay 3.5 s (baseline 5); Hemostatic Smoke 12.5 per second after 2.5 s; Combat High heals 5 to 10 by stack within a 5 s window; Resilient 30 per second after 2.5 s.
+- **Spotting:** Target Acquired damage-spot 8 s; Revealing Shot 15 s; Target Tagging 2 s; Tracking Pulse radius 25 for 5 s; Bloodhound radius 15; Ruthless radius 15 for 8 s; Stealth spotted duration x0.66; Gadget Awareness radius 15; Mine Detection radius 30; Concealed Rescue cooldown 40 s.
+- **Movement:** Evasion Training and Improviser sprint x1.1; Soft Landing x0.85.
+- **Gadgets and vehicles:** Thermal Overdrive repair 40 to 60 per second; Overheat Control gadget heat x0.5 and vehicle x0.9; Extra Rockets +2; Extra Grenades +1; Mortar Support delay 3 s, 2 volleys of 2 shells, radius 8.
+- **Suppression perks are name-matched only:** Hardened (0.75, 0.75, 0.25), Infantry Support 0.75 and Confirmed Kill 0.25 sit in soldier registry rows that no graph or data file reads, so their role is assumed.
+- **Open between leads:** Unrelenting Reload stores both values (lead re-read, 29 November): 1.15 in `WM_AssaultGadgetReload`, matching the text, and 1.1 in each of the five underbarrel `WPM_UBL_*_Reload` packages, so the underbarrel launchers get less than the stated 15%; and this lead found no number for Quick Plating where L4104 read 1.76 against 2.34 in the armor graph: settled by L4122 below (the 1.76 and 2.34 are the plating values; the 1.5 is a clamp on another stat).
+- **Checks without a recording:** regeneration start after 2.5 s with Quick Recovery against 5 s; spawn adrenaline lasting 5 s, not 2; a revive inside an Active Medic aura taking 1.5 s, not 1.7.
+
+## L4121 - Final sweep of all graph bodies: bleed-out gating, revive blocks, melee reach, thermal signature (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4121-final-sweep-unread-gameplay-graphs.json). A master table of all 1,268 bodies scored by content (run folder `2026-11-29-reopen-sweep/L4121`, `L4121-master-table.json`): 240 are read; among multiplayer graphs 56 with gameplay logic remain unread, 693 are presentation and 42 empty. Twenty-four more were read here. Stored logic; not checked in game.
+
+- **Bleed-out rate (corrects the L4023 line above):** the table 1.6667 / 2.2222 / 3.3333 / 1.1111 is reached only when the kill switch `Deathflow_Bleedout_Incremental` is on, and it is stored **false**. On stored defaults the rate is `Deathflow_BleedOut_Crawling` 1.5 or `Deathflow_BleedOut_Mandown` 6.7 (state meanings inferred from the names), 100 underwater and 200 while customizing (float at offset 2124). The drain is divided by 4 while a revive request is pending and by 4 again inside Hemostatic Smoke. Other values: crawling immunity 3, skip-mandown hold 1 s, reviver search radius 50 m.
+- **Revive blocks (team graph):** jumping blocks the revive for `ReviveJumpBlockTime` 2 s; water deeper than 1.1 m aborts it; a 0.4 s start buffer; moving does not change the time (`DraggingReviveTimeMovingModifier` 1).
+- **Melee reach:** 2.5 m, plus 0.3 m when the speed is 2 or more; cone 25 degrees plus 5; a second-chance pass at 2 m. Takedowns sit behind `KS_MeleeTakeDowns`, stored false (how the graph uses it is unresolved).
+- **Thermal signature:** speed 0 to 6 maps onto a minimum by stance (0.5 standing, 0.25 crouched, 0.1 prone) and a maximum of 1 on land, 0.6 in water, 0.4 underwater, 0.1 downed; smoothed at 0.25.
+- **Traversal:** zipline 6.5 (fast 12.5), minimum attach 0.5 s; hanging rope 10; launcher zipline 15. Swimming 3.33 and sprint 7.65 in a graph named legacy.
+- **Requests and pings:** the "need healing" request fires below 0.4 health; reviver spotting to 200 m; pinging from vehicles is stored off.
+- **Gadgets:** the Lancet locks within 15 degrees at zoom level 1 and 5.2 at level 2 (90 from the hip), full track in 0.25 s, line of sight required; EOD bot arming speed x2; Giga Shield applies explosive-damage and suppression-cleanse affectors with parameter 1.333.
+- **Checks without a recording:** time a bleed-out with and without a revive request (ratio 4); jump while reviving (blocked 2 s); melee a target at 2.6 m standing still (miss) and while sprinting (hit to 2.8 m).
+
+## L4123 - Remaining gameplay graphs: ping durations, thermal brightness, NVG thresholds, tank boost (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4123-remaining-gameplay-graphs-pings-thermal.json). Forty-nine more graphs read from the final sweep's unread list (run folder `2026-11-29-reopen-sweep/L4123`). The lead re-read the recorded constants: 83 equal; eight differ only in a type label; two minor constants in event graphs do not reproduce and are not used here. Stored logic; not checked in game.
+
+- **Ping and spot durations (corrects the line above that the seven `Q...Spot_Duration` rows store no readable default):** each is a six-entry table: enemy ping 15 s; revive ping 15 s; pickup and item 15 s (30 in one slot); location 15 s or 120 s; danger 15 s or 120 s; objective 600 s. Which slot applies is set outside the graph. An enemy ping on a target with the Stealth upgrade lasts x0.66 (9.9 s). Pinging from a vehicle is stored off. Ping accuracy distances 30 and 25 are stored.
+- **Thermal optic brightness:** every 0.25 s the target is a remap of speed 0 to 8 between a stance minimum (0.5 standing, 0.25 crouched, 0.1 prone or in water) and a maximum (1 on land, 0.6 in water, 0.4 underwater, 0.1 downed), scaled down to half at zero health, clamped 0.025 to 1. The shown value rises a quarter of the gap and falls a tenth every 0.083 s. There is no cut-off: a soldier never vanishes, only dims. (The simulation-side graph of L4121 uses speed 0 to 6.)
+- **Night vision display:** low-battery indicator below 30%, image degradation from 25% down, deploy 0.65 s and undeploy 0.6 s.
+- **Spawn armor:** `SpawnWithArmor` is stored 0; 1 would give soft armor and 2 ceramic, each needing its ability. Confirms no plates in standard multiplayer.
+- **Overlays:** squad, spotted, killer and potential-revivee overlays on; squad overlay to 50 m; enemy gadget overlays on, friendly and squad gadget overlays off.
+- **Psy gas (corrects the line above):** damage over time also needs the switch `DoT_Enabled`, stored false.
+- **Tank templates (vehicles):** boost drain per second 0.13 (CV90, Bradley) or 0.14 (Leopard, Abrams, Gepard), refill 0.105 or 0.115; forward cap 45.5 / 43 / 43 / 48 / 45 km/h for CV90 / Leopard / Abrams / Gepard / Bradley; reverse 12 km/h. Helicopter rotor spool-up 3 s (MH-47 6 s), spool-down 16 s; the flight model itself is in graphs not captured. Not re-verified by the lead.
+- **Mortar toggles:** direct and indirect arc; four charge levels stepping down from 3. Ranges per charge are in affectors not captured.
+- **Negative results:** the repair tool and EOD repair presentation graphs hold no overheat threshold, cooldown or lockout (only a barrel glow from 0.55 heat); the defibrillator presentation graph does not show the charge tiers; the 22 weapon presentation graphs hold barrel glow, reload cue and audio constants and no gameplay number.
+- **Checks without a recording:** ping an enemy with a stopwatch (15 s, about 9.9 s on a Stealth target); in a thermal optic a still standing soldier is about twice as bright as a crouched one; a CV90's full boost lasts about 7.7 s.
+
+## L4122 - Perk graphs, the perks without a stored effect, and the four contradictions re-read (29 November 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4122-perk-graphs-and-unread-perks.json). Continues L4119 (run folder `2026-11-29-reopen-sweep/L4122`). Constants are checked against the graph bytes by the worker's script; role labels are assumptions. Not checked in game.
+
+- **Quick Plating, settled:** the armor graph multiplies by 1.76 with the perk and 2.34 without: ratio 0.752, about 25% faster, as the text says. The 1.5 found in October is only the upper clamp of another stat and is not applied to plating time.
+- **Overheat Control, settled:** the perk's graph applies a heat factor every 2 s: **0.9 on vehicles**, 0.5 on stationary weapons, and 0.5 on the EOD bot. That is the text's 10% for vehicle weapons.
+- **The four contradictions all stand:** Quick Recovery (delay 2.5 s and rate 30 per second against a text of 50% and 50%; the affector most likely replaces the baseline, since an additive delay would be slower than baseline); Restock Allies (1.5 s against 1.7); Adrenaline Rush (5.0 s stored in six places against 2 s); Defense-Focused (+3 s against +5 s).
+- **Perk graphs read:**
+  - **Active Mortar:** 2 volleys of 2 shells, first shell 3 s after designation, 4 s between volleys, 1 s between shells, within 8 m.
+  - **Improved Jammer:** radius x2, spotted duration x0.5 (both match the text), plus an unstated x1.5 on the time until spotted.
+  - **Active Repair:** 10 s, as the text says. **Ripple:** minimap spot of enemies within 25 m of the victim for 5 s.
+  - **Mechanized Infantry:** every 2 s applies the x0.67 explosive-damage affector within 15 m; its candidate text does not mention explosive resistance, and who triggers it is not established.
+  - **Medical Triage:** a 15 degree aim cone with a 1 s tick. **Rally Squad:** adrenaline effects 8 s to the squad within 10 m. **Giga Shield:** explosive multiplier 0.5.
+- **The 49 perks L4119 could not trace:** 3 now match (Quick Plating; Cluster Munitions with 3 submunitions, on a battle-royale path; UAV Overwatch 60 s and 100 m), 11 are vaguer than the data, 35 have no stored effect. **Forty have no ability file in the catalog**, so their effect cannot be read from this build.
+- **Rejected partial leads:** Grenadier's 30 and 6 are class defaults; the 1.1 on the grenade package is a reload multiplier, not a capacity.

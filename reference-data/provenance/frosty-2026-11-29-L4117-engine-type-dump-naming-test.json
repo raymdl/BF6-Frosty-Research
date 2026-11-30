@@ -1,0 +1,604 @@
+{
+ "lead": "L4117",
+ "status": "exhausted",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "Can the engine type-name dump name the unnamed fields of the weapon files systematically, by member order or by a hash of the member name?",
+ "sourceFacts": {
+  "descriptors": "SharedTypeDescriptors.ebx on 2.1.2.5: 9,779 class layouts (8,857 distinct hashes), 57,975 fields. A field hash is a function of the name alone (the same hash recurs across unrelated classes). Descriptor field order equals offset order in 5,352 of 9,779 classes; offset order is the declaration order.",
+  "groundTruth": "259 field hashes with names (262 hash and name pairs) from registry association and the September value-match file; 114 class layouts matched to engine types by shared names, about 45 at medium or high confidence. Only 154 of the 259 known names appear as members of any dump type: the dump is older than many layouts.",
+  "elimination": "Type identification plus elimination of names already bound to other hashes: 30 unique fields, 10 small sets, 993 ambiguous, 29 with no candidate.",
+  "scripts": "The worker's scripts were left in its session scratchpad, not in the run folder; the JSON results are in the run folder.",
+  "notChecked": "The orchestrator did not re-run these tests.",
+  "l4117-proposed-names.json": "not embedded (710582 bytes); sha256 8bb67418d402e980a17c2243310c754e1825d440950549082ce66f79d8f81ee1, in the run folder",
+  "l4117-rule-tests.json": {
+   "summary": "No ordering rule links descriptor field order to Bf6-Strings member order. No simple hash of the member name reproduces the descriptor field hash or the dump hash.",
+   "groundTruthUsed": {
+    "classesMatchedForOrderTests": 15,
+    "positionsTested": 117
+   },
+   "orderRules": [
+    {
+     "descriptorOrder": "hashDesc",
+     "memberOrder": "alphabetical",
+     "positionsReproduced": 25,
+     "positionsTested": 117,
+     "fraction": 0.2137,
+     "meanKendallTau": 0.18,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "hashDesc",
+     "memberOrder": "alphabeticalCaseInsens",
+     "positionsReproduced": 25,
+     "positionsTested": 117,
+     "fraction": 0.2137,
+     "meanKendallTau": 0.18,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "listPosition",
+     "memberOrder": "dumpOrder",
+     "positionsReproduced": 21,
+     "positionsTested": 117,
+     "fraction": 0.1795,
+     "meanKendallTau": 0.095,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "sizeAsc_then_offset",
+     "memberOrder": "alphabetical",
+     "positionsReproduced": 21,
+     "positionsTested": 117,
+     "fraction": 0.1795,
+     "meanKendallTau": 0.188,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "sizeAsc_then_offset",
+     "memberOrder": "alphabeticalCaseInsens",
+     "positionsReproduced": 21,
+     "positionsTested": 117,
+     "fraction": 0.1795,
+     "meanKendallTau": 0.188,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "offset",
+     "memberOrder": "dumpOrder",
+     "positionsReproduced": 20,
+     "positionsTested": 117,
+     "fraction": 0.1709,
+     "meanKendallTau": 0.102,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "listPosition",
+     "memberOrder": "dumpReversed",
+     "positionsReproduced": 20,
+     "positionsTested": 117,
+     "fraction": 0.1709,
+     "meanKendallTau": -0.095,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "listPosition",
+     "memberOrder": "alphabetical",
+     "positionsReproduced": 20,
+     "positionsTested": 117,
+     "fraction": 0.1709,
+     "meanKendallTau": 0.282,
+     "classes": 15,
+     "classesAtLeast90pct": 2
+    },
+    {
+     "descriptorOrder": "listPosition",
+     "memberOrder": "alphabeticalCaseInsens",
+     "positionsReproduced": 20,
+     "positionsTested": 117,
+     "fraction": 0.1709,
+     "meanKendallTau": 0.282,
+     "classes": 15,
+     "classesAtLeast90pct": 2
+    },
+    {
+     "descriptorOrder": "hashAsc",
+     "memberOrder": "dumpReversed",
+     "positionsReproduced": 20,
+     "positionsTested": 117,
+     "fraction": 0.1709,
+     "meanKendallTau": 0.08,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "hashDesc",
+     "memberOrder": "dumpOrder",
+     "positionsReproduced": 20,
+     "positionsTested": 117,
+     "fraction": 0.1709,
+     "meanKendallTau": 0.08,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "sizeDesc_then_offset (largest-first packing)",
+     "memberOrder": "dumpOrder",
+     "positionsReproduced": 20,
+     "positionsTested": 117,
+     "fraction": 0.1709,
+     "meanKendallTau": 0.158,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "offset",
+     "memberOrder": "alphabetical",
+     "positionsReproduced": 19,
+     "positionsTested": 117,
+     "fraction": 0.1624,
+     "meanKendallTau": 0.222,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "offset",
+     "memberOrder": "alphabeticalCaseInsens",
+     "positionsReproduced": 19,
+     "positionsTested": 117,
+     "fraction": 0.1624,
+     "meanKendallTau": 0.222,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "sizeDesc_then_offset (largest-first packing)",
+     "memberOrder": "alphabetical",
+     "positionsReproduced": 19,
+     "positionsTested": 117,
+     "fraction": 0.1624,
+     "meanKendallTau": 0.171,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "sizeDesc_then_offset (largest-first packing)",
+     "memberOrder": "alphabeticalCaseInsens",
+     "positionsReproduced": 19,
+     "positionsTested": 117,
+     "fraction": 0.1624,
+     "meanKendallTau": 0.171,
+     "classes": 15,
+     "classesAtLeast90pct": 1
+    },
+    {
+     "descriptorOrder": "hashAsc",
+     "memberOrder": "alphabetical",
+     "positionsReproduced": 17,
+     "positionsTested": 117,
+     "fraction": 0.1453,
+     "meanKendallTau": -0.18,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "hashAsc",
+     "memberOrder": "alphabeticalCaseInsens",
+     "positionsReproduced": 17,
+     "positionsTested": 117,
+     "fraction": 0.1453,
+     "meanKendallTau": -0.18,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "sizeAsc_then_offset",
+     "memberOrder": "dumpReversed",
+     "positionsReproduced": 17,
+     "positionsTested": 117,
+     "fraction": 0.1453,
+     "meanKendallTau": -0.017,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "offset",
+     "memberOrder": "dumpReversed",
+     "positionsReproduced": 16,
+     "positionsTested": 117,
+     "fraction": 0.1368,
+     "meanKendallTau": -0.102,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "sizeDesc_then_offset (largest-first packing)",
+     "memberOrder": "dumpReversed",
+     "positionsReproduced": 15,
+     "positionsTested": 117,
+     "fraction": 0.1282,
+     "meanKendallTau": -0.158,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "sizeAsc_then_offset",
+     "memberOrder": "dumpOrder",
+     "positionsReproduced": 13,
+     "positionsTested": 117,
+     "fraction": 0.1111,
+     "meanKendallTau": 0.017,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "hashAsc",
+     "memberOrder": "dumpOrder",
+     "positionsReproduced": 10,
+     "positionsTested": 117,
+     "fraction": 0.0855,
+     "meanKendallTau": -0.08,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    },
+    {
+     "descriptorOrder": "hashDesc",
+     "memberOrder": "dumpReversed",
+     "positionsReproduced": 10,
+     "positionsTested": 117,
+     "fraction": 0.0855,
+     "meanKendallTau": -0.08,
+     "classes": 15,
+     "classesAtLeast90pct": 0
+    }
+   ],
+   "orderRuleNote": "positionsReproduced = positions where the k-th known field (in the stated descriptor order) has the same name as the k-th dump member (in the stated member order), restricted to names present in both; chance is about 1/n per position (about 13 % here). Best 21 % (hashDesc vs alphabetical) is within chance; no rule reaches 90 %.",
+   "matchedClassesUsed": [
+    {
+     "descClass": "c45202f2",
+     "descIndex": 198,
+     "typeName": "FloatCurvePoint",
+     "anchors": 5,
+     "nKnown": 7,
+     "ties": 1,
+     "tieNames": [
+      "FloatCurvePoint"
+     ]
+    },
+    {
+     "descClass": "018c2beb",
+     "descIndex": 814,
+     "typeName": "CameraRecoilData",
+     "anchors": 4,
+     "nKnown": 24,
+     "ties": 1,
+     "tieNames": [
+      "CameraRecoilData"
+     ]
+    },
+    {
+     "descClass": "b50f190f",
+     "descIndex": 1026,
+     "typeName": "ReloadInfo",
+     "anchors": 11,
+     "nKnown": 11,
+     "ties": 1,
+     "tieNames": [
+      "ReloadInfo"
+     ]
+    },
+    {
+     "descClass": "582cbe36",
+     "descIndex": 1244,
+     "typeName": "WeaponFireLogicModifier",
+     "anchors": 7,
+     "nKnown": 9,
+     "ties": 1,
+     "tieNames": [
+      "WeaponFireLogicModifier"
+     ]
+    },
+    {
+     "descClass": "ad3f9081",
+     "descIndex": 1427,
+     "typeName": "GunSwayDispersionSettings",
+     "anchors": 7,
+     "nKnown": 13,
+     "ties": 1,
+     "tieNames": [
+      "GunSwayDispersionSettings"
+     ]
+    },
+    {
+     "descClass": "d25bd3f6",
+     "descIndex": 1658,
+     "typeName": "CameraRecoilData",
+     "anchors": 5,
+     "nKnown": 20,
+     "ties": 1,
+     "tieNames": [
+      "CameraRecoilData"
+     ]
+    },
+    {
+     "descClass": "3ee1d169",
+     "descIndex": 1668,
+     "typeName": "GunSwayDispersionSettings",
+     "anchors": 10,
+     "nKnown": 16,
+     "ties": 1,
+     "tieNames": [
+      "GunSwayDispersionSettings"
+     ]
+    },
+    {
+     "descClass": "bcfafb0d",
+     "descIndex": 1670,
+     "typeName": "GunSwayRecoilData",
+     "anchors": 17,
+     "nKnown": 32,
+     "ties": 1,
+     "tieNames": [
+      "GunSwayRecoilData"
+     ]
+    },
+    {
+     "descClass": "92d07f08",
+     "descIndex": 1752,
+     "typeName": "OverHeatData",
+     "anchors": 5,
+     "nKnown": 5,
+     "ties": 1,
+     "tieNames": [
+      "OverHeatData"
+     ]
+    },
+    {
+     "descClass": "796b4d4a",
+     "descIndex": 1955,
+     "typeName": "InteractableGrenadeEntityData",
+     "anchors": 7,
+     "nKnown": 7,
+     "ties": 1,
+     "tieNames": [
+      "InteractableGrenadeEntityData"
+     ]
+    },
+    {
+     "descClass": "fd24708b",
+     "descIndex": 2155,
+     "typeName": "FloatCurvePoint",
+     "anchors": 5,
+     "nKnown": 7,
+     "ties": 1,
+     "tieNames": [
+      "FloatCurvePoint"
+     ]
+    },
+    {
+     "descClass": "4df48d5e",
+     "descIndex": 2253,
+     "typeName": "DamageAffectorData",
+     "anchors": 5,
+     "nKnown": 7,
+     "ties": 1,
+     "tieNames": [
+      "DamageAffectorData"
+     ]
+    },
+    {
+     "descClass": "1470aa03",
+     "descIndex": 2906,
+     "typeName": "WeaponOverheatModifier",
+     "anchors": 8,
+     "nKnown": 10,
+     "ties": 1,
+     "tieNames": [
+      "WeaponOverheatModifier"
+     ]
+    },
+    {
+     "descClass": "26e24b34",
+     "descIndex": 3093,
+     "typeName": "GunSwayRecoilData",
+     "anchors": 16,
+     "nKnown": 29,
+     "ties": 1,
+     "tieNames": [
+      "GunSwayRecoilData"
+     ]
+    },
+    {
+     "descClass": "0fd27406",
+     "descIndex": 6324,
+     "typeName": "WeaponFireLogicModifier",
+     "anchors": 5,
+     "nKnown": 21,
+     "ties": 1,
+     "tieNames": [
+      "WeaponFireLogicModifier"
+     ]
+    }
+   ],
+   "dumpOrderGlobalTests": {
+    "dumpOrderEqualsAlphabetical": "173 of 3,310 non-enum types (>=3 members)",
+    "caseInsensitive": "187",
+    "ascendingDumpHash": "240 of 3,983 (>=3 members)",
+    "descendingDumpHash": "205",
+    "sortedByCommonHashOfName": "best of 23 hash functions x raw/lower (a14): djb2-xor raw 76 of 2,771 distinct member sequences (<3 %)",
+    "sortedByDescriptorHashModKOrBitSlice": "on 22 dump types with >=4 members of known descriptor hash: best mean Kendall tau 0.30 over 5,000 moduli (multiple-testing noise), plain ascending -0.02, 0 types sorted",
+    "pairOrderConsistency": "name pairs seen in >=5 distinct sequences keep one order in 46 % of cases (6 % expected by chance), so the dump order is not random between types, but it is not the descriptor order (mean tau 0.08 vs offset order, 0.10 vs list order over 15 matched classes) and no key found explains it. Probably an engine reflection-table iteration order."
+   },
+   "descriptorSideChecks": {
+    "listOrderEqualsOffsetOrder": "5,352 of 9,779 classes",
+    "ascendingHash": "396 of 6,030",
+    "packingNote": "Descriptor offset order is the declaration/packing order and is semantically coherent (ReloadInfo: MaxAmmo, MinAmmo, ReloadType, thresholds, delays, times, array); largest-first packing reproduces 17 % of positions."
+   },
+   "hashTests": {
+    "targets": {
+     "descriptorFieldHash->name": "262 ground-truth pairs",
+     "dumpHash->name (control, hash is a name function)": "400 dump pairs"
+    },
+    "functionsTried": [
+     "adler",
+     "ap",
+     "bkdr131",
+     "bkdr31",
+     "crc32",
+     "crc32bzip",
+     "crc32c",
+     "crc32neg",
+     "djb2",
+     "djb2rev",
+     "djb2x",
+     "elf",
+     "fnv1",
+     "fnv1_64_xorfold",
+     "fnv1_64hi",
+     "fnv1_64lo",
+     "fnv1a",
+     "fnv1a64_xorfold",
+     "fnv1a_64hi",
+     "fnv1a_64lo",
+     "js",
+     "lookup3",
+     "murmur2",
+     "murmur3_0",
+     "murmur64a_hi",
+     "murmur64a_lo",
+     "oaat",
+     "rs",
+     "sax",
+     "sdbm",
+     "xxh32",
+     "xxh64_hi",
+     "xxh64_lo",
+     "fnv32-parametrised(45 seed/prime/mode)"
+    ],
+    "stringVariants": "name, lower-case, upper-case, `Field_`+name, lower-first, `m_`+name, `.`+name, `field_`+lower; for the dump pairs additionally nothing; encodings utf-8 and utf-16le; seeds 0 and the class hash (descriptor pairs); results as-is and byte-swapped. Frostbite HashString (base 5381, *33 xor, lower-cased) is `djb2x` with the `lower` variant. 45 parametrised FNV/djb2-style loops (3 seeds x 5 multipliers x xor-mul / mul-xor / mul-add) also tried. Type-name prefixes (`Type.Member`, `Type::Member`) were tried only in the library, not on descriptor pairs because field hashes are class independent.",
+    "hitsOnDescriptorPairs": {},
+    "hitsOnDumpPairs": {},
+    "bestScore": "0 of 262 (descriptor) and 0 of 400 (dump); positive control (generated pairs for murmur3, xxh32, fnv1a, crc32c, xxh64) recovered all",
+    "structuralTests": {
+     "integerAffine (mod 2^32, djb2/sdbm/FNV-like)": "names differing in one character (6,012 pairs): hash difference / character difference is not constant per position (2,516 pairs at last position, all different ratios) -> not a polynomial/multiplicative-accumulate hash",
+     "xorAffine (CRC-like, GF2)": "375 (position-from-end, xor) groups, 248 multi-valued -> not a CRC",
+     "murmur3 and xxh32 with arbitrary seed": "single-character names x,y,z,S,A: fmix/avalanche inverted; implied seeds differ per character (murmur3: 0x062364ce, 0xb1fb7934, 0x54a3f5db ...) -> no common seed",
+     "relationship dump hash vs descriptor hash for the same name": "154 names present in both: no constant xor, difference or ratio; leading-zero distribution of xor is the geometric chance distribution"
+    },
+    "conclusion": "The 32-bit hash is a strong non-linear hash (or 64-bit/salted) that none of the tried recipes reproduces; no hit even of 1 pair. The descriptor hash is, however, a function of the name alone (same hash in unrelated classes), and the dump hash is a different function of the name."
+   },
+   "crossClassIntersection": {
+    "hashesConstrainedByTwoOrMoreMatchedClasses": 420,
+    "note": "Intersecting candidate name sets across classes mostly counts layout variants of the same class and is unreliable (it returns `Alive` for five fields of one class); not used for proposals."
+   }
+  },
+  "l4117-sources.json": {
+   "lead": "L4117",
+   "build": "2.1.2.5",
+   "bf6StringsTxt": {
+    "path": "FrostyToolsuite-battlefield6/FrostyPlugin/Sdk/Bf6-Strings.txt",
+    "lines": 104354,
+    "layout": "Three consecutive sections, each preceded by a count line. S1 (count 36,084): flat name table `<uint32 hash>,<name>`, every distinct name once, types and members interleaved in type-grouped order (a type name followed by the member names first seen under it; names already listed are not repeated). S2 (count 11,898): the type list `<hash>,<TypeName>` (types and enums together). S3 (count 8,664): per-type member lists: line `<type hash>`, line `<member count N>`, then N lines `<member hash>,<member name>`. 2,095 S3 type hashes have no entry in S2 (anonymous/unnamed types; the name is then absent). 5,329 S2 types have no S3 entry (no members listed).",
+    "memberOrder": "S3 member order is neither descriptor offset order, descriptor list order, alphabetical (173 of 3,310 non-enum types with >=3 members; 187 case-insensitive), ascending or descending dump hash (240 / 205 of 3,983), nor sorted by any common hash of the name (see l4117-rule-tests.json). It is stable per type but not recoverable from the file.",
+    "typesEnumsMembers": "Types and enums share S2; an enum is recognisable only by convention: all its S3 members are named `<TypeName>_<Value>` (904 named entries follow it). Enum members and struct members are otherwise indistinguishable. Parent/base class is NOT given: a type lists only its own members (GunSwayData lists 10; the BF6 descriptor class has 32 own fields).",
+    "typesOrSizesGiven": "No. No field types, sizes, offsets, array/pointer flags or parent links are present; only name and name hash per member.",
+    "hashes": "One 32-bit hash per name, a function of the name alone (36,084 names, 36,084 distinct hashes; no name has two hashes). It is NOT the hash used in SharedTypeDescriptors: 0 of 8,857 descriptor class hashes and 2 of 30,959 descriptor field hashes occur anywhere in S1 (2 = chance level).",
+    "ageNote": "The dump predates BF6 layouts: of the 259 field hashes with an independently known name, only 154 (59 %) have that name as a member of any dump type."
+   },
+   "sharedTypeDescriptors": {
+    "path": "builds/2.1.2.5/capture/toolchain/SharedTypeDescriptors.ebx",
+    "sha256": "053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de",
+    "parsedBy": "scripts/frosty-ebx-decode.py type_descriptors()",
+    "format": "Header 20 bytes; GUID array (20-byte entries, bytes 4..19 = lookup GUID); class array: hash u32, fieldIndex u32, fieldCount u16, type u16 (>>1), size u16, alignment u16; field array: hash u32, offset u32, flags u16 (>>1), classRef u16. Per field: type = (flags>>4)&0x1f (0 inherited/parent, 2 struct, 3 pointer, 8 enum, 10 bool, 15 i32, 16 u32, 19 f32, ...), category = flags&0xf (4 = array), classRef = class index for struct/pointer/parent.",
+    "counts": {
+     "classes": 9779,
+     "distinctClassHashes": 8857,
+     "fields": 57975,
+     "classHashesWithMoreThanOneLayout": 922,
+     "classTypeCodes": {
+      "48": 6492,
+      "16416": 729,
+      "32": 1214,
+      "24704": 1273,
+      "26656": 15,
+      "448": 52,
+      "28800": 4
+     }
+    },
+    "perClass": "class hash, size, alignment, fields (hash, byte offset, type, array flag, classRef) and, through an INHERITED field (type 0, hash 4eaf60c3 in the weapon classes), the parent class. Field list order equals offset order in 5,352 of 9,779 classes and is ascending-hash in 396 of 6,030 (>=3 fields): neither is a rule. Same field hash recurs across unrelated classes with the same meaning (e.g. IncreasePerShot 0084b1d1 in several structs), so a field hash is a function of the name alone, not of class and name.",
+    "caveat": "A class hash can have several layouts (variants); matching is done per layout and merged per hash."
+   }
+  }
+ },
+ "inference": [
+  "Proposed names (hypotheses): in Class_8e53cf47 = FiringDispersionData, Field_18f6a79f = DecreasePerSecond and the bool Field_7cb2a25f = EnableUniformDispersion (medium-high); Field_38941f45 and Field_987d381c are NumInnerCirclesForUniformDispersion and NumSubdividesForUniformDispersion in an unresolved order.",
+  "Class_64277aab = RecoilData: Field_23637942 = RecoilFollowsDispersion (high); its 14 floats are seven minimum and maximum pairs whose component (position offset X, Y, Z; angle X, Y, Z; field of view) is unresolved.",
+  "Field_440ed7fa sits in FireLogicData; AutomaticDelay is the best fit by meaning only (low), with PreFireDelay and PendingFireWindow as alternatives.",
+  "Field_c30df0ef = ImpactImpulse (low to medium, agreeing with L4111)."
+ ],
+ "unresolved": [
+  "The field-hash function; the hidden key that orders the dump's members (pairs of names keep their relative order across types far more often than chance)."
+ ],
+ "siteImpact": "None. The uniform-dispersion names point at a stored shotgun pellet pattern (taken up by L4120).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4117/l4117-sources.json",
+   "sha256": "17de7b0e731d04348bca4650f5f3746f9e6d0ccffd5573e1986234927f71e464"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4117/l4117-ground-truth.json",
+   "sha256": "85d26957ddccd5b96e94f8a5f62a59f559c8399c9490ad1cf546601825cf32bb"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4117/l4117-rule-tests.json",
+   "sha256": "8616adf2a5095b42b485476aa80c0767f563c8e508e3379d15c4afe75ddfebef"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4117/l4117-proposed-names.json",
+   "sha256": "8bb67418d402e980a17c2243310c754e1825d440950549082ce66f79d8f81ee1"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4117/progress.md",
+   "sha256": "4929bc99dd5f8f06aa19f29ac1cbd22211ad6e50c8218f4075066c6b02a6736f"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4117",
+    "title": "Naming fields from the engine type dump: no order rule and no hash function; a few names by type match and elimination",
+    "status": "exhausted",
+    "summary": "The engine type dump cannot name fields systematically: its member order matches no descriptor order (best 21% over 117 positions, chance level), about 40 hash functions and 45 parametrised variants reproduce 0 of 262 known field-hash pairs, and the dump predates many layouts; identifying a type by shared known names and eliminating names already bound to other hashes gives 30 unique names, among them the dispersion fields DecreasePerSecond, EnableUniformDispersion and two uniform-dispersion counts.",
+    "reopenWhen": "The field-hash recipe is found, a newer type dump with this game's layouts or with field types appears, or a new registry or UI name anchors Class_83837863, Class_90422a96 or Class_542ac52c.",
+    "searched": [
+     "Bf6-Strings.txt format: three sections (36,084-line name table, 11,898-line type list, 8,664 type entries with member lists); no field types, sizes, offsets or parent links",
+     "Six descriptor orders (offset, list position, hash ascending and descending, largest-first and smallest-first packing) against four member orders (dump, reversed, alphabetical, case-insensitive) on 15 matched classes and 117 positions: best 25 of 117",
+     "Whether the dump order is alphabetical, by its own hash, by any of 23 name hashes, or by descriptor hash, modulo or bit slices: none beyond noise",
+     "About 40 hash functions and 45 parametrised FNV and djb2 style variants over 8 string forms, two encodings, seeds 0 and the class hash, byte-swapped results: 0 of 262 descriptor pairs and 0 of 400 dump pairs, with a positive control recovered",
+     "Structural tests: not integer-affine (6,012 one-character-difference pairs), not CRC-like, no common Murmur3 or xxHash32 seed, no constant relation between a name's dump hash and its descriptor hash"
+    ]
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4117",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

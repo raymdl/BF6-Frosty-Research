@@ -1,0 +1,1295 @@
+{
+ "lead": "L4126",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "Where two records disagree on a value, which is right for multiplayer?",
+ "sourceFacts": {
+  "verification": "Every raw check in l4126-reconciled.json was re-read from the bytes by the worker's final build script. The orchestrator did not re-read them.",
+  "pld": "GRX_Gadgets_Glacier on 2.1.2.5: primary RayLength 750 at offset 694444, secondary 650 at 369332, lock time 1.2 on both; WB_PLD's own controllers agree (750 at 8156, 650 at 8332). Two copies with 750 and a 1.5 lock time were removed after 2.1.1.0; the deployed-unit blueprint still matches 750 and 750 by value.",
+  "decoy": "ProjSimEx_SniperDecoyGameplay: 1.5 at offset 420, 6.0 at 424. SimEx_Decoy_WrapperTemp: 0.5 at 240, 2.5 at 244. Equipment_SniperDecoy is in the Recon loadout slot files; Equipment_Decoy is in no loadout file.",
+  "incendiary": "0.2 is the tick interval stored in Affector_Damage_Exit_IncendiaryGrenade (offsets 252 and 332; the burn affector's own interval is 0.1); 0.25 is the ApplyAffector argument in SimEx_IncendiaryFireRadius at 1408, with 4.0 at 1412 for the exit affector.",
+  "eodBot": "Tunable EODBot_Repair_Range 3.2 at offset 378484 (unchanged since 1.4.3.5); the graph's 4.0 at 1972 is a fallback not reached.",
+  "atMine": "1.8 is the ability file's active field (Gadget_ATMine_Ability offset 380); 2.0 is the arming value in SimEx_M15Mine at 584.",
+  "quickPlating": "1.76 at 520 and 2.34 at 524 multiply stat key 35 (clamped 0.1 to 10); SoftArmor writes the same key with 2.0; the 1.5 is the upper clamp of key 34 in the Pointman base graph (offset 100). Battle royale path.",
+  "overheat": "Affector_MechanicOverheat_Vehicles.ebx offset 164 = 0.9; the Stationaries sibling 0.5 at 164; imported only by SimEx_Ability_MechanicOverheat; the perk is on FieldUpgradePath_Engineer_2.",
+  "defib": "Both affectors hold six entries with no seventh, default or clamp flag; no [6] registry row exists. SimEx_Defib passes index 6 when CurrentAction == 24 (offset 2208; index at 2212) or at full charge (curve value 6.0 at 3536). Action 24 is 'beingdragged' by the telemetry state mapping. Two other graphs clamp an index to count - 1 explicitly.",
+  "missionFocused": "Affector_CommandingPresenceRegen: -1.0 at 176, 3.5 at 192, -1.0 at 208; Mission Focused is the in-game name of Ability_CommandingPresence; Low Profile applies the same affector.",
+  "lockOn": "Affector own value 0.8 (IFV and AA offset 184, attack helicopter 176); imported GRX_Vehicles rows 0.6 (IFV, used by AA; offsets 35236 and 231868) and 0.7 (attack helicopter, 91524), unchanged from 1.4.2.5 to 2.1.2.5. EA's 1.3.1.0 line as quoted in the project docs raises IFV and AA locking resistance from 30% to 40%: 0.6 = 1 - 0.4.",
+  "l4126-reconciled.json": {
+   "lead": "L4126",
+   "build": "2.1.2.5",
+   "items": {
+    "1": {
+     "item": "Laser designator (PLD) lock controllers, ray length (second ray)",
+     "records": {
+      "guide": "GADGET_MECHANICS_OVERVIEW.md PLD card lists, under 'Removed', PLD_PrimaryLockingController copy (lock 1.5, ray 750) and PLD_SecondaryLockingController copy (lock 1.2, ray 750)",
+      "L4114": "primary 750, secondary 650 (both lock 1.2)"
+     },
+     "valuesRead": {
+      "current_registry_2.1.2.5": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "b4d9327aeca3319aac7317df9b4a7586b7eb56adcd6ad24d17902755adbec627",
+        "offset": 694444,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "PLD_PrimaryLockingController.RayLength default, row guid 7a7e6bee, instance 694376"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "b4d9327aeca3319aac7317df9b4a7586b7eb56adcd6ad24d17902755adbec627",
+        "offset": 369332,
+        "bytesHex": "00802244",
+        "type": "f32",
+        "value": 650.0,
+        "note": "PLD_SecondaryLockingController.RayLength default, row guid 2a11f37d, instance 369264"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "b4d9327aeca3319aac7317df9b4a7586b7eb56adcd6ad24d17902755adbec627",
+        "offset": 160412,
+        "bytesHex": "9a99993f",
+        "type": "f32",
+        "value": 1.2,
+        "note": "PLD_PrimaryLockingController.LockTime"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "b4d9327aeca3319aac7317df9b4a7586b7eb56adcd6ad24d17902755adbec627",
+        "offset": 206964,
+        "bytesHex": "9a99993f",
+        "type": "f32",
+        "value": 1.2,
+        "note": "PLD_SecondaryLockingController.LockTime"
+       }
+      ],
+      "handheld_weapon_blueprint_own_values_WB_PLD_2.1.2.5": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/PLD/WB_PLD.ebx",
+        "sha256": "b90c5fcfaa3947d92c41da0332c48948494cf4ee794b30fb1883dc7cacc27232",
+        "offset": 8156,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "obj29 locking controller (lock time 1.2 @8128) RayLength"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/PLD/WB_PLD.ebx",
+        "sha256": "b90c5fcfaa3947d92c41da0332c48948494cf4ee794b30fb1883dc7cacc27232",
+        "offset": 8332,
+        "bytesHex": "00802244",
+        "type": "f32",
+        "value": 650.0,
+        "note": "obj30 locking controller (lock time 1.2 @8304) RayLength"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/PLD/WB_PLD.ebx",
+        "sha256": "b90c5fcfaa3947d92c41da0332c48948494cf4ee794b30fb1883dc7cacc27232",
+        "offset": 7552,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "obj20 class 6191fd53 (ray only, no lock times) RayLength"
+       }
+      ],
+      "deployed_unit_blueprint_own_values_VEH_Gad_PLD_2.1.2.5": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/PLD/VEH_Gad_PLD.ebx",
+        "sha256": "70e6fd40208f9be0123b4cd92fdcd5b7333ba1a61173c10c9016c7dbbf43595f",
+        "offset": 10548,
+        "bytesHex": "00802244",
+        "type": "f32",
+        "value": 650.0,
+        "note": "obj49 lock 1.2 (@10520) RayLength"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/PLD/VEH_Gad_PLD.ebx",
+        "sha256": "70e6fd40208f9be0123b4cd92fdcd5b7333ba1a61173c10c9016c7dbbf43595f",
+        "offset": 10900,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "obj51 lock 1.5 (@10872) RayLength"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/PLD/VEH_Gad_PLD.ebx",
+        "sha256": "70e6fd40208f9be0123b4cd92fdcd5b7333ba1a61173c10c9016c7dbbf43595f",
+        "offset": 11076,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "obj52 lock 1.2 (@11048) RayLength"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/PLD/VEH_Gad_PLD.ebx",
+        "sha256": "70e6fd40208f9be0123b4cd92fdcd5b7333ba1a61173c10c9016c7dbbf43595f",
+        "offset": 10724,
+        "bytesHex": "00007a44",
+        "type": "f32",
+        "value": 1000.0,
+        "note": "obj50 lock 3.0 (@10696) RayLength"
+       }
+      ],
+      "removed_registry_rows_2.1.1.0": [
+       {
+        "file": "builds/2.1.1.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "77e2cfb12d6567be91c4a78ca88110c83a0473fca9afbdbfac8c6190d4862b64",
+        "offset": 551388,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "PLD_SecondaryLockingController.RayLength copy, row guid 0d7267b9 (gone in 2.1.2.0), instance 551320"
+       },
+       {
+        "file": "builds/2.1.1.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "77e2cfb12d6567be91c4a78ca88110c83a0473fca9afbdbfac8c6190d4862b64",
+        "offset": 429100,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "PLD_PrimaryLockingController.RayLength copy, row guid 83ce8990 (gone in 2.1.2.0), instance 429032"
+       },
+       {
+        "file": "builds/2.1.1.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "77e2cfb12d6567be91c4a78ca88110c83a0473fca9afbdbfac8c6190d4862b64",
+        "offset": 327068,
+        "bytesHex": "0000c03f",
+        "type": "f32",
+        "value": 1.5,
+        "note": "PLD_PrimaryLockingController.LockTime copy 1.5 (removed)"
+       },
+       {
+        "file": "builds/2.1.1.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "77e2cfb12d6567be91c4a78ca88110c83a0473fca9afbdbfac8c6190d4862b64",
+        "offset": 211908,
+        "bytesHex": "9a99993f",
+        "type": "f32",
+        "value": 1.2,
+        "note": "PLD_SecondaryLockingController.LockTime copy 1.2 (removed)"
+       }
+      ],
+      "same_two_rows_present_unchanged_in_2.1.2.0": [
+       {
+        "file": "builds/2.1.2.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "e46863d2dc927ddcf5b5182200a35e7edd45fa7b6b5abe85e8d08f19b4694667",
+        "offset": 694444,
+        "bytesHex": "00803b44",
+        "type": "f32",
+        "value": 750.0,
+        "note": "Primary RayLength 750"
+       },
+       {
+        "file": "builds/2.1.2.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "e46863d2dc927ddcf5b5182200a35e7edd45fa7b6b5abe85e8d08f19b4694667",
+        "offset": 369332,
+        "bytesHex": "00802244",
+        "type": "f32",
+        "value": 650.0,
+        "note": "Secondary RayLength 650"
+       }
+      ]
+     },
+     "whatEachIs": "Same quantity name, different rows. The guide's 750-on-both comes from the two COPIES removed between 2.1.1.0 and 2.1.2.0 (lock 1.5/ray 750 and lock 1.2/ray 750); L4114 reads the two rows that survive (primary 750, secondary 650). In 2.1.2.0 and 2.1.2.5 the registry holds exactly one row of each name.",
+     "whichMultiplayerReads": "Handheld PLD (WB_PLD): its own two locking controllers (obj29, obj30) hold 750 and 650 and the surviving registry rows hold the same 750 and 650, so own and registry agree and the handheld second ray is 650. The removed copies match by value (lock 1.5/ray 750 and lock 1.2/ray 750) the controllers obj51 and obj52 of VEH_Gad_PLD, whose own values are still 750 and 750 (so the 'both 750' statement is true of the deployed-unit blueprint's controllers, by value match only). Nothing found binds the rows to controllers by an explicit reference: the row names exist only inside the registry file and no other raw file contains the strings.",
+     "evidence": "WB_PLD own 750 @8156 / 650 @8332 equal registry 750 @694444 / 650 @369332; the 2.1.1.0 duplicates (750 @551388 secondary) are absent in 2.1.2.0 and 2.1.2.5 while WB_PLD bytes (own values) are identical in 2.1.1.0, 2.1.2.0 and 2.1.2.5.",
+     "verdict": "SAME QUANTITY, record outdated: L4114 is right for the handheld PLD in 2.1.2.5 (primary 750, secondary 650). The guide's 750/750 describes removed registry copies, and by value match the deployed-unit blueprint still holds 750/750.",
+     "caveats": [
+      "Which of the removed copies bound to which blueprint is a value match, not an explicit binding.",
+      "Units not stated (metres assumed)."
+     ]
+    },
+    "2": {
+     "item": "Decoy fake-shot interval",
+     "records": {
+      "oldGuide": "Decoy card: fake effect at random interval 1.5 to 6 (from L4030 read of the Sniper Decoy gameplay graph)",
+      "L4109": "0.5 to 2.5 at offsets 240 and 244 of its graph"
+     },
+     "valuesRead": {
+      "sniper_decoy_ProjSimEx_SniperDecoyGameplay": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/fa63e6a6bff8e62b.res",
+        "sha256": "d2c8399ec83e036b7bc3d65288d5adf2fb7d5dabf46723c1b8d8bbedc97e31a2",
+        "offset": 420,
+        "bytesHex": "0000c03f",
+        "type": "f32",
+        "value": 1.5,
+        "note": "min of dede1ef5(seed,0,min,max) at listing 620",
+        "slot": "0xf4",
+        "resourceId": "fa63e6a6bff8e62b",
+        "source": "Common/Hardware/Gadgets/Tools/SniperDecoy/ProjSimEx_SniperDecoyGameplay.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/fa63e6a6bff8e62b.res",
+        "sha256": "d2c8399ec83e036b7bc3d65288d5adf2fb7d5dabf46723c1b8d8bbedc97e31a2",
+        "offset": 424,
+        "bytesHex": "0000c040",
+        "type": "f32",
+        "value": 6.0,
+        "note": "max",
+        "slot": "0xf8",
+        "resourceId": "fa63e6a6bff8e62b",
+        "source": "Common/Hardware/Gadgets/Tools/SniperDecoy/ProjSimEx_SniperDecoyGameplay.ebx"
+       }
+      ],
+      "throwable_decoy_SimEx_Decoy_WrapperTemp": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/7ea04049281a6f25.res",
+        "sha256": "a4924fc8e5e64fc0955756af83b7520fa792346ceb45b22631d5fe0266497015",
+        "offset": 240,
+        "bytesHex": "0000003f",
+        "type": "f32",
+        "value": 0.5,
+        "note": "min of dede1ef5(...) at listing 158 (L4109 offset 240)",
+        "slot": "0x40",
+        "resourceId": "7ea04049281a6f25",
+        "source": "Common/Hardware/Gadgets/Throwables/Decoy/SimEx_Decoy_WrapperTemp.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/7ea04049281a6f25.res",
+        "sha256": "a4924fc8e5e64fc0955756af83b7520fa792346ceb45b22631d5fe0266497015",
+        "offset": 244,
+        "bytesHex": "00002040",
+        "type": "f32",
+        "value": 2.5,
+        "note": "max (L4109 offset 244)",
+        "slot": "0x44",
+        "resourceId": "7ea04049281a6f25",
+        "source": "Common/Hardware/Gadgets/Throwables/Decoy/SimEx_Decoy_WrapperTemp.ebx"
+       }
+      ]
+     },
+     "whatEachIs": "TWO DIFFERENT GADGETS. 1.5-6 is in Tools/SniperDecoy (the Recon gadget named Sniper Decoy in game: anti-glint affector 2.1 within 5, ProjSimEx_SniperDecoyGameplay). 0.5-2.5 is in Throwables/Decoy (WB_Decoy/PB_Decoy, a thrown decoy with a FakeWeapon sound), graph SimEx_Decoy_WrapperTemp.",
+     "whichMultiplayerReads": "Sniper Decoy: Equipment_SniperDecoy is referenced by four Recon loadout slot files (EquipmentSlot_Gadget1_Recon, _Gadget1_Recon_Loadout2, _Gadget2_Recon, _Gadget2_Recon_Loadout3) and carries the in-game text 'Sniper Decoy', so 1.5-6 is the Sniper Decoy interval. Throwables/Decoy: Equipment_Decoy and Decoy_Ability are referenced by no loadout slot file in the 2.1.2.5 raw collection (only by each other); KST_GlacierMP row Decoy_Ability is stored false (not switched off) and KST_Glacier row SniperDecoy_Ability false, so availability does not separate them. The project's UI-metadata record 'Decoy' (text 'Sniper Decoy') was associated to the throwables/decoy folder by name only (gadget-coverage: identity is a disclosed text association), which is where the mix-up starts.",
+     "evidence": "Both graphs call the same function dede1ef5(index, 0, min, max) -> value (assumed uniform random between min and max; meaning assumed, shared with the guide's wording).",
+     "verdict": "TWO DIFFERENT QUANTITIES (two different gadgets). For the Sniper Decoy the old guide's 1.5 to 6 is right; L4109's 0.5 to 2.5 belongs to the unequipped Throwables/Decoy.",
+     "caveats": [
+      "dede1ef5 = random in [min,max] is assumed.",
+      "Equipment_Decoy absent from loadout slots is 'not referenced in the captured raw files', not proof it can never be obtained (e.g. via other asset types)."
+     ],
+     "kstChecks": [
+      {
+       "file": "builds/2.1.2.5/capture/collection/raw/Game/GlacierMP/GameSetup/Killswitches/KST_GlacierMP.ebx",
+       "sha256": "36d2d33e3736ed89ee7ea0e490f4b76b86cbe7aa38860ad859edae3d75062cab",
+       "offset": 14984,
+       "bytesHex": "00",
+       "type": "bool",
+       "value": false,
+       "note": "KST_GlacierMP row Decoy_Ability (stored false = not switched off)"
+      },
+      {
+       "file": "builds/2.1.2.5/capture/collection/raw/Common/GameSetup/Tweakables/Killswitches/KST_Glacier.ebx",
+       "sha256": "03f0107d104ac272b2ff8a6ea650107687dbc8b28af11a81cb577babe99909c8",
+       "offset": 3984,
+       "bytesHex": "00",
+       "type": "bool",
+       "value": false,
+       "note": "KST_Glacier row SniperDecoy_Ability (false)"
+      }
+     ]
+    },
+    "3": {
+     "item": "Incendiary exit-fire / burn update interval",
+     "records": {
+      "oldGuide": "'A separate exit-fire effect uses 3 / 1 at interval 0.2' (GADGETS.md L3379 table, Affector_Damage_Exit_IncendiaryGrenade interval 0.2)",
+      "L4105": "per-update duration 0.25 (ApplyAffector argument in SimEx_IncendiaryFireRadius at offset 1408)"
+     },
+     "valuesRead": {
+      "exit_affector_own_interval": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Throwables/Incendiary/Affector_Damage_Exit_IncendiaryGrenade.ebx",
+        "sha256": "6653ee3894733f7cc4130a821a35b5de236825b02aed6ff4d4da1755cc71b80b",
+        "offset": 252,
+        "bytesHex": "cdcc4c3e",
+        "type": "f32",
+        "value": 0.2,
+        "note": "entry 0 interval (hash field ce8df685) = 0.2"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Throwables/Incendiary/Affector_Damage_Exit_IncendiaryGrenade.ebx",
+        "sha256": "6653ee3894733f7cc4130a821a35b5de236825b02aed6ff4d4da1755cc71b80b",
+        "offset": 332,
+        "bytesHex": "cdcc4c3e",
+        "type": "f32",
+        "value": 0.2,
+        "note": "entry 1 interval = 0.2"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Throwables/Incendiary/Affector_Damage_Exit_IncendiaryGrenade.ebx",
+        "sha256": "6653ee3894733f7cc4130a821a35b5de236825b02aed6ff4d4da1755cc71b80b",
+        "offset": 180,
+        "bytesHex": "0000803f",
+        "type": "f32",
+        "value": 1.0,
+        "note": "entry 0 stage time 1.0 (int 3 @176)"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Throwables/Incendiary/Affector_Damage_Exit_IncendiaryGrenade.ebx",
+        "sha256": "6653ee3894733f7cc4130a821a35b5de236825b02aed6ff4d4da1755cc71b80b",
+        "offset": 212,
+        "bytesHex": "00000040",
+        "type": "f32",
+        "value": 2.0,
+        "note": "entry 1 stage time 2.0 (int 4 @208)"
+       }
+      ],
+      "burn_affector_own_interval": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Throwables/Incendiary/Affector_Damage_IncendiaryGrenade.ebx",
+        "sha256": "11bde8b66f392ff41b5d4eea53593ba3f22c8d58413b891890e58dadb2a615e1",
+        "offset": 564,
+        "bytesHex": "cdcccc3d",
+        "type": "f32",
+        "value": 0.1,
+        "note": "Affector_Damage_IncendiaryGrenade entry 0 interval 0.1"
+       }
+      ],
+      "graph_SimEx_IncendiaryFireRadius": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/25fef1b523cab4ed.res",
+        "sha256": "7b3dcc1aefa77443bc94237c21d6397e9775d236344232c5fe4fc5e86a78087c",
+        "offset": 1408,
+        "bytesHex": "0000803e",
+        "type": "f32",
+        "value": 0.25,
+        "note": "4th argument of the four per-update ApplyAffector calls (burn affectors), 0.25",
+        "slot": "0x4d0",
+        "resourceId": "25fef1b523cab4ed",
+        "source": "Common/Hardware/Gadgets/Throwables/Incendiary/SimEx_IncendiaryFireRadius.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/25fef1b523cab4ed.res",
+        "sha256": "7b3dcc1aefa77443bc94237c21d6397e9775d236344232c5fe4fc5e86a78087c",
+        "offset": 1412,
+        "bytesHex": "00008040",
+        "type": "f32",
+        "value": 4.0,
+        "note": "4th argument of the two Affector_Damage_Exit_IncendiaryGrenade calls at the last update, 4.0",
+        "slot": "0x4d4",
+        "resourceId": "25fef1b523cab4ed",
+        "source": "Common/Hardware/Gadgets/Throwables/Incendiary/SimEx_IncendiaryFireRadius.ebx"
+       }
+      ]
+     },
+     "whatEachIs": "TWO DIFFERENT QUANTITIES. 0.2 is the tick interval stored inside Affector_Damage_Exit_IncendiaryGrenade's own two entries (the burn affector's own interval is 0.1). 0.25 is the argument the graph passes to ApplyAffector for the in-fire burn affectors on every update (read as the duration each application lasts; argument meaning assumed). The exit affector itself is applied with argument 4.0.",
+     "whichMultiplayerReads": "Both are read: the graph passes 0.25 (duration/refresh) for the burn affectors and 4.0 for the exit affector; the affector files hold their own tick intervals (0.1 burn, 0.2 exit). Neither is an 'update interval' of the graph: the graph's own update cadence is not stored in this body.",
+     "evidence": "ApplyAffector arguments in listing at f8c/ffc/10b0/1120 (d4d0=0.25) and 1344/13e0 (d4d4=4); affector entries decoded from the EBX.",
+     "verdict": "TWO DIFFERENT QUANTITIES: exit-fire tick interval 0.2 (affector file) against 0.25 per-update application duration (graph argument). Neither record is wrong; they are not the same field.",
+     "caveats": [
+      "ApplyAffector argument 4 is assumed to be a duration in seconds.",
+      "Which entry (0 or 1) of the exit affector applies depends on the 'entry' argument (1 or 0); both hold 0.2."
+     ]
+    },
+    "4": {
+     "item": "EOD bot repair range",
+     "records": {
+      "oldGuide": "3.2",
+      "L4104": "graph uses EODBot_Repair_Range if above 0, else falls back to 4.0"
+     },
+     "valuesRead": {
+      "tunable_EODBot_Repair_Range_2.1.2.5": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "b4d9327aeca3319aac7317df9b4a7586b7eb56adcd6ad24d17902755adbec627",
+        "offset": 378484,
+        "bytesHex": "cdcc4c40",
+        "type": "f32",
+        "value": 3.2,
+        "note": "default 3.2, min @378488 = 0, max @378480 = 10; instance 378416"
+       }
+      ],
+      "same_row_older_builds": [
+       {
+        "file": "builds/2.1.2.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "e46863d2dc927ddcf5b5182200a35e7edd45fa7b6b5abe85e8d08f19b4694667",
+        "offset": 378484,
+        "bytesHex": "cdcc4c40",
+        "type": "f32",
+        "value": 3.2,
+        "note": "2.1.2.0"
+       },
+       {
+        "file": "builds/2.1.1.0/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "77e2cfb12d6567be91c4a78ca88110c83a0473fca9afbdbfac8c6190d4862b64",
+        "offset": 385988,
+        "bytesHex": "cdcc4c40",
+        "type": "f32",
+        "value": 3.2,
+        "note": "2.1.1.0"
+       },
+       {
+        "file": "builds/1.4.3.5/capture/collection/raw/Common/Hardware/Gadgets/GRX_Gadgets_Glacier.ebx",
+        "sha256": "09a745a2e42e3d921834f9d982c35882e0cbb3e2ec9331bbcd7c7a554fa6119f",
+        "offset": 380108,
+        "bytesHex": "cdcc4c40",
+        "type": "f32",
+        "value": 3.2,
+        "note": "1.4.3.5"
+       }
+      ],
+      "graph_SimEx_EoDBot_RepairTool": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/50db7bedcd7fb63d.res",
+        "sha256": "0652b0c3ebe3695f69f4f762ee40e4334d3226a5f391d34dc3ba8646b1eb1634",
+        "offset": 1972,
+        "bytesHex": "00008040",
+        "type": "f32",
+        "value": 4.0,
+        "note": "fallback used when tunable is not above 0",
+        "slot": "0x554",
+        "resourceId": "50db7bedcd7fb63d",
+        "source": "Common/Hardware/Gadgets/Misc/EODBot/Repair/SimEx_EoDBot_RepairTool.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/50db7bedcd7fb63d.res",
+        "sha256": "0652b0c3ebe3695f69f4f762ee40e4334d3226a5f391d34dc3ba8646b1eb1634",
+        "offset": 1984,
+        "bytesHex": "00000000",
+        "type": "f32",
+        "value": 0.0,
+        "note": "the 0 compared against (GT(tunable, 0))",
+        "slot": "0x560",
+        "resourceId": "50db7bedcd7fb63d",
+        "source": "Common/Hardware/Gadgets/Misc/EODBot/Repair/SimEx_EoDBot_RepairTool.ebx"
+       }
+      ]
+     },
+     "whatEachIs": "SAME QUANTITY. The stored tunable is 3.2 (greater than 0), so the graph's SELECT(GT(tunable,0) ? tunable : 4.0) at listing 45c-480 (and again at 2c6c-2c90 on a copy of the same value) takes the tunable. The 4.0 is a dead fallback in this build.",
+     "whichMultiplayerReads": "3.2 (GRX_Gadgets_Glacier row EODBot_Repair_Range, the only copy in the raw collection: one file, one occurrence).",
+     "evidence": "GetTweak(<EODBot_Repair_Range>) at listing 150; GT/SELECT at 45c/480; value 3.2 unchanged in 1.4.3.5, 2.1.1.0, 2.1.2.0 and 2.1.2.5.",
+     "verdict": "SAME QUANTITY: the old guide's 3.2 is right; L4104's 4.0 is only the fallback and is not reached.",
+     "caveats": [
+      "Range in metres assumed."
+     ]
+    },
+    "5": {
+     "item": "AT mine ability active time 1.8 against arming delay 2.0",
+     "records": {
+      "oldGuide": "'Ability active time 1.8' (GADGETS.md ability rows: Gadget_ATMine_Ability active 1.8, recharge 0)",
+      "L4105": "SimEx_M15Mine arming progress += dt / 2.0, offset 584, body b56a519285216c81"
+     },
+     "valuesRead": {
+      "ability_file_Gadget_ATMine_Ability": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Mines/ATMine/Gadget_ATMine_Ability.ebx",
+        "sha256": "30c65394a96d4907263a26b137043a8465775de7c178b401352eca10780496c1",
+        "offset": 380,
+        "bytesHex": "6666e63f",
+        "type": "f32",
+        "value": 1.8,
+        "note": "ability 'active' field = 1.8 (same offset holds 1.0 in Ability_AdrenalineShot and 0.0 in MPAPS_Ability; recharge at 396 holds 20.0 in MPAPS_Ability)"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Mines/ATMine/Gadget_ATMine_Ability.ebx",
+        "sha256": "30c65394a96d4907263a26b137043a8465775de7c178b401352eca10780496c1",
+        "offset": 396,
+        "bytesHex": "00000000",
+        "type": "f32",
+        "value": 0.0,
+        "note": "recharge field = 0"
+       }
+      ],
+      "graph_SimEx_M15Mine": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/b56a519285216c81.res",
+        "sha256": "06bf9a717ba8dcfa4cb9e02bcd4804bc1fd8473eead9d9ce23d8fed83cd77ceb",
+        "offset": 584,
+        "bytesHex": "00000040",
+        "type": "f32",
+        "value": 2.0,
+        "note": "arming time denominator 2.0",
+        "slot": "0x1c8",
+        "resourceId": "b56a519285216c81",
+        "source": "Common/Hardware/Gadgets/Mines/ATMine/SimEx_M15Mine.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/b56a519285216c81.res",
+        "sha256": "06bf9a717ba8dcfa4cb9e02bcd4804bc1fd8473eead9d9ce23d8fed83cd77ceb",
+        "offset": 592,
+        "bytesHex": "0000803f",
+        "type": "f32",
+        "value": 1.0,
+        "note": "progress full 1.0",
+        "slot": "0x1d0",
+        "resourceId": "b56a519285216c81",
+        "source": "Common/Hardware/Gadgets/Mines/ATMine/SimEx_M15Mine.ebx"
+       }
+      ]
+     },
+     "whatEachIs": "TWO DIFFERENT QUANTITIES in two different assets: 1.8 is the player ability's own 'active' field (the ability file, same class as every gadget ability); 2.0 is the mine projectile graph's arming time (time attached before the mine can detonate).",
+     "whichMultiplayerReads": "Both: the ability file is read by the ability system (placement/active window), the graph body runs on the placed mine. The mine's arming logic reads 2.0 only.",
+     "evidence": "Offsets decoded from the EBX layout; comparison offsets in Ability_AdrenalineShot (@380 1.0) and MPAPS_Ability (@380 0.0, @396 20.0) match the documented active/recharge pairs.",
+     "verdict": "TWO DIFFERENT QUANTITIES: ability active time 1.8 s (field meaning from docs pairing) against mine arming delay 2.0 s (graph).",
+     "caveats": [
+      "What 'active' means in game (placement animation vs. cooldown) is not shown by the file.",
+      "DT? assumed seconds in the graph."
+     ]
+    },
+    "6": {
+     "item": "Quick Plating: 1.76 / 2.34 / 1.5",
+     "records": {
+      "L4104": "SimEx_CeramicArmor multiplies a stat by 1.76 with Pointman and 2.34 without",
+      "L4056/L4060": "stored 1.5",
+      "text": "Armor replating is 25% faster. (string 3EA804EE; ability name QUICK PLATING 80F370D0)",
+      "L4119": "no number found"
+     },
+     "valuesRead": {
+      "SimEx_CeramicArmor_body_ebfa2517d8370d95": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/ebfa2517d8370d95.res",
+        "sha256": "e7d26be5c6a32b24e415ad4714e77a8ef30ffaa01650c04fd44c9816435e4e27",
+        "offset": 520,
+        "bytesHex": "ae47e13f",
+        "type": "f32",
+        "value": 1.76,
+        "note": "perk branch factor 1.76 (MUL(t31c, d178))",
+        "slot": "0x178",
+        "resourceId": "ebfa2517d8370d95",
+        "source": "Common/Hardware/Gadgets/Misc/CeramicArmor/SimEx_CeramicArmor.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/ebfa2517d8370d95.res",
+        "sha256": "e7d26be5c6a32b24e415ad4714e77a8ef30ffaa01650c04fd44c9816435e4e27",
+        "offset": 524,
+        "bytesHex": "8fc21540",
+        "type": "f32",
+        "value": 2.34,
+        "note": "no-perk branch factor 2.34",
+        "slot": "0x17c",
+        "resourceId": "ebfa2517d8370d95",
+        "source": "Common/Hardware/Gadgets/Misc/CeramicArmor/SimEx_CeramicArmor.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/ebfa2517d8370d95.res",
+        "sha256": "e7d26be5c6a32b24e415ad4714e77a8ef30ffaa01650c04fd44c9816435e4e27",
+        "offset": 572,
+        "bytesHex": "23000000",
+        "type": "i32",
+        "value": 35,
+        "note": "stat key of the write 239dc415(chan, 35, 0.1, 10, flag)",
+        "slot": "0x1ac",
+        "resourceId": "ebfa2517d8370d95",
+        "source": "Common/Hardware/Gadgets/Misc/CeramicArmor/SimEx_CeramicArmor.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/ebfa2517d8370d95.res",
+        "sha256": "e7d26be5c6a32b24e415ad4714e77a8ef30ffaa01650c04fd44c9816435e4e27",
+        "offset": 512,
+        "bytesHex": "cdcccc3d",
+        "type": "f32",
+        "value": 0.1,
+        "note": "lower clamp 0.1",
+        "slot": "0x170",
+        "resourceId": "ebfa2517d8370d95",
+        "source": "Common/Hardware/Gadgets/Misc/CeramicArmor/SimEx_CeramicArmor.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/ebfa2517d8370d95.res",
+        "sha256": "e7d26be5c6a32b24e415ad4714e77a8ef30ffaa01650c04fd44c9816435e4e27",
+        "offset": 516,
+        "bytesHex": "00002041",
+        "type": "f32",
+        "value": 10.0,
+        "note": "upper clamp 10",
+        "slot": "0x174",
+        "resourceId": "ebfa2517d8370d95",
+        "source": "Common/Hardware/Gadgets/Misc/CeramicArmor/SimEx_CeramicArmor.ebx"
+       }
+      ],
+      "SimEx_SoftArmor_body_f950e86b444b2a6d": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/f950e86b444b2a6d.res",
+        "sha256": "87e6107e3c0638f3018d5f1652498a16664010df315df7e0c92cd212b16fc144",
+        "offset": 424,
+        "bytesHex": "00000040",
+        "type": "f32",
+        "value": 2.0,
+        "note": "same call, same stat key 35 (@472), factor 2.0 and no Pointman test",
+        "slot": "0x118",
+        "resourceId": "f950e86b444b2a6d",
+        "source": "Common/Hardware/Gadgets/Misc/SoftArmor/SimEx_SoftArmor.ebx"
+       }
+      ],
+      "SimEx_Ability_Pointman_Base_body_b083cf0e38358e7b": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/b083cf0e38358e7b.res",
+        "sha256": "e93e430c15bfe3a39d4da3e998484e591867f28e43f47447bc73fc6fd37f0aff",
+        "offset": 96,
+        "bytesHex": "0000803f",
+        "type": "f32",
+        "value": 1.0,
+        "note": "value written 1.0 (also the lower clamp)",
+        "slot": "0x10",
+        "resourceId": "b083cf0e38358e7b",
+        "source": "Common/Gameplay/InRoundProgression/_BaseTraits/Pointman_Base/SimEx_Ability_Pointman_Base.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/b083cf0e38358e7b.res",
+        "sha256": "e93e430c15bfe3a39d4da3e998484e591867f28e43f47447bc73fc6fd37f0aff",
+        "offset": 100,
+        "bytesHex": "0000c03f",
+        "type": "f32",
+        "value": 1.5,
+        "note": "the stored 1.5 = UPPER CLAMP of stat key 34",
+        "slot": "0x14",
+        "resourceId": "b083cf0e38358e7b",
+        "source": "Common/Gameplay/InRoundProgression/_BaseTraits/Pointman_Base/SimEx_Ability_Pointman_Base.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/b083cf0e38358e7b.res",
+        "sha256": "e93e430c15bfe3a39d4da3e998484e591867f28e43f47447bc73fc6fd37f0aff",
+        "offset": 104,
+        "bytesHex": "22000000",
+        "type": "i32",
+        "value": 34,
+        "note": "stat key 34",
+        "slot": "0x18",
+        "resourceId": "b083cf0e38358e7b",
+        "source": "Common/Gameplay/InRoundProgression/_BaseTraits/Pointman_Base/SimEx_Ability_Pointman_Base.ebx"
+       }
+      ],
+      "text": "fs_us_loc 3EA804EE 'Armor replating is 25% faster.'"
+     },
+     "whatEachIs": "1.76 and 2.34 multiply t31c, the third output of a read of WFD_CeramicArmor (the plate item's weapon-fire-data; field identity not proven, GRX_Granite holds WFD_CeramicArmor.SpawnDelay default 2.3, min 2, max 4 as the leading candidate), then the product is clamped to [0.1, 10] and written to stat key 35. Soft armor writes stat 35 as the same read x 2.0 with no perk test, so stat 35 is a plating TIME (the dearer ceramic plate has the larger factor, 2.34 against 2.0, and the perk lowers it to 1.76). The 1.5 is the upper clamp of a different stat (key 34) in the Pointman base body, written with value 1.0, and is not a multiplier on plating time.",
+     "resultingRatio": {
+      "timeWithPerkOverWithout": 0.752137,
+      "fasterInTimeTerms": 0.2479,
+      "rateRatio": 1.3295,
+      "ifOnePointFiveWereAppliedInstead": "1/1.5 = 0.6667 time (33% faster) which is the OLD text value; the 2.1.2.5 text says 25%",
+      "float32 check": "1.76f/2.34f = 0.752137"
+     },
+     "whichMultiplayerReads": "Not a multiplayer path: the tunables CeramicArmor_ReplateAmountIndex/ArmorType and WFD_CeramicArmor rows live in GRX_Granite (Battle Royale); the ability is a Battle Royale Pointman path (SOLDIER.md L326). In the graph, PointmanActive (set true by the Pointman base body) selects 1.76; the 1.5 body only registers stat 34.",
+     "evidence": "Listing f0 IFNOT t3ba GOTO 124; 100 MUL(t31c,1.76) ; 124 MUL(t31c,2.34); 148 239dc415(chan,35,0.1,10); Pointman_Base 10 239dc415(chan,34,1.0,1.5).",
+     "verdict": "SAME PERK, THREE DIFFERENT NUMBERS: 1.76 and 2.34 are the plating factors (ratio 0.752, 24.8% less plating time, matching the 25% text); 1.5 is the upper clamp of a different stat (key 34) and does not scale plating time. L4104/L4122 are right; the October 1.5 reading was a clamp, not a multiplier.",
+     "caveats": [
+      "Stat key 35 = plating time is an inference (soft armor 2.0 < ceramic 2.34, perk lowers it), not a read name.",
+      "239dc415 argument roles (key, min, max) assumed from L4095 notation.",
+      "What t31c is (the base time) is not proven."
+     ]
+    },
+    "7": {
+     "item": "Overheat Control: where the 0.9 is",
+     "records": {
+      "text": "Heat buildup is 50% slower on gadgets and 10% slower on vehicle weapons. (string 747B0D62, perk name OVERHEAT CONTROL 406E60C4)",
+      "L4108": "0.5 on a gadget graph, no 0.9",
+      "L4113": "0.9 on 'the vehicle affector', unverified",
+      "L4119": "0.9 with assumed role"
+     },
+     "valuesRead": {
+      "Affector_MechanicOverheat_Vehicles.ebx (guid c2000e4e-2578-43a5-b4b4-5b63ef77e013)": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/_BaseTraits/Mechanic_Base/Affector_MechanicOverheat_Vehicles.ebx",
+        "sha256": "02360923c7b96b1abd7e2e8417338d2c05eb231c6ce70ac5590da469984267e5",
+        "offset": 164,
+        "bytesHex": "6666663f",
+        "type": "f32",
+        "value": 0.9,
+        "note": "the only scalar of class fae9b304: 0.9"
+       }
+      ],
+      "Affector_MechanicOverheat_Stationaries.ebx": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/_BaseTraits/Mechanic_Base/Affector_MechanicOverheat_Stationaries.ebx",
+        "sha256": "5c2c33350464eaec5dbd909b5f52a18e0431fbe9d0cc24487c236f30a98b6785",
+        "offset": 164,
+        "bytesHex": "0000003f",
+        "type": "f32",
+        "value": 0.5,
+        "note": "0.5"
+       }
+      ],
+      "SimEx_Ability_MechanicOverheat_body_7f46468d790274dd": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/7f46468d790274dd.res",
+        "sha256": "1f2c402792bcce47d05e894c0661e4d20fed50a0621ccd1258b965b767c6e710",
+        "offset": 188,
+        "bytesHex": "00000040",
+        "type": "f32",
+        "value": 2.0,
+        "note": "tick period / affector parameter 2.0",
+        "slot": "0x6c",
+        "resourceId": "7f46468d790274dd",
+        "source": "Common/Gameplay/InRoundProgression/MechanicOverheat/SimEx_Ability_MechanicOverheat.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/7f46468d790274dd.res",
+        "sha256": "1f2c402792bcce47d05e894c0661e4d20fed50a0621ccd1258b965b767c6e710",
+        "offset": 196,
+        "bytesHex": "0ad7233c",
+        "type": "f32",
+        "value": 0.01,
+        "note": "period floor 0.01",
+        "slot": "0x74",
+        "resourceId": "7f46468d790274dd",
+        "source": "Common/Gameplay/InRoundProgression/MechanicOverheat/SimEx_Ability_MechanicOverheat.ebx"
+       }
+      ],
+      "SimEx_Ability_MechanicOverheat_EODBot_body_f032967b77b7d4e9": [
+       {
+        "file": "builds/2.1.2.5/capture/graph-bodies/resources/f032967b77b7d4e9.res",
+        "sha256": "9255215e3f57af301214763356ad72023fe6ff57013ff6bccab776b6609e4d53",
+        "offset": 92,
+        "bytesHex": "0000003f",
+        "type": "f32",
+        "value": 0.5,
+        "note": "heat multiplier with perk 0.5",
+        "slot": "0xc",
+        "resourceId": "f032967b77b7d4e9",
+        "source": "common/gameplay/inroundprogression/mechanicoverheat/simex_ability_mechanicoverheat_eodbot"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/graph-bodies/resources/f032967b77b7d4e9.res",
+        "sha256": "9255215e3f57af301214763356ad72023fe6ff57013ff6bccab776b6609e4d53",
+        "offset": 96,
+        "bytesHex": "0000803f",
+        "type": "f32",
+        "value": 1.0,
+        "note": "without perk 1.0",
+        "slot": "0x10",
+        "resourceId": "f032967b77b7d4e9",
+        "source": "common/gameplay/inroundprogression/mechanicoverheat/simex_ability_mechanicoverheat_eodbot"
+       }
+      ]
+     },
+     "whatReferencesIt": {
+      "importersOfAffector_Vehicles_guid": [
+       "Common/Gameplay/InRoundProgression/MechanicOverheat/SimEx_Ability_MechanicOverheat.ebx",
+       "the affector file itself"
+      ],
+      "importersOfAffector_Stationaries_guid": [
+       "same graph",
+       "the affector file itself"
+      ],
+      "classFae9b304_files_in_whole_raw_collection": 2,
+      "graphLogic": "SimEx_Ability_MechanicOverheat (body 7f46468d790274dd, sha 1f2c402792bc...): every 2 s (d6c=2.0): owner -> 4729820e(owner) = the vehicle/stationary it occupies (assumed); 77e24c80 query on it; if the query result is valid ApplyAffector(Vehicles 0.9, import key 0x58) else ApplyAffector(Stationaries 0.5, import key 0x60); verified from the unannotated listing: first call uses operand d58 (=88 = Affector_MechanicOverheat_Vehicles), second d60 (=96 = Stationaries).",
+      "perkOwner": "Ability_MechanicOverheat (instance f339b6ab-fb51-4f09-901e-85f2499437d6, id 3685922436) is imported by FieldUpgradePath_Engineer_2 (an Engineer path) and by no other file."
+     },
+     "whatEachIs": "0.9 = Affector_MechanicOverheat_Vehicles (vehicle branch of the Overheat Control graph): matches the text's 10%. 0.5 appears twice: Affector_MechanicOverheat_Stationaries (the other branch of the same graph, applied to anything the vehicle query rejects, e.g. stationary/mounted weapons: assumed) and the EOD-bot graph's HasUpgrade(3685922436) ? 0.5 : 1.0. The text's 'gadgets 50%' therefore has two stored 0.5 carriers; no plain 'Affector_MechanicOverheat' file exists (L4122's name for the gadget case), and SimEx_Ability_Mechanic_Base imports no overheat affector.",
+     "whichMultiplayerReads": "Overheat Control is an Engineer path perk (FieldUpgradePath_Engineer_2), so multiplayer. The 0.9 lives only in Affector_MechanicOverheat_Vehicles.ebx and is applied only by SimEx_Ability_MechanicOverheat; the heat-buildup role of the scalar (field e134c583) is by name and perk text only, the consuming engine code is not visible.",
+     "evidence": "GUID scan of all 42,082 raw files: the vehicles affector guid is contained only in the graph's source EBX and the affector file; class fae9b304 occurs in exactly those two affector files.",
+     "verdict": "FOUND: 0.9 = Affector_MechanicOverheat_Vehicles.ebx offset 164 (f32 666663f), applied by SimEx_Ability_MechanicOverheat; 0.5 = Stationaries.ebx offset 164 and the EOD-bot graph 0.5 @92. Text matches the stored numbers (0.9 and 0.5).",
+     "caveats": [
+      "Which branch maps to which affector is read from the operand slots (verified), but what the query 77e24c80 tests is assumed (vehicle yes/no).",
+      "That the scalar is a heat-buildup multiplier is inferred from file name and perk text; no named field."
+     ]
+    },
+    "8": {
+     "item": "Defibrillator affector index 6 against six entries",
+     "records": {
+      "L4104/L4114": "both affectors hold six entries 50..100; graph can pass index 6 at full charge or CurrentAction == 24"
+     },
+     "valuesRead": {
+      "AffectorRevive_Defibrillator_Ranked_entries": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/AffectorRevive_Defibrillator_Ranked.ebx",
+        "sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+        "offset": 184,
+        "bytesHex": "00004842",
+        "type": "f32",
+        "value": 50.0,
+        "note": "entry 0"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/AffectorRevive_Defibrillator_Ranked.ebx",
+        "sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+        "offset": 200,
+        "bytesHex": "00007042",
+        "type": "f32",
+        "value": 60.0,
+        "note": "entry 1"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/AffectorRevive_Defibrillator_Ranked.ebx",
+        "sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+        "offset": 216,
+        "bytesHex": "00008c42",
+        "type": "f32",
+        "value": 70.0,
+        "note": "entry 2"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/AffectorRevive_Defibrillator_Ranked.ebx",
+        "sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+        "offset": 232,
+        "bytesHex": "0000a042",
+        "type": "f32",
+        "value": 80.0,
+        "note": "entry 3"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/AffectorRevive_Defibrillator_Ranked.ebx",
+        "sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+        "offset": 248,
+        "bytesHex": "0000b442",
+        "type": "f32",
+        "value": 90.0,
+        "note": "entry 4"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/AffectorRevive_Defibrillator_Ranked.ebx",
+        "sha256": "3f87d615fa92039ca721e5486916ae8e69568b794e35d92ad5da53b6d99f80e4",
+        "offset": 264,
+        "bytesHex": "0000c842",
+        "type": "f32",
+        "value": 100.0,
+        "note": "entry 5"
+       }
+      ],
+      "Affector_Damage_Defibrillator_entries_InitialDamage": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/Affector_Damage_Defibrillator.ebx",
+        "sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+        "offset": 180,
+        "bytesHex": "00004842",
+        "type": "f32",
+        "value": 50.0,
+        "note": "entry 0 initial damage"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/Affector_Damage_Defibrillator.ebx",
+        "sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+        "offset": 260,
+        "bytesHex": "00007042",
+        "type": "f32",
+        "value": 60.0,
+        "note": "entry 1 initial damage"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/Affector_Damage_Defibrillator.ebx",
+        "sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+        "offset": 340,
+        "bytesHex": "00008c42",
+        "type": "f32",
+        "value": 70.0,
+        "note": "entry 2 initial damage"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/Affector_Damage_Defibrillator.ebx",
+        "sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+        "offset": 420,
+        "bytesHex": "0000a042",
+        "type": "f32",
+        "value": 80.0,
+        "note": "entry 3 initial damage"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/Affector_Damage_Defibrillator.ebx",
+        "sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+        "offset": 500,
+        "bytesHex": "0000b442",
+        "type": "f32",
+        "value": 90.0,
+        "note": "entry 4 initial damage"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/Affector_Damage_Defibrillator.ebx",
+        "sha256": "af2e4955299aff386c7ac3b1268b7c17c5c86d0b665bed8048e35d59ba9ef489",
+        "offset": 580,
+        "bytesHex": "0000c842",
+        "type": "f32",
+        "value": 100.0,
+        "note": "entry 5 initial damage"
+       }
+      ],
+      "graph_SimEx_Defib_body_a4ae2ea05efef2cf": [
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/a4ae2ea05efef2cf.res",
+        "sha256": "3a4f172a8dff16b05d0568f7cf78f945ca692d50b1a21bc74ab38130ab17849e",
+        "offset": 2208,
+        "bytesHex": "18000000",
+        "type": "i32",
+        "value": 24,
+        "note": "compared with CurrentAction: 24",
+        "slot": "0x6e0",
+        "resourceId": "a4ae2ea05efef2cf",
+        "source": "Common/Hardware/Gadgets/Misc/Defibrillator/SimEx_Defib.ebx"
+       },
+       {
+        "file": "builds/2.1.2.5/reports/graph-bodies-missing-2026-11-29/resources/a4ae2ea05efef2cf.res",
+        "sha256": "3a4f172a8dff16b05d0568f7cf78f945ca692d50b1a21bc74ab38130ab17849e",
+        "offset": 2212,
+        "bytesHex": "06000000",
+        "type": "i32",
+        "value": 6,
+        "note": "index passed when equal: 6",
+        "slot": "0x6e4",
+        "resourceId": "a4ae2ea05efef2cf",
+        "source": "Common/Hardware/Gadgets/Misc/Defibrillator/SimEx_Defib.ebx"
+       }
+      ],
+      "charge_to_index_curve_in_SimEx_Defib.ebx_obj2": {
+       "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/SimEx_Defib.ebx",
+       "sha256": "a9d51e512765825221c09966d0932bb01290be2f8bb60545242c8158b48f8e06",
+       "points(x,y)": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.4,
+         0.0
+        ],
+        [
+         0.4,
+         1.0
+        ],
+        [
+         0.52,
+         1.0
+        ],
+        [
+         0.52,
+         2.0
+        ],
+        [
+         0.64,
+         2.0
+        ],
+        [
+         0.64,
+         3.0
+        ],
+        [
+         0.76,
+         3.0
+        ],
+        [
+         0.76,
+         4.0
+        ],
+        [
+         0.88,
+         4.0
+        ],
+        [
+         0.88,
+         5.0
+        ],
+        [
+         0.99,
+         5.0
+        ],
+        [
+         1.0,
+         6.0
+        ]
+       ],
+       "note": "step curve: y = 0 below x 0.4, 1 to 0.52, 2 to 0.64, 3 to 0.76, 4 to 0.88, 5 up to 0.99 and rising to 6.0 at x = 1.0 (last point x @3516 1.0, y @3536 6.0)",
+       "y_last_point": {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/SimEx_Defib.ebx",
+        "sha256": "a9d51e512765825221c09966d0932bb01290be2f8bb60545242c8158b48f8e06",
+        "offset": 3536,
+        "bytesHex": "0000c040",
+        "type": "f32",
+        "value": 6.0,
+        "note": "y at x = 1.0"
+       },
+       "x_last_point": {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Hardware/Gadgets/Misc/Defibrillator/SimEx_Defib.ebx",
+        "sha256": "a9d51e512765825221c09966d0932bb01290be2f8bb60545242c8158b48f8e06",
+        "offset": 3516,
+        "bytesHex": "0000803f",
+        "type": "f32",
+        "value": 1.0,
+        "note": "x = 1.0"
+       }
+      }
+     },
+     "classFacts": {
+      "affectorClass": "Class_e99ee9c6 (3 files: Ranked, _Revive, AffectorRevive_HealthRestored), Damage class 14965f9f (30 files); their schema = base (hash tag array, three enum words 3/1/0 identical in all three Revive files) + entry array of {float, pointer-struct with null reference} + one more null reference struct (Field_8b04e1b4 @120, null in all three). No count field, no default-entry value, no flag.",
+      "entryCounts": {
+       "Defibrillator_Ranked": 6,
+       "Defibrillator_Revive": 6,
+       "AffectorRevive_HealthRestored": 11,
+       "Affector_Damage_Defibrillator": 6
+      },
+      "registryRows": "GRX_Gadgets_Glacier holds Affector_Damage_Defibrillator - [0]..[5] rows (InitialDamage, DelayInitialDamageTime, DamageInterval, DamageToDealPerSecond, RemoveOnHeal, RecalculateMultipliersEveryInterval, UseEscalatingDamageOverTime each for indexes 0-5); no [6] row exists in any raw file; no row at all names the Revive affectors. Same six entries in 2.1.1.0, 2.1.2.0, 2.1.2.5."
+     },
+     "currentAction24": "CurrentAction is a soldier public channel (SoldierOnlyPublicChannels, guid 6992db53-44fe-4ab9-bc1e-a7f9b38cd3ec). Common/Telemetry/BattlefieldTelemetryPlayerStateMapping.ebx names its values: 2 vaulting, 3 landing, 5 exitingvehicle, 6 swimming, 7 ladder, 9 parachutecombat, 11 skydive, 12 jumping, 13 sliding, 18 hangingrope, 19 zipline, 21 invalid_deprecatedpetting, 22 invalid, 23 dragging, 24 BEINGDRAGGED, 25 combatdive, 26 landingroll, 27 combatdiveinair, 28 playingmainexternalstate, 29 mounted. So the graph applies index 6 when the revive target's CurrentAction is 'beingdragged' (target identity = the entity read through DQD_SoldierInteractionInfo, assumed to be the revive target), otherwise the curve index from charge.",
+     "otherGraphs": "Scan of every captured body (1,268; 41 fail the layout finder and none contains the ApplyAffector function hash): 450 ApplyAffector calls (apply_scan.json). Explicit clamps before the call: SimEx_RepeatableReward ICLAMP(index, 0, 4) with a 5-entry affector (exactly count-1) and SimEx_BR_ApplyProgressionWeapon ICLAMP(index, 0, 4) on a dynamic affector. Index equal to entry count with a value-bearing affector: only SimEx_Defib itself. Index equal to entry count with Remove affectors: SimEx_IsInMandown applies Affector_Mandown_DamageModifier_Remove (1 entry) at index 1 (offset 5078, a multiplayer soldier graph; the same file is applied with index 0 in SimEx_CeramicArmor and SimEx_SoftArmor), and Granite recon-drone RemoveAffector_ReconDroneOwner (1 entry) at index 1. Other index sources are tunable ints (94a8b80b), lookups (eca37aa7) and literal selects within range.",
+     "whichMultiplayerReads": "SimEx_Defib runs in multiplayer; the Ranked affector is applied at listing 32a4 with index = (CurrentAction==24 ? 6 : eca37aa7(db0)), db0 being the curve index written at 3424; the Damage affector gets eca37aa7(db0) at 2b78. Both affectors have six entries (0-5).",
+     "verdict": "UNDECIDED. Stored data cannot show whether the engine clamps, ignores or reads past the entry list: the affector class has no seventh value, default entry or clamp flag, no registry row [6] exists, and the graph does reach index 6 (full charge x == 1.0 on the curve, and a dragged target). Two graphs clamp their index explicitly to count-1 (suggests the designers do not rely on an engine clamp); two Remove affectors with one entry are applied at index 1 (suggests out-of-range is tolerated at least for removal, effect unknown). The 'beingdragged' finding says the index-6 case is a normal gameplay situation (reviving someone being dragged).",
+     "inGameCheck": "Defibrillate (a) a teammate being dragged and (b) a teammate at exactly full charge: health restored is 100 if the last entry is reused, 50 if index wraps to the first, or no revive/damage if the entry is skipped; compare with a 90% charge (index 5, restores 100 as well) and 40-52% (index 1, 60).",
+     "caveats": [
+      "ef511eac assumed float-to-int (truncation or rounding unknown): index 6 needs x exactly 1.0 or rounding up near 0.995.",
+      "Curve semantics (x = charge ratio 0..1) read from the listing arithmetic DIV(CLAMP(charge,0,max),max) feeding 9afb0561(ratio, curve); function meaning assumed.",
+      "Target identity for CurrentAction assumed."
+     ]
+    },
+    "9": {
+     "item": "Mission Focused 3.5 / Commanding Presence 3.5",
+     "records": {
+      "L4115": "an affector with a stored 3.5, unit unknown, for Assault class ability CommandingPresence",
+      "L4119": "Mission Focused: regeneration delay 3.5 (the affector shared with Low Profile: rate -1, delay 3.5, amount -1)"
+     },
+     "valuesRead": {
+      "Affector_CommandingPresenceRegen.ebx (guid f70a315d-ebc3-4f58-ada7-96878dc22598, class 911c1f2e)": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Affector_CommandingPresenceRegen.ebx",
+        "sha256": "1e5f7d2c2fb6bbdc243f015b5d567c140c397c65b22cf2a84a318f2afd169835",
+        "offset": 176,
+        "bytesHex": "000080bf",
+        "type": "f32",
+        "value": -1.0,
+        "note": "field 3233bcbf = -1.0"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Affector_CommandingPresenceRegen.ebx",
+        "sha256": "1e5f7d2c2fb6bbdc243f015b5d567c140c397c65b22cf2a84a318f2afd169835",
+        "offset": 192,
+        "bytesHex": "00006040",
+        "type": "f32",
+        "value": 3.5,
+        "note": "field 5c9d2d82 = 3.5"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/_BaseTraits/CommandingPresence/Affector_CommandingPresenceRegen.ebx",
+        "sha256": "1e5f7d2c2fb6bbdc243f015b5d567c140c397c65b22cf2a84a318f2afd169835",
+        "offset": 208,
+        "bytesHex": "000080bf",
+        "type": "f32",
+        "value": -1.0,
+        "note": "field 507ad482 = -1.0"
+       }
+      ],
+      "same_class_other_files": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/Adrenaline/Affector_FasterRegen.ebx",
+        "sha256": "d441e59ca672e62dcfb3986a04c5940cfe1a58664b37e34bd4ec3d193ed2e26a",
+        "offset": 184,
+        "bytesHex": "0000f041",
+        "type": "f32",
+        "value": 30.0,
+        "note": "Affector_FasterRegen first field 30"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/Adrenaline/Affector_FasterRegen.ebx",
+        "sha256": "d441e59ca672e62dcfb3986a04c5940cfe1a58664b37e34bd4ec3d193ed2e26a",
+        "offset": 200,
+        "bytesHex": "00002040",
+        "type": "f32",
+        "value": 2.5,
+        "note": "FasterRegen middle field 2.5"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/InRoundProgression/Adrenaline/Affector_FasterRegen.ebx",
+        "sha256": "d441e59ca672e62dcfb3986a04c5940cfe1a58664b37e34bd4ec3d193ed2e26a",
+        "offset": 216,
+        "bytesHex": "00000000",
+        "type": "f32",
+        "value": 0.0,
+        "note": "FasterRegen third field 0"
+       }
+      ],
+      "soldier_baseline_GRX_Glacier_Soldier": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/Soldier/GRX_Glacier_Soldier.ebx",
+        "sha256": "8e9fd6bfb4cdf9bab50ba08cec3abe5d266688dae10f52e900236932360d0a52",
+        "offset": 10364,
+        "bytesHex": "00002041",
+        "type": "f32",
+        "value": 10.0,
+        "note": "RegenerationRate 10"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/Soldier/GRX_Glacier_Soldier.ebx",
+        "sha256": "8e9fd6bfb4cdf9bab50ba08cec3abe5d266688dae10f52e900236932360d0a52",
+        "offset": 8036,
+        "bytesHex": "0000a040",
+        "type": "f32",
+        "value": 5.0,
+        "note": "RegenerationDelay 5"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/Gameplay/Soldier/GRX_Glacier_Soldier.ebx",
+        "sha256": "8e9fd6bfb4cdf9bab50ba08cec3abe5d266688dae10f52e900236932360d0a52",
+        "offset": 19372,
+        "bytesHex": "00000000",
+        "type": "f32",
+        "value": 0.0,
+        "note": "RegenerationAmount 0"
+       }
+      ]
+     },
+     "whatEachIs": "SAME AFFECTOR. Ability_CommandingPresence is the internal file name of the Assault class ability whose in-game name is MISSION FOCUSED (UI record 4479ac0f..., name string 7B9C8868, matched by L4091 and L4115 ui-ability-records). Its only affector with a number is Affector_CommandingPresenceRegen, and the same affector is also applied by SimEx_Ability_LowProfile (Low Profile perk, while prone). The 3.5 is the middle field of a regeneration affector of class 911c1f2e whose three fields read rate / delay / amount (baseline rate 10, delay 5, amount 0 are the GRX_Glacier_Soldier rows; FasterRegen is 30 / 2.5 / 0).",
+     "whichMultiplayerReads": "Importers of the affector (GUID scan of 42,082 files): Ability_CommandingPresence.ebx, SimEx_Ability_LowProfile.ebx, and the affector file. Mission Focused text mentions a quicker cooldown for the in-combat state; delay 5 -> 3.5 is 1.5 s sooner. The -1 fields are assumed to mean 'leave unchanged' (BlockHealthRegen uses -1 in its middle field with 0 elsewhere).",
+     "evidence": "Field order in file: @176 -1.0, @192 3.5, @208 -1.0; baseline rows RegenerationRate/Delay/Amount hold 10/5/0 in the same order as FasterRegen 30/2.5/0.",
+     "verdict": "SAME AFFECTOR: L4115's unitless 3.5 and L4119's Mission Focused 'regeneration delay 3.5' are the same stored float, owned by Ability_CommandingPresence (in-game Mission Focused) and also shared with Low Profile. The unit is seconds if the field is the regeneration delay (baseline 5.0 s); field role matched by position and baseline, not named.",
+     "caveats": [
+      "Field role (delay) is inferred by position against the baseline rows and FasterRegen; names are hashes.",
+      "-1 sentinel meaning unproven."
+     ]
+    },
+    "10": {
+     "item": "Lock-on resistance: own 0.8 against registry 0.6 / 0.7",
+     "records": {
+      "L4110": "affector own 0.8; imports GRX_Vehicles row 0.6 (IFV, AA) or 0.7 (helicopters)",
+      "priorWork": "L3355/L3356: registry default equals EA's new value in 8 of 8 compared cases; known exception L3371 (heavy machine gun velocity: own = EA's, registry = older)",
+      "EA": "1.3.1.0 notes (quoted in docs/frosty/VEHICLES.md L3349 table): 'Targeting Jammers for the IFV & Mobile AA: locking resistance 30% to 40%'"
+     },
+     "valuesRead": {
+      "own_values_in_affector_files": {
+       "IFV": {
+        "file": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/IFV/Affector_Vehicles_Abilities_IFV_Antispotting_LockOnTime.ebx",
+        "sha256": "8a1ed2a457c0aebf4d86df1d192e6cf4ca8d836ce4c5de0a126d6bc29e2196a7",
+        "floats": [
+         {
+          "off": 184,
+          "val": 0.800000011920929,
+          "hex": "cdcc4c3f"
+         }
+        ],
+        "importsGRX_Vehicles": [
+         [
+          "RankData[0].Field_be32f6a3.Field_6b28f68f",
+          "Passives_Vehicles_IFV_Antispotting_LockOnTime.RankData[0]"
+         ],
+         [
+          "Field_57d3376d.Field_6b28f68f",
+          "Passives_Vehicles_IFV_Antispotting_LockOnTime"
+         ]
+        ]
+       },
+       "AA": {
+        "file": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/AA/Affector_Vehicles_Abilities_AA_Antispotting_LockOnTime.ebx",
+        "sha256": "4036600245792e6e053855317163053dbe331b7194d9d9cd58e3c7926f05f6a1",
+        "floats": [
+         {
+          "off": 184,
+          "val": 0.800000011920929,
+          "hex": "cdcc4c3f"
+         }
+        ],
+        "importsGRX_Vehicles": [
+         [
+          "RankData[0].Field_be32f6a3.Field_6b28f68f",
+          "Passives_Vehicles_IFV_Antispotting_LockOnTime.RankData[0]"
+         ],
+         [
+          "Field_57d3376d.Field_6b28f68f",
+          "Passives_Vehicles_IFV_Antispotting_LockOnTime"
+         ]
+        ]
+       },
+       "AttackHeli": {
+        "file": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/AttackHeli/Affector_Vehicles_Abilities_AttackHeli_AntiRadar_LockOnTime.ebx",
+        "sha256": "e6e5886805ac5b6b8c91fc4679464345dc89309b9998986c4129cb953f23d8c3",
+        "floats": [
+         {
+          "off": 176,
+          "val": 0.800000011920929,
+          "hex": "cdcc4c3f"
+         }
+        ],
+        "importsGRX_Vehicles": [
+         [
+          "RankData[0].Field_be32f6a3.Field_6b28f68f",
+          "Passives_Vehicles_AttackHeli_AntiRadar_LockOnTime.RankData[0]"
+         ],
+         [
+          "Field_57d3376d.Field_6b28f68f",
+          "Passives_Vehicles_AttackHeli_AntiRadar_LockOnTime"
+         ]
+        ]
+       }
+      },
+      "registry_rows_GRX_Vehicles_2.1.2.5": [
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/GameSetup/Tweakables/GameRemixer/GRX_Vehicles.ebx",
+        "sha256": "f699aaf59506fd381e8b19cbf811e5d5b0b51a9e48ba32ca201767a1d4c14639",
+        "offset": 35236,
+        "bytesHex": "9a99193f",
+        "type": "f32",
+        "value": 0.6,
+        "note": "Passives_Vehicles_IFV_Antispotting_LockOnTime.RankData[0].LockingTimeMultiplier (copy 1) 0.6"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/GameSetup/Tweakables/GameRemixer/GRX_Vehicles.ebx",
+        "sha256": "f699aaf59506fd381e8b19cbf811e5d5b0b51a9e48ba32ca201767a1d4c14639",
+        "offset": 231868,
+        "bytesHex": "9a99193f",
+        "type": "f32",
+        "value": 0.6,
+        "note": "same name, copy 2, 0.6 (imported by both the IFV and the AA affector)"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/GameSetup/Tweakables/GameRemixer/GRX_Vehicles.ebx",
+        "sha256": "f699aaf59506fd381e8b19cbf811e5d5b0b51a9e48ba32ca201767a1d4c14639",
+        "offset": 91524,
+        "bytesHex": "3333333f",
+        "type": "f32",
+        "value": 0.7,
+        "note": "Passives_Vehicles_AttackHeli_AntiRadar_LockOnTime...LockingTimeMultiplier 0.7"
+       },
+       {
+        "file": "builds/2.1.2.5/capture/collection/raw/Common/GameSetup/Tweakables/GameRemixer/GRX_Vehicles.ebx",
+        "sha256": "f699aaf59506fd381e8b19cbf811e5d5b0b51a9e48ba32ca201767a1d4c14639",
+        "offset": 498740,
+        "bytesHex": "3333333f",
+        "type": "f32",
+        "value": 0.7,
+        "note": "Passives_Vehicles_FighterPlane_AntiRadar... 0.7 (not part of this question)"
+       }
+      ]
+     },
+     "history": "Registry rows 0.6 / 0.7 identical in every captured build 1.4.2.5 to 2.1.2.5 (the build after EA's 1.3.1.0 statement); the three affector files are only in the 2.1.1.0 to 2.1.2.5 captures (0.8 in all three).",
+     "patchNotesSearch": "reference-data/patch-notes (2.1.2.5-notes.md, breakthrough-passages-2026-10-19.md, modes-and-maps-passages-2026-10-21.md, patch-notes-inventory.json): no lock-on time or percentage for these passives; the inventory only lists 'IFV; Mobile AA Targeting Jammer' as an item touched by 1.3.1.0. The statement that decides it is the 1.3.1.0 line quoted in the project's docs (VEHICLES.md L3349 table; archive FROSTY_QUEUE_CLOSED L3349): IFV and Mobile AA jammer locking resistance 30% to 40%. EA's page itself was not re-fetched here.",
+     "whatEachIs": "SAME QUANTITY in two places: each affector's own RankData[0] float (0.8, file offset 184 IFV and AA, 176 attack heli) and the GRX_Vehicles registry row that the same entry imports through its Field_be32f6a3 pointer (0.6 / 0.7, rows named '...LockingTimeMultiplier'). The AA affector imports the IFV-named row (no AA-named row exists).",
+     "whichMultiplayerReads": "No graph reads either number (graphs only import and apply the affector). For IFV and AA, EA's 1.3.1.0 statement (resistance 30 to 40 percent) equals 1 - 0.4 = 0.6 = the registry row; the own 0.8 would be 20 percent and equals neither the old (0.7) nor the new (0.6) EA figure. By the project's registry-over-own pattern and this EA match, 0.6 is the live value for IFV and AA. For the attack and scout helicopter (0.7) there is no EA statement found; the same binding and the same registry-over-own pattern point to 0.7, not proved.",
+     "evidence": "Affector own float vs. imported row; EA 30% to 40% = 0.7 to 0.6; registry rows unchanged since 1.4.2.5.",
+     "verdict": "SAME QUANTITY, registry value right for IFV and AA (0.6, supported by EA's stated 40%); helicopters likely 0.7 (registry-over-own, no EA statement found). Own 0.8 is a leftover that matches no EA figure.",
+     "caveats": [
+      "The patch-note quote is from project docs; reference-data/patch-notes holds only item names for 1.3.1.0.",
+      "Direction: a multiplier of 0.6 on lock TIME would shorten it unless it divides; the project reads it as resistance 40 percent (lock takes 1/0.6 = 1.67 times as long) following EA's wording; direction is not shown by the file."
+     ]
+    }
+   }
+  }
+ },
+ "inference": [
+  "Lock-on resistance: the registry value is live for IFV and AA (0.6, by EA's statement); helicopters are likely 0.7 by the same pattern, without an EA figure.",
+  "Mission Focused shortens the regeneration delay from 5 s to 3.5 s (field read by position against the baseline rows; -1 read as leave unchanged).",
+  "Reviving a dragged teammate with the defibrillator is an ordinary case that passes index 6, so the out-of-range index is not a rare corner."
+ ],
+ "unresolved": [
+  "What the engine does with defibrillator index 6.",
+  "What the AT mine's 1.8 'active' value means in game."
+ ],
+ "siteImpact": "None (gadget and vehicle values).",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4126/l4126-reconciled.json",
+   "sha256": "4c709b2940dcd19b6e593807809a3b93f80264eb233dde5cb21782dffb3bf68b"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4126/progress.md",
+   "sha256": "4db1219e2f73dfa9d75f81e49bfcfa06e5e9514b3c406ae430a9999163c603c5"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4126",
+    "title": "Ten conflicting values re-read from raw: eight reconciled, lock-on resistance decided for IFV and AA, the defibrillator full-charge index undecided",
+    "status": "finding",
+    "summary": "Re-reading both sides of ten conflicts from raw bytes: the PLD's second ray is 650 (the older 750 came from copies removed after 2.1.1.0), the 0.5 to 2.5 s fake-shot interval belongs to a throwable Decoy that is in no loadout while the Sniper Decoy is 1.5 to 6, the EOD bot repair range is the tunable 3.2, the AT mine's 1.8 and 2.0 are two different values, Quick Plating is 0.752, Overheat Control's 0.9 is in its vehicle affector, Mission Focused is Commanding Presence with a 3.5 s regeneration delay, lock-on resistance is the registry 0.6 for IFV and AA by EA's 40% statement, and the defibrillator's index 6 cannot be decided from stored data.",
+    "reopenWhen": "An in-game revive of a dragged teammate with the defibrillator shows the health restored (deciding index 6), or EA states a lock-on figure for helicopters."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4126",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

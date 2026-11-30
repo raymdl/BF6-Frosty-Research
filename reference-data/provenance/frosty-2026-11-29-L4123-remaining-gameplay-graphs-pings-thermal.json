@@ -1,0 +1,3753 @@
+{
+ "lead": "L4123",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What do the multiplayer gameplay graphs left unread by the final sweep store?",
+ "sourceFacts": {
+  "control": "SimEx_IsInMandown ca654dde39bbf333: 200.0 at file offset 2124, 1.666666 / 2.222222 / 3.333333 / 1.111111 at 2128 to 2140, -90.0 at 2152.",
+  "counts": "Census of 118 graphs: 49 read, 22 listing only, 22 left to L4122, 25 vehicle templates (two read in depth, the rest constant-diffed). The worker delegated three items to forks of itself and did not re-verify the tank and helicopter numbers.",
+  "leadCheck": "verify-readings.py: 83 equal, 10 mismatched, 17 skipped. Eight mismatches are type labels only (the recorded value is right as the other type: 24, 48, 60, 30, 8 and 40 are floats labelled int; 2 and 100 are ints labelled float). Two are real: 'timer clamp max' at offset 252 of body 32d3c1fdef9e93d3 and 'range multiplier floor' at offset 564 of body fa4572bd0ca8d675 are recorded as 1.0 and read 0.0; neither is used in the findings below.",
+  "pingTables": "GRX_Glacier_Soldier six-entry arrays: QEnemySpot 15 x6; QRevive 15 x6; QPickup and QItem 15, 15, 30, 15, 15, 15; QLocation 15, 15, 120, 15, 15, 120; QDanger 15, 15, 15, 15, 15, 120; QObjective 600 x6. The index into each table is set outside the graph.",
+  "L4123-readings.json": [
+   {
+    "graph": "Common/Gameplay/Soldier/Features/Thermals/PresEx_Soldier_ThermalSignature",
+    "resourceId": "bae1125db4c7cb2b",
+    "bytes": 3808,
+    "sha256": "f1a6158a673947c4c4bcebbd7a23b3f9a6f2424e8d5b359cad52faadac145433",
+    "source": "parent",
+    "pseudo": "Presentation twin of simex_soldier_thermalsignature (ad64850bbfa55b4b, read in L4121). Stage 1, every 0.25 s (tick period 0.25 @244, floor 0.01 @252): target = remap(CurrentSpeed, 0..8 [8.0 @256], min, max); min by stance (ThermalSignature_Standing_Min 0.5, Crouched 0.25, Prone 0.1, InWater_Min 0.1), max 1 on land, ThermalSignature_InWater_Max 0.6 in water, Underwater_Max 0.4 below surface, Mandown_Max 0.1 when HealthState is 2 or 7, 0 for other states; times health factor remap(HealthNormalized, 1..0 -> 1..0.5 [0.5 @268]) (health <0 adds 1 + h + 0.025), clamped 0.025..1 [0.025 @264]; times (FreezeAmount-derived factor 179ef8cc); times ThermalSignature_InPsyGas 0.025 when in psy gas; value += 0.25 * (target - value), clamped 0.025..1. Stage 2, every 0.083 s [@272]: shown += (value - shown) * (rising ? 0.25 : 0.1 [@276]); output to shader parameter SP_ThermalActivity. No threshold or cut-off is applied in this graph: the thermal view receives a smooth 0.025..1 brightness-like scalar.",
+    "constants": [
+     {
+      "name": "speed upper bound of remap",
+      "fileOffset": 256,
+      "type": "f32",
+      "value": 8.0
+     },
+     {
+      "name": "value floor / clamp low",
+      "fileOffset": 264,
+      "type": "f32",
+      "value": 0.025
+     },
+     {
+      "name": "health factor at 0 health",
+      "fileOffset": 268,
+      "type": "f32",
+      "value": 0.5
+     },
+     {
+      "name": "stage-1 period and smoothing",
+      "fileOffset": 244,
+      "type": "f32",
+      "value": 0.25
+     },
+     {
+      "name": "stage-2 period",
+      "fileOffset": 272,
+      "type": "f32",
+      "value": 0.083
+     },
+     {
+      "name": "stage-2 fall rate",
+      "fileOffset": 276,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "minimum period guard",
+      "fileOffset": 252,
+      "type": "f32",
+      "value": 0.01
+     }
+    ],
+    "tunables": [
+     {
+      "name": "ThermalSignature_Standing_Min",
+      "default": 0.5,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Crouched_Min",
+      "default": 0.25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Prone_Min",
+      "default": 0.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_InWater_Min",
+      "default": 0.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_InWater_Max",
+      "default": 0.6,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Underwater_Max",
+      "default": 0.4,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_Mandown_Max",
+      "default": 0.1,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "ThermalSignature_InPsyGas",
+      "default": 0.025,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "label": "CONTRADICTS (partly) + NEW",
+    "docComparison": "SOLDIER.md L1102: 'updated every 0.25 s with 0.25 smoothing and a 0.05 floor ... a soldier being revived fades toward 0.5' and the L4121 line 'speed 0 to 6'. Those match the SIM graph ad64850b (speed 0..6 @ code d68, floor 0.05 @192, fade from Soldier.ReviveTime). The PRESENTATION graph (what the thermal optic draws) uses speed 0..8, floor 0.025, a health-based fade (full health 1.0, zero health 0.5), a freeze factor, the psy-gas factor and a second smoothing stage. So the sim and presentation values differ.",
+    "inGameCheck": "Stand still in a thermal optic: a standing soldier should be about twice as bright as a crouched one (0.5 vs 0.25 target) and five times a prone one (0.1). Sprint at full speed (>= 8 m/s remap top; walking speeds sit lower on the ramp). A prone, motionless soldier should be near 0.1 brightness; a downed soldier at most 0.1. Brightness should ease in over about 1 s and fall about 2.5x slower than it rises.",
+    "assumptions": "c0d19a52 read as remap(x,inLo,inHi,outLo,outHi) without clamp (inferred from three call shapes); 3c643507 read as modulo for the tick; 179ef8cc read as a freeze-to-factor curve; HealthState 2 and 7 read as downed states (numbers only, names not resolved); SP_ThermalActivity read as the optic brightness input (name only)."
+   },
+   {
+    "graph": "common/gameplay/player/expressions/simex_playerowner",
+    "resourceId": "30dbc3d09dfb7f8b",
+    "bytes": 46976,
+    "sha256": "c4d2c4a5d9f6b119dc9abbdee29c180cb3ac5815e37c1c15dd8f8f7baeffa732",
+    "source": "parent",
+    "pseudo": "Ping/spot dispatcher (the part L4121 left unread). A classification chain of tag tests (a1d70f8e + 42c97598 against ids 177,178,179,180,181,182,75,19) and ping-metadata tests (Granite loot/ammo/crate metadata = BR only) yields a ping kind taecc; SWITCH taecc: 1 pickup, 2 enemy, 3 item, 4 revive, 5 objective, default location (int local d110: 1 location ping, 2 danger ping). Every branch calls one CALLX (spot/ping apply) with duration = QxxxSpot_Duration[index] where index = int local d100 (set outside this graph). Stored arrays (GRX_Glacier_Soldier, six entries each, min 0.1): QEnemySpot 15,15,15,15,15,15; QRevive 15 x6; QPickup 15,15,30,15,15,15; QItem 15,15,30,15,15,15; QLocation 15,15,120,15,15,120; QDanger 15,15,15,15,15,120; QObjective 600 x6 (max 1000). Enemy branch: needs KS SpottingAllowed (MUT_UI, stored True); pinged soldier must be in HealthState 1, or also 2, 7, 4 when KS ManDownSpottingAllowed is on and ManDownExperienceType is 0; if the target owns upgrade 2501060622 (TrackerBase) duration x TrackerBaseSpottedDurationMulti 0.66, so 15 s becomes 9.9 s. If the pinger owns upgrade 1949121316 (MarkTarget) Affector_MarkTarget_V2 is applied for MarkTargetDuration 15 s. Other (aim-spot) path: duration = SurveillanceCamera_SpotDuration 5 when spectating a surveillance camera, else DefaultSpotDuration 5 + (AdvancedSpot upgrade 4093449804 ? AdvancedSpotDurationIncrease 3 : 0), then x0.66 for a TrackerBase target. Spot parameter 0.9 [@4072] is passed to every apply call. PingBehavior_PerTeam (value 0 or 1) gates pinging; Affector_DisablePing blocks it; pinging from vehicles needs KS 'Ping - Pinging From Vehicles' (KillSwitches_CH1, stored False, read raw = behaviour off).",
+    "constants": [
+     {
+      "name": "spot param passed to apply call",
+      "fileOffset": 4072,
+      "type": "f32",
+      "value": 0.9
+     },
+     {
+      "name": "c",
+      "fileOffset": 4080,
+      "type": "f32",
+      "value": 0.166667
+     },
+     {
+      "name": "c",
+      "fileOffset": 4064,
+      "type": "f32",
+      "value": 0.1
+     }
+    ],
+    "tunables": [
+     {
+      "name": "QEnemySpot_Duration",
+      "default": "15 x6",
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "QRevive Spot_Duration",
+      "default": "15 x6",
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "QPickupSpot_Duration",
+      "default": "15,15,30,15,15,15",
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "QItemSpot_Duration",
+      "default": "15,15,30,15,15,15",
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "QLocationSpot_Duration",
+      "default": "15,15,120,15,15,120",
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "QDangerSpot_Duration",
+      "default": "15,15,15,15,15,120",
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "QObjectiveSpot_Duration",
+      "default": "600 x6",
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "SpottingAllowed (KS)",
+      "default": true,
+      "registry": "MUT_UI"
+     },
+     {
+      "name": "Ping - Pinging From Vehicles (KS)",
+      "default": false,
+      "registry": "KillSwitches_CH1"
+     }
+    ],
+    "affectors": [
+     "Affector_MarkTarget_V2",
+     "Affector_DisablePing (query)"
+    ],
+    "upgradeIds": [
+     "2501060622 TrackerBase (Stealth)",
+     "1949121316 MarkTarget",
+     "4093449804 Ability_AdvancedSpot"
+    ],
+    "label": "NEW (spot-duration tables) + CONTRADICTS doc line",
+    "docComparison": "SOLDIER.md L382: 'Seven Q...Spot_Duration rows store no readable default and are not recorded.' They do: each is a six-entry float array under Field_42c8b257.Field_ffba60f0 (decoded from GRX_Glacier_Soldier.ebx). Doc L1103 'ping and spot durations come from spot-duration tunables' is now filled in. The 0.66 and 5/3/15 values CONFIRM L4121.",
+    "inGameCheck": "Ping an enemy with a stopwatch: the marker should last 15 s (about 10 s if the target runs the Stealth perk with TrackerBase). Ping a pickup or item: 15 s (30 s if the stored index 2 applies). Danger ping: 15 s (120 s at index 5). Ping an objective: about 600 s (effectively until it changes). Predicted: enemy marker 15.0 s.",
+    "assumptions": "Role of the array index d100 (set outside this graph; index meaning unknown: six values, maybe a mode or ping-source index); which ping kind each case number is (names inferred from the Q-table used in each branch); who is the owner and who is the target in the HasUpgrade? checks; 14c5568a read as array element."
+   },
+   {
+    "graph": "Common/Gameplay/Player/Expressions/PresEx_PlayerOwner",
+    "resourceId": "0fa91a22908f8fb9",
+    "bytes": 112064,
+    "sha256": "28bce5e5f8ac538653f2d41f6436297dae610311c2ec178f8cda3f7067d8474d",
+    "source": "parent",
+    "pseudo": "Client ping handler (presentation graph, 112 KB). Ping allowed only when: no Affector_DisablePing on the player, PingBehavior_PerTeam in {0,1} (compared to 1 and 0), and (not in a vehicle OR KS 'Ping - Pinging From Vehicles', stored False). Builds a ping request through ActPresEx_PingClientInfo and a CALLX <Ping> with parameter 0.15 [@7568]; direction callouts quantise yaw into four 90-degree sectors ((yaw+720 mod 360 +45)/90, constants 720,360,45,90 @7572..7584). Ping ray: the pinged point is taken from a ray query whose 'accuracy' radius is Generic_PingAccuracyDistance 30 m and ray-query radius Generic_PingRayQueryAccuracyDistance 25 m (both GRX_GameModes), divided by a scale factor (a measured value / 55 [@7600], 500 [@7596]), with a block-spotting volume scaled by BlockSpottingVolumeSizeScalar 0.7 (MUT_UI). Input timers: now+0.35 s [@7548], now+0.2 s [@7604], now+1 s [@7556]: debouncing or hold windows, role not proved. Dark mode (KS DarkMode, MutatorDatabase_CH1_S02 stored False): ping spot distance DarknessPingSpotDistance 5. Reviver spotting uses Deathflow_ReviverSpottingMaxDistance 200 and KS ManDownSpottingAllowed (True). 2500 [@7616] is set in the dark-mode branch and 7 [@7620] divides a vector length (roles unproved).",
+    "constants": [
+     {
+      "name": "input timer a (now + x)",
+      "fileOffset": 7548,
+      "type": "f32",
+      "value": 0.35
+     },
+     {
+      "name": "input timer b (now + x)",
+      "fileOffset": 7604,
+      "type": "f32",
+      "value": 0.2
+     },
+     {
+      "name": "input timer c (now + x)",
+      "fileOffset": 7556,
+      "type": "f32",
+      "value": 1
+     },
+     {
+      "name": "Ping call parameter",
+      "fileOffset": 7568,
+      "type": "f32",
+      "value": 0.15
+     },
+     {
+      "name": "yaw sector constants 720/360/45/90",
+      "fileOffset": 7572,
+      "type": "f32",
+      "value": 360
+     },
+     {
+      "name": "ray scale divisor",
+      "fileOffset": 7600,
+      "type": "f32",
+      "value": 55
+     },
+     {
+      "name": "ray scale numerator",
+      "fileOffset": 7596,
+      "type": "f32",
+      "value": 500
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Generic_PingAccuracyDistance",
+      "default": 30,
+      "registry": "GRX_GameModes"
+     },
+     {
+      "name": "Generic_PingRayQueryAccuracyDistance",
+      "default": 25,
+      "registry": "GRX_GameModes"
+     },
+     {
+      "name": "BlockSpottingVolumeSizeScalar",
+      "default": 0.7,
+      "registry": "MUT_UI"
+     },
+     {
+      "name": "DarknessPingSpotDistance",
+      "default": 5,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "Deathflow_ReviverSpottingMaxDistance",
+      "default": 200,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "KS DarkMode",
+      "default": false,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "KS ManDownSpottingAllowed",
+      "default": true,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "KS Ping - Pinging From Vehicles",
+      "default": false,
+      "registry": "KillSwitches_CH1"
+     }
+    ],
+    "label": "NEW (ping accuracy distances, ping gates) + CONFIRMS (vehicle ping off, reviver 200 m)",
+    "docComparison": "SOLDIER.md L1247 'pinging from vehicles is stored off' CONFIRMED (the graph blocks the ping when InVehicle and the kill switch is false). Generic_PingAccuracyDistance 30, Generic_PingRayQueryAccuracyDistance 25, BlockSpottingVolumeSizeScalar 0.7 and DarknessPingSpotDistance 5 are not in the four docs (grep).",
+    "inGameCheck": "Ping a point 40 m away on open ground and compare marker placement with a ping at 20 m: pings snap to a target within a world-space radius of about 30 m at the reference distance (scaled with the measured factor). Easier check: ping from inside a vehicle: predicted result, no ping is placed.",
+    "assumptions": "The boolean polarity at the vehicle gate (InVehicle AND NOT kill switch -> blocked) is read from the AND/NOT chain at 0x8c4..0xb0c; the 0.35 / 0.2 / 1 timers are 'game time + x' stores whose purpose (double-tap window, hold threshold or cooldown) is not proved, so no ping cooldown value is claimed; danger-ping trigger (d110 = 2) is set by an upstream input classifier not in this graph."
+   },
+   {
+    "graph": "common/gameplay/player/expressions/actsimex_playerowner_updateonchange",
+    "resourceId": "466944340e1a9289",
+    "bytes": 9872,
+    "sha256": "4419884a2ef3e7476b725e3ddbf8569aa6ff199c3debe0f40e5f20a0fdeb8dd5",
+    "source": "parent",
+    "pseudo": "Run on player-owner change. Respawn delay: if zeroGlobalRespawnTime (player data 'Player.zeroGlobalRespawnTime') then 0; else team delay (GameMode_RespawnDelay_Team1/2 or default, unresolved inputs k24/k25/k29) with Gauntlet adjustment (Gauntlet_Mission_PlacementRedeployTimeBonus 6.5 x placement count subtracted from the delay, floor 0); a small time-compensation block subtracts (elapsed since death, clamped, / a rate) when a rate input is positive; result x Generic_RespawnDelayMultiplier_PerTeam (stored 1,1,1) x SoldierRespawnDelayMultiplier_PerTeam; written to an output and a local. Per-team flags CanSkipMandown_PerTeam, IsQuickRespawn_PerTeam, AutoRequestRevive_PerTeam (0/1) set local booleans. Spawn armor: SpawnWithArmor (player tunable 'PVP.SpawnWithArmor', else tunable SpawnWithArmor, stored 0, range 0..2): 1 -> if the player owns upgrade 2825662099 (SoftArmor_Ability) apply Affector_Gadget_SoftArmor; 2 -> if owns 1787259076 (CeramicArmor_Ability) apply Affector_Gadget_CeramicArmor with CeramicArmor_Rank_Index (GRX_Granite, stored 0, range 0..3). Applies only for the spawn-type switch values 6, 0, 10, 7, 8 as coded.",
+    "constants": [
+     {
+      "name": "int 3 (cycle/compare)",
+      "fileOffset": 1064,
+      "type": "i32",
+      "value": 3
+     }
+    ],
+    "tunables": [
+     {
+      "name": "SpawnWithArmor",
+      "default": 0,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Gauntlet_Mission_PlacementRedeployTimeBonus",
+      "default": 6.5,
+      "registry": "MutatorDatabase_CH1"
+     },
+     {
+      "name": "Generic_RespawnDelayMultiplier_PerTeam",
+      "default": "1,1,1",
+      "registry": "GRX_GameModes"
+     },
+     {
+      "name": "CeramicArmor_Rank_Index",
+      "default": 0,
+      "registry": "GRX_Granite"
+     }
+    ],
+    "affectors": [
+     "Affector_Gadget_SoftArmor",
+     "Affector_Gadget_CeramicArmor"
+    ],
+    "upgradeIds": [
+     "2825662099 SoftArmor_Ability",
+     "1787259076 CeramicArmor_Ability"
+    ],
+    "label": "CONFIRMS (respawn multipliers) + NEW (spawn armor gate)",
+    "docComparison": "SOLDIER.md L1098 already lists the respawn delay chain. NEW: the SpawnWithArmor switch (stored 0 = no spawn armor in modes that leave the default) and the upgrade ids it requires; SOLDIER.md L663 documents ArmorGrantSpawnPlate separately.",
+    "inGameCheck": "Standard multiplayer: spawn and check whether an armor plate is already worn: predicted none (SpawnWithArmor 0). In a mode that sets SpawnWithArmor 1 or 2 the plate should appear on spawn only if the matching armor gadget is unlocked.",
+    "assumptions": "Switch-case numbers 6, 0, 10, 7, 8 are mode or spawn-type values not named; inputs k24, k25, k29 (respawn times) not resolved; 'player tunable PVP.SpawnWithArmor' read as a mutator override of the tunable; which entity HasUpgrade? tests (the spawning player) assumed."
+   },
+   {
+    "graph": "Common/Gameplay/Soldier/Traversal/OnGround/PresEx_OnGround",
+    "resourceId": "2d15ba6581ce520d",
+    "bytes": 26240,
+    "sha256": "692e17fe4e14906bbfde2076aa536e24afb6dd29c0f4a97fc0df5a662e0807e5",
+    "source": "parent",
+    "pseudo": "Presentation graph for ground contact: picks footstep/landing material (GroundMaterial -> Audio_SurfaceMaterialID, case 271 special), sets bool channels Incidental_ImpactLeft/Right and Incidental_BraceLeft/Right from a left/right enum and body-lean angle thresholds of +-80 deg (+-1.39626 rad @932/944), other angles +-30/45 deg (0.5236, 0.7854), and reads OptionSprintVaultOver (sprint-vault option). Vault_StartHeightMax 1.97 and Vault_StartHeightMaxDirectional 1.4 are read here as tunables (presentation copy). Float constants -0.3, 1.5, 0.1, 0.4, 0.31, 0.7, 0.51, 0.15, -0.34, 1.96, 0.32, +-50 mirror the vault obstacle probe in the sim graph. No gameplay timing.",
+    "constants": [
+     {
+      "name": "brace angle limit (rad, 80 deg)",
+      "fileOffset": 944,
+      "type": "f32",
+      "value": 1.39626
+     },
+     {
+      "name": "vault probe height",
+      "fileOffset": 996,
+      "type": "f32",
+      "value": 1.96
+     },
+     {
+      "name": "step height",
+      "fileOffset": 1000,
+      "type": "f32",
+      "value": 0.32
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vault_StartHeightMax",
+      "default": 1.97,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "Vault_StartHeightMaxDirectional",
+      "default": 1.4,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "label": "CONFIRMS (vault heights 1.97/1.4; thresholds 0.31/0.51/0.7 in SOLDIER.md L1044)",
+    "docComparison": "SOLDIER.md L1044 vault thresholds match the constants; the graph is a presentation mirror.",
+    "inGameCheck": "None needed (presentation).",
+    "assumptions": "Roles of the angle constants inferred from the Incidental_Brace channels."
+   },
+   {
+    "graph": "common/gameplay/soldier/traversal/vault/simex_checkstartvault_swimming",
+    "resourceId": "7ef79011c6deca73",
+    "bytes": 16240,
+    "sha256": "6cbefe9e07bc1386ce4a06eb67c7ce96b11e13b35c0383869412a2062d1bceb7",
+    "source": "parent",
+    "pseudo": "Swimming vault check. Window from 1.25 [@484] to Vault_Swimming_StartHeightMax 2.4; offsets 0.5, 0.4, -0.3/+0.3, 0.2 for the obstacle probe boxes; 2.5 [@476] and 2 passed to the first helper call; 1.5, 1.96, 0.32 passed to the obstacle query (same trio as the ground vault); 0.7 [@548] to the landing query. Writes StartVault, VaultStartHeight (= landing height - own height), VaultStartDepth and the WarpClipTarget1 animation target.",
+    "constants": [
+     {
+      "name": "window minimum",
+      "fileOffset": 484,
+      "type": "f32",
+      "value": 1.25
+     },
+     {
+      "name": "probe width",
+      "fileOffset": 472,
+      "type": "f32",
+      "value": 0.3
+     },
+     {
+      "name": "forward probe",
+      "fileOffset": 464,
+      "type": "f32",
+      "value": 0.4
+     },
+     {
+      "name": "probe half-size",
+      "fileOffset": 456,
+      "type": "f32",
+      "value": 0.5
+     },
+     {
+      "name": "helper arg",
+      "fileOffset": 476,
+      "type": "f32",
+      "value": 2.5
+     },
+     {
+      "name": "obstacle query arg 1",
+      "fileOffset": 496,
+      "type": "f32",
+      "value": 1.5
+     },
+     {
+      "name": "obstacle query arg 2",
+      "fileOffset": 500,
+      "type": "f32",
+      "value": 1.96
+     },
+     {
+      "name": "obstacle query arg 3 (step height)",
+      "fileOffset": 504,
+      "type": "f32",
+      "value": 0.32
+     },
+     {
+      "name": "landing query arg",
+      "fileOffset": 548,
+      "type": "f32",
+      "value": 0.7
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Vault_Swimming_StartHeightMax",
+      "default": 2.4,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "label": "CONFIRMS",
+    "docComparison": "SOLDIER.md L1074: 'window from 1.25 up to Vault_Swimming_StartHeightMax, with constants 0.5, 0.4 and 0.2' matches; the extra constants 2.5, 1.5, 1.96, 0.32, 0.7 are new offsets only.",
+    "inGameCheck": "Swim at a ledge: a vault starts only if the ledge is between 1.25 m and 2.4 m above the water surface.",
+    "assumptions": "Meaning of the helper args inferred from the same trio in the ground vault graph."
+   },
+   {
+    "graph": "Common/Gameplay/Soldier/ExpressionFunctions/PresEx_Soldier_OverlayPicker",
+    "resourceId": "152ea383c1f24989",
+    "bytes": 16688,
+    "sha256": "a67b5cb42f94aa2a7e0630672a5da0951216654b410889c3ddd0c24660c18420",
+    "source": "parent",
+    "pseudo": "Soldier overlay picker (HUD marker type per other soldier). Selects overlay kinds with kill switches (GRX_Glacier_Soldier, raw): SoldierOverlay.Squad_Enabled True (squad marker, shown within SoldierOverlay.Squad_Max Distance 50 m and when option OptionShowSoldierOverlays is on), SoldierOverlay.SpottedWorld_Enabled True, SoldierOverlay.Killer_Enabled True (kind value 2), SoldierOverlay.PotentialRevivee_Enabled True (kind value 4), SoldierOverlay.NeedRevive_Enabled False (stored off), SpotOverlayWhileSwimming True, SP_Squad Overlays Enabled False. Fade/size constants 100 and 110 [@2684/2688], 1.65, 1.25, 3, 6, 0.5, 1.5, 0.3, 135, 150, 25, 10 are unresolved presentation numbers.",
+    "constants": [
+     {
+      "name": "squad overlay distance default",
+      "fileOffset": 0,
+      "type": "note",
+      "value": "tunable 50"
+     }
+    ],
+    "tunables": [
+     {
+      "name": "SoldierOverlay.Squad_Max Distance",
+      "default": 50,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "KS SoldierOverlay.NeedRevive_Enabled",
+      "default": false,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "KS SoldierOverlay.Killer_Enabled",
+      "default": true,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "label": "NEW",
+    "docComparison": "SOLDIER.md L253/L270 mention the OverlayPicker receivers only; the overlay kill switches and the 50 m squad distance are not documented.",
+    "inGameCheck": "Squad-mate name tags should disappear beyond 50 m. The 'need revive' overlay type (as opposed to the potential-revivee overlay) should not appear.",
+    "assumptions": "Enum values 2 and 4 read as overlay kinds from MOV into s4c; the distance compare uses d95d4a17 read as distance."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/_Logic/PresEx_Gadget_OverlayPicker",
+    "resourceId": "f107d05ed060ff43",
+    "bytes": 11824,
+    "sha256": "62d892e4a7f8dfa7ee4dac7375afe0df5a80ad624d1720d5d9325d71f3706703",
+    "source": "parent",
+    "pseudo": "Gadget overlay picker. Kill switches (GRX_Gadgets_Glacier): Global_GadgetOverlays_Enemy_Enabled True; Friendly, Owner and Squad overlays all False (stored off); Global_GadgetOverlays_OwnerAndSquad_Max Distance 50. Presentation constants 100, 110, 1.25, 0.5, 1.5, 0.05, 0.85 as in the soldier picker.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "Global_GadgetOverlays_OwnerAndSquad_Max Distance",
+      "default": 50,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "KS Global_GadgetOverlays_Enemy_Enabled",
+      "default": true,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "KS Global_GadgetOverlays_Friendly_Enabled",
+      "default": false,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "KS Global_GadgetOverlays_Owner_Enabled",
+      "default": false,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "KS Global_GadgetOverlays_Squad_Enabled",
+      "default": false,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "label": "NEW",
+    "docComparison": "Not in the four docs.",
+    "inGameCheck": "Enemy gadgets in view should carry an overlay; your own and squad gadgets should not (stored off).",
+    "assumptions": "Kill-switch raw-true reading = overlay type enabled."
+   },
+   {
+    "graph": "common/gameplay/camera/soldier/simex_soldier_stepsmoothing",
+    "resourceId": "d4e240625f66972f",
+    "bytes": 1824,
+    "sha256": "3a111ebcc8db6020b332cb1898b6a9cf15eb902ce370638a59a72240fb3d0c23",
+    "source": "parent",
+    "pseudo": "Camera step smoothing (presentation). If stance != 2: while StepSmoothingDelay < 0, offset = StepSmoothing; clamp offset to 2 x StepHeight (0.32 x 2 = 0.64 [@+2]); per tick speed = dt * (offset > 0.64*1.25 ? StepSmoothing_Tier3_Speed 7.6 : offset > 0.64*0.75 ? Tier2_Speed 3.8 : Tier1_Speed 1.9); new offset = offset - speed (floored at 0). Delay is set to -1 otherwise.",
+    "constants": [
+     {
+      "name": "clamp multiple of StepHeight",
+      "fileOffset": 144,
+      "type": "f32",
+      "value": 2.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "StepHeight",
+      "default": 0.32,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "StepSmoothing_Tier3_OffsetRatio",
+      "default": 1.25,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "StepSmoothing_Tier2_OffsetRatio",
+      "default": 0.75,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "StepSmoothing_Tier3_Speed",
+      "default": 7.6,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "StepSmoothing_Tier2_Speed",
+      "default": 3.8,
+      "registry": "GRX_Glacier_Soldier"
+     },
+     {
+      "name": "StepSmoothing_Tier1_Speed",
+      "default": 1.9,
+      "registry": "GRX_Glacier_Soldier"
+     }
+    ],
+    "label": "NEW (camera only)",
+    "docComparison": "Not in the four docs (grep StepSmoothing).",
+    "inGameCheck": "Walk up a 0.3 m kerb in first person: the camera eases up over about 0.3 s at the lowest tier. Camera only, no gameplay effect.",
+    "assumptions": "aadddaca() read as delta time."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Intel/Lancet/PresEx_Lancet_WeaponScreen",
+    "resourceId": "fc14262d59d8de4d",
+    "bytes": 7408,
+    "sha256": "78974307a95fea335139865419bb744260078b058a8196621fc88fb975b5bedf",
+    "source": "parent",
+    "pseudo": "Lancet weapon-screen HUD (presentation). Detection range readouts use Lancet_HipFire_Max Detection Distance 30, ZoomLevel1 60, ZoomLevel2 80 (GRX_Gadgets_Glacier_CH1_S02); kill switch Lancet_ChargeDisplay_ShowBatteryChargeRegenerationStepWise True (battery charge display regenerates in steps); HUD_RangeFinderAbsoluteMaximumRange 2000; constants 0.25, 1.9, 0.01.",
+    "constants": [
+     {
+      "name": "c",
+      "fileOffset": 1000,
+      "type": "f32",
+      "value": 0.25
+     },
+     {
+      "name": "c",
+      "fileOffset": 1012,
+      "type": "f32",
+      "value": 1.9
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Lancet_HipFire_Max Detection Distance",
+      "default": 30,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_ZoomLevel1_Max Detection Distance",
+      "default": 60,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "Lancet_ZoomLevel2_Max Detection Distance",
+      "default": 80,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     },
+     {
+      "name": "KS Lancet_ChargeDisplay_ShowBatteryChargeRegenerationStepWise",
+      "default": true,
+      "registry": "GRX_Gadgets_Glacier_CH1_S02"
+     }
+    ],
+    "label": "CONFIRMS (30/60/80) + NEW (charge display steps)",
+    "docComparison": "GADGETS.md L228 lists 30/60/80. The step-wise battery display kill switch is not in the docs.",
+    "inGameCheck": "Watch the Lancet battery after use: the regeneration indicator should move in discrete steps, not smoothly.",
+    "assumptions": "Meaning of 'StepWise' taken from the name."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/Defibrillator/PresEx_Defib",
+    "resourceId": "b37b7a241e558d51",
+    "bytes": 4016,
+    "sha256": "651f92e6dbb455a9f7a1b4b6dd7089ed9c4da5d64871fe61b0c3b3250b5c2718",
+    "source": "parent",
+    "pseudo": "Defibrillator presentation. Reads a gadget-state CALLX (outputs 4 bools), sets channels Defibrillators_IsTargetingFriendlySoldier, Defibrillators_FullyCharged, Defibrillators_Missed from booleans; picks a state int by SELECT (2 / 1 / -2 / ?) and SWITCH (-2, -1, 0, 1, 2) to play one-shot VFX; writes SP_HardwareEmissiveIntensity (emissive glow) from the charged boolean. No numeric charge thresholds, timings or tier values exist in the body: the charge display is driven by booleans from upstream.",
+    "constants": [
+     {
+      "name": "state ints -2,-1,0,1,2",
+      "fileOffset": 0,
+      "type": "note",
+      "value": "enum cases only"
+     }
+    ],
+    "label": "NEW (negative: no charge thresholds here)",
+    "docComparison": "The brief hoped these would confirm the L4104 tier curve; they do not. The tier curve cannot be confirmed from this graph.",
+    "inGameCheck": "None (no number).",
+    "assumptions": "Upstream bool producer (CALLX with id 83903606) not read; ids 2964503376 and 2844639087 are not in ability-ids.json."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Tools/Repair/Logic/PresEx_RepairTool",
+    "resourceId": "9406dfdd87638ac1",
+    "bytes": 22864,
+    "sha256": "e226c6d5f0a7437db70525e4182a1fddebf12140e077447e696338c8b8bc9b61",
+    "source": "parent",
+    "pseudo": "Repair tool presentation. Overheat visual: heat gauge t1500 (from the weapon's heat channel via CALLX) -> shader SP_Overheat = remap(heat, 0.55..1 -> 0..0.55) [0.55 @2148]; the gauge eases toward its target at rate 1/24 per second when a flag is set, 1/48 otherwise [ints 24 @2128, 48 @2132; units unproved]; firing loop VFX sets pitch/parameter from a timer with thresholds 30 [@2160] and 60 [@2152] and an integer 10; 0.1 [@2156] compared to a time difference; repair beam length from tunable RepairTool_Range 2 (GRX_Gadgets_Glacier) (VSCALE of the direction by 2); Affector_ActiveRepair is queried (active-repair state) and Affector_Vehicles_PersistentRepairDebuff is queried (count). No overheat threshold, cooldown or lockout seconds exist in this graph: the display only maps the heat fraction. Tool's stored heat numbers stay as in GADGETS.md L63 (OverHeatThreshold 0.15 etc.).",
+    "constants": [
+     {
+      "name": "overheat glow start (heat fraction)",
+      "fileOffset": 2148,
+      "type": "f32",
+      "value": 0.55
+     },
+     {
+      "name": "gauge ease constant A",
+      "fileOffset": 2128,
+      "type": "i32",
+      "value": 24
+     },
+     {
+      "name": "gauge ease constant B",
+      "fileOffset": 2132,
+      "type": "i32",
+      "value": 48
+     },
+     {
+      "name": "timer threshold",
+      "fileOffset": 2152,
+      "type": "i32",
+      "value": 60
+     },
+     {
+      "name": "timer threshold",
+      "fileOffset": 2160,
+      "type": "i32",
+      "value": 30
+     },
+     {
+      "name": "small time gap",
+      "fileOffset": 2156,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "aim-ray factor",
+      "fileOffset": 736,
+      "type": "f32",
+      "value": 0.997464
+     }
+    ],
+    "tunables": [
+     {
+      "name": "RepairTool_Range",
+      "default": 2,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_ActiveRepair (query)",
+     "Affector_Vehicles_PersistentRepairDebuff (query)"
+    ],
+    "label": "CONFIRMS (range 2) + NEW (glow starts at heat 0.55)",
+    "docComparison": "GADGETS.md L60 'RepairTool_Range 2/0/10, roles unproved'. Here the value 2 is used as a beam-length scale (graph-level confirmation of use). The overheat DISPLAY numbers the brief asked for are not gameplay: threshold, cooldown and lockout are not in this graph.",
+    "inGameCheck": "Hold the repair tool on a damaged vehicle until the barrel glows: the glow should begin when the tool is a bit over half-way to overheating (heat fraction 0.55 of the display gauge).",
+    "assumptions": "Gauge fraction = display-normalised heat; 24/48 role (ease durations in ticks or seconds) not proved; units unknown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/EODBot/Repair/PresEx_EODBot_RepairTool_RepairUI",
+    "resourceId": "7a579baa87d0132d",
+    "bytes": 21072,
+    "sha256": "8d03def0d776bc86543e9c0e607efc90a771b9f58cb7c6f161d54f816c7a3707",
+    "source": "parent",
+    "pseudo": "Despite its name this is the EOD-bot repair HUD/camera graph: crosshair opacity (OptionCrosshairOpacity), crosshair fades with time constants 0.3 [@2136] and 1, 0.5 multipliers, a 1000 default [@2152], and the vehicle range finder (PresEx_VehicleHUD_RangeFinder) with HUD_RangeFinderAbsoluteMaximumRange 2000. It contains NO overheat threshold, cooldown or lockout values.",
+    "constants": [
+     {
+      "name": "fade time",
+      "fileOffset": 2136,
+      "type": "f32",
+      "value": 0.3
+     },
+     {
+      "name": "half scale",
+      "fileOffset": 2148,
+      "type": "f32",
+      "value": 0.5
+     },
+     {
+      "name": "default range",
+      "fileOffset": 2152,
+      "type": "f32",
+      "value": 1000
+     }
+    ],
+    "tunables": [
+     {
+      "name": "HUD_RangeFinderAbsoluteMaximumRange",
+      "default": 2000,
+      "registry": "GRX_Vehicles"
+     }
+    ],
+    "label": "NEW (negative: overheat numbers not here)",
+    "docComparison": "The overheat numbers for the EOD bot repair are not in this graph; GADGETS.md L470 remains the source.",
+    "inGameCheck": "None.",
+    "assumptions": "Role of the 1000 constant inferred."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/DeployableMortar/PresEx_DeployableMortar",
+    "resourceId": "6191b656a616d9ef",
+    "bytes": 25184,
+    "sha256": "5166af6ebacfde29f1413858ac1efc9a8bd5dde828d51c784c1a4ab6a94602c2",
+    "source": "parent",
+    "pseudo": "Deployable mortar presentation/HUD (604 lines): crosshair/zoom values 3.07 or 1.78 chosen by a bool [@2284/2288], fades 0.1, 0.3, 0.5, 0.2, 0.25 and the 'EntryActive_Driver Local' channel. No range, arc, charge-level or timing numbers. Ranges per charge are not in this graph.",
+    "constants": [
+     {
+      "name": "zoom A",
+      "fileOffset": 2284,
+      "type": "f32",
+      "value": 3.07
+     },
+     {
+      "name": "zoom B",
+      "fileOffset": 2288,
+      "type": "f32",
+      "value": 1.78
+     },
+     {
+      "name": "fade",
+      "fileOffset": 2300,
+      "type": "f32",
+      "value": 0.3
+     }
+    ],
+    "label": "NEW (negative)",
+    "docComparison": "GADGETS.md L793-L821 holds the mortar shell values; nothing here changes them.",
+    "inGameCheck": "None.",
+    "assumptions": "Zoom role inferred."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/NVG/PresEx_NVG",
+    "resourceId": "fcc00cf68ecd4fc5",
+    "bytes": 7424,
+    "sha256": "3d566e0fe55bad2ea5d6d9a742c6d36062a7d3c86729ba8d6c26c84384cb704b",
+    "source": "parent",
+    "pseudo": "NVG mask logic (presentation). Three branches by game mode flags (Granite_IsGauntlet, Granite_IsGranite): MP uses NVG_BaseMask_MaxDuration 51 s, NVG_BaseMask_Consumption 1.0/s, NVG_ExtraMask_Consumption 0.5/s, NVG_ExtraMask_DurationPerPickup 15 s; BR and Gauntlet branches use 42 s with the same consumption and pickup values. Reads Affector_SpecialMask_RemainingDuration (time left) and sets SpecialMask_RemainingBaseMaskDuration = min(remaining, max/consumption) x consumption and RemainingExtraMaskDuration = overflow / pickup duration.",
+    "constants": [
+     {
+      "name": "epsilon",
+      "fileOffset": 456,
+      "type": "f32",
+      "value": 0.001
+     }
+    ],
+    "tunables": [
+     {
+      "name": "NVG_BaseMask_MaxDuration",
+      "default": 51,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_BaseMask_MaxDuration_BR",
+      "default": 42,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_BaseMask_MaxDuration_Gauntlet",
+      "default": 42,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_BaseMask_Consumption",
+      "default": 1,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_ExtraMask_Consumption",
+      "default": 0.5,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_ExtraMask_DurationPerPickup",
+      "default": 15,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "affectors": [
+     "Affector_SpecialMask_RemainingDuration (query)"
+    ],
+    "label": "CONFIRMS",
+    "docComparison": "GADGETS.md L1235 (reserve 51, drain 1.0, extra goggles 0.5 and 15) matches.",
+    "inGameCheck": "Time NVG use from full: 51 s.",
+    "assumptions": "Combination of base and extra duration in the display is read from the arithmetic only."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/NVG/NVG_MP/PresEx_NVG_VFX",
+    "resourceId": "5efc7b8ff9f2010b",
+    "bytes": 9088,
+    "sha256": "8e99cb63980b01cc44525333a007674c14777354954329e24170d96c5fb38d4b",
+    "source": "parent",
+    "pseudo": "NVG visual effect parameters. battery fraction = remaining base duration / NVG_BaseMask_MaxDuration. Low-battery indicator starts when the fraction is below NVG_LowBatteryIndicatorStart% 0.3 (blink rate from a remap). Image degradation parameter = remap(fraction, 0.25..0 -> 0..1) with NVG_Degradation_Start% 0.25, fed to the effect (EmitterParameter2). Deploy transition NVG_FullDeployTime 0.65 s, undeploy NVG_FullUnDeployTime 0.6 s.",
+    "constants": [
+     {
+      "name": "c",
+      "fileOffset": 1048,
+      "type": "f32",
+      "value": 0.2
+     },
+     {
+      "name": "c",
+      "fileOffset": 1060,
+      "type": "f32",
+      "value": 0.75
+     }
+    ],
+    "tunables": [
+     {
+      "name": "NVG_Degradation_Start%",
+      "default": 0.25,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_LowBatteryIndicatorStart%",
+      "default": 0.3,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_FullDeployTime",
+      "default": 0.65,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "NVG_FullUnDeployTime",
+      "default": 0.6,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "label": "NEW",
+    "docComparison": "NVG_Degradation_Start%, NVG_LowBatteryIndicatorStart%, NVG_FullDeployTime and NVG_FullUnDeployTime are absent from the docs (grep).",
+    "inGameCheck": "With about 51 s of NVG: the low-battery indicator should start at about 15.3 s left (30%), image degradation at about 12.75 s left (25%); switching the goggles on or off takes about 0.65 s / 0.6 s to finish.",
+    "assumptions": "Fraction uses the multiplayer max 51; degradation read as a 0..1 remap into the effect; deploy times read as presentation transition times."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/NVG/SimEx_TriggerNVG",
+    "resourceId": "670b71bc07ce748f",
+    "bytes": 1584,
+    "sha256": "9b959ec3cb939729d7df298c5952e722f7c7d79f2f6414a2965ef095159330e4",
+    "source": "parent",
+    "pseudo": "NVG trigger. Keeps a latch pair and, on a trigger event, queries affectors; when the force-off affector (RemoveAffector_NVGForceOff) or force-on (RemoveAffector_NVGForceOn) is present it applies it and toggles channel FollowGroundFirstFrameLogic. Logic of forced NVG on/off by effects (for example flash or EMP type); no numbers.",
+    "affectors": [
+     "RemoveAffector_NVGForceOff",
+     "RemoveAffector_NVGForceOn"
+    ],
+    "label": "NEW (no numbers)",
+    "docComparison": "Not in the docs.",
+    "inGameCheck": "None.",
+    "assumptions": "Which game effect forces NVG on or off is not shown."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/PLD/Feature_RemoteControlledLocking/SimEx_PLD_Deployed_RemoteControlledLocking",
+    "resourceId": "b2f3a54789798045",
+    "bytes": 1136,
+    "sha256": "f03e885f382299a796fcc77c8d63944ba22a7eac96dbd56290812c50d71bc28a",
+    "source": "parent",
+    "pseudo": "PLD remote-controlled locking: queries the PLD owner's state and applies one of two affectors (Class_bc373eac / Class_67e230e3, names unresolved) to toggle the lock between locked and unlocked on a per-use latch; no numbers.",
+    "label": "NEW (no numbers)",
+    "docComparison": "Not in the docs.",
+    "inGameCheck": "None.",
+    "assumptions": "Affector roles (lock/unlock) inferred from the toggle pair."
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/SimEx_Ability_120mmMortar_ToggleFiringArc",
+    "resourceId": "6efd03f830002b3b",
+    "bytes": 1520,
+    "sha256": "fd2eeebc9b4a8f300f24675f0024cb1c1641b1c9b99e2a8dd008fabe86aaaf85",
+    "source": "parent",
+    "pseudo": "Mortar firing-arc toggle (vehicle 120 mm mortar ability). On button: QueryAffector for the current arc affector Class_6bbe0eba; if present apply Affector_RemoveIndirectArc (parameter 0.1) and Class_6bbe0eba (mode 0) and play sound 'CB90 120mm_mortar_direct_mode'; otherwise apply Affector_RemoveDirect (0.1) and Class_6bbe0eba (mode 1) with 'CB90 120mm_mortar_indirect_mode'. Two modes only: direct and indirect. No range or arc angle in this graph.",
+    "constants": [
+     {
+      "name": "remove affector parameter",
+      "fileOffset": 264,
+      "type": "f32",
+      "value": 0.1
+     }
+    ],
+    "affectors": [
+     "Affector_RemoveIndirectArc",
+     "Affector_RemoveDirect",
+     "Class_6bbe0eba"
+    ],
+    "label": "NEW",
+    "docComparison": "Mortar direct/indirect modes are not described in VEHICLES.md as a toggle (grep).",
+    "inGameCheck": "In the CB90's 120 mm mortar, toggle the ability: you hear/see 'direct mode' then 'indirect mode' alternately.",
+    "assumptions": "Mode order inferred from the sound names; ranges per mode need the projectile/weapon data (needs capture of Class_6bbe0eba affector payload)."
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/SimEx_Ability_120mmMortar_CycleChargeLevel",
+    "resourceId": "efe35cda391c12e5",
+    "bytes": 1184,
+    "sha256": "84a6540c48459feaac36c284d67735df2d16bfd07ab98ddfdcb750c0f114ca48",
+    "source": "parent",
+    "pseudo": "Mortar charge-level cycle: level (int local, default 3) -> new = (level + 3) mod 4 (IADD 3 then 3c643507 with 4 @ file 220): the level steps DOWN by one each press and wraps 0 -> 3. Applies Class_bc373eac (charge affector, parameter = new level) to the weapon. Four levels (0..3). Ranges per charge are not in this graph.",
+    "constants": [
+     {
+      "name": "add (step down mod 4)",
+      "fileOffset": 216,
+      "type": "i32",
+      "value": 3
+     },
+     {
+      "name": "modulus",
+      "fileOffset": 220,
+      "type": "i32",
+      "value": 4
+     }
+    ],
+    "affectors": [
+     "Class_bc373eac"
+    ],
+    "label": "NEW",
+    "docComparison": "Charge levels count is not documented for the 120 mm mortar.",
+    "inGameCheck": "Press the charge-cycle key repeatedly: the level indicator should go 3,2,1,0,3.",
+    "assumptions": "3c643507 read as modulo (same use as the tick test in the thermal graph); level meaning (3 = highest charge) assumed."
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/TracerDart/PresEx_TracerDart",
+    "resourceId": "65894d24d5d36963",
+    "bytes": 74848,
+    "sha256": "68e7361f9b5e5cab47cc3651ed828db7240f408f2511057b86e24f0bf1e3a3c8",
+    "source": "parent",
+    "pseudo": "Tracer dart presentation (74 KB, 1,993 lines): constants 0.8 [@5084], 0.1, 0.2, 0.382848 [@5524] and large tables; no tunables, affectors or HasUpgrade?. Listing and constants only; not read in logic. 0.382848 is the same block the sidearm weapon-presentation graphs share (item2).",
+    "label": "NOT READ (listing only)",
+    "docComparison": "n/a",
+    "inGameCheck": "n/a",
+    "assumptions": "Presentation by name."
+   },
+   {
+    "graph": "presex_scarl (assault rifle; presex_sig553r eba1f242f25e3949 has identical constants)",
+    "resourceId": "136984f8bc181397",
+    "sha256": "d344ae6199cba3cd199ba8bcd00cccaee7a1592cc285048e0998063eb62a6998",
+    "pseudo": "Overheat glow: BlendFromBool(duration = heatFlag ? 11 : 40) smooths a 0..1 value; SP_Overheat(Barrel) = remap(smoothed, 0.5..1 -> 0..0.3). Nothing else.",
+    "constants": [
+     {
+      "name": "blend duration, bool true",
+      "fileOffset": "slot 0x64+80",
+      "type": "int",
+      "value": 11
+     },
+     {
+      "name": "blend duration, bool false",
+      "fileOffset": "slot 0x68+80",
+      "type": "int",
+      "value": 40
+     },
+     {
+      "name": "glow remap in-low",
+      "fileOffset": "slot 0x78+80=200",
+      "type": "f32",
+      "value": 0.5
+     },
+     {
+      "name": "glow remap out-high",
+      "fileOffset": "slot 0x7c+80=204",
+      "type": "f32",
+      "value": 0.3
+     }
+    ],
+    "tunables": [],
+    "label": "NEW (docs have no weapon PresEx entry)",
+    "inGameCheck": "Fire a full magazine in a dark map: barrel glow stays faint (max 0.3 of shader range) and fades slowly.",
+    "assumptions": "Units of 11/40 unknown (ints; blend rate = 1/value per dt). Which bool selects which is unresolved (CALLX output). Presentation only.",
+    "source": "item2 (fork of this lead)"
+   },
+   {
+    "graph": "presex_m4a1 (carbine; presex_mp7a2 f74030c6daffc613 same shape)",
+    "resourceId": "15441c9d3111d659",
+    "sha256": "733bea991a31f5364807ed0d89fbf3cbc9a8ceb5c02e129eebd57d7cba515f4a",
+    "pseudo": "Same overheat glow (8 / 40, remap 0.5..1 -> 0..0.3) plus barrel smoke: BlendFromBool(18 or 8), then looping-VFX parameter = remap(smoke, 0.25..1 -> 0.05..1) only while smoke >= 0.25 and bool false.",
+    "constants": [
+     {
+      "name": "glow blend true",
+      "fileOffset": 456,
+      "type": "int",
+      "value": 8
+     },
+     {
+      "name": "glow blend false",
+      "fileOffset": 460,
+      "type": "int",
+      "value": 40
+     },
+     {
+      "name": "smoke blend",
+      "fileOffset": null,
+      "type": "int",
+      "value": 18
+     },
+     {
+      "name": "smoke threshold / remap in-low",
+      "fileOffset": 488,
+      "type": "f32",
+      "value": 0.25
+     },
+     {
+      "name": "smoke remap out-low",
+      "fileOffset": 492,
+      "type": "f32",
+      "value": 0.05
+     }
+    ],
+    "tunables": [],
+    "label": "NEW",
+    "inGameCheck": "None needed (visual only).",
+    "assumptions": "Same unit caveat. Differs from SCAR-L: glow rise 8 vs 11, plus smoke block.",
+    "source": "item2 (fork of this lead)"
+   },
+   {
+    "graph": "presex_m240l (LMG, 105 KB)",
+    "resourceId": "2d1f2f00710ce523",
+    "sha256": "9f8d50bffe0efce8e9e2c52fc4f1986aef7c33b4c11078d4efca8e12481a3954",
+    "pseudo": "Reload/animation event timeline plus audio/VO (VO.AlwaysReload, IgnoreCooldown etc.), scope-lens shader state (SP_ScopeLensActive, SP_HandoverToUnlit, SP_UsePunchHole), flash-hider ring, barrel smoke blend (18/8, 0.25). Ascending int arrays (e.g. 30,10,80,140,195,245,290; 35,65,100,150,195; 90,165,195,265,320,390,420; 30,65,100,185,230,250,325,370) are reload-event stamps feeding TriggerSoundFromArray / Reloads_Timer; 1.2 (x3) and 1.15 are parameter scalars; cooldown block 0.382848 is shared with sidearms.",
+    "constants": [
+     {
+      "name": "reload event array A",
+      "fileOffset": null,
+      "type": "int[]",
+      "value": "30,10,80,140,195,245,290"
+     },
+     {
+      "name": "reload event array B",
+      "fileOffset": null,
+      "type": "int[]",
+      "value": "35,65,100,150,195"
+     },
+     {
+      "name": "reload event array C",
+      "fileOffset": null,
+      "type": "int[]",
+      "value": "90,165,195,265,320,390,420"
+     },
+     {
+      "name": "reload event array D",
+      "fileOffset": null,
+      "type": "int[]",
+      "value": "30,65,100,185,230,250,325,370"
+     },
+     {
+      "name": "scalar",
+      "fileOffset": null,
+      "type": "f32",
+      "value": "1.2 (x3), 1.15"
+     },
+     {
+      "name": "cooldown block",
+      "fileOffset": 7800,
+      "type": "f32",
+      "value": 0.382848
+     }
+    ],
+    "tunables": [],
+    "label": "NEW",
+    "inGameCheck": "Compare M240L reload sound-cue spacing with the arrays; if units are 60/s frames the last cue is 7.0 s in.",
+    "assumptions": "Unit (frames vs ms) not proved. None of these is a gameplay number: they sync sound/VFX to the reload animation; gameplay reload time comes from weapon data.",
+    "source": "item2 (fork of this lead)"
+   },
+   {
+    "graph": "presex_fiveseven (sidearm; presex_g22 1e9b54ba95ffd587 and presex_m45a1 f1f13a023c7cb85d same shape)",
+    "resourceId": "6190589525a1dbe9",
+    "sha256": "0d576f1c7a35d618a91a76aa991bdce862288e3e1cb631581b0139adcb025d2f",
+    "pseudo": "Same scaffold as the M240L without scope/smoke: reload cue tables, VO flags, flash-hider ring, proximity test dist^2 < (bool ? 100 : 16) (radius 10 or 4 if squared), one-shot audio parameter set (3, 350, 0.8).",
+    "constants": [
+     {
+      "name": "proximity radius^2 true/false",
+      "fileOffset": null,
+      "type": "int",
+      "value": "100 / 16"
+     },
+     {
+      "name": "audio param set",
+      "fileOffset": null,
+      "type": "mixed",
+      "value": "3, 350, 0.8 (m45a1: 3, 350, 1)"
+     },
+     {
+      "name": "reload cue array 1 fiveseven",
+      "fileOffset": null,
+      "type": "int[]",
+      "value": "5,50,95,110"
+     },
+     {
+      "name": "reload cue array 1 g22",
+      "fileOffset": null,
+      "type": "int[]",
+      "value": "5,58,94,8,52,65"
+     },
+     {
+      "name": "reload cue array 1 m45a1",
+      "fileOffset": null,
+      "type": "int[]",
+      "value": "10,45,80,15,40,75"
+     }
+    ],
+    "tunables": [],
+    "label": "NEW",
+    "inGameCheck": "None.",
+    "assumptions": "Of 212-215 MOV constants only the first reload cue array and one audio scalar (0.8 g22/fiveseven, 1 m45a1) differ among the three sidearms. Presentation only.",
+    "source": "item2 (fork of this lead)"
+   },
+   {
+    "graph": "PresEx_Optics_StatTrackerLogic",
+    "resourceId": "5ee553853217bd95",
+    "sha256": "326b4d23d9d7dba2c6ec1fe9a8feb29d0e386fccf541abf160013e319e5e4745",
+    "pseudo": "Per frame read ammo, kills, headshots counters. Digit index = n>=100 ? 2 : n>=10 ? 1 : 0 picks a transform table entry; writes Sight shader params SP_AmmoCount/Transform/DisplayCountColor, SP_KillCount(+Transform,+Color), SP_HeadshotCount(+Transform,+Color). On counter change stamp time; highlight colour until now-stamp > HighlightTime. Ammo ratio ammo/max: >=0.33, >=0.1, else (three colour states). Kill and headshot counts clamped 0..99.",
+    "constants": [
+     {
+      "name": "ammo ratio tier 1",
+      "fileOffset": 1220,
+      "type": "f32",
+      "value": 0.33
+     },
+     {
+      "name": "ammo ratio tier 2",
+      "fileOffset": 1224,
+      "type": "f32",
+      "value": 0.1
+     },
+     {
+      "name": "3-digit threshold",
+      "fileOffset": 1236,
+      "type": "int",
+      "value": 100
+     },
+     {
+      "name": "2-digit threshold",
+      "fileOffset": 1244,
+      "type": "int",
+      "value": 10
+     },
+     {
+      "name": "counter clamp max",
+      "fileOffset": 1256,
+      "type": "int",
+      "value": 99
+     }
+    ],
+    "tunables": [
+     {
+      "name": "HighlightTime_Kills",
+      "default": 1.0,
+      "registry": "MutatorDatabase_Cosmetics_CH2"
+     },
+     {
+      "name": "HighlightTime_Headshots",
+      "default": 1.0,
+      "registry": "MutatorDatabase_Cosmetics_CH2"
+     },
+     {
+      "name": "HighlightTime_Ammo",
+      "default": 0.1,
+      "registry": "MutatorDatabase_Cosmetics_CH2"
+     }
+    ],
+    "label": "NEW",
+    "inGameCheck": "With a stat-tracker optic: kill counter highlights about 1 s after a kill; ammo digits change colour at 33 % and 10 % of the magazine.",
+    "assumptions": "Which colour each ammo tier selects is not resolved. Display only.",
+    "source": "item2 (fork of this lead)"
+   },
+   {
+    "graph": "common/gameplay/features/psygas/simex_applygas",
+    "resourceId": "314e93458344c227",
+    "sha256": "61174362df735cc3fd724faa1153bd1ea27f69034304ebd8e3ac5a026bb0acfd",
+    "scope": "MP",
+    "what": "Fumigator/psy gas application (per target entering a gas volume)",
+    "pseudo": "Every 1 s (period const 1 at 1052, min 0.01 at 1056): for each target in gas apply Affector_PsyGas_InGas_Spottable (or _Unspottable per kill switch), remove it when the target leaves; apply Affector_PsyGas_Damage with parameter 1.1 to targets passing a query that uses tunable FumigatorHealthGate; Loot affector only under a BR flag. MP_PsyGas_Unspottable (stored True) selects the Spottable path in MP; Granite_PsyGas_Unspottable (False) is the BR path. Affector_RemoveBlockHealthRegen on exit.",
+    "constants": [
+     {
+      "name": "tick period (s)",
+      "fileOffset": 1052,
+      "type": "f32/i32 as displayed",
+      "value": 1.0
+     },
+     {
+      "name": "min period guard",
+      "fileOffset": 1056,
+      "type": "f32/i32 as displayed",
+      "value": 0.01
+     },
+     {
+      "name": "Affector_PsyGas_Damage parameter",
+      "fileOffset": 1060,
+      "type": "f32/i32 as displayed",
+      "value": 1.1
+     }
+    ],
+    "tunables": [
+     {
+      "name": "FumigatorHealthGate",
+      "default": 0.35,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "MP_PsyGas_Unspottable (kill switch)",
+      "default": true,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "Granite_PsyGas_Unspottable (kill switch)",
+      "default": false,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "affectors": [
+     "Affector_PsyGas_Damage",
+     "Affector_PsyGas_InGas_Spottable",
+     "Affector_PsyGas_InGas_Unspottable",
+     "Affector_PsyGas_Loot",
+     "Affector_RemoveBlockHealthRegen",
+     "RemoveAffector_PsyGas_InGas"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docComparison": "SOLDIER.md L1100: gas volumes apply Affector_PsyGas_Damage with parameter 1.1 once per second. GADGETS.md lists FumigatorHealthGate 0.35 without a role; here it sits in the damage query (opcode op1d), so it gates which targets take the 1.1 damage; the comparison direction is not decoded.",
+    "inGameCheck": "none needed",
+    "assumptions": "Query op1d meaning assumed from its position before the damage apply; entities read by a1d70f8e(...,#id0) slots unresolved.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "common/gameplay/features/psygas/simex_psygaslogic",
+    "resourceId": "fedf76904d42db49",
+    "sha256": "ba3e54575301f1f286929439eaeefefdbf966aa4064cbe18e58892f199b39159",
+    "scope": "MP",
+    "what": "Psy gas hallucination meter per soldier",
+    "pseudo": "amount (0..1 float local) += dt * (in gas ? Hallucination_IncrementModifier : mask ? Hallucination_GasMask_SubtractModifier : Hallucination_SubtractModifier); clamp 0..1; snap to 0 below 0.0001; level 2 at >= MidThreshold, level 3 at >= TopThreshold; writes HallucinationAmount. Level above 0 applies BlockHealingFromGadgets and BlockHealthRegen (regen block removed when meter < PsyGas_BlockHealthRegenThreshold). DoT: only if kill switch DoT_Enabled on AND no mask AND HealthValue >= 35 AND level >= 2: Affector_PsyGasDoT every DoT_Interval s. Hallucinating soldiers get Affector_PsyGas_Hallucinating_KeepInWorldIcons (MP_Hallucination_HideInWorldIcons stored True routes to Keep).",
+    "constants": [
+     {
+      "name": "hallucination snap-to-zero",
+      "fileOffset": 472,
+      "type": "f32/i32 as displayed",
+      "value": 0.0001
+     },
+     {
+      "name": "DoT min health",
+      "fileOffset": 476,
+      "type": "f32/i32 as displayed",
+      "value": 35
+     },
+     {
+      "name": "mask type id (float display)",
+      "fileOffset": 484,
+      "type": "f32/i32 as displayed",
+      "value": 0.0153477
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Hallucination_IncrementModifier",
+      "default": 0.15,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "Hallucination_SubtractModifier",
+      "default": -0.15,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "Hallucination_GasMask_SubtractModifier",
+      "default": -0.4,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "Hallucination_MidThreshold",
+      "default": 0.4,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "Hallucination_TopThreshold",
+      "default": 0.8,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "PsyGas_BlockHealthRegenThreshold",
+      "default": 0.15,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "DoT_Interval",
+      "default": 4,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "DoT_Enabled (kill switch)",
+      "default": false,
+      "registry": "MutatorDatabase_CH1_S02"
+     },
+     {
+      "name": "MP_Hallucination_HideInWorldIcons (kill switch)",
+      "default": true,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "affectors": [
+     "Affector_BlockHealingFromGadgets",
+     "Affector_BlockHealthRegen",
+     "Affector_RemoveBlockHealthRegen",
+     "Affector_PsyGasDoT",
+     "Affector_PsyGas_Hallucinating_HideInWorldIcons",
+     "Affector_PsyGas_Hallucinating_KeepInWorldIcons",
+     "RemoveAffector_PsyGas_Hallucinating"
+    ],
+    "upgradeIds": [],
+    "label": "CONTRADICTS (DoT) + NEW (rates)",
+    "docComparison": "SOLDIER.md L1100: damage over time only at hallucination level 2, with no mask, and health at or above 35. The doc omits the kill switch DoT_Enabled, stored False (read raw: DoT path off) in the only registry holding it, so with stored defaults the DoT never applies. New: +0.15/s in gas, -0.15/s out, -0.4/s with a mask, thresholds 0.4 and 0.8, DoT_Interval 4 s.",
+    "inGameCheck": "Stand in a Fumigator cloud with no mask: level 2 after about 2.7 s (0.4/0.15) and level 3 after about 5.3 s; health should NOT drop from DoT while DoT_Enabled is False (if it does, the live mutator overrides the stored default).",
+    "assumptions": "Modifiers are per second because MUL(t840,t824) multiplies by DT?; HealthState values in the first switch (3,5,8,9,10) unnamed.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "common/gameplay/features/psygas/simex_applygas_impactgas",
+    "resourceId": "32d3c1fdef9e93d3",
+    "sha256": "b67502ab7bbbb5dc984480d14e2d505de867ac7a61bb89f177ce7d97e80bd316",
+    "scope": "MP",
+    "what": "Impact gas puff: timer then gas affectors",
+    "pseudo": "Timer local rises dt/k3 to 1, then affects overlapped targets with Affector_PsyGas_InGas_Spottable (or Unspottable under the Granite switch).",
+    "constants": [
+     {
+      "name": "timer clamp max",
+      "fileOffset": 252,
+      "type": "f32/i32 as displayed",
+      "value": 1.0
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Granite_PsyGas_Unspottable",
+      "default": false,
+      "registry": "MutatorDatabase_CH1_S02"
+     }
+    ],
+    "affectors": [
+     "Affector_PsyGas_InGas_Spottable",
+     "Affector_PsyGas_InGas_Unspottable"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (minor)",
+    "docComparison": "Not in docs.",
+    "inGameCheck": "none (event/mode content)",
+    "assumptions": "Role inferred from affectors; duration k3 is an input.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "common/gameplay/soldier/features/fireputout/simex_soldier_fireputout",
+    "resourceId": "bf68149ff368dff5",
+    "sha256": "e75b5fd62d3a85f71510d40e8495ed90f99c382f2091b928ab2992313664877f",
+    "scope": "MP",
+    "what": "Soldier fire put out",
+    "pseudo": "Every 0.25 s: when the trigger query is true, for each active burn affector (Affector_Damage_Exit_IncendiaryGrenade, Affector_Damage_Thermobaric, Affector_Damage_M26Dragonbreath) compute remaining fraction = (end - now)/duration; if it exceeds FirePutOut_Minimum Remaing Time For Fizzle Out (0.6) apply Affector_FireFizzleOut with duration FirePutOut_Duration (1) and RemoveAffector_RemoveLingeringFire.",
+    "constants": [
+     {
+      "name": "check period (s)",
+      "fileOffset": 412,
+      "type": "f32/i32 as displayed",
+      "value": 0.25
+     },
+     {
+      "name": "period guard",
+      "fileOffset": 420,
+      "type": "f32/i32 as displayed",
+      "value": 0.01
+     }
+    ],
+    "tunables": [
+     {
+      "name": "FirePutOut_Duration",
+      "default": 1,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "FirePutOut_Minimum Remaing Time For Fizzle Out",
+      "default": 0.6,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "Affector_FireFizzleOut",
+     "RemoveAffector_RemoveLingeringFire",
+     "Class_67e230e3"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docComparison": "GADGETS.md L688 has FirePutOut_Duration 1 and L929 Affector_FireFizzleOut; the 0.6 threshold and the three burn affectors it can cancel are not in the docs.",
+    "inGameCheck": "Set a soldier alight (incendiary grenade, thermobaric, dragon's breath) and trigger put-out: burning should end about 1 s later, only if more than 0.6 of the burn remains (fraction assumed).",
+    "assumptions": "The trigger CALLX (channel -228335752 plus hashed calls) is unresolved: what puts the fire out is not named; 0.6 read as a fraction from the GT comparison against a fraction at 0xab0.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/PassiveAbilities/MBT/Ammo/SimEx_Vehicle_MBT_AmmoToggle_APFSDS",
+    "resourceId": "71a3a29c17db2035",
+    "sha256": "5e580f457cd12db7f10330940b2931e1ef1e15d5f3c057b2e80921b32a2ff691",
+    "scope": "MP",
+    "what": "MBT ammo toggle (APFSDS; identical body for Canister, GuidedShell, HE, MPAT; rocket artillery M31A2, ATACMS, PrSM too)",
+    "pseudo": "If the Vehicle Ammo Primary selection equals this ammo (imported object) XOR SecondaryAmmoActive, state is on; apply one of two imported affectors when the state flips. No numbers.",
+    "constants": [],
+    "tunables": [],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docComparison": "No docs entry.",
+    "inGameCheck": "none: no numbers.",
+    "assumptions": "Eight bodies byte-identical (0 differing bytes of 1808); differences live only in the EBX import table, not captured here.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Gameplay/Vehicles/Expressions/Features/SimEx_Vehicle_Air_Radar",
+    "resourceId": "fa4572bd0ca8d675",
+    "sha256": "05f7a6a5bfab7353664e004d1d84de02eb09ea7d64e2d7ca5385c9077bb819bd",
+    "scope": "MP",
+    "what": "Air radar tick for AA vehicles",
+    "pseudo": "If AirRadar_Killswitch is false (stored): every Air Radar Tick Rate (1 s) range = Air Radar Max Range (700) * max(1, vehicle range multiplier from CALLX output); targets carrying Affector_Jamlockingweapon get range 0 (assumed from SELECT); in-world spotting range = range * 0.7; resistance range = range * 0.6.",
+    "constants": [
+     {
+      "name": "range multiplier floor",
+      "fileOffset": 564,
+      "type": "f32/i32 as displayed",
+      "value": 1.0
+     },
+     {
+      "name": "tick min guard",
+      "fileOffset": 584,
+      "type": "f32/i32 as displayed",
+      "value": 0.01
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Air Radar Tick Rate",
+      "default": 1,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "Air Radar Max Range",
+      "default": 700,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "Air Radar Resistance Range Multiplier",
+      "default": 0.6,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "Air Radar In World Spotting Range",
+      "default": 0.7,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "AirRadar_Killswitch",
+      "default": false,
+      "registry": "KST_Vehicles"
+     }
+    ],
+    "affectors": [
+     "(reads) Affector_Jamlockingweapon"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (how the tunables combine)",
+    "docComparison": "VEHICLES.md L1402-1405 lists the four tunables and L1424 the 1.5 AA radar radius upgrade; how they combine (700*1.5 = 1050 m with the upgrade, 0.7*range for in-world spotting, 0.6*range for resisters) is not stated.",
+    "inGameCheck": "In an AA vehicle: radar updates about once per second; range 700 m, 1050 m with the radius upgrade; in-world markers only within 490 m.",
+    "assumptions": "Kill switch polarity: the IFNOT at 0x2c jumps to the next instruction, so true falls through to a hidden op (likely exit); stored False runs the radar. CALLX output order and the target class for 0.6 are assumed.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "diceai/expressions/simex_ai_requestpings",
+    "resourceId": "7aee96f7d94d352d",
+    "sha256": "f6c6244b59ee44eef5e51a67f4c9eeb4a3d033fa222e9c8200d52858344a65bb",
+    "scope": "MP",
+    "what": "AI bot ping requests (ammo, health, pickup, squad pickup)",
+    "pseudo": "Health request when Health < 100 and > 0 (second branch Health < 95 with an active spotting request); pickup requests only when not InVehicle; squad pickup waits until game time (e2eec2be) >= stored timeout, finds a squad member by TeamId/SquadId, sets timeout = now + AIPingRequest_SquadPickup_Timeout.",
+    "constants": [
+     {
+      "name": "health threshold A",
+      "fileOffset": 452,
+      "type": "f32/i32 as displayed",
+      "value": 100
+     },
+     {
+      "name": "health threshold B (with active request)",
+      "fileOffset": 456,
+      "type": "f32/i32 as displayed",
+      "value": 95
+     }
+    ],
+    "tunables": [
+     {
+      "name": "AIPingRequest_Ammo_Enabled",
+      "default": true,
+      "registry": "GRX_DICEAI"
+     },
+     {
+      "name": "AIPingRequest_Health_Enabled",
+      "default": true,
+      "registry": "GRX_DICEAI"
+     },
+     {
+      "name": "AIPingRequest_Pickup_Enabled",
+      "default": true,
+      "registry": "GRX_DICEAI"
+     },
+     {
+      "name": "AIPingRequest_SquadPickup_Enabled",
+      "default": true,
+      "registry": "GRX_DICEAI"
+     },
+     {
+      "name": "AIPingRequest_SquadPickup_Timeout",
+      "default": 60,
+      "registry": "GRX_DICEAI"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (bot behaviour)",
+    "docComparison": "No docs entry.",
+    "inGameCheck": "Bot match: a bot below 95 health with a spotting request should ping for health; squad pickup requests repeat no more often than every 60 s.",
+    "assumptions": "Targets are chosen by hashed helpers (55ea13a2, 4f01bce8) not decoded; 100/95 read as health points.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/F16/Abilities/SimEx_F16_AirStrike_Weapon",
+    "resourceId": "a0d15d37e3e3eabd",
+    "sha256": "4f9d4c4d519cbe76a3834a294c4c43cd7fb2d806a4f923c2d4cc20530d8c1e7e",
+    "scope": "MP",
+    "what": "F-16 airstrike weapon call-in timer",
+    "pseudo": "Progress float rises dt/20 per second from 0 to 1 (const 20 at 488); at 1 spawn the airplane through Affector_Spawn_FlyingAirplane parameter 0.5 (IsF2PCallIn flag).",
+    "constants": [
+     {
+      "name": "time constant (s)",
+      "fileOffset": 488,
+      "type": "f32/i32 as displayed",
+      "value": 20
+     },
+     {
+      "name": "spawn parameter",
+      "fileOffset": 500,
+      "type": "f32/i32 as displayed",
+      "value": 0.5
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Spawn_FlyingAirplane"
+    ],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docComparison": "VEHICLES.md L2793 gives bomb release 0.05 s; GADGETS.md L917 AirStrike_WarningDelay 3; a 20 s timer is not documented.",
+    "inGameCheck": "Call in the F-16 strike and time activation to jet appearance: about 20 s (not counting the 3 s warning).",
+    "assumptions": "Whether 20 is a pre-spawn delay or a duration is inferred from the dt/20 accumulator feeding the spawn.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/MQ9/UAVOverwatch/SimEx_MQ9_UAVOverwatch_Weapon",
+    "resourceId": "9fc50d70628716d9",
+    "sha256": "98cc37291fae24a22ff738efa4c65307a20183493cb66fd521cb4721df10d5fb",
+    "scope": "MP",
+    "what": "MQ-9 overwatch weapon: spawns the airplane",
+    "pseudo": "On fire, if not already spawned, apply Affector_Spawn_FlyingAirplane parameter 0.5.",
+    "constants": [
+     {
+      "name": "spawn parameter",
+      "fileOffset": 188,
+      "type": "f32/i32 as displayed",
+      "value": 0.5
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Spawn_FlyingAirplane"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS (weak)",
+    "docComparison": "VEHICLES.md L2793 names MQ-9 overwatch; no spawn numbers there.",
+    "inGameCheck": "none",
+    "assumptions": "parameter 0.5 role unknown.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Expressions/SimEx_Jet_AfterburnerDamage",
+    "resourceId": "c2069727cc75a27b",
+    "sha256": "c0f9ef061afba95067dfa6b135a441112a7cbeb04a70638f86c22141206f05ed",
+    "scope": "MP",
+    "what": "Jet afterburner damage emitter",
+    "pseudo": "Finds targets by query fc69d4e9 (parameter 1) and applies Affector_Damage_Afterburner scaled by a vector factor.",
+    "constants": [
+     {
+      "name": "query param",
+      "fileOffset": 184,
+      "type": "f32/i32 as displayed",
+      "value": 2
+     },
+     {
+      "name": "scale param",
+      "fileOffset": 200,
+      "type": "f32/i32 as displayed",
+      "value": 3
+     }
+    ],
+    "tunables": [],
+    "affectors": [
+     "Affector_Damage_Afterburner"
+    ],
+    "upgradeIds": [],
+    "label": "CONFIRMS (affector exists)",
+    "docComparison": "SOLDIER.md L763 lists Affector_Damage_Afterburner stages; this graph is its emitter; geometry not decoded.",
+    "inGameCheck": "none",
+    "assumptions": "fc69d4e9 assumed an overlap query.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/EODBot/PrimaryWeapon/SimEx_EODBot_PrimaryWeapon",
+    "resourceId": "276b61db0cae0ca5",
+    "sha256": "2fa590de76f60b894dca7c1386b8dcad907fc62687d398225c4f7ec09a7ceb2a",
+    "scope": "MP",
+    "what": "EOD bot primary weapon: demining charge launcher",
+    "pseudo": "pitch = clamp(aim pitch, deg2rad(EODBot_Demining_MinPitch 2.4), deg2rad(MaxPitch 22.5)); launch PB_NS_EODBot_ClusterCharge_MainMunition with speed constant 30 (offset 384) under U_Ability_EodBot_PrimaryWeapon_DeminingCharge.",
+    "constants": [
+     {
+      "name": "launch speed",
+      "fileOffset": 384,
+      "type": "f32/i32 as displayed",
+      "value": 30
+     }
+    ],
+    "tunables": [
+     {
+      "name": "EODBot_Demining_MinPitch",
+      "default": 2.4,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "EODBot_Demining_MaxPitch",
+      "default": 22.5,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docComparison": "GADGETS.md L574 mentions the ClusterCharge submunition falloff only; the launcher pitch window and speed are undocumented.",
+    "inGameCheck": "Fire the EOD bot demining charge: elevation never below 2.4 or above 22.5 degrees; at 22.5 degrees, with 30 as m/s and no drag, flat-ground range about 30^2*sin(45)/9.81 = 65 m (a bound only if 30 is a muzzle speed).",
+    "assumptions": "30 is the CALLX argument d100, read as muzzle speed; aa80796a read as degrees to radians.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Bomb/BLU108/SimEx_BLU108_Submunition",
+    "resourceId": "38ad108cd0f1cab3",
+    "sha256": "1556584c86ff9b42dfcc45973035f2fcf0583972875dff8b324305252ccfe435",
+    "scope": "MP",
+    "what": "BLU-108 skeet target-height window",
+    "pseudo": "Scan for a target; pop height between BLU108_TargetHeightOffset (13) and offset+Range (13+14 = 27); launch PB_Submunition_BLU108_SecondStage, speed constant 5 (offset 384).",
+    "constants": [
+     {
+      "name": "second-stage constant",
+      "fileOffset": 384,
+      "type": "f32/i32 as displayed",
+      "value": 5
+     }
+    ],
+    "tunables": [
+     {
+      "name": "BLU108_TargetHeightOffset",
+      "default": 13,
+      "registry": "GRX_Vehicles_CH2"
+     },
+     {
+      "name": "BLU108_TargetHeightRange",
+      "default": 14,
+      "registry": "GRX_Vehicles_CH2"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docComparison": "VEHICLES.md L2846: canisters pop 30 to 50 m and skeets scan to 33 to 55 m; this 13 to 27 band is undocumented.",
+    "inGameCheck": "Watch a CBU-105 over flat ground: skeets fire when 13 to 27 m above the target (units assumed metres).",
+    "assumptions": "dede1ef5(s4,0,t160,t168,..) read as a height-band query; units assumed.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "common/gameplay/soldier/deathflow/mandown/simex_mandown_gamemodechecks",
+    "resourceId": "225aa1a1a31089bb",
+    "sha256": "b9a283cc9ed84381fe38feb8aad1f01dcd1fd66a292a85f35ad5b379598ad8e8",
+    "scope": "MP",
+    "what": "Man-down game-mode checks",
+    "pseudo": "Mutator.BleedoutOnSquadWipe: on squad wipe skip man-down; drowning compare against Swimming_Drowning health; writes SkipMandown and SkipToDead (Mutator.SkipToDeadOnSquadWipe).",
+    "constants": [],
+    "tunables": [],
+    "affectors": [
+     "(reads) Affector_Deathflow_SkipMandownAfterRevive"
+    ],
+    "upgradeIds": [],
+    "label": "NEW (minor)",
+    "docComparison": "SOLDIER.md covers bleed-out; these squad-wipe mutators are not listed.",
+    "inGameCheck": "In a mode with BleedoutOnSquadWipe, a downed soldier whose whole squad is down should bleed out or skip to dead.",
+    "assumptions": "Mutator values not in the decoded registries; squad-wipe query hashed.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Misc/Defibrillator/SimEx_Defib_SPAI",
+    "resourceId": "2227d054abb118f3",
+    "sha256": "14599729ed672c4c6ad968f2c9312ef31d9309abd6c372ae41723229c01c302e",
+    "scope": "SP/AI",
+    "what": "Defibrillator for single-player AI (SPAI)",
+    "pseudo": "charge time = clamp(Defibrillators_TimeToFullCharge, Defibrillators_ChargeTimeMinimum, ..); range Defibrillators_SP_Max Range; applies AffectorRevive_Defibrillator_Ranked and, with a perk id, Affector_Supercharge parameter 5.",
+    "constants": [
+     {
+      "name": "supercharge parameter",
+      "fileOffset": 508,
+      "type": "f32/i32 as displayed",
+      "value": 5
+     }
+    ],
+    "tunables": [
+     {
+      "name": "Defibrillators_TimeToFullCharge",
+      "default": 1,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_ChargeTimeMinimum",
+      "default": 0.3,
+      "registry": "GRX_Gadgets_Glacier"
+     },
+     {
+      "name": "Defibrillators_SP_Max Range",
+      "default": 4,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [
+     "AffectorRevive_Defibrillator_Ranked",
+     "Affector_Supercharge"
+    ],
+    "upgradeIds": [
+     [
+      "2964503376",
+      "not in ability-ids.json"
+     ],
+     [
+      "2844639087",
+      "not in ability-ids.json"
+     ]
+    ],
+    "label": "NEW (SP/AI, not MP)",
+    "docComparison": "Not in docs.",
+    "inGameCheck": "none: single-player AI context.",
+    "assumptions": "Name says SPAI; MP use unproved; ids unresolved.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "game/glaciermp/gamemodes/_shared/gems/mcom/logic/simex_mcominteract",
+    "resourceId": "de2f168ea0d6f0c7",
+    "sha256": "aef3cc7516c690ba34d7c446d5c3f1c7bce936aaf36509f175dc2b794fef8eee",
+    "scope": "MP",
+    "what": "MCOM interaction logic",
+    "pseudo": "Countdown clamp(x - dt, 0, 60) (60 at 576); interactor speed multiplied by EODBot_Arming_SpeedMultiplier (2) for the EOD bot; constants 100 (596) and 3 (588) used as table thresholds.",
+    "constants": [
+     {
+      "name": "timer clamp max",
+      "fileOffset": 576,
+      "type": "f32/i32 as displayed",
+      "value": 60
+     },
+     {
+      "name": "table const",
+      "fileOffset": 588,
+      "type": "f32/i32 as displayed",
+      "value": 3
+     },
+     {
+      "name": "table const",
+      "fileOffset": 596,
+      "type": "f32/i32 as displayed",
+      "value": 100
+     }
+    ],
+    "tunables": [
+     {
+      "name": "EODBot_Arming_SpeedMultiplier",
+      "default": 2,
+      "registry": "GRX_Gadgets_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "CONFIRMS",
+    "docComparison": "GADGETS.md L1055: MCOM interaction graphs hold 60 and 4 constants (read as seconds). Here 60 is a clamp on the countdown; new: the EOD bot arms at 2x.",
+    "inGameCheck": "Have the EOD bot arm an MCOM: should take half the soldier time (if the multiplier applies to the arming speed).",
+    "assumptions": "Which interactor k12 is, is assumed.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_VehiclesCommon/Abilities/RocketArtillery/SimEx_MLRS_MissileVisibility",
+    "resourceId": "e187732a7bf8c0dd",
+    "sha256": "d57ded0cd2f722ca45885553e549560eb78cfd1c20916f9c0f25046bfc579ae5",
+    "scope": "MP",
+    "what": "MLRS missile visibility",
+    "pseudo": "Aim yaw error |Aim_Driver_Yaw - yaw| < 0.0174533 rad (1 degree; 0.0872665 rad = 5 degrees under a flag) lets progress accumulate; gate 0.9 with hysteresis 0.03; 0.2 subtracted from a ratio; KS_RocketArtillery_CraneCrush stored False.",
+    "constants": [
+     {
+      "name": "yaw tolerance 1 deg (rad)",
+      "fileOffset": 460,
+      "type": "f32/i32 as displayed",
+      "value": 0.0174533
+     },
+     {
+      "name": "yaw tolerance 5 deg (rad)",
+      "fileOffset": 464,
+      "type": "f32/i32 as displayed",
+      "value": 0.0872665
+     },
+     {
+      "name": "min blend",
+      "fileOffset": 444,
+      "type": "f32/i32 as displayed",
+      "value": 0.1
+     },
+     {
+      "name": "ratio gate",
+      "fileOffset": 452,
+      "type": "f32/i32 as displayed",
+      "value": 0.9
+     },
+     {
+      "name": "hysteresis",
+      "fileOffset": 456,
+      "type": "f32/i32 as displayed",
+      "value": 0.03
+     },
+     {
+      "name": "ratio subtract",
+      "fileOffset": 468,
+      "type": "f32/i32 as displayed",
+      "value": 0.2
+     }
+    ],
+    "tunables": [
+     {
+      "name": "KS_RocketArtillery_CraneCrush",
+      "default": false,
+      "registry": "KST_Vehicles"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW",
+    "docComparison": "Not in docs.",
+    "inGameCheck": "Rocket artillery: aim within 1 degree (5 under the alternate state) of the ordered yaw.",
+    "assumptions": "Role inferred from names; flag f743c0b8 unresolved.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Gadgets/Tools/Ladder/ProjSimEx_Ladder",
+    "resourceId": "171c9bb9e1beccb1",
+    "sha256": "29de79d19b0e6acebd278a9be494a901156f9f0714d378fd2c7e28464110acc9",
+    "scope": "MP",
+    "what": "Ladder projectile: gadget-used record",
+    "pseudo": "Throttled persistence event: PlayerGadgetWasUsed_ThrottleCooldown 30, CacheDuration 6.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "PlayerGadgetWasUsed_ThrottleCooldown",
+      "default": 30,
+      "registry": "GRX_Persistence_Glacier"
+     },
+     {
+      "name": "PlayerGadgetWasUsed_CacheDuration",
+      "default": 6,
+      "registry": "GRX_Persistence_Glacier"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (telemetry)",
+    "docComparison": "Not in docs.",
+    "inGameCheck": "none",
+    "assumptions": "",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/_Projectiles/Missile/RBS70/SimEx_RBS70_TerminalHoming",
+    "resourceId": "dc72137c6b232d13",
+    "sha256": "ec5c55124e8db2076d07b0db0762794c2c4298ac9e7de21f7229a19cc517c6b1",
+    "scope": "MP",
+    "what": "RBS-70 terminal homing",
+    "pseudo": "Kill switch KS_RBS70Pitbull (stored False); launches PB_Missile_RBS70_TerminalHoming from the patrol-boat ability.",
+    "constants": [],
+    "tunables": [
+     {
+      "name": "KS_RBS70Pitbull",
+      "default": false,
+      "registry": "GRX_Vehicles"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [],
+    "label": "NEW (minor)",
+    "docComparison": "Not in docs.",
+    "inGameCheck": "none",
+    "assumptions": "",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "Common/Hardware/Vehicles/Airplane/MQ9/SimEx_VEH_Airplane_MQ-9",
+    "resourceId": "8ea7a20f769733bb",
+    "sha256": "673f9eed2c6da75f7172862a5fdb3b7e990d97c0fd1aeab0ad96e09852f5e841",
+    "scope": "MP",
+    "what": "MQ-9 template: named tunables only (plane assist, overwatch orbit)",
+    "pseudo": "OptionPlaneAssist AND NOT AirplaneControlAssist_Killswitch: roll command from remap with JetAssistRollCoef 750 (200 zoomed, 1000 tracking), squared, times 0.405285; assist logic depends on attitude vs JetAssistInversionThreshold 30 degrees. Overwatch orbit radius 250 and altitude 205 when flagged, else radius 100 (offset 4848).",
+    "constants": [
+     {
+      "name": "fallback orbit radius",
+      "fileOffset": 4848,
+      "type": "f32/i32 as displayed",
+      "value": 100
+     }
+    ],
+    "tunables": [
+     {
+      "name": "JetAssistRollCoef",
+      "default": 750,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "JetAssistRollCoefZoom",
+      "default": 200,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "JetAssistRollCoefTracking",
+      "default": 1000,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "JetAssistInversionThreshold",
+      "default": 30,
+      "registry": "GRX_Vehicles"
+     },
+     {
+      "name": "AirplaneControlAssist_Killswitch",
+      "default": false,
+      "registry": "KST_Vehicles"
+     },
+     {
+      "name": "MQ9_Overwatch_OrbitRadius",
+      "default": 250,
+      "registry": "GRX_Granite"
+     },
+     {
+      "name": "MQ9_Overwatch_TargetAltitude",
+      "default": 205,
+      "registry": "GRX_Granite"
+     }
+    ],
+    "affectors": [],
+    "upgradeIds": [
+     [
+      "3453019406",
+      "not in ability-ids.json"
+     ]
+    ],
+    "label": "NEW",
+    "docComparison": "None of these tunables is in the docs (grep).",
+    "inGameCheck": "Jet with plane assist on: zoomed roll response about 200/750 of normal.",
+    "assumptions": "Orbit tunables come from the GRX_Granite (BR) registry, so MP use is unproved; the assist formula is only partly traced.",
+    "source": "item5 (fork of this lead)"
+   },
+   {
+    "graph": "vehicle templates (item 4)",
+    "source": "item4 (fork of this lead)",
+    "detail": {
+     "item": "ITEM 4 vehicle template graphs",
+     "control": "Passed at lead level: SimEx_IsInMandown ca654dde39bbf333 200.0@2124, 1.6667/2.2222/3.3333/1.1111@2128-2140, -90.0@2152. L4121 reading lists the 200 at 2040; raw 2040 is a denormal, so that offset in L4121-readings.json is wrong.",
+     "tanks": {
+      "templates": [
+       {
+        "vehicle": "Abrams",
+        "resourceId": "0e0555d7855865cf",
+        "sha256": "253e7fee9e4f334ec2e4fa5cad64899b3fec378c32348c888ec1891fc1bfa462"
+       },
+       {
+        "vehicle": "CV90",
+        "resourceId": "fcb5d1158edcf7a9",
+        "sha256": "bc7ebc0293fdbd4ea72f3536c05fdb332713573eab89ae7c2c675de3e84a19e9"
+       },
+       {
+        "vehicle": "Leopard",
+        "resourceId": "ba0d343f00b133cb",
+        "sha256": "36cd7765d12332d6c9af5b2473850e9cf4795fe56de9d7de98af36057be578dd"
+       },
+       {
+        "vehicle": "Gepard",
+        "resourceId": "9b19cce023b08543",
+        "sha256": "5d1701f4494b04081f1f8418c45f0b611b1d6ca13b7b486e7869c3d1aee82367"
+       },
+       {
+        "vehicle": "Bradley",
+        "resourceId": "3c616c023d5f9ef3",
+        "sha256": "6dfbd98edeac53b72eecb44cb39220d469582ef9b9b57091e00155496bfe32cb"
+       }
+      ],
+      "graphRead": "SimEx_Tank_* (Abrams, CV90, Leopard, Gepard, Bradley): parameter staging block (code 0x290-0x8a4, 29 constants, same order in all five) feeds the drive model. Named channels: InputThrottle, InputYaw, VehicleThrottle, VehicleBrake, RPM, GearRatio, GearNumber, Clutch, MaxFinalDriveRPM, EngineLoadNormalizedSigned, LinearVelocity, IsBoosting, InputSprint; writes LinearAcceleration and AngularAcceleration 61 times; imports Affector_Vehicles_MobilityDamage, Boost_ConsumptionRate (1.15), Boost_RecoveryReduction (0.5), RaceModeCatchupBoost; tunable Gauntlet_RB_Relay_BoostMultiplier = 1 (MutatorDatabase_CH1_S02).",
+      "pseudoCode": [
+       "boost meter m (0..1, local d720): while boosting and allowed, m -= (consumptionEffect ? consumptionEffect*drain : drain)*dt; else when allowed to recover, m += (recoveryEffect ? recoveryEffect*rate : rate)*dt with rate = refill, or refill_fast under local bool d6f0; start threshold 0.03*1.1; other thresholds 0.75 and 0.22",
+       "speed cap = (t6310>0 ? cap_alt : cap_base) [x CruiseSpeedReductionModifier]; reverse cap 12 km/h",
+       "steer factor = lowspeed (8/8.75/9) when |speed|<17 and throttle>0.5, otherwise highspeed (1.425/1.615); track split k: one side x k, other / k"
+      ],
+      "alignedByCodeOrder": {
+       "force_A": {
+        "Abrams": [
+         "2100",
+         4872
+        ],
+        "CV90": [
+         "1400",
+         4872
+        ],
+        "Leopard": [
+         "2100",
+         4856
+        ],
+        "Gepard": [
+         "1550",
+         4864
+        ],
+        "Bradley": [
+         "1400",
+         4872
+        ]
+       },
+       "base_add_50_25": {
+        "Abrams": [
+         "50",
+         4876
+        ],
+        "CV90": [
+         "25",
+         4876
+        ],
+        "Leopard": [
+         "25",
+         4860
+        ],
+        "Gepard": [
+         "25",
+         4868
+        ],
+        "Bradley": [
+         "25",
+         4876
+        ]
+       },
+       "force_B_t574c": {
+        "Abrams": [
+         "2000",
+         4880
+        ],
+        "CV90": [
+         "1400",
+         4872
+        ],
+        "Leopard": [
+         "2000",
+         4864
+        ],
+        "Gepard": [
+         "1450",
+         4872
+        ],
+        "Bradley": [
+         "1400",
+         4872
+        ]
+       },
+       "rpm_coeff": {
+        "Abrams": [
+         "0.055",
+         4884
+        ],
+        "CV90": [
+         "0.05",
+         4880
+        ],
+        "Leopard": [
+         "0.055",
+         4868
+        ],
+        "Gepard": [
+         "0.08",
+         4876
+        ],
+        "Bradley": [
+         "0.05",
+         4880
+        ]
+       },
+       "c0.1a": {
+        "Abrams": [
+         "0.1",
+         4888
+        ],
+        "CV90": [
+         "0.1",
+         4884
+        ],
+        "Leopard": [
+         "0.1",
+         4872
+        ],
+        "Gepard": [
+         "0.1",
+         4880
+        ],
+        "Bradley": [
+         "0.1",
+         4884
+        ]
+       },
+       "c1a": {
+        "Abrams": [
+         "1",
+         4892
+        ],
+        "CV90": [
+         "1",
+         4888
+        ],
+        "Leopard": [
+         "1",
+         4876
+        ],
+        "Gepard": [
+         "1",
+         4884
+        ],
+        "Bradley": [
+         "1",
+         4888
+        ]
+       },
+       "c1.8": {
+        "Abrams": [
+         "1.8",
+         4896
+        ],
+        "CV90": [
+         "1.8",
+         4892
+        ],
+        "Leopard": [
+         "1.8",
+         4880
+        ],
+        "Gepard": [
+         "1.6",
+         4888
+        ],
+        "Bradley": [
+         "1.8",
+         4892
+        ]
+       },
+       "c0a": {
+        "Abrams": [
+         "0",
+         4900
+        ],
+        "CV90": [
+         "0",
+         4896
+        ],
+        "Leopard": [
+         "0",
+         4884
+        ],
+        "Gepard": [
+         "0",
+         4892
+        ],
+        "Bradley": [
+         "0",
+         4896
+        ]
+       },
+       "c50": {
+        "Abrams": [
+         "50",
+         4876
+        ],
+        "CV90": [
+         "50",
+         4900
+        ],
+        "Leopard": [
+         "50",
+         4888
+        ],
+        "Gepard": [
+         "50",
+         4896
+        ],
+        "Bradley": [
+         "50",
+         4900
+        ]
+       },
+       "force_C_t5758": {
+        "Abrams": [
+         "3500",
+         4904
+        ],
+        "CV90": [
+         "2000",
+         4904
+        ],
+        "Leopard": [
+         "3500",
+         4892
+        ],
+        "Gepard": [
+         "3500",
+         4900
+        ],
+        "Bradley": [
+         "2000",
+         4904
+        ]
+       },
+       "throttle_smooth": {
+        "Abrams": [
+         "0.2",
+         4908
+        ],
+        "CV90": [
+         "0.155",
+         4908
+        ],
+        "Leopard": [
+         "0.2",
+         4896
+        ],
+        "Gepard": [
+         "0.125",
+         4904
+        ],
+        "Bradley": [
+         "0.155",
+         4908
+        ]
+       },
+       "c0b": {
+        "Abrams": [
+         "0",
+         4900
+        ],
+        "CV90": [
+         "0",
+         4896
+        ],
+        "Leopard": [
+         "0",
+         4884
+        ],
+        "Gepard": [
+         "0",
+         4892
+        ],
+        "Bradley": [
+         "0",
+         4896
+        ]
+       },
+       "c0.3": {
+        "Abrams": [
+         "0.3",
+         4912
+        ],
+        "CV90": [
+         "0.3",
+         4912
+        ],
+        "Leopard": [
+         "0.3",
+         4900
+        ],
+        "Gepard": [
+         "0.3",
+         4908
+        ],
+        "Bradley": [
+         "0.3",
+         4912
+        ]
+       },
+       "c1b": {
+        "Abrams": [
+         "1",
+         4892
+        ],
+        "CV90": [
+         "1",
+         4888
+        ],
+        "Leopard": [
+         "1",
+         4876
+        ],
+        "Gepard": [
+         "1",
+         4884
+        ],
+        "Bradley": [
+         "1",
+         4888
+        ]
+       },
+       "c19": {
+        "Abrams": [
+         "19",
+         4916
+        ],
+        "CV90": [
+         "19",
+         4916
+        ],
+        "Leopard": [
+         "19",
+         4904
+        ],
+        "Gepard": [
+         "18.25",
+         4912
+        ],
+        "Bradley": [
+         "19",
+         4916
+        ]
+       },
+       "gear0_throttle_scale": {
+        "Abrams": [
+         "0.94",
+         4920
+        ],
+        "CV90": [
+         "0.9",
+         4920
+        ],
+        "Leopard": [
+         "0.95",
+         4908
+        ],
+        "Gepard": [
+         "0.875",
+         4916
+        ],
+        "Bradley": [
+         "0.9",
+         4920
+        ]
+       },
+       "speed_cap_base": {
+        "Abrams": [
+         "43",
+         4924
+        ],
+        "CV90": [
+         "45.5",
+         4924
+        ],
+        "Leopard": [
+         "43",
+         4912
+        ],
+        "Gepard": [
+         "48",
+         4920
+        ],
+        "Bradley": [
+         "45",
+         4924
+        ]
+       },
+       "c5": {
+        "Abrams": [
+         "5",
+         4928
+        ],
+        "CV90": [
+         "5",
+         4928
+        ],
+        "Leopard": [
+         "5",
+         4916
+        ],
+        "Gepard": [
+         "5",
+         4924
+        ],
+        "Bradley": [
+         "5",
+         4928
+        ]
+       },
+       "reverse_cap": {
+        "Abrams": [
+         "12",
+         4932
+        ],
+        "CV90": [
+         "12",
+         4932
+        ],
+        "Leopard": [
+         "12",
+         4920
+        ],
+        "Gepard": [
+         "12",
+         4928
+        ],
+        "Bradley": [
+         "12",
+         4932
+        ]
+       },
+       "force_D_t5768": {
+        "Abrams": [
+         "2450",
+         4936
+        ],
+        "CV90": [
+         "1300",
+         4936
+        ],
+        "Leopard": [
+         "2450",
+         4924
+        ],
+        "Gepard": [
+         "1600",
+         4932
+        ],
+        "Bradley": [
+         "1300",
+         4936
+        ]
+       },
+       "lowspeed_steer": {
+        "Abrams": [
+         "8.75",
+         4940
+        ],
+        "CV90": [
+         "8",
+         4940
+        ],
+        "Leopard": [
+         "8.75",
+         4928
+        ],
+        "Gepard": [
+         "9",
+         4936
+        ],
+        "Bradley": [
+         "8",
+         4940
+        ]
+       },
+       "c0.1b": {
+        "Abrams": [
+         "0.1",
+         4888
+        ],
+        "CV90": [
+         "0.1",
+         4884
+        ],
+        "Leopard": [
+         "0.1",
+         4872
+        ],
+        "Gepard": [
+         "0.1",
+         4880
+        ],
+        "Bradley": [
+         "0.1",
+         4884
+        ]
+       },
+       "c0.1c": {
+        "Abrams": [
+         "0.1",
+         4888
+        ],
+        "CV90": [
+         "0.1",
+         4884
+        ],
+        "Leopard": [
+         "0.1",
+         4872
+        ],
+        "Gepard": [
+         "0.05",
+         4940
+        ],
+        "Bradley": [
+         "0.1",
+         4884
+        ]
+       },
+       "boost_drain": {
+        "Abrams": [
+         "0.14",
+         4944
+        ],
+        "CV90": [
+         "0.13",
+         4944
+        ],
+        "Leopard": [
+         "0.14",
+         4932
+        ],
+        "Gepard": [
+         "0.14",
+         4944
+        ],
+        "Bradley": [
+         "0.13",
+         4944
+        ]
+       },
+       "boost_refill": {
+        "Abrams": [
+         "0.115",
+         4948
+        ],
+        "CV90": [
+         "0.105",
+         4948
+        ],
+        "Leopard": [
+         "0.115",
+         4936
+        ],
+        "Gepard": [
+         "0.115",
+         4948
+        ],
+        "Bradley": [
+         "0.105",
+         4948
+        ]
+       },
+       "speed_cap_alt": {
+        "Abrams": [
+         "42",
+         4952
+        ],
+        "CV90": [
+         "43",
+         4952
+        ],
+        "Leopard": [
+         "42",
+         4940
+        ],
+        "Gepard": [
+         "43",
+         4952
+        ],
+        "Bradley": [
+         "43",
+         4952
+        ]
+       },
+       "track_split": {
+        "Abrams": [
+         "0.755",
+         4956
+        ],
+        "CV90": [
+         "0.775",
+         4956
+        ],
+        "Leopard": [
+         "0.755",
+         4944
+        ],
+        "Gepard": [
+         "0.81",
+         4956
+        ],
+        "Bradley": [
+         "0.775",
+         4956
+        ]
+       },
+       "boost_refill_fast": {
+        "Abrams": [
+         "0.175",
+         4960
+        ],
+        "CV90": [
+         "0.165",
+         4960
+        ],
+        "Leopard": [
+         "0.175",
+         4948
+        ],
+        "Gepard": [
+         "0.175",
+         4960
+        ],
+        "Bradley": [
+         "0.165",
+         4960
+        ]
+       },
+       "highspeed_steer": {
+        "Abrams": [
+         "1.615",
+         4964
+        ],
+        "CV90": [
+         "1.425",
+         4964
+        ],
+        "Leopard": [
+         "1.615",
+         4952
+        ],
+        "Gepard": [
+         "1.615",
+         4964
+        ],
+        "Bradley": [
+         "1.425",
+         4964
+        ]
+       }
+      },
+      "namedRoles": {
+       "boost_drain": [
+        "Boost meter drain per second (meter 0..1)",
+        "CONFIRMS L4031 for Abrams 0.14; NEW per-vehicle values"
+       ],
+       "boost_refill": [
+        "Boost meter refill per second",
+        "CONFIRMS Abrams 0.115; NEW others"
+       ],
+       "boost_refill_fast": [
+        "Boost refill per second under the alternate bool (d6f0)",
+        "CONFIRMS Abrams 0.175; NEW others"
+       ],
+       "speed_cap_base": [
+        "Forward speed cap km/h (x CruiseSpeedReductionModifier when imported) when t6310<=0",
+        "CONFIRMS Abrams 43, Bradley 45; NEW CV90 45.5, Leopard 43, Gepard 48"
+       ],
+       "speed_cap_alt": [
+        "Alternative forward cap when t6310>0",
+        "CONFIRMS Abrams 42, Bradley 43; NEW CV90 43, Leopard 42, Gepard 43"
+       ],
+       "reverse_cap": [
+        "Reverse cap km/h",
+        "CONFIRMS 12 (same in all five)"
+       ],
+       "gear0_throttle_scale": [
+        "Scale on |throttle target| in GearNumber switch case 0 (inferred)",
+        "NEW"
+       ],
+       "throttle_smooth": [
+        "Throttle ramp rate unless target crosses or sits at zero (inferred)",
+        "NEW"
+       ],
+       "force_A": [
+        "Scale x throttle input (t5748); unit unproven",
+        "NEW"
+       ],
+       "force_B_t574c": [
+        "Scale x RPM-derived t5c00 (t574c)",
+        "NEW"
+       ],
+       "force_C_t5758": [
+        "Force scale when reverse/brake flag t6598 is false (t5758)",
+        "NEW"
+       ],
+       "force_D_t5768": [
+        "Scale x t5d70 and t5d6c (t5768)",
+        "NEW"
+       ],
+       "base_add_50_25": [
+        "Constant added to the summed force (t5754)",
+        "NEW"
+       ],
+       "rpm_coeff": [
+        "coefficient x RPM x |GearRatio| (t5750)",
+        "NEW"
+       ],
+       "lowspeed_steer": [
+        "Steering factor at |speed|<17 km/h and throttle>0.5 (t576c)",
+        "NEW (role inferred)"
+       ],
+       "highspeed_steer": [
+        "Steering factor otherwise (t5774)",
+        "NEW (role inferred)"
+       ],
+       "track_split": [
+        "Multiplier on one track side, reciprocal on the other (t5770)",
+        "NEW (role inferred)"
+       ]
+      },
+      "assumptions": [
+       "force_A..D, rpm_coeff, throttle_smooth, steering factors and track_split roles are inferred from use only",
+       "positional alignment by code order; repeated integer constants point at a shared pooled slot, so their listed offsets can coincide",
+       "Gepard values come from the same code order but different temp names"
+      ],
+      "label": "CONFIRMS (Abrams boost rates and caps) + NEW (per-vehicle values)",
+      "inGameCheck": "Hold boost from full in a CV90 and a Leopard (no consumption effect): drain 1/0.13=7.7 s vs 1/0.14=7.1 s; refill from empty 1/0.105=9.5 s vs 1/0.115=8.7 s. Flat-road top speed with no cruise effect: CV90 about 45.5 km/h, Leopard 43, Gepard 48 (stored caps only)."
+     },
+     "helicopters": {
+      "templates": [
+       {
+        "vehicle": "AH64E",
+        "resourceId": "cd5355a2c865a677",
+        "sha256": "37b3dc10bece63f8ceec2736086b3b13c9565be988f620514ccb534e76dfc736"
+       },
+       {
+        "vehicle": "AH6M",
+        "resourceId": "121124186916318f",
+        "sha256": "f8c9823891c3a4ed4b543497f84c46d33ab5eeb62034bcd71e7efc1672cb5b50"
+       },
+       {
+        "vehicle": "Eurocopter",
+        "resourceId": "6a2a1e0ee940cf2b",
+        "sha256": "4891775a989763f043f9f91c45c37402c81f33398ca132d2265a4063c60bf431"
+       },
+       {
+        "vehicle": "UH60",
+        "resourceId": "6ef3eec0a460ba01",
+        "sha256": "ee59bbf4029ced2dbceacea4fcfa84619a708280b7d34279d6a5e28831384730"
+       },
+       {
+        "vehicle": "MH47",
+        "resourceId": "7039fab2c7288925",
+        "sha256": "ee895ea3bfbc10c014b75ad667b375a67230b98ce7702966353bb59c9264ec47"
+       }
+      ],
+      "graphRead": "SimEx_Helicopter_* constants at code 0x254-0x520 are call arguments to shared function SimEx_Vehicle_Helicopter and to 11 repeated CALLX force-function sites; the callee body is not in the captured set (needs capture), so flight constants cannot be named. Nameable: spool up/down, yaw smoothing, landing-gear wheel spring and damping, pitch trim.",
+      "named": {
+       "spool_up_s": {
+        "AH64E": 3,
+        "AH6M": 3,
+        "Eurocopter": 3,
+        "UH60": 3,
+        "MH47": 6,
+        "offsets": {
+         "AH64E": 6608,
+         "AH6M": 6540,
+         "Eurocopter": 6608,
+         "UH60": 6720,
+         "MH47": 5604
+        },
+        "note": "DIV(1,t6f48)*dt engine target ramp; CONFIRMS L4031 (AH-64 3 s)"
+       },
+       "spool_down_s": {
+        "AH64E": 16,
+        "AH6M": 16,
+        "Eurocopter": 16,
+        "UH60": 16,
+        "MH47": 16,
+        "damaged": 10,
+        "offsets": {
+         "AH64E": 6612,
+         "AH6M": 6544,
+         "Eurocopter": 6612,
+         "UH60": 6724,
+         "MH47": 5608
+        },
+        "note": "SELECT damaged ? 10 : t6f4c; CONFIRMS 16 / 10"
+       },
+       "yaw_smoothing_s": {
+        "AH64E": 0.3,
+        "AH6M": 0.3,
+        "Eurocopter": 0.3,
+        "UH60": 0.5,
+        "MH47": 0.3,
+        "offsets": {
+         "AH64E": 6620,
+         "AH6M": 6552,
+         "Eurocopter": 6620,
+         "UH60": 6732,
+         "MH47": 5612
+        },
+        "note": "CONFIRMS 0.3 / UH-60 0.5"
+       },
+       "yaw_smoothing_alt_s": {
+        "AH64E": 0.1,
+        "AH6M": 0.1,
+        "Eurocopter": 0.1,
+        "UH60": 0.5,
+        "MH47": 0.3,
+        "note": "NEW: second time used when the yaw input is zero or reverses against the current value (SELECT t84e0 ? t6f64 : t6f60); inferred"
+       },
+       "landing_gear_spring": {
+        "AH64E": [
+         310000,
+         74722.7
+        ],
+        "Eurocopter": [
+         310990,
+         406522
+        ],
+        "UH60": [
+         200000,
+         40000
+        ],
+        "MH47": [
+         310000,
+         74722.7
+        ],
+        "AH6M": [
+         20000,
+         10000
+        ],
+        "note": "NEW: 310000 multiplies compression/max(x,0.001) x 2 as arguments of SimEx_Sub_LandingGearWheel; role = wheel spring stiffness (inferred); AH6M also holds 2.5"
+       },
+       "landing_gear_damping": {
+        "AH64E": [
+         0.375,
+         0.15
+        ],
+        "Eurocopter": [
+         0.3825,
+         0.1634
+        ],
+        "UH60": [
+         0.25,
+         0.25
+        ],
+        "MH47": [
+         0.375,
+         0.15
+        ],
+        "AH6M": [
+         0.2,
+         0.2
+        ],
+        "note": "paired by order with the spring values; inferred"
+       },
+       "pitch_trim_amplitude": {
+        "AH64E": 0.05,
+        "AH6M": 0.05,
+        "Eurocopter": 0.05,
+        "UH60": 0.15,
+        "MH47": 0.05,
+        "note": "remap output +/- value added to InputPitch then clamped to +/-1 (inferred)"
+       }
+      },
+      "perVehicleRaw": {
+       "AH64E": {
+        "rid": "cd5355a2c865a677",
+        "sha256": "37b3dc10bece63f8ceec2736086b3b13c9565be988f620514ccb534e76dfc736",
+        "consts": [
+         {
+          "code": 656,
+          "offset": 6608,
+          "listed": "3",
+          "float32": 3.0,
+          "int32": 1077936128,
+          "dest": "t6f48"
+         },
+         {
+          "code": 676,
+          "offset": 6612,
+          "listed": "16",
+          "float32": 16.0,
+          "int32": 1098907648,
+          "dest": "t6f4c"
+         },
+         {
+          "code": 808,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f50"
+         },
+         {
+          "code": 828,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f54"
+         },
+         {
+          "code": 848,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f58"
+         },
+         {
+          "code": 868,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f5c"
+         },
+         {
+          "code": 888,
+          "offset": 6620,
+          "listed": "0.3",
+          "float32": 0.3,
+          "int32": 1050253722,
+          "dest": "t6f60"
+         },
+         {
+          "code": 908,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f64"
+         },
+         {
+          "code": 928,
+          "offset": 7304,
+          "listed": "1",
+          "float32": 0.0,
+          "int32": 1,
+          "dest": "t8114"
+         },
+         {
+          "code": 1012,
+          "offset": 6624,
+          "listed": "310000",
+          "float32": 310000.0,
+          "int32": 1217879552,
+          "dest": "t6f68"
+         },
+         {
+          "code": 1032,
+          "offset": 6628,
+          "listed": "74722.7",
+          "float32": 74722.679688,
+          "int32": 1200746839,
+          "dest": "t6f6c"
+         },
+         {
+          "code": 1052,
+          "offset": 6632,
+          "listed": "0.375",
+          "float32": 0.375,
+          "int32": 1052770304,
+          "dest": "t6f70"
+         },
+         {
+          "code": 1072,
+          "offset": 6636,
+          "listed": "0.15",
+          "float32": 0.15,
+          "int32": 1041865114,
+          "dest": "t6f74"
+         },
+         {
+          "code": 1184,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f78"
+         },
+         {
+          "code": 1204,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f7c"
+         },
+         {
+          "code": 1224,
+          "offset": 6604,
+          "listed": "1",
+          "float32": 1.0,
+          "int32": 1065353216,
+          "dest": "t6f80"
+         },
+         {
+          "code": 1244,
+          "offset": 6640,
+          "listed": "0.05",
+          "float32": 0.05,
+          "int32": 1028443341,
+          "dest": "t6f84"
+         },
+         {
+          "code": 1264,
+          "offset": 7308,
+          "listed": "5",
+          "float32": 0.0,
+          "int32": 5,
+          "dest": "t8118"
+         }
+        ]
+       },
+       "AH6M": {
+        "rid": "121124186916318f",
+        "sha256": "f8c9823891c3a4ed4b543497f84c46d33ab5eeb62034bcd71e7efc1672cb5b50",
+        "consts": [
+         {
+          "code": 656,
+          "offset": 6540,
+          "listed": "3",
+          "float32": 3.0,
+          "int32": 1077936128,
+          "dest": "t6f48"
+         },
+         {
+          "code": 676,
+          "offset": 6544,
+          "listed": "16",
+          "float32": 16.0,
+          "int32": 1098907648,
+          "dest": "t6f4c"
+         },
+         {
+          "code": 808,
+          "offset": 6548,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f50"
+         },
+         {
+          "code": 828,
+          "offset": 6548,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f54"
+         },
+         {
+          "code": 848,
+          "offset": 6548,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f58"
+         },
+         {
+          "code": 868,
+          "offset": 6548,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f5c"
+         },
+         {
+          "code": 888,
+          "offset": 6552,
+          "listed": "0.3",
+          "float32": 0.3,
+          "int32": 1050253722,
+          "dest": "t6f60"
+         },
+         {
+          "code": 908,
+          "offset": 6548,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f64"
+         },
+         {
+          "code": 928,
+          "offset": 7232,
+          "listed": "2",
+          "float32": 0.0,
+          "int32": 2,
+          "dest": "t8118"
+         },
+         {
+          "code": 968,
+          "offset": 6556,
+          "listed": "2.5",
+          "float32": 2.5,
+          "int32": 1075838976,
+          "dest": "t6f68"
+         },
+         {
+          "code": 1032,
+          "offset": 6560,
+          "listed": "20000",
+          "float32": 20000.0,
+          "int32": 1184645120,
+          "dest": "t6f6c"
+         },
+         {
+          "code": 1052,
+          "offset": 6564,
+          "listed": "10000",
+          "float32": 10000.0,
+          "int32": 1176256512,
+          "dest": "t6f70"
+         },
+         {
+          "code": 1072,
+          "offset": 6568,
+          "listed": "0.2",
+          "float32": 0.2,
+          "int32": 1045220557,
+          "dest": "t6f74"
+         },
+         {
+          "code": 1092,
+          "offset": 6568,
+          "listed": "0.2",
+          "float32": 0.2,
+          "int32": 1045220557,
+          "dest": "t6f78"
+         },
+         {
+          "code": 1204,
+          "offset": 6548,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f7c"
+         },
+         {
+          "code": 1224,
+          "offset": 6548,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f80"
+         },
+         {
+          "code": 1244,
+          "offset": 6536,
+          "listed": "1",
+          "float32": 1.0,
+          "int32": 1065353216,
+          "dest": "t6f84"
+         },
+         {
+          "code": 1264,
+          "offset": 6572,
+          "listed": "0.05",
+          "float32": 0.05,
+          "int32": 1028443341,
+          "dest": "t6f88"
+         },
+         {
+          "code": 1284,
+          "offset": 7236,
+          "listed": "1",
+          "float32": 0.0,
+          "int32": 1,
+          "dest": "t811c"
+         }
+        ]
+       },
+       "Eurocopter": {
+        "rid": "6a2a1e0ee940cf2b",
+        "sha256": "4891775a989763f043f9f91c45c37402c81f33398ca132d2265a4063c60bf431",
+        "consts": [
+         {
+          "code": 656,
+          "offset": 6608,
+          "listed": "3",
+          "float32": 3.0,
+          "int32": 1077936128,
+          "dest": "t6f48"
+         },
+         {
+          "code": 676,
+          "offset": 6612,
+          "listed": "16",
+          "float32": 16.0,
+          "int32": 1098907648,
+          "dest": "t6f4c"
+         },
+         {
+          "code": 808,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f50"
+         },
+         {
+          "code": 828,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f54"
+         },
+         {
+          "code": 848,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f58"
+         },
+         {
+          "code": 868,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f5c"
+         },
+         {
+          "code": 888,
+          "offset": 6620,
+          "listed": "0.3",
+          "float32": 0.3,
+          "int32": 1050253722,
+          "dest": "t6f60"
+         },
+         {
+          "code": 908,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f64"
+         },
+         {
+          "code": 928,
+          "offset": 7308,
+          "listed": "1",
+          "float32": 0.0,
+          "int32": 1,
+          "dest": "t8114"
+         },
+         {
+          "code": 1012,
+          "offset": 6624,
+          "listed": "310990",
+          "float32": 310989.59375,
+          "int32": 1217911219,
+          "dest": "t6f68"
+         },
+         {
+          "code": 1032,
+          "offset": 6628,
+          "listed": "406522",
+          "float32": 406522.3125,
+          "int32": 1220968266,
+          "dest": "t6f6c"
+         },
+         {
+          "code": 1052,
+          "offset": 6632,
+          "listed": "0.3825",
+          "float32": 0.3825,
+          "int32": 1053021962,
+          "dest": "t6f70"
+         },
+         {
+          "code": 1072,
+          "offset": 6636,
+          "listed": "0.1634",
+          "float32": 0.1634,
+          "int32": 1042764372,
+          "dest": "t6f74"
+         },
+         {
+          "code": 1184,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f78"
+         },
+         {
+          "code": 1204,
+          "offset": 6616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6f7c"
+         },
+         {
+          "code": 1224,
+          "offset": 6604,
+          "listed": "1",
+          "float32": 1.0,
+          "int32": 1065353216,
+          "dest": "t6f80"
+         },
+         {
+          "code": 1244,
+          "offset": 6640,
+          "listed": "0.05",
+          "float32": 0.05,
+          "int32": 1028443341,
+          "dest": "t6f84"
+         },
+         {
+          "code": 1264,
+          "offset": 7308,
+          "listed": "1",
+          "float32": 0.0,
+          "int32": 1,
+          "dest": "t8118"
+         }
+        ]
+       },
+       "UH60": {
+        "rid": "6ef3eec0a460ba01",
+        "sha256": "ee59bbf4029ced2dbceacea4fcfa84619a708280b7d34279d6a5e28831384730",
+        "consts": [
+         {
+          "code": 656,
+          "offset": 6720,
+          "listed": "3",
+          "float32": 3.0,
+          "int32": 1077936128,
+          "dest": "t79d0"
+         },
+         {
+          "code": 676,
+          "offset": 6724,
+          "listed": "16",
+          "float32": 16.0,
+          "int32": 1098907648,
+          "dest": "t79d4"
+         },
+         {
+          "code": 808,
+          "offset": 6728,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t79d8"
+         },
+         {
+          "code": 828,
+          "offset": 6728,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t79dc"
+         },
+         {
+          "code": 848,
+          "offset": 6728,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t79e0"
+         },
+         {
+          "code": 868,
+          "offset": 6728,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t79e4"
+         },
+         {
+          "code": 888,
+          "offset": 6732,
+          "listed": "0.5",
+          "float32": 0.5,
+          "int32": 1056964608,
+          "dest": "t79e8"
+         },
+         {
+          "code": 908,
+          "offset": 6732,
+          "listed": "0.5",
+          "float32": 0.5,
+          "int32": 1056964608,
+          "dest": "t79ec"
+         },
+         {
+          "code": 928,
+          "offset": 7432,
+          "listed": "1",
+          "float32": 0.0,
+          "int32": 1,
+          "dest": "t8c84"
+         },
+         {
+          "code": 1012,
+          "offset": 6736,
+          "listed": "200000",
+          "float32": 200000.0,
+          "int32": 1212370944,
+          "dest": "t79f0"
+         },
+         {
+          "code": 1032,
+          "offset": 6740,
+          "listed": "40000",
+          "float32": 40000.0,
+          "int32": 1193033728,
+          "dest": "t79f4"
+         },
+         {
+          "code": 1052,
+          "offset": 6744,
+          "listed": "0.25",
+          "float32": 0.25,
+          "int32": 1048576000,
+          "dest": "t79f8"
+         },
+         {
+          "code": 1072,
+          "offset": 6744,
+          "listed": "0.25",
+          "float32": 0.25,
+          "int32": 1048576000,
+          "dest": "t79fc"
+         },
+         {
+          "code": 1184,
+          "offset": 6728,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t7a00"
+         },
+         {
+          "code": 1204,
+          "offset": 6728,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t7a04"
+         },
+         {
+          "code": 1224,
+          "offset": 6716,
+          "listed": "1",
+          "float32": 1.0,
+          "int32": 1065353216,
+          "dest": "t7a08"
+         },
+         {
+          "code": 1244,
+          "offset": 6748,
+          "listed": "0.15",
+          "float32": 0.15,
+          "int32": 1041865114,
+          "dest": "t7a0c"
+         },
+         {
+          "code": 1264,
+          "offset": 7436,
+          "listed": "5",
+          "float32": 0.0,
+          "int32": 5,
+          "dest": "t8c88"
+         }
+        ]
+       },
+       "MH47": {
+        "rid": "7039fab2c7288925",
+        "sha256": "ee895ea3bfbc10c014b75ad667b375a67230b98ce7702966353bb59c9264ec47",
+        "consts": [
+         {
+          "code": 596,
+          "offset": 5604,
+          "listed": "6",
+          "float32": 6.0,
+          "int32": 1086324736,
+          "dest": "t6134"
+         },
+         {
+          "code": 616,
+          "offset": 5608,
+          "listed": "16",
+          "float32": 16.0,
+          "int32": 1098907648,
+          "dest": "t6138"
+         },
+         {
+          "code": 748,
+          "offset": 5612,
+          "listed": "0.3",
+          "float32": 0.3,
+          "int32": 1050253722,
+          "dest": "t613c"
+         },
+         {
+          "code": 768,
+          "offset": 5616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6140"
+         },
+         {
+          "code": 788,
+          "offset": 5616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6144"
+         },
+         {
+          "code": 808,
+          "offset": 5616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6148"
+         },
+         {
+          "code": 828,
+          "offset": 5612,
+          "listed": "0.3",
+          "float32": 0.3,
+          "int32": 1050253722,
+          "dest": "t614c"
+         },
+         {
+          "code": 848,
+          "offset": 5616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6150"
+         },
+         {
+          "code": 868,
+          "offset": 6164,
+          "listed": "2",
+          "float32": 0.0,
+          "int32": 2,
+          "dest": "t71ac"
+         },
+         {
+          "code": 908,
+          "offset": 5620,
+          "listed": "8.07",
+          "float32": 8.07,
+          "int32": 1090592440,
+          "dest": "t6154"
+         },
+         {
+          "code": 972,
+          "offset": 5624,
+          "listed": "310000",
+          "float32": 310000.0,
+          "int32": 1217879552,
+          "dest": "t6158"
+         },
+         {
+          "code": 992,
+          "offset": 5628,
+          "listed": "74722.7",
+          "float32": 74722.679688,
+          "int32": 1200746839,
+          "dest": "t615c"
+         },
+         {
+          "code": 1012,
+          "offset": 5632,
+          "listed": "0.375",
+          "float32": 0.375,
+          "int32": 1052770304,
+          "dest": "t6160"
+         },
+         {
+          "code": 1032,
+          "offset": 5636,
+          "listed": "0.15",
+          "float32": 0.15,
+          "int32": 1041865114,
+          "dest": "t6164"
+         },
+         {
+          "code": 1144,
+          "offset": 5616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t6168"
+         },
+         {
+          "code": 1164,
+          "offset": 5616,
+          "listed": "0.1",
+          "float32": 0.1,
+          "int32": 1036831949,
+          "dest": "t616c"
+         },
+         {
+          "code": 1184,
+          "offset": 5600,
+          "listed": "1",
+          "float32": 1.0,
+          "int32": 1065353216,
+          "dest": "t6170"
+         },
+         {
+          "code": 1204,
+          "offset": 5640,
+          "listed": "0.05",
+          "float32": 0.05,
+          "int32": 1028443341,
+          "dest": "t6174"
+         }
+        ]
+       }
+      },
+      "label": "CONFIRMS spool and yaw smoothing; NEW per-vehicle gear and trim constants (roles inferred)",
+      "inGameCheck": "Time yaw settling after releasing the pedals: 0.3 s AH-64 vs 0.5 s UH-60 (stored smoothing times).",
+      "unreadable": "flight-model constants (lift, torque, rotor mass) sit in callees SimEx_Vehicle_Helicopter and SimEx_Sub_LandingGearWheel: needs capture"
+     },
+     "remainsUnread": "Gepard radar/AA branches; Bradley and AAV7A1 not read individually; helicopter callee graphs need capture; the 61 acceleration writes in each template are not decoded; jets, boats, cars of the 68 not covered here."
+    }
+   }
+  ]
+ },
+ "inference": [
+  "Ping: a tag chain picks the kind (pickup, enemy, item, revive, objective, else location or danger) and the spot lasts the table value; an enemy ping on a target with the Tracker-base (Stealth) upgrade lasts x0.66; a pinger with Mark Target applies the mark for 15 s; pinging from a vehicle is stored off.",
+  "Thermal optic (presentation graph): brightness target = remap of speed 0 to 8 between a stance minimum (0.5 standing, 0.25 crouched, 0.1 prone or in water) and a maximum (1 on land, 0.6 in water, 0.4 underwater, 0.1 downed), times a health factor down to 0.5, clamped 0.025 to 1; the shown value rises 25% of the gap and falls 10% every 0.083 s. No threshold exists. The simulation graph read in L4121 uses speed 0 to 6.",
+  "Psy-gas damage over time needs the switch DoT_Enabled, stored false."
+ ],
+ "unresolved": [
+  "The ping table index; the ping input timers 0.35, 0.2 and 1 s; the danger-ping classifier.",
+  "Repair tool overheat threshold, cooldown and lockout: not in its presentation graph either.",
+  "Helicopter flight model and mortar charge ranges: in graphs or affectors not captured.",
+  "Tank steering and track-split roles are inferred."
+ ],
+ "siteImpact": "None. Weapon presentation graphs (22) hold barrel glow, reload cue and audio constants only.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4123/L4123-readings.json",
+   "sha256": "9679a5a664bf8156fd7e46cc8bca8ae291d67aa8c3a8ec960587b0eae2e5a032"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4123/L4123-census.json",
+   "sha256": "4b0aa511d25e1793f7c85864f22eca9a8dc4923cb41ce88667b4d7d1daf4b608"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4123/progress.md",
+   "sha256": "243910ecd8f83a35c2be31d548a6645162571342fc3117958d48b715f6bb0113"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4123",
+    "title": "Remaining gameplay graphs: ping and spot duration tables, thermal brightness rule, NVG display thresholds, tank boost and speed caps",
+    "status": "finding",
+    "summary": "The ping graph reads six-entry duration tables that an earlier lead called unreadable (enemy and revive pings 15 s, objective 600 s, location and danger 15 or 120 s; x0.66 on a Stealth target), the thermal optic gets a smooth brightness of 0.025 to 1 from speed, stance and health with no cut-off, NVG warns below 30% and degrades below 25%, tank templates give boost drain and speed caps per vehicle, psy-gas damage over time is behind a switch stored false, and weapon presentation graphs hold no gameplay number.",
+    "reopenWhen": "The ping table index is traced, the helicopter flight-model graphs or the mortar charge affectors appear in a catalog, or the listing-only graphs are wanted."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4123",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}

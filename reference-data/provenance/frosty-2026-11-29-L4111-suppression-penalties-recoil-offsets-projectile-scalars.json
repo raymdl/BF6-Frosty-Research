@@ -1,0 +1,123 @@
+{
+ "lead": "L4111",
+ "status": "finding",
+ "build": "Game build 2.1.2.5 (descriptors sha256 053b10125e468f14219d53e1a206346572e5cf3c748107120ea7b44fd1a730de). Compiled graph bodies: capture/graph-bodies (300) and reports/graph-bodies-missing-2026-11-29 (968, captured 29 November through frosty-capture.py --resource-ids-file).",
+ "question": "What are the VSSM's zeroed gun-sway fields, the Interdictor's inch-valued recoil fields, the two projectile scalars and the weight ladder found by L4102?",
+ "sourceFacts": {
+  "suppressionStruct": "Field_61fdaea7 of Class_539cff9b (object offset 992, 324 bytes): members 8a5e3c5b at 0, 7b609515 (Unzoomed) at 80, 6b84de87 (Zoomed) at 160, 38b10e54 at 240, 1cf8a610 at 320. Each 80-byte block holds a stance and movement table (4ee6ad48: Standing 3 move states, Crouching 2, Prone 2, two floats each, plus 29ce9478) and five floats (61197a34). The Unzoomed and Zoomed blocks are 0 on all 68 weapons.",
+  "suppressionValues": "67 weapons: 576de37b 0.5 in block 38b10e54 and 0.05 (51 weapons) or 0.2 (16) in block 8a5e3c5b; cd15814e 1.0; be2b7016 and c28e1ab0 0.1; cf355745 0.2; 29ce9478 -0.67 in block 8a5e3c5b; 1cf8a610 0.9. VSSM: all 0 and 1cf8a610 = 1.0 (raw offset 1544, bytes 0000803f).",
+  "sdkTypeNames": "From FrostyToolsuite-battlefield6/FrostyPlugin/Sdk/Bf6-Strings.txt: GunSwayData.SuppressionPenalties with GunSwaySuppressionPenaltyAngles (Min and Max AnglePenalty), Absolute (DistributionExponentOffset), Relative (four penalties), ZoomTypes (ZoomedWithThreshold, UnzoomedWithThreshold, SuppressionThresholdLevel); RecoilData (Min and Max RecoilPositionOffset X, Y, Z; Min and Max RecoilAngle X, Y, Z; Min and Max RecoilFov; RecoilFollowsDispersion); ProjectileEntityData with a SuppressionData pointer and WeaponSuppressionData; ImpactImpulse on bullet and missile data. Member order was not matched to field order.",
+  "recoilData": "Field_c5d1c8fe is a 60-byte class with 14 floats and a bool at +56. Field_9ee55a42 (+12) = -0.0254 and Field_320d378d (+28) = -0.0762 are nonzero on the Interdictor only among the 68 weapons (DesertTechHTI_WB raw offsets 756 and 772).",
+  "projectile": "Field_c30df0ef: thrown knife 0, defibrillator 1, shotgun 5, standard 35, melee 50 / 200 / 350, .416 and .375 100, shells 150 to 388, IFV APFSDS 1500, MBT APFSDS 3500; repair tools 15. Field_832e839f is one of five floats in Class_3d3dd0d2, pointed to by Field_538b9219 on all five projectile subclasses; siblings 97755b2a (12) and 2f621799 (100 / 70 / 50 / 35 / 25).",
+  "firingProfile": "Class_2289014e (172 files) and Class_9362cf04 (171) are referenced from the weapon-firing container Class_01419c76 via Field_3930afcd. Field_79600a6a: 0.2 sidearm, melee, tools; 0.3 SMG; 0.4 rifle, carbine, M320; 0.5 shotgun, M26, air-to-air missiles; 0.7 rockets and VSSM; 0.8 LMG, DMR, sniper, ATGM, bombs, tank.",
+  "caveats": "The M4A1 rows in rawchecks_vssm.json are invalid (wrong object index); only the VSSM rows count. The orchestrator did not re-read these values.",
+  "l4111-result.json": {
+   "lead": "L4111",
+   "build": "2.1.2.5",
+   "status": "partial",
+   "q1_vssm": {
+    "fields": {
+     "1cf8a610": "0.9 on 67 weapons, VSSM 1.0",
+     "576de37b": "0.5 (block 38b10e54) and 0.05 (51 weapons) or 0.2 (16 weapons) (block 8a5e3c5b); VSSM 0",
+     "cd15814e": "1.0 in both blocks; VSSM 0",
+     "be2b7016": "0.1; VSSM 0",
+     "c28e1ab0": "0.1; VSSM 0",
+     "cf355745": "0.2; VSSM 0",
+     "29ce9478": "-0.67 in block 8a5e3c5b, 0 in 38b10e54; VSSM 0"
+    },
+    "structure": "Field_61fdaea7 of Class_539cff9b (object offset 992; class 564d036a, 324 bytes): members 8a5e3c5b@0, 7b609515 (Unzoomed)@80, 6b84de87 (Zoomed)@160, 38b10e54@240, 1cf8a610@320. Each 80-byte block = 4ee6ad48 (Standing 3 move states, Crouching 2, Prone 2, two floats each; plus 29ce9478) + 61197a34 (5 floats: c28e1ab0, a2f4c9ed, cf355745, be2b7016, 9d79158e; a2f4c9ed and 9d79158e are 0 on all 68). Unzoomed and Zoomed blocks are 0 on all 68 weapons.",
+    "identification": "SDK dump Bf6-Strings.txt: GunSwayData.SuppressionPenalties; types GunSwaySuppressionPenaltyAngles (MinAnglePenalty, MaxAnglePenalty), SettingsStanding/NonStanding/Absolute (DistributionExponentOffset), Relative (HorizontalRecoilMultiplierPenalty, IncreasePerShotPenalty, VerticalRecoilPenalty, FirstShotMultiplierVerticalRecoilPenalty), ZoomTypes (ZoomedWithThreshold, UnzoomedWithThreshold, SuppressionThresholdLevel). Layout fits: 61fdaea7 = SuppressionPenalties, 1cf8a610 = SuppressionThresholdLevel, 576de37b/cd15814e = Min/MaxAnglePenalty (order not assigned), 29ce9478 = DistributionExponentOffset, 61197a34 = Relative penalties. Which of 38b10e54/8a5e3c5b is Zoomed/Unzoomed WithThreshold is not assigned. Correction: L4081 called 61fdaea7 StanceChangePenalties; the stance-change struct is 5c6d9405 (Duration and MinAngleOffset values match registry rows).",
+    "vssm_reading": "All four blocks zero and threshold 1.0 instead of 0.9: no suppression aim penalty, threshold at maximum.",
+    "b_mechanisms": "Not the semi-bloom, W2 or idle-index mechanisms: different struct (DispersionBehavior 0a5922e0 holds IncreasePerShot), no modifier class (GunSwayDispersionModData, StanceZoomModifier, RecoilModData) targets SuppressionPenalties, GBM_NoIncrease_Semi acts on increase-per-shot. Only common point is GS_VSSM.",
+    "c_registry": "No GRX_Weapons / WeaponsAndGadgets / Vehicles / Gadgets row names these fields; only suppression row is SuppressionBoltActionDelay. No graph writes a suppression level (L4099). 92 Class_539cff9b files game-wide were decoded (dec_all.json); non-weapon owner values not tabulated.",
+    "d_player_view": "If suppression penalties: a suppressed player (level >= 0.9) with a normal DMR gets extra minimum spread by stance and move state (angle penalty 0.5/1.0 or 0.05/0.2), distribution exponent offset -0.67 and relative penalties 0.1/0.1/0.2; VSSM would show none.",
+    "confidence": "structure and type: high; per-leaf role: moderate/low; live effect unverified",
+    "confirm": "Under suppressing fire, compare ADS/hip group size of an SVDM or M39 EMR with VSSM; VSSM should not widen.",
+    "rawChecks": "see rawchecks_vssm.json (VSSM threshold offset 1544 bytes 0000803f = 1.0 verified; zeros verified). M4A1 object index mismatch: M4A1 rows in that file are not valid, rely on decoded values."
+   },
+   "q2_interdictor": {
+    "struct": "Class 64277aab, 60 bytes, at WB .../FireLogic/c5d1c8fe: 14 floats + bool at +56 (23637942). Fits SDK RecoilData (Min/Max RecoilPositionOffsetX/Y/Z, Min/Max RecoilAngleX/Y/Z, Min/Max RecoilFov, RecoilFollowsDispersion).",
+    "values": "9ee55a42 (+12) = -0.0254 and 320d378d (+28) = -0.0762: nonzero on Interdictor only among 68 weapons; also 4.0 template fill on 3 vehicle AGL files. Interdictor 91121984 (+20) = 20, 0d926433 (+52) = 6; typical weapons 0.2/-0.1 etc; TracerDart is the only other populated set. Raw: DesertTechHTI_WB.ebx offsets 756 (a913d0bc) and 772 (bf0e9cbd), sha256 6d9047d1...e2 (rawchecks_interdictor.json).",
+    "reading": "Position offsets in metres (exactly 1 and 3 inches), a rearward weapon/view displacement range; 20/6 are angle-like members of the same RecoilData. Same struct but different units. Member names not assigned.",
+    "confidence": "struct moderate-high; metres/pushback reading moderate; exact member low",
+    "confirm": "Interdictor shows a few cm (1-3 in) view-model pushback per shot vs rifles with none."
+   },
+   "q3_projectile": {
+    "c30df0ef": "Declared in only two projectile class families (bullet, missile), both of which list ImpactImpulse in the SDK dump. Values: thrown knife 0, defibrillator 1, shotgun 5, standard 35, melee 50/200/350, .416/.375 100, shells 150-388, IFV APFSDS 1500, MBT APFSDS 3500. Best reading ImpactImpulse (physics push): moderate. Not suppression (repair tools 15).",
+    "832e839f": "Field of Class_3d3dd0d2 (five floats 2f621799, 1f61855d, f8149be8, 832e839f, 97755b2a) pointed to by Field_538b9219 on all five projectile subclasses; SDK ProjectileEntityData has pointer SuppressionData and type WeaponSuppressionData (BelowMinDistanceSuppression, AboveMaxDistanceSuppression). Best reading: per-projectile suppression data, 832e839f = amount tier (buckshot 1-2, SMG 3.5-6, pistol 8, rifle 10, MG 15, sniper 20, .416 50, shells 100, explosives equal 1f61855d); 97755b2a = 12 and 2f621799 (100/70/50/35/25) distance-like. Moderate; exact member unassigned.",
+    "graphs": "L4099: no graph writes the suppression level, three readers; none of 801 annotated listings mentions impulse or projectile suppression data; the per-projectile amount would be consumed natively.",
+    "registry": "GRX rows exist for Damage, Drag, Gravity, TimeToLive, InitialSpeed, falloff distances only; none for these fields.",
+    "confirm": "Compare suppression build-up from an MG vs an SMG passing a stationary observer; shoot a physics prop with APFSDS vs a rifle."
+   },
+   "q4_weight_ladder": {
+    "owners": "Class_2289014e: 172 files, every one referenced by Field_3930afcd of Class_01419c76 (the weapon-firing container with PrimaryFire e29fe7dd and IsSilenced): 68 roster WBs, 71 vehicle weapon files, launchers, melee, tools, and six packages (M26 DB 0.5/0.2, four M320 0.4/0.4, DualShot 0.5/0.2). Class_9362cf04: 171 files, 344 objects. Table in q4_rows.json and q4_owners.json.",
+    "ladder": "8f013e23: 0.2 sidearm, melee, tools; 0.3 SMG; 0.4 AR, carbine, M320; 0.5 shotgun, M26, air-to-air missiles; 0.7 rockets, VSSM; 0.8 LMG, DMR, sniper, ATGM, bombs, tank. 226c4715 0.2 nearly everywhere (0.3 cz3a1, vz61; 0.8 M240L; 0.6 VSSM, Railgun). 870f11a4 = (0.2, 0, 0) constant; 50d85b49 = (0.06-0.53, 1.0, 0.1-1.0), c = 1.0 on pumps and single-shot launchers.",
+    "registry": "No registry row matches consistently (only coincidences).",
+    "reading": "Per-firing-mode handling profile in seconds, identical form on vehicle weapons and underbarrel packages, so it belongs to the weapon state machine. Cannot decide between state-transition time, animation blend (50d85b49 looks like time, weight, time) and input delay; best guess transition or blend time scaled by weapon weight, confidence about 40%.",
+    "confirm": "Sprint-exit and ADS-exit to first shot on P18 (0.2) vs M60 (0.8), counted in frames."
+   },
+   "unresolved": [
+    "member names inside the suppression, RecoilData and 2289014e structs (field hash function unknown)",
+    "which suppression block is zoomed",
+    "non-weapon GS owners not tabulated",
+    "Q4 meaning undecided"
+   ]
+  }
+ },
+ "inference": [
+  "Every weapon but the VSSM stores a suppression penalty set that applies above suppression level 0.9: added minimum spread by stance and movement state. The VSSM stores none and a threshold of 1.0. High confidence on the struct, moderate to low on each leaf.",
+  "Correction: L4081 labelled Field_61fdaea7 as StanceChangePenalties; that struct is Field_5c6d9405, whose values match the registry rows.",
+  "The Interdictor alone stores a rearward recoil position offset range of one to three inches.",
+  "Projectiles carry a per-projectile suppression amount in weapon-class tiers (buckshot 1 to 2, SMG 3.5 to 6, pistol 8, rifle 10, MG 15, sniper 20) and an impact impulse; both would be read natively since no graph writes a suppression level."
+ ],
+ "unresolved": [
+  "Member names and order inside the three structs; which suppression block is the zoomed one.",
+  "The meaning of the firing-profile ladder (state-transition time, animation blend or input delay).",
+  "92 non-weapon gun-sway owners are decoded but not tabulated."
+ ],
+ "siteImpact": "None today. Two candidate comparison stats if confirmed: suppression dealt per bullet by ammunition, and the VSSM's immunity to the suppression spread penalty.",
+ "evidence": [
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4111/l4111-result.json",
+   "sha256": "16b5497b04b8beb4f92eec00fc0b3e5596fd3d30bf053fc45a4c9f75e65a575e"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4111/rawchecks_vssm.json",
+   "sha256": "0b4c86eaa3c57ad140e8f01462ed67808434e1459e5a80e646b2f467e4ec0209"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4111/rawchecks_interdictor.json",
+   "sha256": "eec1dbe6b95cd2b8adcf583b9fc3e664c355cf3d21028e1dc61222acb37ad87b"
+  },
+  {
+   "path": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep/L4111/progress.md",
+   "sha256": "90baaf7f9f018a7366424eab9f3235be0244209ea0c422627f29cc62307e3625"
+  }
+ ],
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-11-29",
+  "build": "2.1.2.5",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4111",
+    "title": "The VSSM's zeroed gun-sway values are suppression penalties; Interdictor recoil position offsets; projectile impulse and suppression scalars",
+    "status": "finding",
+    "summary": "The seven gun-sway values zeroed on the VSSM sit in a struct whose layout fits the engine type GunSwayData.SuppressionPenalties (threshold 0.9 on 67 weapons, 1.0 on the VSSM; angle penalties, exponent offset and relative penalties all zero on the VSSM); the Interdictor's -0.0254 and -0.0762 are position offsets in the RecoilData struct; projectile Field_c30df0ef reads as an impact impulse and Field_832e839f as a per-projectile suppression amount in a five-float suppression struct; the weight ladder Field_79600a6a stays undecided.",
+    "reopenWhen": "Member order inside the suppression, RecoilData and firing-profile structs is matched to the engine type dump, or an in-game comparison shows the VSSM not widening under suppression."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-11-29-reopen-sweep",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": [
+    {
+     "lead": "L4111",
+     "model": "Sonnet 5.5"
+    }
+   ]
+  }
+ }
+}
