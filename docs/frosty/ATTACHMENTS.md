@@ -910,9 +910,15 @@ Still measured, not from the files: the visible lens opening (the mesh opening i
 18% off and fails on LDS, 1P86, PAS-35, MGO, PA-SL and TS-HD; the 17 November
 measurements were re-checked by overlay and kept), and the 0.45 above. The TS-HD keeps
 the lens-plus-ring drawing: its mesh lens is 25% smaller than the visible circle and the
-eye view fills the screen. Separate housing meshes not yet exported, so not drawn:
-`sniperoptic_nx84_cap`, `midzoom_spitfire5x_topcover`, `midzoom_qmk171a_reflexmount`,
-`midzoom_po4x17_reflex`. In every chevron texture (QMK, PVQ-31, Osa-7, BF-2M) the
+eye view fills the screen. Separate housing meshes, exported on 7 December 2026 to
+`builds\2.1.2.5\reports\optic-meshes-parts-2026-12-07` and checked by overlay on the
+screenshots: drawn are `sniperoptic_nx84_cap` (NFX flip cap) and
+`midzoom_pac25_capfront` (PA-SL: only its tab shows, at the left edge); not shown in game
+and left out are `midzoom_qmk171a_reflexmount` (wider than the QMK body in the shot),
+`midzoom_spitfire5x_topcover` (inside the SF-G2 outline) and `midzoom_po4x17_reflex`
+(stored 110 to 140 mm below the BF-2M lens). Which separate meshes a part shows is not
+yet read from the files. The stepped dashes at the lower left of `T_RET_Elcan_SDF` (LDS
+4.50x, SU-230) are in game where the size rule puts them. In every chevron texture (QMK, PVQ-31, Osa-7, BF-2M) the
 texture centre, which is the aim point, is the tip of the chevron.
 
 Housing detail (operator choice, 7 December 2026): flat fill with a 1 px line in `#8f9897`
