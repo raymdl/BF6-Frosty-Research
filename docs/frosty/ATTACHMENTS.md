@@ -887,6 +887,49 @@ point-cost mapping row and identity row):
 Then copy the drawings into the site (Analyzer `MAINTENANCE.md`, "Regenerate sight
 drawings").
 
+### Optic redraw after the reticle rework (2.1.2.5, 7 December 2026)
+
+The screenshots behind the 17 November drawings predate the September reticle rework, so
+the reticle rows of the table above were fitted to old reticles. Against the operator's
+screenshots of 7 December 2026 (all 41 optics, B36A4 and M2010 ESR, variables at every
+zoom level; `reference-data/Optics/Optic screenshots` in the Analyzer) the files give
+more than was thought. No sight file changed between 2.1.2.0 and 2.1.2.5 (772 hashes).
+Scripts and check images: `builds\2.1.2.5\reports\optic-redraw-2026-12-07`
+(`rollout2.py`, `eyeview.py`, `size_rule.py`, `fit_new.py`).
+
+| Part of the drawing | Rule from the files | Check on the new screenshots |
+|---|---|---|
+| Reticle size | Texture width on a 2560×1440 screen = 7.2 × size / tan(render FOV / 2) px, size = lens block `97fa34b5d22335f5`. No zoom term: the texture spans size / 100 in tangent units of the render FOV | k = 7.06 to 7.32 on the 24 optics with a usable fit; the other eight (weak fits) match by overlay. This replaces the size model and "not in the files" |
+| Line weight | The texture's SDF edge is lens block `f7d324c09b21388d` (0.49 to 0.54 on most, 2Pro 0.596, 1p87 0.635, 1p88 0.72, TH-RDS 0.39, R4T 0.396) | By eye on all 41. The old per-optic cut (0.33 to 0.49) had thickened lines to match pre-rework shots |
+| Red-dot size | The same size rule; the dot is the `T_RET_RedDot_SDF` texture inside its edge (0.375): 0.128 of the texture width, 2.6 to 3.9 px | Bright core 2.3 to 3.9 px on nine optics; with glow 3.9 to 6.7 px at half brightness |
+| Reticle position | The lens-mesh centre. Lens block `0933dd6b5696b82a` holds that point on 31 of 41 optics; the rest carry another optic's value | Screenshots show sway and are not used for position |
+| Lit marks on four variables | Lens block `bb58169a4c1d1138` = 1 (MC-CO, DVO, NGFC, SM Rifle Variable): the lit marks are smaller than the etched ones and grow with zoom (MC-CO 0.48 × zoom on eight levels) | 0.45 × the rule size at the lowest zoom is read from the four screenshots (0.42 to 0.48), **not a file value** |
+| Scope housing | Every housing triangle projected from the MD.Sight.Main eye point at the render FOV (`eyeview.py`), cut by the preview box. Replaces the fixed 18.7 px ring | PAS-35 eyecup 705 px against about 760 px. The PAS-35 needs its separate `thermal_anpas35_eyepiece` mesh |
+
+Still measured, not from the files: the visible lens opening (the mesh opening is 0 to
+18% off and fails on LDS, 1P86, PAS-35, MGO, PA-SL and TS-HD; the 17 November
+measurements were re-checked by overlay and kept), and the 0.45 above. The TS-HD keeps
+the lens-plus-ring drawing: its mesh lens is 25% smaller than the visible circle and the
+eye view fills the screen. Separate housing meshes not yet exported, so not drawn:
+`sniperoptic_nx84_cap`, `midzoom_spitfire5x_topcover`, `midzoom_qmk171a_reflexmount`,
+`midzoom_po4x17_reflex`. In every chevron texture (QMK, PVQ-31, Osa-7, BF-2M) the
+texture centre, which is the aim point, is the tip of the chevron.
+
+Housing detail (operator choice, 7 December 2026): flat fill with a 1 px line in `#8f9897`
+at every depth step over 2.5 mm, in place of the four thick lines. The 72 iron-sight
+drawings got the same line colour and weight (`builds\2.1.2.5\reports\iron-redraw-2026-12-07`).
+
+**B36A4 iron sight (found 7 December 2026).** Its blueprint holds several ADS render
+FOV records (37, 20, 32); `all72.py` took the first (37), but the iron-sight part's own
+value is 20 (the September render-FOV report), so the sight was drawn at 0.53 × its
+size. The opening is 143 px wide in the screenshot against 145 px at FOV 20. It is the
+only weapon where the first record is not the iron sight's. The fix (use the value
+joined to the iron-sight part) is in the copied `all72.py` in
+`builds\2.1.2.5\reports\iron-redraw-2026-12-07`, and the site drawing was redrawn with it
+(60 mm body, as picked before). That copy runs on the open build: it and a copy of
+`resolve_variants.py` keep their caches (`guid-index.pkl`, `decoded\`) in that folder and
+read everything else from the sealed 2.1.2.0 folders; `python all72.py <weapon id>`.
+
 ### Part placement (2.1.2.0, 18 November 2026)
 
 1P weapon meshes are not stored assembled. Every vertex is bound to one bone of a single
