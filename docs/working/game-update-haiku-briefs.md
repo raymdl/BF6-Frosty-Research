@@ -293,7 +293,7 @@ equipment-list worker must assign `M27IAR AMO_BallisticTip` (removed) to a chang
 semantic-diff worker must assign WPM_MAG_045Cpt1_Ultimax_W05's removed reload import to a
 change, not noise.
 
-### K. Independent review (Stage 10; one fresh Opus worker, after Stage 9)
+### K. Independent review (Stage 10; one fresh Fable worker, after Stage 9)
 
 The worker must not have seen the run's reasoning: give it files, not conclusions. The main
 session first copies the Analyzer `data/` folder and the three `assign-*.tsv` files into the
