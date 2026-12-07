@@ -925,6 +925,191 @@ Housing detail (operator choice, 7 December 2026): flat fill with a 1 px line in
 at every depth step over 2.5 mm, in place of the four thick lines. The 72 iron-sight
 drawings got the same line colour and weight (`builds\2.1.2.5\reports\iron-redraw-2026-12-07`).
 
+Lit reticle look (7 December 2026, `glow_measure.py`, `glow_sheet.py`, `glow\`). In game a lit
+mark is pale at its centre and saturated at its edge: a file red with 0 to 40 in green and
+blue shows 255,107,~108 at a line's 1 px core (SU-123, 2Pro, 1p87, TH-RDS) and about
+255,175,170 at a dot's centre, with a 1 px saturated rim. The drawings were flat colour
+with a blur, which read as fat. They now carry a white overlay inside each mark (60% at a
+dot's centre; lines 18% to 35%), fading out before the edge. The line strength follows lens
+block `3df79acbaaeb73e5` (0 to 1, 1.47 on PA-SL; name not in the files): measured core
+green/blue is about 40 to 66 where it is 0, 107 at 0.7, 120 to 155 at 1. This is a
+correlation on 38 optics, not a traced shader input. Not from files: GRIM 1.50x, PAS-35
+3.00x and TS-HD 6.00x show a dim flat reticle in their thermal picture (drawn at 60 to 70%
+opacity, no pale centre, no blur), and the wide halo the Osa-7 and S-VPS lines had before
+the rework is gone (removed). Still open: lit lines thinner than one drawn pixel are drawn
+at one pixel, so the 6x and up scopes (1p88, SSDS, NFX) show heavier lines than the game.
+
+**Eye view for every optic (7 December 2026, later the same day; replaces the mode split
+above).** An overlay of each drawing on its screenshot (`overlay.py`, `eye_pure.py`) and
+three independent visual reviews showed the 21 low-zoom and variable optics, still drawn
+as a flat whole-optic view, had windows too large, and the scopes' measured openings were
+wrong in shape (BF-2M and LDS ovals). Now 40 of 41 are drawn the same way from the meshes
+(TS-HD keeps its ring: its projected housing does not fit the screenshot):
+
+- **Housing**: every housing triangle from the MD.Sight.Main eye point at the render FOV,
+  with a true per-pixel depth buffer. The earlier one-depth-per-triangle fill drew false
+  step lines on slanted faces (the "doodles" on 2Pro and R-VPS).
+- **Glass is not housing**: base meshes hold lens discs, domes and panes as their own
+  sections (6 to 270 vertices; housing bodies have 1,700 and up). Sections under 400
+  vertices, or under 3 mm thick about their own plane, are left out. Treating them as
+  housing had hidden the window on LDS, MGO and the open reflex sights.
+- **Which glass**: the picture is on the glass nearest the eye. On 11 optics that is a
+  glass section of the base mesh, not the `_lens` mesh: 1 to 7 mm nearer on ten, 40.7 mm
+  on the A-P2 1.75x, whose `_lens` mesh is its far lens (apparent 177 px against 198 px
+  for the rear pane; measured 194). The reticle stays centred on the `_lens` mesh.
+  Corrected the same day on a full-resolution overlay: on the A-P2 that rear pane is only
+  a cover. The picture is 168 x 152 px, the size of the far pane (167 x 157), with the
+  tube between drawn black. Rule: where a cover pane sits in front of the `_lens` mesh on
+  flat (non-round) glass and a pane 5 mm or more behind it looks under 95% of its size,
+  the picture is that far pane. Only the A-P2 meets it; on the 1p87 the `_lens` mesh is
+  the near pane and the picture fills it.
+- **PAS-35 status text**: all 7 etched marks of its texture only outline the lit text
+  (a dark backing). Etched marks lying 60% or more within a few texture px of a lit mark
+  are not drawn; no other optic has any.
+- **Edge trim (full-resolution check, `win_check.py`, `wincheck\`)**: on TH-RDS, ROX (top
+  and sides) and GRIM the whole nearest glass matches the game window to the pixel, while
+  "less housing in front" shaved 4 to 14 px a side. The rule now takes housing in front
+  off only where it reaches into the glass (a covered strip under 8% of the glass width
+  is ignored), ignores a ring that trims all four sides about evenly (largest trim under
+  2x the smallest), and ignores a mesh that covers the whole glass (RO-M, S-VPS). Real
+  cut-ins stay: the flat bottom on RO-S and R-MR, the ROX notch, the Mini Flex deck. The
+  shadow ring is drawn on round glass only. Left over against the measured widths: CQ RDS
+  -4% (the game window is about 7 px taller at the top than its glass mesh), GRIM -3%,
+  DVO -6% (its whole drawing is about 5% small, so its eye values are probably off).
+- **Window (superseded by the two points around it)**: the lens mesh from the eye point, less housing nearer the eye; where that
+  housing trims the lens on all four sides the whole lens is used (the game shows it
+  whole: ST Prism, PAS-35, A-P2 and eight others). Against the earlier measured widths
+  the result is within 3% on 32 optics and 4 to 8% small on eight.
+- **Shadow ring**: on 19 tube sights the game draws a black ring inside the lens edge
+  (picture 85 to 97% of the lens). Nothing in the meshes or the lens block gives it (best
+  correlation of any block value 0.41), so its inner edge is the measured picture width.
+  This is the one screenshot-measured value left in the drawings.
+- **SDO 3.50x** is stored left-right mirrored against the game picture (the only one of
+  41; seen on the screenshot, no file flag found).
+- **Risers**: Mini Flex, R-MR, RO-S and A-P2 use their `_riser` mesh, CQ RDS its
+  `_extendedriser`, ROX the R-MR riser (it has none of its own). They sit directly under
+  the base in the same frame. Which variant a weapon uses is not traced; these are the
+  ones the B36A4 shows. Meshes: `builds\2.1.2.5\reports\optic-meshes-risers-2026-12-07`.
+
+Frame lines (operator choice, 7 December 2026, "moderate"): besides depth steps, a line is
+drawn where the surface normal turns by more than 55 degrees between neighbouring pixels
+(bevels, panel edges, buttons), creases under 90 raster px left out. 35 degrees was the
+fuller option shown and not chosen. Smooth housings (LDS) still carry few lines. The CQ RDS alone uses 35 degrees
+with creases down to 50 px (operator choice): it is a smooth casting and this picks up the
+hood pillars beside the window.
+
+Later on 7 December 2026 (full-size overlays, `zoom_overlay.py`):
+
+- **TS-HD 6.00x** is the HISS-HD thermal unit clipped in front of the NX81 day scope (the
+  S-VPS scope; the files hold `OB_WEPATT_MidZoom_NX81_Base_1P_HISSHD`). The eye looks
+  through the NX81, so the drawing is the NX81 base and lens at the TS-HD's own values
+  (MD.Sight.Main z -120, render FOV 22). That gives the round rim with the crown at the
+  top right; the thermal box is hidden behind the rim. The projected rim is about 5 to 7%
+  smaller than in the screenshot. All 41 are now eye views.
+- **Tube interior**: housing that faces the sight axis and joins the glass all the way
+  round is the inside of a tube or hood. It is drawn black where the wall runs 9.5 mm or
+  more towards the eye from the glass: SU-123 (19.3), R-VPS (14.0), 1P86 (11.7), GRIM
+  (10.2), MGO (10.0). The files do not say which interiors are lit; 9.5 is set from the
+  screenshots, between the LERT (8.8 mm, lit gold) and the MGO (black).
+  Drawn in a dark housing tone (`#39423f`), not black, by operator choice: pure black read
+  as a void. Where a ring sits directly inside a tube (R-VPS, MGO) the ring is a step darker
+  (`#2b2d2d`) so the two do not merge. The tone was changed to neutral `#3d4040` (the first had a green cast), and the
+  A-P2 band and the measured shadow ring use it too: the frames are drawn light, so a black
+  ring read as a hole (operator choice; the game's ring is black). Interior shading that is
+  not about evenly thick all the way round is not drawn (2Pro, R-MR, ROX).
+- **Covered glass, final rule**: each connected piece of glass covered by housing in front
+  is kept whole if it reaches 8% of the glass width into the glass anywhere, and ignored
+  whole otherwise. On the ROX, RO-S and R-MR the hood and deck are one piece, so the
+  hood's rounded corners are kept; on TH-RDS and GRIM the lapping strip is dropped.
+- **1p87 window**: its 8-vertex glass pane is tilted and sits up to about 1 mm proud of the
+  frame lip in the mesh, so the lip never counted as in front and the window was the bare
+  octagonal pane (387 x 283 px). In game the lip shows through the glass edge as a rounded
+  rectangle of about 364 x 259 px. Counting housing up to 1.5 mm behind the pane as covering
+  it gives 359 x 257 px (`PANE_PROUD`, 1p87 only).
+- **Lead for the shadow ring**: the same 1.5 mm margin, tried on all 41, gives the measured
+  picture width without any measurement on R4T (225 px against 228), NFX (1,075 / 1,084),
+  SSDS (765 / 755), 1p88 (906 / 909 re-read at full resolution) and 1p87, but comes out
+  small on CCO (225 / 258) and LDS (509 / 575). Not applied generally. If it holds, the
+  ring is housing just behind the glass and the last measured value can go.
+  **Checked on all 41 the same day and rejected** (`ring_lead.py`, `ring-lead.json`): the
+  picture width was read on each 7 Dec screenshot by a radial walk in from the glass edge
+  and compared with the mesh window at margins of 0 to 3 mm. No one margin fits: at 1.5 mm
+  10 of 29 readable optics are within 2%, at 0 mm 9 are, and the best margin per optic
+  runs from 0 to 3 mm. CCO, LDS, ST Prism and QMK come out 12 to 17% small at any margin.
+  The R-VPS edge is a soft gradient about 90 px wide, which is a shader vignette, not
+  geometry. The ring stays a measured value. (The automatic reading triggers at the first
+  light, so it reads wider than the half-brightness widths used in the drawings.)
+- **1p88 ring**: at full resolution its picture starts about 20 px inside the glass edge
+  (909 of 949 px); the older measured width (942) gave no ring. It now has one.
+- **1p88 hidden piece**: its housing mesh holds a separate 464-triangle piece standing up
+  to 47 mm above the objective end and out to one side (an open front cap by its place and
+  shape). It projected as a block at the top left of the ring; the M2010 screenshot shows
+  nothing there. Left out by `HIDDEN_PIECES` in `eyeview.py` (a connected piece of a mesh
+  lying wholly inside a given box). Seen on the screenshot, not from a file value; not
+  mirrored (the side knob is on the correct side).
+- **Thermal glass**: GRIM, PAS-35 and TS-HD get a black glass (operator choice; their
+  picture is near black in game). The TH-RDS keeps its green screen.
+- **Eye 8.5 mm nearer than MD.Sight.Main** (`rim_scale.py`, `rim-scale.json`): on the 7 Dec
+  screenshots the housing's outer edge is 1.03 to 1.08 times the projection's, and the
+  ratio grows as the eye-to-optic distance falls (about 1.035 at 260 mm, 1.07 at 125 mm),
+  while far parts such as the 1p88 turret line up. That is what an eye D mm nearer gives
+  (an edge at depth d looks d / (d - D) larger). D on 21 optics with clean readings:
+  median 8.5 mm, middle half 6.7 to 9.4. With `EYE_FORWARD = 8.5` applied to every optic
+  the mean size error on 28 clean optics falls from 4.2% to 0.6%. One value for all 41,
+  measured from screenshots at first. **Traced the same day: it is the scope bone.** Optic
+  meshes are stored at the bind position of `Wep_Scope_ATT` in the weapon skeleton
+  (0, 104.632, 8.483 mm from `Wep_Align`), and an optic's MD.Sight.Main is in the optic's
+  own frame, that is, measured from that bone. So in mesh coordinates the eye is at
+  MD z + 8.483 mm (and MD y + 104.632 mm: that equals the lens-mesh centre within 1 mm on
+  30 of 34 optics that have a record on the screenshot gun; the two far off, RO-M and
+  Osa-7, are matched to a short/tall variant's record). `EYE_FORWARD` is now 8.483, a
+  file value. The earlier opening rule in this page (lens z - MD z) left the 8.483 out.
+  The glass grows with it, so the shadow ring is now drawn on 28 optics.
+- **CQ RDS, closed (7 Dec 2026)**: it was the eye position. The drawings put the eye at the
+  lens-mesh centre; the files (MD.Sight.Main x, y + scope bone) put it 1.3 mm lower and
+  0.5 mm to one side on the CQ RDS, a 10 px shift of the whole housing on screen. With the
+  file eye x and y the outline, hood ears, riser and glass all fit the screenshot. The
+  file x and y are now used on every optic (`eye_xy` in `eyeview.py`): 37 of 41; they are
+  within 0.4 mm of the lens centre except CQ RDS, Mini Flex (-1.1 mm) and MGO (-1.2 mm).
+  Kept at the lens centre: Osa-7 and 3VZR (the record found is another mount variant's,
+  8 to 10 mm off) and MC-CO and SSDS (no record found).
+- **Lit marks over the shadow ring**: lit marks are clipped to the whole glass, etched
+  marks to the picture (the PAS-35 status text sits on the ring in game).
+- **Hair-thin lit lines**: a lit line under one drawn pixel is still drawn one pixel wide
+  but at an opacity equal to its true width in pixels (not under 0.35). Dots stay solid.
+- **Thermal reticles keep full line weight**: the hair-line fading is off on GRIM, PAS-35
+  and TS-HD (`NO_FAINT`); with their 60 to 70% opacity on top their lines had become too
+  dim to read.
+- **Osa-7 knob tip**: the tip of its side knob lies inside the glass disc, level with the
+  glass (under 3 mm in front of it). It is housing, not glass, but in game the soft glass
+  edge shows over it, so it carries a 14% glass tint (`TINT_NEAR_ON`, Osa-7 only; operator
+  choice from a three-way preview).
+
+**Iron sights checked against screenshots (7 December 2026).** `iron_overlay.py` in
+`builds/2.1.2.5/reports/iron-redraw-2026-12-07` lays each of the 72 drawings over its
+screenshot at true scale (`overlay/`). All 72 fit after two fixes:
+
+- **UMG-40 CQB Sights**: the stored screenshot showed the aperture sight. A new capture
+  replaced it (`Iron sights/UMG40_CQB_Sights.webp`; the old file is in `Iron sights/older/`)
+  and the drawing fits it unchanged.
+- **SGX**: the rule put the eye on the line through the tops of the two wing plates and
+  the front post tip (eye 139.3 mm, above the whole rear sight), because it took the
+  9.9 mm gap between the plates for the notch. The real notch is the centre plate, 4.6 mm
+  lower. The SGX now uses the MD.Sight.Main height (133.4 mm, `MD_EYE_FOR` in `all72.py`),
+  which is within 2 mm of the line through the centre plate, and fits. This is the second
+  wrongly picked opening after the M60 (notch-bar rule above).
+- **Why not the MD height everywhere** (`eye_compare.py`, `eye-compare.json`): all 72 were
+  drawn both ways and scored. MD.Sight.Main y is the front post tip height (66 of 70
+  within 0.5 mm). It matches the sight-line eye on 49; on 19 the rear opening sits above
+  the tip, the game looks down the tilted sight line, and the MD height draws worse on 17
+  (AK-205 0.93 to 4.61 px mean outline error). The sight-line rule stays. No automatic
+  test for a wrongly picked opening was found (tried: eye above the whole rear sight,
+  notch width); the folder's `README.txt` has the detail.
+- **Outside cross-check**: battlefield6tracker.com renders the same first-person meshes in
+  3D with per-weapon bone positions. Its SGX sight mesh is identical to ours (3,434
+  vertices, same bounds) and its scope bone is at the same 104.632 / 8.483 mm, so it
+  confirms the mesh and bone reads. It has no aimed view; nothing was taken from it.
+
 **B36A4 iron sight (found 7 December 2026).** Its blueprint holds several ADS render
 FOV records (37, 20, 32); `all72.py` took the first (37), but the iron-sight part's own
 value is 20 (the September render-FOV report), so the sight was drawn at 0.53 × its

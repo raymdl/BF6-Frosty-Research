@@ -18,8 +18,8 @@ The procedure is docs/GAME_UPDATE_GUIDE.md in the Analyzer repo (Stage 0, Stage 
 step 5 for the multiplayer copies). This script only chains the scripts that guide names.
 
 stage0 (while the old build is still installed):
-  Need check: guard passes, the baseline exists and no game file (other than EAAntiCheat* and
-  preloader*) is newer than the baseline's asset-catalog.json -> "Stage 0 not needed", exit 0
+  Need check: guard passes, the baseline exists and no game file (other than EAAntiCheat*,
+  preloader* and InstallLog.txt under __Installer) is newer than the baseline's asset-catalog.json -> "Stage 0 not needed", exit 0
   (--force runs it anyway). Guard failing -> stop: Stage 1 applies.
   Otherwise, in order: baseline capture (frosty-capture.py --catalog, newest route list);
   graph bodies; sight files (only when the build has no sight-files folder or a client was added
@@ -64,6 +64,8 @@ RUNTIME = r"FrostyToolsuite-battlefield6\FrostyEditor\bin\Release\Final"
 STRINGS_ASSET = "Common/Localization/Languages/fs_us_loc"
 TOOLCHAIN = ("Profiles/BF6SDK.dll", "FrostySdk.dll", "SharedTypeDescriptors.ebx", "FrostyCmd.exe")
 IGNORED_GAME_FILES = ("eaanticheat", "preloader")
+# EA app install and repair logs (repair of 4 Dec 2026 wrote ten); no game data
+INSTALLER_LOG = "installlog.txt"
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2})([a-z]?)")
 
 DRY = False
@@ -239,6 +241,8 @@ def need_check(a, bdir, collection):
         for name in files:
             if name.lower().startswith(IGNORED_GAME_FILES):
                 continue
+            if name.lower() == INSTALLER_LOG and "__installer" in folder.lower():
+                continue
             count += 1
             full = os.path.join(folder, name)
             try:
@@ -250,7 +254,7 @@ def need_check(a, bdir, collection):
             if mtime > cut:
                 newer.append((mtime, full))
     lines = [f"baseline catalog: {catalog} (written {stamp(cut)})",
-             f"game files checked: {count} under {a.game} (EAAntiCheat* and preloader* names left out); "
+             f"game files checked: {count} under {a.game} (EAAntiCheat*, preloader* and __Installer InstallLog.txt left out); "
              f"newest is {newest[1]} ({stamp(newest[0])})" if newest else f"no files found under {a.game}",
              f"game files newer than the baseline catalog: {len(newer)}"]
     lines += [f"  newer: {path} ({stamp(mtime)})" for mtime, path in sorted(newer, reverse=True)[:10]]
