@@ -277,7 +277,15 @@ def main():
         data = install.read(loc)
         if hashlib.sha1(data).hexdigest() != sha1:
             sys.exit(f"STOP: record SHA-1 mismatch for {key}")
-        raw = install.decompress(data, orig)
+        try:
+            raw = install.decompress(data, orig)
+        except ValueError as e:
+            # 2.1.3.0 (8 Dec 2026): Persistence/Inventory/Catalog carries a block type (0x1bc0, size word
+            # with the dictionary flag) that neither this reader nor Frosty's CasReader decodes. Skip
+            # and list it rather than stop: the capture keeps Frosty's copy of that route.
+            tally["not decoded (unsupported block)"] += 1
+            print(f"  NOT DECODED {captured[key][0]}: {e}")
+            continue
         digest = hashlib.sha256(raw).hexdigest()
         route, had = captured[key]
         if digest == had:

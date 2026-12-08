@@ -1208,6 +1208,8 @@ Card check for the mechanics overview: four Haiku 5.5 readers compared each card
 (about 720 numbers, 25 flagged); every flag was traced by hand: 24 are values from this page that the readers did
 not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 
+**2.1.3.0 (8 December 2026)**, `reports\weapon-analyzer-research\2026-12-08-update-2130\O-lists\`: `Lancet_WB` `AutoReplenishDelay` 3 to 25 and `AutoReplenishRounds` 1 to -1, so the file now equals its registry rows (the registry row was renamed `Lancet_Ammo` to "Lancet_WB - Ammo"). `WB_IGLA` and `WB_Stinger` `Field_ae9b5ff5` to 1500 in eight places (unnamed). Assault Ladder `MinLength` 1.3 to 2.0 (registry; the file was restructured). None is in the notes.
+
 ## L4105 - Gadget graphs: mines, Claymore, throwables, drones, call-ins (29 November 2026)
 
 [Receipt](../../reference-data/provenance/frosty-2026-11-29-L4105-gadget-graphs-mines-throwables-callins.json). Read from 35 of the 87 gameplay graphs among 148 gadget bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4105`; all 99 recorded constants re-read by the lead). Stored logic; not checked in game.

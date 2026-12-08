@@ -17,6 +17,22 @@ Active investigations with their own files:
 - [Composite stats](https://github.com/raymdl/BF6-Weapon-Analyzer/blob/main/docs/archive/COMPOSITE_STATS_FINDINGS.md) (includes which native
   provider supplies Precision)
 
+## 2.1.3.0 update limits (8 December 2026)
+
+From the [2.1.3.0 checklist](../updates/2.1.3.0-checklist.md) and the Stage 8 recheck (`reports\weapon-analyzer-research\2026-12-08-update-2130\O-lists\`: a copy of
+`frosty-weapon-semdiff.py` over 1,522 changed vehicle, gadget and in-round routes, each build with its own
+descriptors; no control, so "no row" is not proof).
+
+| Question | Next step |
+|---|---|
+| GDF-009 Stationary AA dispersion 0.4 to 0.6 and hits-to-destroy (note lines L10 to L15): no changed scalar in its files or registry | The hits may sit in the material grid or in code; a grid read is the next route. |
+| Vehicle passive regeneration after 12 s (L6): stored `RegenDelay` 12.0 unchanged; the regeneration graph `SimEx_Vehicles_MPExperienceFeatures` changed by index re-bake only | Body not re-read. |
+| Panthera KHT Heavy Warheads Smart Rocket capacity (L7): no asset changed | None known. |
+| Logistics Expert resupply speed (L19): candidates only, `Affector_AutoreplenishPlus` new `Field_492c22c3` = 3 and a new block in `PB_SupplyCrate_FireSupport` | Unnamed fields; unverified. |
+| IGLA and Stinger `Field_ae9b5ff5` 800/1000 and 750/1000 to 1500 in eight places (unannounced; Javelin unchanged) | Field meaning unknown. |
+| RPG-7V2 (registry 125, file 135) and AAHV (0.042, 0.036) | 2.1.3.0: no change. |
+| Selector graph still built from the 1.4.3.0 export | Not re-read in 2.1.3.0 (out of scope). |
+
 ## 2.1.1.0 update limits (13 October 2026)
 
 From the [2.1.1.0 checklist](../updates/2.1.1.0-checklist.md#outcome) ("Still open" and
