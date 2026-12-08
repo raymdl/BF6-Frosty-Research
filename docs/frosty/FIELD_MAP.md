@@ -535,3 +535,27 @@ The final enum method tests exact retained UI choice/value bindings. Current wid
 | `Field_c30df0ef` | bullet and missile data | ImpactImpulse | low to medium |
 
 - **Do not repeat:** common 32-bit hashes of the field name in any casing or with the class as seed, and ordering by offset, list position, hash or alphabet.
+
+## Names by field order against Battlefield 2042 (7 December 2026)
+
+Run folder `BF6 Datamining\reports\weapon-analyzer-research\2026-12-07-field-order-test` (`result.md`, `proposals.tsv`). Tested on 2.1.2.5. No receipt; every name below is a hypothesis.
+
+- **Method.** 10,890 BF6 classes share a class GUID with a Battlefield 2042 or Battlefield V class (`2026-12-07-older-game-names\bf6-class-guid-bridge.tsv`). The older SDKs carry field names and a declaration index. Fields are aligned by BF6 descriptor table order against that index, with known names as anchors and type as a constraint.
+- **Order holds in table order, not in offset order.** Known names sort identically in 59 of 59 class pairs with two or more anchors (chance 31%), and 18 of 18 with four or more (chance 0.9%). By memory offset only 54% match. This differs from L4117, which tested the order of `Bf6-Strings.txt`, not of the older SDKs.
+- **Accuracy, leave-one-out on 366 known names:** 70% correct first guess overall; 90.5% where the name exists in the 2042 class; 54% on weapon classes. Proposals marked `unique`: 200 of 206 correct, and the 6 misses are names absent from the 2042 class.
+- **Limits.** 40 class pairs and 98 distinct names carry the order test. `FiringDispersionData` and `FiringFunctionData` have no 2042 partner. `GunSwayRecoilModData` and `GunSwayStanceZoomModifierData` get only short lists (8 BF6 floats against 7 older names). 3,347 fields are new in BF6.
+
+Proposals value-checked against all 90 `GS_*` files of 2.1.2.5 (180 recoil blocks, 360 dispersion blocks). Values fit the name in each case; that is consistency, not proof of use.
+
+| Field | Class | Proposed name | Value evidence |
+|---|---|---|---|
+| `Field_1afd1bf1` | `Class_bcfafb0d` (GunSwayRecoilData) | MaxHorizontalRecoil | 10 in 169 blocks beside MaxVerticalRecoil 20; 8 beside 15 on AT4, MBTLAW, RPG7v2, Stinger; 0 beside 0 on Railgun and Lancet; 5 beside 20 on Panzerfaust3 |
+| `Field_a1ec29c4` | `Class_539cff9b` (GunSwayData) | DispersionAnglesBaked | array of 60 (54 on two files); each element holds MinAngle, MaxAngle and a registry link |
+| `Field_fc724c05` | same | StanceChangePenaltiesBaked | array of 200; already identified as the stance-change penalties by L124 |
+| `Field_cfd82dee` | `Class_3ee1d169` (GunSwayDispersionSettings) | UseDispersionAsRecoilOnly | 0 in 357 blocks; 1 on IGLA, Stinger and Panzerfaust3 |
+| `Field_38b10e54`, `Field_8a5e3c5b` | GunSwaySuppressionSettingsZoomTypes | UnzoomedWithThreshold, ZoomedWithThreshold | same shape as Unzoomed and Zoomed, placed directly after them |
+| `Field_1cf8a610` | same | SuppressionThresholdLevel | 0.9 on 87 files; 1.0 on Railgun, LTLMII and VSSM |
+| `Field_29ce9478` | GunSwaySuppressionSettingsAbsolute | DistributionExponentOffset | 0 in 273 blocks; -0.67 in 86, all under `Field_8a5e3c5b`; 0.5 once (Grenade). Weakest of the set |
+
+- **`IndirectFireDispersionData` (`Class_a7682317`), checked on the 6 files that carry it** (DrillGL_WB, VB_VEH_DeployableMortar, VB_VEH_SP_Drone_Payload, VB_VEH_SP_DeployableMortar_Drone_Switchblade, VB_VEH_Boat_CB90, VB_VEH_SixWheeler_HIMARS; found by the class GUID of the containing `Class_b9594bad`). `Field_18f6a79f` as DecreasePerSecond fits: it is MaxAngle / 30 on both mortars (0.043333 for 1.3, 0.008667 for 0.26). The same hash is a field of `FiringDispersionData` (`Class_8e53cf47`), where L4117 gave it the same name by a different method; it is not in the ground-truth set, so the two results are independent. The other four (`Field_068500a5` DispersionAimMove, `Field_9be845a6` DispersionAimMoveThreshold, `Field_54babdeb` DispersionFiring, `Field_ae500a37` DispersionDeployment) are neither supported nor refuted: all are floats, `068500a5` is 9999 on the mortars and `9be845a6` is 999 on DrillGL (either could be the threshold), and `54babdeb` is negative on three files (-0.155, -0.052, -0.1).
+- **Not used by any model:** neither recoil cap is in the site's recoil model.

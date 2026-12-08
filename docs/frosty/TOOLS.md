@@ -60,7 +60,7 @@ Neither result assigns a semantic name from a matching number alone.
 | Item | Path |
 |---|---|
 | Datamining root | `C:\Users\royal\Documents\BF6 Datamining` |
-| Frosty tools root | `FrostyToolsuite-battlefield6` (no second nested folder) |
+| Frosty tools root | `FrostyToolsuite-battlefield6` (no second nested folder). A git repository since 7 December 2026: branch `bf6-local`, remote `fork` = [raymdl/FrostyToolsuite-BF6-DataExport](https://github.com/raymdl/FrostyToolsuite-BF6-DataExport) (public), remote `origin` = HarGabt's repository |
 | Runtime (FrostyCmd, cache, profiles) | `FrostyToolsuite-battlefield6\FrostyEditor\bin\Release\Final` |
 | Build snapshots | `builds\<build>\` with `xml\`, `capture\`, `reports\`, `BUILD.json`, `MANIFEST.tsv`; index `builds.json` ([below](#build-snapshots)) |
 | XML export root | `builds\<build>\xml` (1.4.3.0: `builds\1.4.3.0\xml\xml-overlay`; routes Frosty could not decode are in `xml-overlay-stale.txt`) |
@@ -132,6 +132,10 @@ Frosty command documentation.
 [frostycmd-string-tools-2026-09-13.patch](../../reference-data/provenance/frostycmd-string-tools-2026-09-13.patch);
 `export-textures` from [frostycmd-export-textures-2026-11-17.patch](../../reference-data/provenance/frostycmd-export-textures-2026-11-17.patch);
 `export-meshes` from [frostycmd-export-meshes-2026-11-17.patch](../../reference-data/provenance/frostycmd-export-meshes-2026-11-17.patch).
+Those patch files record the changes made before 7 December 2026. From that date, make
+each Frosty source change as a commit on `bf6-local` in the tools root, and do not add
+`.bak` copies or new patch files; pushing to the public fork needs the operator's OK.
+
 Build only FrostyCmd, so the existing FrostySdk and FrostyHash builds stay unchanged:
 
 ```powershell
