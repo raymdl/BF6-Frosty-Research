@@ -559,3 +559,18 @@ Proposals value-checked against all 90 `GS_*` files of 2.1.2.5 (180 recoil block
 
 - **`IndirectFireDispersionData` (`Class_a7682317`), checked on the 6 files that carry it** (DrillGL_WB, VB_VEH_DeployableMortar, VB_VEH_SP_Drone_Payload, VB_VEH_SP_DeployableMortar_Drone_Switchblade, VB_VEH_Boat_CB90, VB_VEH_SixWheeler_HIMARS; found by the class GUID of the containing `Class_b9594bad`). `Field_18f6a79f` as DecreasePerSecond fits: it is MaxAngle / 30 on both mortars (0.043333 for 1.3, 0.008667 for 0.26). The same hash is a field of `FiringDispersionData` (`Class_8e53cf47`), where L4117 gave it the same name by a different method; it is not in the ground-truth set, so the two results are independent. The other four (`Field_068500a5` DispersionAimMove, `Field_9be845a6` DispersionAimMoveThreshold, `Field_54babdeb` DispersionFiring, `Field_ae500a37` DispersionDeployment) are neither supported nor refuted: all are floats, `068500a5` is 9999 on the mortars and `9be845a6` is 999 on DrillGL (either could be the threshold), and `54babdeb` is negative on three files (-0.155, -0.052, -0.1).
 - **Not used by any model:** neither recoil cap is in the site's recoil model.
+
+## Shader parameter names read from the game files (8 December 2026)
+
+The shader-parameter seed of 7 December (`6875ca4d`; run folder `2026-12-07-shader-param-candidates`, `kh.py`) names a key from any candidate path. The seven names the scope collection `SPC_Scope` lists, with their 32-bit name hashes (id<<16 | hash>>48):
+
+| Name (`Common/Shaders/SharedParameters/Scope/`) | Name hash | Note |
+|---|---|---|
+| `SP_ReticleColorHighlightColorblind` | `aecac042` | vec3; the custom reticle colour the scope shader manager sets ([L4130](../../reference-data/provenance/frosty-2026-12-08-L4130-update-follow-ups.json)) |
+| `SP_ExternalMagnifier` | `d7114db6` | float; the second key that graph sets |
+| `SP_ScopeLensActive` | `1a5ba08d` | |
+| `SP_LensCarousel` | `4f0e39fb` | |
+| `SP_HandOverToUnlit` | `0d137ba3` | |
+| `SP_ScopeLens_PixelResolution` | `0c4e9bb8` | |
+
+Method note: test candidate names against every key the files hold, not only the keys of one shader dump set. The 7 December search tested 321 keys from M4A1 dumps; the reticle colour key is not among them.

@@ -1,0 +1,135 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-08",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4128",
+    "title": "Mk 1 Mod 0 through the roster-wide checks on 2.1.3.0",
+    "status": "finding",
+    "summary": "The Mk 1 Mod 0 weapon file is the Mk 24 template with 56 of 1,414 scalar leaves changed: single 75 m zero with no adjustable bracket (the only DMR; the site's zero selector treats every DMR as zeroable), suppression-receive value 0.05 where the other DMRs store 0.2, the assault-rifle dispersion block, shot-interval field 0.067 s against 60/257 = 0.233 s, sway archetype 3, flat 41.5 health curve and flat 26.05 armor curve, Hollow Point and Match ammunition branches stored but not offered.",
+    "reopenWhen": "A game update changes MRGGS_WB or GS_MRGGS, or an in-game look shows the Mk 1 Mod 0 offering a zeroing choice (the files give none)."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Weapons/DMR/MRGGS/MRGGS_WB",
+    "format": "raw-ebx",
+    "sha256": "31f6ecdb5cd9c34e8934a3b532abe5f34c618ca1ea98933f478c51b464de6a96",
+    "question": "Which stored values set the Mk 1 Mod 0 apart from the six other DMRs and from the Mk 24",
+    "result": "useful",
+    "conclusion": "Zeroing block: Field_410f6aa8 [75], Field_0910a3f6 -1, Field_7a592b4e -1, Field_4e34fabb false, Field_812f7451 0.01 (carbine profile; 13 other DMRs and sniper rifles store 100-500, 100, 1000, true, 0.4). Field_f40a1d28 dispersion block 0 / 0 / 0 (DMR peers 5.0 / 4 / 1). Field_440ed7fa 0.067 (peers equal 60 / rate). MaxAmmoCountInWeapon 61. Protection index 3. Imports WPM_Sway_Archetype_3 and no class-trait package. Differs from MRGGA_WB on 56 of 1,414 scalar leaves."
+   },
+   {
+    "path": "Common/Hardware/Weapons/DMR/MRGGS/GS_MRGGS",
+    "format": "raw-ebx",
+    "sha256": "fec824fb18657ac802d48364878b40dfada0f2fd5b35f502d05086334761ffe8",
+    "question": "Suppression class and recoil values",
+    "result": "useful",
+    "conclusion": "Field_576de37b under GunSwaySuppression 0.05 (52 weapons; 16 store 0.2 including the six other DMRs' five non-VSSM members and the sniper rifles; VSSM 0). Recoil amount 2.25, hip amount exponent -2 (peers -3), decrease factor 16, time exponent 0.75."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Bullets/PD_65x48mm_Semi_Match",
+    "format": "raw-ebx",
+    "sha256": "d9bf72f7f59836ea265805635144388db7303a8dc6a695e544451190a8768b34",
+    "question": "Damage curves",
+    "result": "useful",
+    "conclusion": "Health curve Field_2ad7e688 41.5 at 0/21/21/75/75 m; armor curve Field_7e05a1ae 26.05 at 0/31/31/85/85 m; plain falloff fields 40/36/26.5/51.5 equal those of PD_556x45mmNATO and PD_65x48mm (leftovers)."
+   },
+   {
+    "path": "Common/Hardware/Weapons/AssaultRifle/MRGGA/MRGGA_WB",
+    "format": "raw-ebx",
+    "sha256": "d9499b4ef4fc68c808e5cebaaf4256930df9aaecc2f4253cb5badee757099256",
+    "question": "Is the Mk 24 the template",
+    "result": "useful",
+    "conclusion": "Same zeroing shape (single distance, 100), same dispersion block and MaxAmmoCountInWeapon 61; Field_440ed7fa 0.1."
+   },
+   {
+    "path": "Common/Hardware/Weapons/DMR/MRGGS/MRGGS_Ability",
+    "format": "raw-ebx",
+    "sha256": "545ca1a667909d23d19b616e7fe9948bc70b392123b960167f3babd857599f67",
+    "question": "Stored but unoffered options",
+    "result": "useful",
+    "conclusion": "112 progression branches; U_PRG_MRGGS_AMO_HollowPoint and U_PRG_MRGGS_AMO_Match have no record in Equipment_MRGGS."
+   },
+   {
+    "path": "Common/Hardware/Weapons/DMR/MRGGS/Equipment_MRGGS",
+    "format": "raw-ebx",
+    "sha256": "4340bb4fb2e6c9cfe1e4e8632eede13e85fc256533ba4b2ed2857b22a6303188",
+    "question": "Offered options",
+    "result": "useful",
+    "conclusion": "110 attachment records; ammunition FMJ, Tungsten, Polymer Case, Frangible."
+   }
+  ],
+  "site": [
+   {
+    "pointer": "data/weapons.json:/[id=mk1mod0]/cls",
+    "value": "DMR",
+    "relation": "context"
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-12-08-update-2130/K-review/work",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": []
+  }
+ },
+ "method": "Raw EBX of 2.1.3.0 decoded with the build's descriptors (17,657 weapon files). Every scalar leaf of the weapon data object of MRGGS_WB and of the Class_539cff9b object of GS_MRGGS compared with the six other DMRs (M39EMR, SVDM, SVCh, ARADMR, MSBSGROTCPS, VSSM) and with MRGGA; the standouts then tabulated across all 69 site weapons.",
+ "rosterTables": {
+  "zeroingBlock (CustomZeroing, RangeFindingInAdsOnly, min, max, list, delay)": {
+   "(false,false,-1,-1,[100],0.01)": 23,
+   "(false,false,-1,-1,[60],0.01)": 22,
+   "(false,true,100,1000,[100,200,300,400,500],0.4)": 13,
+   "(false,false,-1,-1,[75],0.01)": "11 including mk1mod0"
+  },
+  "suppressionReceive Field_576de37b": {
+   "0.05": "52 including mk1mod0",
+   "0.2": "16: m39emr, lmr27, svk86, svdm, grtcps, seven sniper rifles, four shotguns",
+   "0.0": "vssm"
+  },
+  "shotInterval Field_440ed7fa differing from 60/rate by more than 12 ms": [
+   "rpk74m 0.1 vs 0.088",
+   "seven bolt-action rifles and m87a1, db12: 0.4 (manual action)",
+   "mk1mod0 0.067 vs 0.233"
+  ],
+  "dispersionBlock Field_f40a1d28 (Field_18f6a79f, Field_987d381c, Field_38941f45)": {
+   "(0,0,0)": "37 including mk1mod0",
+   "(5.0,4,1)": 28,
+   "(0,2,3)": "m87a1, m1014, ks18k",
+   "(0,2,1)": "db12"
+  },
+  "mk1mod0 magazines (capacity field, Field_4614adfe)": {
+   "base": [
+    11,
+    13
+   ],
+   "15 round": [
+    16,
+    11
+   ],
+   "20 round": [
+    21,
+    8
+   ]
+  },
+  "swayArchetype": {
+   "mk1mod0": 3,
+   "m39emr": 3,
+   "svdm": 3,
+   "mk24": 3,
+   "svk86": 2,
+   "lmr27": 4,
+   "grtcps": 4,
+   "vssm": 4
+  }
+ },
+ "siteNote": "ui/app.js isZeroableWeapon() is true for class DMR and Sniper Rifle, so the Soldier Target view offers the Mk 1 Mod 0 the 100-500 m zero cycle. Its file stores the single-distance block the carbines store. Not changed; see the L4072 proposal row.",
+ "limits": [
+  "Which zeroing fields the game reads at runtime is not established (L4072).",
+  "Field_440ed7fa has no known consumer (L4094); the 0.067 is recorded as an outlier, not as a fire-rate cap.",
+  "Suppression values are names by layout (L4116)."
+ ]
+}

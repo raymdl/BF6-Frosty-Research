@@ -6,7 +6,7 @@ from rawlib import *
 folder, stem = sys.argv[1], sys.argv[2]
 base = "common/hardware/weapons/" + folder.lower() + "/"
 aam = load(base + "aam_" + stem.lower())[0]
-recs = [o for o in aam if o["$class"] == "Class_ccf7da47"]
+recs = [o for o in aam if o["$class"] in ("Class_ccf7da47", "Class_7f133c7b")]  # 7f133c7b: Underslung Mount records since 2.1.3.0
 bykey = collections.defaultdict(list)
 for o in recs:
     for i, k in enumerate(o.get("Field_1636b8bd") or []):

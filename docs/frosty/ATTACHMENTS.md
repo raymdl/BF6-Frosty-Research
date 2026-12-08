@@ -2108,3 +2108,87 @@ Intended recoil, spread, handling, ADS, sprint recovery, reload and optic statem
 | 5 | 0.9170 / 1.1892 | 11 SMGs, 7 sidearms |
 
 The first multiplier reads as amplitude and the second as frequency (inference from field order and the inverse pattern). Also stored: iron sights x0.6667, the sniper penalty x2.25 that the Recon trait cancels (x0.4444), and 150 local canted and zoom effects. Units and composition are unread. The site shows sway only as attachment chips; the archetype pair would be a per-weapon base factor.
+
+## L4130 - 2.1.3.0 follow-ups: record keys, shared unlocks, glint priority (8 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-08-L4130-update-follow-ups.json). The glint bullet is superseded by L4129 below; gadget and interface items are in `GADGETS.md` and `OPEN_QUESTIONS.md`.
+
+Read from the 2.1.3.0 raw files after the update run (decodes in
+`reports\weapon-analyzer-research\2026-12-08-update-2130\K-review\work`).
+
+- **AAM record class.** The 32 Underslung Mount records are `Class_7f133c7b` since 2.1.3.0 (same
+  GUIDs, fields and descriptor as before); every other record with a label is `Class_ccf7da47`
+  (6,876). A reader that selects `Class_ccf7da47` only drops them. The site tooltip generator,
+  this repo's copy and update reader C now read both.
+- **AAM record keys (`Field_1636b8bd`).** Three keys per record (seven on the Underslung Mount
+  records). They occur in no other captured file (30,102 raw files scanned), are not
+  `Field_de6f63b3` ids, and their order rotates between builds with no meaning. 68 pairs of
+  records in one file share a key set and always the same in-game name, with one exception:
+  on the M39 EMR a leftover record with descriptor `AD_NX8_1` (S-VPS 6.00x) is now labelled
+  "M39EMR - SCP - NX8-4" and carries the key set of the real NFX 8.00x record (`AD_NX8_4`). In
+  2.1.2.5 it was labelled "M39EMR - SCP - M27IAR - NX8-4" and had two keys of its own. The
+  S-VPS 6.00x the rifle offers has its own record ("M39EMR - SCP - NX8-1") with its own keys,
+  so the risk is only that the NFX 8.00x resolves to the leftover and shows the S-VPS name.
+  The keys are not GUID hashes or name hashes (DJB-xor and FNV-1 over 611,975 GUID strings and
+  142,298 names: none resolved), so what selects a record is unknown; no stat is involved.
+  **Checked in game 8 December 2026** (operator, M39 EMR scope list): the NFX 8.00x shows as
+  "NFX 8.00x", so the leftover record is not the one the menu resolves.
+- **One unlock, several packages.** `WPM_MAG_Fast_W10` and `WPM_MAG_Fast_Ultimax_W10` both answer
+  to `U_WPM_MAG_Fast_W10` (`Field_819acc98`); the weapon's `_WB` part list decides which one a
+  weapon has. `Ultimax_WB` lists only the Ultimax package, which has no reload effect, so the
+  KTS100 MK8 60-round "fast" magazine (in game "60 AGIL") has none. Count reach from the `_WB`
+  lists, not from the unlock name.
+- **PP-19 magazines.** Six are in `Equipment_PP19`; the 25-round one (`U_PRG_PP19_MAG_Compact1`)
+  has its kill switch stored `true` in `KST_CH1_S3_Weapons`, so five are offered.
+- **Scope glint priority.** Glint is set by `Class_acc96a6e` modifiers with a priority
+  (`Field_3f680d24`): AG Coating on six bolt-action rifles -1, on the ELR-40 2, the ELR-40
+  Single Shot magazine 1, and `WPM_NoScopeGlint` (unlock `U_WPM_IronSights`, in the seven
+  bolt-action `_WB` files) 10 since 2.1.3.0, -1 before. If the higher priority wins (assumed),
+  iron sights now always suppress glint where a tie or the ELR-40 modifiers could win before.
+
+## L4129 - Scope glint: lens-flare data, AG Coating and the modifier priority (8 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-08-L4129-scope-glint-lens-flare.json). The 15 `Common/FX/Weapons/LensFlareData` files were captured on 2.1.3.0 (`builds/2.1.3.0/reports/lens-flare-data-2026-12-08`).
+
+- **Glint belongs to the weapon, not the scope.** Only the seven bolt-action rifles hold a default lens-flare file (in the main weapon component, `Class_542ac52c` `Field_d9effc5c`). No other weapon has one, whatever scope it carries, all seven DMRs included. The SVK-8.6 file does name the M2010 ESR flare, but only inside a package that also selects `PD_SP_Enemy_.338LapuaMagnum_Semi` under the single-player enemy unlock: that is the campaign enemy sniper, not a multiplayer glint (corrected the same day; the first reading counted it). The flare objects embedded in 52 weapon files are taclight flares.
+- **The Interdictor already uses its AG file.** `DesertTechHTI_WB` imports `WeaponLensFlareData_DesertTechHTI_AG`, the file its AG Coating selects, and no plain Interdictor flare file exists. By the files AG Coating changes nothing on the Interdictor, which always shows the small glint (candidate game bug or deliberate; not checked in game). No plain Interdictor flare file exists in any of the seven retained catalogs (1.4.2.5 to 2.1.3.0), so this is not new. A scan of every weapon for attachment modifiers that select the asset the weapon already uses (2,331 comparable aim-level and lens-flare pairs) finds this one case only.
+- **Glint is a lens-flare file chosen by a modifier.** `Class_acc96a6e` objects carry a priority and point at a `WeaponLensFlareData_*` file. Ten exist: AG Coating on seven rifles, the ELR-40 Single Shot magazine, the iron-sight package `WPM_NoScopeGlint`, and the single-player enemy package in the SVK-8.6 weapon file.
+- **All sniper flares are the same.** The ELR-40, M2010 ESR, L115, PSR and SV-98 files have no differing value: four sprites of 0.015 x 0.015, 0.03 x 0.015, 0.06 x 0.015 and 0.06 x 0.06. The Mini Scout has the first three.
+- **AG Coating halves the sprites.** Each `_AG` file differs only in sprite size: 0.007 x 0.007, 0.015 x 0.01, 0.03 x 0.01, 0.03 x 0.03 (about half in each dimension, a quarter to a third of the area). No distance or brightness value differs. The effect is identical on all seven rifles.
+- **The game text says "cone"; the files change size.** The coating is described as reducing the "visible cone of scope glint". Each sprite also carries eight four-number curves and two distance values of 1000 (unnamed; by the usual lens-flare layout they would be size and alpha curves against angle, screen position and occlusion). None of them differs between a rifle's plain and `_AG` file, so by the stored data the angle from which glint shows is the same with the coating and only the sprite is smaller. The site chip already says only the direction is modelled. Not checked in game.
+- **The ELR-40 Single Shot magazine does not change the glint.** Its `CDX40_API` file equals the plain ELR-40 file. It only takes part in the priority order.
+- **Iron sights and the 2.1.3.0 change.** `WPM_NoScopeGlint` selects an empty flare file. Its priority went from -1 to 10. Before, the Single Shot magazine (priority 1) outranked it, so by the stored order an ELR-40 with iron sights and that magazine kept its glint; now iron sights outrank every other glint modifier (AG Coating -1, ELR-40 AG Coating 2).
+- **Priority convention.** Defaults carry -1 and overrides that must win carry large numbers (magnifier zoom 9001, canted reflex zoom 123, Single Shot reload override 9999). Higher-priority-wins fits every case; the resolver itself is not decoded, and none of this is checked in game.
+
+## L4131 - Thermal optics: stored picture settings compared (8 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-08-L4131-thermal-optic-settings.json). Rendering values only; no stat.
+
+- **Where they live.** Each optic has a `VE_*` file (69 under `Common/Hardware/Weapons`). Its components list in plain text the setting names they override (`Field_0bd67ec6`), which lets some hashed fields be paired with names by inference.
+- **1.00x Thermal equals the 2.50x.** Their thermal and colour values are the same; they differ only in the punch-hole offset. That offset is the one thing 2.1.3.0 changed on the 1.00x Thermal (5 to -2 mm).
+- **TH-RDS is the outlier.** Its thermal view has a temperature floor of 45 against -50 on the others, ambient 45 against 15, background blend 0.75 against 0.256, a different mapping technique and its own colour map: it shows only hot things over a mostly visible background, which fits a hybrid sight.
+- **5.00x thermal.** Range 0 to 200 against -50 to 300, and the only one with lens distortion.
+- **Names are not hashes of the field ids** (30 names tried), so the pairing above is by elimination and marked as such in the receipt.
+
+## L4132 - Kill-switch tables on 2.1.3.0: the 1.00x Thermal ships switched off (8 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-08-L4132-kill-switch-diff-fml19.json). All `KST_*` tables of 2.1.2.5 and 2.1.3.0 compared row by row (8,797 against 8,935 rows).
+
+- **The FML19 scope ("Thermal 1.00x") is in the files but switched off.** 2.1.3.0 extends it from seven sidearms to 70 weapons (63 new rows) and adds a canted version on 61 (not the seven sidearms, the KSG or `MSBSGROTCPS`, site id `grtcps`). Every one of the 131 rows is stored true (switched off) in `KST_CH2_S1_Weapons`. The equipment lists already import the records, at 25 points each, so a server-side switch can release it without a client update.
+- **What it carries.** 1.00x aim, the thermal picture of L4131, and `WME_ADSMoveSpeed_M05`, the aim-walking penalty the 2.50x thermal has and the TH-RDS does not.
+- **Nothing else changed state.** No existing weapon option was switched on or off; the 45 other switched-off weapon rows are the L4097 set (Subsonic Frangible, PP-19 25 Rnd and so on). One row was removed (`U_PRG_RPK74M_SCP_VortexM157`, was false).
+- **Non-weapon rows.** New and switched off: `SwitchbladeLauncher_Ability`, `VehicleAbility_MP_SwitchbladeFiring`. `Vehicle_Neutral_ScoutHeli_Granite` went false to true. A new table `KST_CH2_S01_B3` holds one row (`ChatEnabled`). New and stored on: three `Ability_Bomber_Camera_Thermal*` rows and two `*Bomber_Trailer` vehicle rows.
+- **Other new weapon files (from the update run's new-file list, 13,019 routes).** No wholly new weapon folder apart from the Mk 1 Mod 0 (`MRGGS`) and a `Melee/Karambit`. The other 31 new non-art weapon files are 18 skin packages, unlock assets split out of existing options (`U_WPM_MZL_HybridSuppressor01..03`, `U_WPM_BTM_Fast01_W15`, `U_WPM_MAG_020Cpt2_PP19_W05`; the options themselves existed), the Mk 1 Mod 0 magazines and Match bullet, two `Zoom_*_PiP_RWS` levels with no weapon importer, and `MG/M27IAR/MD_M38_01`, a mesh definition no weapon file imports.
+- **Site.** The site omits the 1.00x Thermal, which matches the stored state. If it goes live the site needs the optic on 70 weapons and the canted version on 61.
+
+## L4134 - Optic visual files name their own fields (8 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-08-L4134-visual-environment-field-names.json). Rendering settings; no stat.
+
+- **The rule.** Each component in a `VE_*` file stores the names of the settings it overrides (`Field_0bd67ec6`) and a mask (`Field_66a77748`). Bit i of the mask is the i-th field after the common header. Matching which files list a name with which files set a bit names the field exactly.
+- **Scope component (`Class_f4e8a68e`), all six named:** `Field_8e579795` Distortion, `Field_1b392af9` Attenuation, `Field_207ec69a` IsRound, `Field_9687792b` AimingTransition, `Field_80a1e466` BackgroundBlur, `Field_e29566c4` PunchHoleOffsetMm.
+- **Thermal colour component:** `Field_83eb7e3d` MinimumTemperature, `Field_5d831a38` MaximumTemperature, `Field_b9bfde84` ColorMappingTechnique (confirms L4131).
+- **Values worth knowing.** BackgroundBlur (blur of the surroundings while aiming) is 0 on every reflex and holographic sight, 0.2 to 0.25 on most mid-zoom scopes, 0.4 to 0.55 on sniper scopes and 0.7 on the 5.00x thermal.
+- **Shadow ring: not this.** Attenuation (0.69 to 0.97) does not track the measured picture-to-glass ratio of the sight drawings on 11 paired optics, so the ring stays a measured value.
+- **Cross-check against the Battlefield 2042 field-order names (7 December).** `Class_d2e7a1f3` is `DofComponentData` and `Class_3205ef37` is `TonemapComponentData` by class GUID. On depth of field the two methods agree on 10 of 10 shared fields. On tonemap they agree on 2 and differ on 2 (`Field_f5698b4b` is UseUniformSpotMeterScale, not ClampEV; `Field_99d0da97` is SpotMeterScaleX): the mask reads the file's own name list, so those two order-based proposals are wrong. The scope, thermal colour and lens-flare classes have no 2042 partner.
+- **Scope of the method.** Only visual-environment components carry the name list; no other class in the 17,657 weapon files does. It would name fields in other visual-environment files (soldier screen effects, night vision) if those are ever wanted.

@@ -1,0 +1,83 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-08",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4132",
+    "title": "Kill-switch tables 2.1.2.5 to 2.1.3.0: the 1.00x Thermal ships switched off on every weapon",
+    "status": "finding",
+    "summary": "8,935 kill-switch rows on 2.1.3.0 against 8,797: 139 added, 1 removed, 2 flipped. 124 of the additions are the FML19 scope (Thermal 1.00x; 63 new rows, 70 weapons with the seven sidearm rows 2.1.2.5 already had) and its canted version (61 weapons), all stored true (switched off) in KST_CH2_S1_Weapons while the equipment lists already import them at 25 points each. No existing weapon option changed state, so the 45 other switched-off weapon rows stand. The site correctly omits the optic.",
+    "reopenWhen": "The 1.00x Thermal appears in game (a server-side switch can release it without a client update), or a later build stores these rows false."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/GameSetup/Tweakables/Killswitches/KST_CH2_S1_Weapons",
+    "format": "raw-ebx",
+    "sha256": "a4b1e4f77bd734ac738b26f21833000a8db225089779accb4e21d94f54533c84",
+    "question": "What the 125 new weapon rows are",
+    "result": "useful",
+    "conclusion": "124 new rows: 63 U_PRG_<weapon>_SCP_FML19 (the seven sidearm rows existed on 2.1.2.5, also true) and 61 U_PRG_<weapon>_SCA_CantedFML19; Field_42c8b257 true on all 131 FML19 rows; U_PRG_MRGGS_SCP_TrijiconSRO new and false. No canted row for the seven sidearms, KSG and MSBSGROTCPS (site id grtcps)."
+   },
+   {
+    "path": "Common/GameSetup/Tweakables/Killswitches/KST_CH1_S3_Weapons",
+    "format": "raw-ebx",
+    "sha256": "c8e72b58431f7c11fcfffd06c4a70daf8a56e7dc50d1f72eef7660c751ad5532",
+    "question": "Rows removed",
+    "result": "useful",
+    "conclusion": "U_PRG_RPK74M_SCP_VortexM157 (was false) is gone; nothing else differs."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Thermal/FML19/WPM_SCP_FML19",
+    "format": "raw-ebx",
+    "sha256": "550f7b79ff03a373c059b912517381fd42c8892bf716629de6ce4f2708de7541",
+    "question": "What the scope package carries",
+    "result": "useful",
+    "conclusion": "Aim_01x00_PiP at priority 10, VE_FML19_Thermal, render field of view value 55 (TH-RDS 32, RMR 55), and WME_ADSMoveSpeed_M05, the aim-walking penalty the 2.50x thermal also carries and the TH-RDS does not."
+   },
+   {
+    "path": "Common/Hardware/Weapons/Carbine/M4A1/Attachment_M4A1_SCP_FML19",
+    "format": "raw-ebx",
+    "sha256": "709124a8b00df1b067e7913e7832ca36a47dff5585fd5d0ceb73eaeb3a2c2434",
+    "question": "Cost and whether the weapon lists it",
+    "result": "useful",
+    "conclusion": "Field_6ee865a5 25; the record's GUID is imported by Equipment_M4A1. Same result for all 69 SCP and 61 SCA attachment files found (cost 25 on every one)."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-12-08-update-2130/K-review/work",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": []
+  }
+ },
+ "method": "All KST_* tables of both builds decoded from the raw captures (31 files on 2.1.2.5, 32 on 2.1.3.0; work/kst-old.json, kst-new.json) and compared row by row on (table, row name, stored bool). Polarity as in L4097: stored true means the unlock is switched off. Equipment check: each Attachment_<weapon>_SC?_*FML19 record GUID searched in the Equipment_* file of its folder; control Attachment_M4A1_SCP_ACROP2 and ANPAS35 found, 1P86 not.",
+ "otherRowChanges": {
+  "flipped": [
+   "KST_Glacier_Meta DisablePlatoonsTab true to false",
+   "KST_Vehicles Vehicle_Neutral_ScoutHeli_Granite false to true"
+  ],
+  "addedTrue": [
+   "KST_Glacier SwitchbladeLauncher_Ability",
+   "KST_Glacier VehicleAbility_MP_SwitchbladeFiring",
+   "KST_Glacier_Meta DisableNewOfferPriceVisuals",
+   "KST_Glacier_Meta EnableHighlightRankOnProfile",
+   "KST_CH2_S01_B3 ChatEnabled (new table)"
+  ],
+  "note": "Feature rows named Disable* or Enable* are not unlock rows; their polarity is not established.",
+  "addedFalse": [
+   "KST_CH2_S1_Vehicles Ability_Bomber_Camera_Thermal, _WSO1, _WSO2, Vehicle_Loadout_Bomber_Trailer, Vehicle_Neutral_Airplane_Bomber_Trailer",
+   "KST_Vehicles Ability_RocketArtillery_Weapon_Primary_MLRS_BR, Vehicle_Alliance_Car_RocketArtillery_Granite",
+   "KST_Glacier_Meta DisablePlatoonSocialFilter",
+   "KST_Tutorials DisableMenuTutorials_PlatoonLeader"
+  ]
+ },
+ "switchedOffWeaponRowsOtherThanFML19": 45,
+ "limits": [
+  "Kill switches are server-tunable; the stored value is the client default, not proof of the live state.",
+  "L4097 counted 37 switched-off option records by joining to equipment lists; the 45 here is a raw row count including two gadget abilities and rows with no equipment record."
+ ]
+}

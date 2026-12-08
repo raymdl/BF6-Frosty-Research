@@ -74,7 +74,10 @@ def aam_records(refresh=False):
             continue
         objs = load(k)[0]
         for o in objs:
-            if o["$class"] != "Class_ccf7da47":
+            if o["$class"] not in ("Class_ccf7da47", "Class_7f133c7b"):  # 7f133c7b: Underslung Mount records since 2.1.3.0
+                # a labelled record with a descriptor pointer of an unknown class stops the run (2.1.3.0 lesson)
+                if o.get("Field_55aded8d") is not None and "Field_85b318a1" in o:
+                    raise ValueError(f"{route_case[k]}: attachment record of unknown class {o['$class']}")
                 continue
             r = imp(o.get("Field_85b318a1"))
             if not r:

@@ -1,0 +1,186 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-08",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4129",
+    "title": "Scope glint: lens-flare data, AG Coating and the modifier priority",
+    "status": "finding",
+    "summary": "Scope glint is per weapon, not per scope: only the seven bolt-action rifles carry a default lens-flare file. The SVK-8.6 file names one only inside a package gated by the single-player enemy unlock (it travels with PD_SP_Enemy_.338LapuaMagnum_Semi), so it is the campaign enemy sniper's glint, not a multiplayer one. The five plain sniper flare files are identical; AG Coating swaps in a file whose sprites are about half the size in each dimension; the Interdictor's own default is already its AG file, so AG Coating changes nothing on it; iron sights select an empty file, and 2.1.3.0 raised that modifier from priority -1 to 10 so it outranks the ELR-40 Single Shot magazine's flare (1) and AG Coating (-1, ELR-40 2).",
+    "reopenWhen": "A game update changes a WeaponLensFlareData file or a Class_acc96a6e priority, or an in-game look contradicts higher-priority-wins (ELR-40 with iron sights and the Single Shot magazine should show no glint on 2.1.3.0)."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/FX/Weapons/LensFlareData/WeaponLensFlareData_CDX40",
+    "format": "raw-ebx",
+    "sha256": "389b0133922b445a764ff645ce917ca5f2dbb94f773b6538a0fa103cfa4abe25",
+    "question": "Glint sprite values of an unmodified sniper rifle",
+    "result": "useful",
+    "conclusion": "Four elements; sizes (Field_c998527d x, y) 0.015 x 0.015, 0.03 x 0.015, 0.06 x 0.015, 0.06 x 0.06; Field_34db5e25 0, 75, 165, 0; byte-equal in value to M2010ESR, L115A3, MRAD and SV98M (0 differing leaves); MiniFix has the first three elements only."
+   },
+   {
+    "path": "Common/FX/Weapons/LensFlareData/WeaponLensFlareData_CDX40_AG",
+    "format": "raw-ebx",
+    "sha256": "f2f2260c856de1c1e1b4321db86453ac062095020602652cc0c3ed18eee87221",
+    "question": "What AG Coating changes",
+    "result": "useful",
+    "conclusion": "Eight leaves differ from CDX40, all sprite sizes: 0.007 x 0.007, 0.015 x 0.01, 0.03 x 0.01, 0.03 x 0.03. The same eight on M2010ESR_AG, MRAD_AG, SV98M_AG (six on MiniFix_AG). No distance or intensity leaf differs."
+   },
+   {
+    "path": "Common/FX/Weapons/LensFlareData/WeaponLensFlareData_CDX40_API",
+    "format": "raw-ebx",
+    "sha256": "a82a737d95d7847ab33a6d24f5891ebecfaf55b9a8c780bac6f636a9cdb07210",
+    "question": "Does the ELR-40 Single Shot magazine change the glint",
+    "result": "useful",
+    "conclusion": "0 leaves differ from WeaponLensFlareData_CDX40."
+   },
+   {
+    "path": "Common/FX/Weapons/LensFlareData/WeaponLensFlareData_NoFlare",
+    "format": "raw-ebx",
+    "sha256": "418210e2a53bfe069bc7c63082a7e9cea27baff3d274bc43c8daef48abd9f0af",
+    "question": "Iron-sight flare",
+    "result": "useful",
+    "conclusion": "No elements."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/_Shared/IronSights/WPM_NoScopeGlint",
+    "format": "raw-ebx",
+    "sha256": "8c4c86ed712e76006eb18c32545721d4a5156746669f8b2c41f49c7bf04ccd9c",
+    "question": "Priority and unlock of the no-glint modifier",
+    "result": "useful",
+    "conclusion": "Class_acc96a6e priority (Field_3f680d24) 10, was -1 on 2.1.2.5; selects WeaponLensFlareData_NoFlare; unlock U_WPM_IronSights; referenced by the seven bolt-action _WB files."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_Magazine/CompactMagazine/WPM_MAG_001Cpt1_CDX40_W05",
+    "format": "raw-ebx",
+    "sha256": "51eeb52af3be9f6dc159dcb160286c39663536eeae2dedb2bd0409bab1399a3f",
+    "question": "Glint modifier on the Single Shot magazine",
+    "result": "useful",
+    "conclusion": "Class_acc96a6e priority 1 selecting WeaponLensFlareData_CDX40_API."
+   },
+   {
+    "path": "Common/Hardware/Weapons/BoltAction/DesertTechHTI/DesertTechHTI_WB",
+    "format": "raw-ebx",
+    "sha256": "f0a3b2d8ee852c2d2120aa21e785a201cbdbfad8c552bbcea4d0ba376921b647",
+    "question": "Which flare file the Interdictor uses with no modifier",
+    "result": "useful",
+    "conclusion": "Imports WeaponLensFlareData_DesertTechHTI_AG, the file its AG Coating package also selects; no plain DesertTechHTI flare file exists in the catalog."
+   },
+   {
+    "path": "Common/Hardware/Weapons/DMR/SVCh/SVCh_WB",
+    "format": "raw-ebx",
+    "sha256": "144fe09c631daa7c70ef3124370083b9b4f59b46530fc3a6094c431cab828534",
+    "question": "Does any weapon outside the bolt-action rifles carry glint data",
+    "result": "useful",
+    "conclusion": "The Class_acc96a6e object (priority -1, WeaponLensFlareData_M2010ESR) sits in package object 63 with a Class_b1afeb65 selecting PD_SP_Enemy_.338LapuaMagnum_Semi, under unlock 6d45cd64-1cce-4736-8d81-b2b8a03eef5a, the same unlock that gates enemy packages in ten other _WB files. The main weapon component's flare field (Class_542ac52c Field_d9effc5c) is null, where the seven bolt-action rifles hold their default flare. Single-player enemy configuration; no multiplayer glint."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/builds/2.1.3.0/reports/lens-flare-data-2026-12-08",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": []
+  },
+  "site": [
+   {
+    "pointer": "data/attachments.json:/ACCESSORIES/[id=ag_coating]/scopeGlint",
+    "value": "reduced",
+    "relation": "supports"
+   }
+  ]
+ },
+ "method": "Guarded raw capture of the 15 Common/FX/Weapons/LensFlareData files on 2.1.3.0 (0 failed), decoded with the build's descriptors with exact floats; leaf-by-leaf comparison of each rifle's file with its _AG and _API variants and with the other rifles. Glint modifiers: every Class_acc96a6e object in the 17,657 decoded weapon files (10), with the flare asset each imports resolved through the catalog.",
+ "glintModifiers": [
+  {
+   "package": "WPM_NoScopeGlint",
+   "priority": 10,
+   "flare": "NoFlare"
+  },
+  {
+   "package": "WPM_MAG_001Cpt1_CDX40_W05",
+   "priority": 1,
+   "flare": "CDX40_API"
+  },
+  {
+   "package": "WPM_SCA_AGCoating_CDX40",
+   "priority": 2,
+   "flare": "CDX40_AG"
+  },
+  {
+   "package": "WPM_SCA_AGCoating_L115A3",
+   "priority": -1,
+   "flare": "MRAD_AG"
+  },
+  {
+   "package": "WPM_SCA_AGCoating_MRAD",
+   "priority": -1,
+   "flare": "MRAD_AG"
+  },
+  {
+   "package": "WPM_SCA_AGCoating_DesertTechHTI",
+   "priority": -1,
+   "flare": "DesertTechHTI_AG"
+  },
+  {
+   "package": "WPM_SCA_AGCoating_M2010ESR",
+   "priority": -1,
+   "flare": "M2010ESR_AG"
+  },
+  {
+   "package": "WPM_SCA_AGCoating_MiniFix",
+   "priority": -1,
+   "flare": "MiniFix_AG"
+  },
+  {
+   "package": "WPM_SCA_AGCoating_SV98M",
+   "priority": -1,
+   "flare": "SV98M_AG"
+  },
+  {
+   "package": "SVCh_WB (SVK-8.6)",
+   "priority": -1,
+   "flare": "M2010ESR"
+  }
+ ],
+ "priorityConvention": "Across the modifier classes the default objects carry -1 and the overrides that must win carry large numbers: zoom-level modifiers 10 to 15 on canted and variable accessories, 123 on canted reflex, 9001 on magnifiers; 9999 on the Single Shot reload override. Higher-priority-wins fits all of them; it is a reading of the convention, not a decoded resolver.",
+ "limits": [
+  "The sprite fields are named by role only (size pair, an angle-like value).",
+  "Which flare a rifle uses with no modifier is not in these files (the SVK-8.6 names one in its WB at -1).",
+  "Not checked in game.",
+  "Whether the game also gates glint on zoom level or aiming is not stored in these files."
+ ],
+ "whoGlints": {
+  "defaultFlareInMainComponent": [
+   "CDX40_WB",
+   "DesertTechHTI_WB (the _AG file)",
+   "L115A3_WB",
+   "M2010ESR_WB",
+   "MRAD_WB",
+   "MiniFix_WB",
+   "SV98M_WB"
+  ],
+  "singlePlayerEnemyPackageOnly": [
+   "SVCh_WB (the M2010ESR file)"
+  ],
+  "noneAmong": "the other site weapons, including all seven DMRs",
+  "otherFlareComponents": "52 weapon files embed Class_cfb19bdc flare objects bound to FX_Weapon_Attachment_Flashlight_*_Darkness: taclight flares, not scope glint."
+ },
+ "siteNote": "The site lists Anti-Glare Coating as scopeGlint reduced on the seven bolt-action rifles. The files support that on six; on the Interdictor the coating selects the file the rifle already uses.",
+ "correction": "Later 8 December 2026 reading of the same bytes: the first version of this receipt counted the SVK-8.6 as a glinting weapon. Its flare modifier is in a single-player enemy package.",
+ "noOpScan": {
+  "method": "For each of the weapon _WB files, every modifier object in the WPM_* packages it imports was compared field by field with the main weapon component (Class_542ac52c): a modifier whose imported asset equals the component's own value under the same field id changes nothing.",
+  "comparablePairs": {
+   "Field_4f917af5 (aim level, Class_fe7cd16a)": 2316,
+   "Field_d9effc5c (lens flare, Class_acc96a6e)": 15
+  },
+  "equalToDefault": [
+   "DesertTechHTI_WB + WPM_SCA_AGCoating_DesertTechHTI (WeaponLensFlareData_DesertTechHTI_AG)"
+  ],
+  "limit": "Covers only modifiers that select an asset under a field id the main component also holds; numeric modifiers are not compared."
+ },
+ "interdictorHistory": "No plain WeaponLensFlareData_DesertTechHTI file exists in any of the seven retained catalogs (1.4.2.5 to 2.1.3.0); only the _AG file. The rifle has had the small glint as its default in every retained build."
+}

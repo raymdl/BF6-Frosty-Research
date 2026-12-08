@@ -1,0 +1,87 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-08",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4131",
+    "title": "Thermal optics: stored picture settings compared",
+    "status": "finding",
+    "summary": "Each thermal optic has a visual-environment file whose components list the setting names they override. The TH-RDS thermal view is the outlier (temperature floor 45 against -50, its own colour map, technique 0 against 1); the 1.00x Thermal and the 2.50x share their thermal values; 2.1.3.0 changed only the 1.00x Thermal's punch-hole offset (5 to -2 mm). Field-to-name pairing is inferred from which files override which names, not decoded.",
+    "reopenWhen": "A game update changes a VE_*_Thermal file, or the setting names are decoded directly."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Thermal/FML19/Art/VE_FML19_Thermal",
+    "format": "raw-ebx",
+    "sha256": "29a63b725e5d6b26ec41303d1b172b85d7e0fd3da953fc28d53cc6dfd2dd7425",
+    "question": "What changed on 2.1.3.0",
+    "result": "useful",
+    "conclusion": "Scope component: override list gained PunchHoleOffsetMm and Field_e29566c4 went 5.0 to -2.0 (mask Field_66a77748 20 to 52). No other leaf changed. The file existed on 2.1.2.5."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Thermal/HolosunDRS/Art/VE_HolosunDRSTH_TH",
+    "format": "raw-ebx",
+    "sha256": "34ffcf68013fa1de4f736e09d33f140ad738e736099ad412805a495964292287",
+    "question": "How the TH-RDS thermal view differs",
+    "result": "useful",
+    "conclusion": "Colour component: Field_83eb7e3d 45 (others -50, HISSHD 0), Field_b251310c 45 (others 15), Field_353cb27f 0.75 (others 0.256), Field_b9bfde84 0 (others 1); own TemperatureColorMap import (20151547); unchanged from 2.1.2.5."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Thermal/HISSHD/Art/VE_HISSHD_Thermal",
+    "format": "raw-ebx",
+    "sha256": "b1b081dc91b9ebb2b8ce222fe83ad2a967f7a2af31c11439ef2909d6412c0eb3",
+    "question": "Thermal range of the 5.00x thermal",
+    "result": "useful",
+    "conclusion": "Field_83eb7e3d 0 and Field_5d831a38 200 (others -50 and 300); the only thermal with Distortion (0.3) and a non-round aperture flag; unchanged from 2.1.2.5."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Thermal/TrijiconREAP/Art/VE_TrijiconREAPIR_Thermal",
+    "format": "raw-ebx",
+    "sha256": "4a1f8c3785d819fbc97702cd71532c22d7f7e847edb8eb918c157fe783ff967f",
+    "question": "Does the 2.50x match the 1.00x",
+    "result": "useful",
+    "conclusion": "Thermal and colour components equal VE_FML19_Thermal value for value; scope component differs only in the punch-hole offset (5 against -2)."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Thermal/ANPAS35/Art/VE_ANPAS35_Thermal",
+    "format": "raw-ebx",
+    "sha256": "903202672dede0f2533f3e34f920c2a568e7f00129c276bfda64834360b16f9d",
+    "question": "Fifth thermal file",
+    "result": "useful",
+    "conclusion": "Default colour values (-50, 300, 15, 0.256, technique 1); punch-hole offset -23; unchanged from 2.1.2.5."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-12-08-update-2130/K-review/work",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": []
+  }
+ },
+ "method": "All 69 VE_* files under Common/Hardware/Weapons decoded on 2.1.2.5 and 2.1.3.0 (work/ve-new.json, ve-old.json). Thermal component Class_bbcfdc98, colour component Class_c9dfc4fd, scope component Class_f4e8a68e; each carries Field_0bd67ec6, a plain-text list of overridden setting names. A hashed field was paired with a name when every file holding a non-common value lists that name.",
+ "inferredNames": {
+  "Class_f4e8a68e": {
+   "Field_e29566c4": "PunchHoleOffsetMm",
+   "Field_80a1e466": "BackgroundBlur",
+   "Field_207ec69a": "IsRound",
+   "Field_1b392af9": "Attenuation",
+   "Field_8e579795": "Distortion (by elimination)"
+  },
+  "Class_c9dfc4fd": {
+   "Field_83eb7e3d": "MinimumTemperature (likely)",
+   "Field_5d831a38": "MaximumTemperature (likely)",
+   "Field_b251310c": "AmbientTemperature (likely)",
+   "Field_353cb27f": "BackgroundBlendFactor (likely)",
+   "Field_b9bfde84": "ColorMappingTechnique (likely)"
+  },
+  "note": "Setting names are not DJB-xor hashes of the field ids (30 names tried, none matched)."
+ },
+ "limits": [
+  "Rendering values only; no weapon stat is involved and nothing is checked in game.",
+  "Temperature units and what the engine treats as a hot target are not in these files."
+ ]
+}

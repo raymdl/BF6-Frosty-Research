@@ -1,0 +1,90 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-08",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4133",
+    "title": "Switchblade launcher (Loitering Munition): new multiplayer gadget stored switched off",
+    "status": "finding",
+    "summary": "2.1.3.0 adds a multiplayer Switchblade launcher beside the existing single-player one: a placed launcher firing a player-steered drone (TV-missile configuration), blast damage 70 with blast radius 4 and shockwave radius 8.5, max speed 28, time to live 15 s, ability recharge 30 s, a vehicle mobility-damage effect. Its weapon file carries a game-mode filter naming only the five Granite (REDSEC) modes and it imports the loot-gadget asset; both its kill-switch rows are stored true (switched off). New UI text: Loitering Munition.",
+    "reopenWhen": "The gadget appears in game, or a build stores its KST_Glacier rows false."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Gadgets/RemoteControllable/SwitchbladeDrone/PB_Missile_SwitchbladeDrone",
+    "format": "raw-ebx",
+    "sha256": "a78f452cf133424fbac7ae2ba388076a957e2c71e62ba4d4336ede450b3d9c30",
+    "question": "Stored missile and explosion values",
+    "result": "useful",
+    "conclusion": "Missile object Class_6a25e89d: Field_1a2b6380 (MaxSpeed) 28, Field_0f6601e1 (EngineStrength) 18, Field_5ef7b9a1 (TimeToLive) 15, Field_0bf4f62b 350. Explosion Class_9966532d: Field_19861d8c (BlastDamage) 70, Field_33f3a8ab (BlastRadius) 4.0, Field_524836d3 (ShockwaveRadius) 8.5; unnamed 500, 17, 500, 24.4, 100; imports Affector_Vehicles_MobilityDamage and WorldIcon_GuidedMissile_PayloadProvider."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/RemoteControllable/SwitchbladeDrone/WB_Switchblade",
+    "format": "raw-ebx",
+    "sha256": "54660ca572fb4b187c2354b76158fd0118d6a819f47c063271e746b55bf07f92",
+    "question": "Where it can be used",
+    "result": "useful",
+    "conclusion": "Class_7cf1e13a filter: Field_7690959e GameMode, values GraniteSquad, GraniteTrio, GraniteDuo, GraniteSolo, GraniteRapid. Deploy block names SpawnBeaconSingle (placement type), value 200.0."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/RemoteControllable/SwitchbladeDrone/SwitchbladeLauncher_Ability",
+    "format": "raw-ebx",
+    "sha256": "ddbf38dfb8c5aa6ab7a58a13a0abdde01eb171151535bb97d2d735daf79704f0",
+    "question": "Recharge and gating",
+    "result": "useful",
+    "conclusion": "Field_bcfe8c70 (RechargeTime) 30.0; imports KST_Glacier, LootOpenGadget, CUST_SwitchbladeDrone_Launcher, DiceFeature_Switchblade."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/RemoteControllable/SwitchbladeDrone/WF_SwitchbladeDrone",
+    "format": "raw-ebx",
+    "sha256": "88ccd3c459ded54d31fe2e230fc203cd9876b70beaa249f4e5a82ac716c14135",
+    "question": "Firing configuration",
+    "result": "useful",
+    "conclusion": "Imports BF03_Projectiles_TVMissile_Fire_Config_01 and PB_Missile_SwitchbladeDrone; deploy time array of the helicopter TOW missile."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/RemoteControllable/SwitchbladeDrone/Equipment_SwitchbladeDrone",
+    "format": "raw-ebx",
+    "sha256": "52f2f379c942e58d23af13f184a3c273b55c46021f134567168d6a48b47fbf0b",
+    "question": "Unlock chain",
+    "result": "useful",
+    "conclusion": "Imports SwitchbladeLauncher_Ability, U_MP_Drone_Switchblade and KST_Glacier."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-12-08-update-2130/K-review/work",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": []
+  }
+ },
+ "method": "All 88 raw files with Switchblade in the route decoded on 2.1.3.0 (work/swb-new.json); 24 files in RemoteControllable/SwitchbladeDrone are new (43 Switchblade routes existed on 2.1.2.5, the single-player set under Misc/Drone/SP_SwitchbladeDrone). Field names from the earlier explosion and missile naming in GADGETS.md. Strings compared between builds.",
+ "strings": {
+  "newOn2130": {
+   "1446667384": "Loitering Munition",
+   "1541431902": "Remotely controlled first-person-view loitering munition drone which can be manually guided to target after launch. Has a warhead effective against vehicles and capable of inflicting mobility damage."
+  },
+  "note": "No AD_ or gadget metadata asset names the Switchblade, so it has no loadout-menu entry."
+ },
+ "killSwitch": {
+  "KST_Glacier SwitchbladeLauncher_Ability": true,
+  "KST_Glacier VehicleAbility_MP_SwitchbladeFiring": true
+ },
+ "limits": [
+  "Damage to vehicles by material is not read; the unnamed explosion values are not interpreted.",
+  "Field_0bf4f62b 350 is InitialSpeed in another owner class; unnamed in this one.",
+  "Nothing checked in game; kill switches are server-tunable."
+ ],
+ "namesFromOrderProposals": {
+  "source": "2026-12-07-field-order-test/proposals.tsv (hypotheses)",
+  "Class_9966532d": "BFExplosionEntityData by class GUID",
+  "Field_b5bb9a4a": "BlastImpulse (unique proposal), 500",
+  "Field_cfa08472": "ShockwaveImpulse or SecondaryMaterialRaycastMinLengthMultiplier, 500",
+  "Field_ef4ffe3c": "BlastDirectionAngle, 24.4",
+  "note": "The two 500 values read as physics impulses, not damage; the blast damage stays 70."
+ }
+}

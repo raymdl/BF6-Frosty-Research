@@ -1,0 +1,113 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-08",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4134",
+    "title": "Visual-environment components name their own fields: override mask plus name list",
+    "status": "finding",
+    "summary": "Every visual-environment component stores a plain-text list of the settings it overrides (Field_0bd67ec6) and a bit mask (Field_66a77748) whose bit i is the i-th field after the header. Matching name presence to bit presence across instances names fields exactly: 6 of 6 on the scope component (Distortion, Attenuation, IsRound, AimingTransition, BackgroundBlur, PunchHoleOffsetMm), 4 of 6 on the thermal colour component, 14 on depth of field, 4 on exposure. The pattern exists only in visual-environment components (none of the other weapon classes carries it). Attenuation is not the measured shadow-ring ratio of the sight drawings.",
+    "reopenWhen": "A wider capture of visual-environment files (soldier, suppression, night vision) is wanted: the same method will name their fields."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Reflex/RMR/VE_RMR",
+    "format": "raw-ebx",
+    "sha256": "e44624d95eb9a0b07b2ca84cee35a950f30ac4417844e136626d204d947c3bea",
+    "question": "Scope component of a reflex sight",
+    "result": "useful",
+    "conclusion": "Mask 23 = bits 0,1,2,4; names Zoom, Distortion, IsRound, Attenuation, BackgroundBlur. Distortion 0.25, Attenuation 0.85, IsRound false, BackgroundBlur 0."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/SniperOptic/1P885/Art/VE_1P885",
+    "format": "raw-ebx",
+    "sha256": "0ff7c067051aff46a7d486c3be1ba5ed43c6e110ba7b975076a4d55ca94aeec2",
+    "question": "Scope component of a magnified scope; is Attenuation the shadow ring",
+    "result": "useful",
+    "conclusion": "Mask 19; Attenuation 0.895, BackgroundBlur 0.4, Distortion 0.4. Measured picture / glass on the 7 December drawing data is 0.955; across 11 paired optics the stored value and the measured ratio do not track (A-P2 0.69 against 0.889, MGO 0.95 against 0.909, Baker 0.89 against 0.999)."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_Attachments/Thermal/HolosunDRS/Art/VE_HolosunDRSTH_TH",
+    "format": "raw-ebx",
+    "sha256": "34ffcf68013fa1de4f736e09d33f140ad738e736099ad412805a495964292287",
+    "question": "Thermal colour component names",
+    "result": "useful",
+    "conclusion": "Bits give Field_83eb7e3d MinimumTemperature (45), Field_5d831a38 MaximumTemperature, Field_b9bfde84 ColorMappingTechnique (0); bits 3 and 4 (Field_b251310c 45, Field_353cb27f 0.75) are AmbientTemperature and BackgroundBlendFactor in an order the data cannot split. Confirms the L4131 pairing."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-12-08-update-2130/K-review/work",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": []
+  }
+ },
+ "method": "69 VE_* files under Common/Hardware/Weapons decoded on 2.1.3.0 (work/ve-new.json). For each component class, the fields after the common header were numbered in stored order; for each mask bit the set of instances with the bit set was compared with the set of instances listing each name; a name is assigned when exactly one name has the same instance set (work/ve-names.json). Check of the rule on the scope class: all six bits pair one to one over 46 instances. Search for the pattern elsewhere: Field_0bd67ec6 occurs in 93 objects of the 17,657 decoded weapon files, all four classes being visual-environment components.",
+ "exactNames": {
+  "Class_d2e7a1f3": {
+   "Field_6e8c0b93": "Enable",
+   "Field_5ea82af5": "BlurFactor",
+   "Field_dd6634ee": "BlurAdd",
+   "Field_7276c78c": "IronsightsDofActive",
+   "Field_bf52c0ac": "HipToIronsightsFade",
+   "Field_3678175c": "IronsightsFocalDistance",
+   "Field_db61e053": "IronsightsDofCircleDistance",
+   "Field_4f4bbe4c": "IronsightsDofCircleFadeDistance",
+   "Field_e2405fe1": "IronsightsDofResolutionFactorScale",
+   "Field_9a871840": "SpriteDofFarEnd",
+   "Field_b5d3248b": "CompositeEnableNearBlur"
+  },
+  "Class_f4e8a68e": {
+   "Field_8e579795": "Distortion",
+   "Field_1b392af9": "Attenuation",
+   "Field_207ec69a": "IsRound",
+   "Field_9687792b": "AimingTransition",
+   "Field_80a1e466": "BackgroundBlur",
+   "Field_e29566c4": "PunchHoleOffsetMm"
+  },
+  "Class_3205ef37": {
+   "Field_b90cb03a": "AutoExposureDarkestExclude",
+   "Field_6271845f": "AutoExposureBrightestExclude",
+   "Field_f5698b4b": "UseUniformSpotMeterScale",
+   "Field_99d0da97": "SpotMeterScaleX"
+  },
+  "Class_d621e153": {},
+  "Class_bbcfdc98": {
+   "Field_e39c5484": "UseSunShadowMask",
+   "Field_c23d311a": "BaseBlur",
+   "Field_0c3c67b5": "DepthBlur"
+  },
+  "Class_c9dfc4fd": {
+   "Field_6e8c0b93": "Enable",
+   "Field_83eb7e3d": "MinimumTemperature",
+   "Field_5d831a38": "MaximumTemperature",
+   "Field_b9bfde84": "ColorMappingTechnique"
+  }
+ },
+ "notes": [
+  "Zoom (scope class) and five depth-of-field names have no bit of their own in this sample.",
+  "Names that always appear together cannot be split (for example DarkAdaptationTime and LightAdaptationTime)."
+ ],
+ "scopeComponentValues": "Per optic in the table of ATTACHMENTS.md: BackgroundBlur 0 on every reflex and holographic sight and 0.2 to 0.7 on magnified scopes (0.55 on the sniper scopes, 0.7 on the 5.00x thermal); PunchHoleOffsetMm overridden on 20 optics (-23 to 0).",
+ "limits": [
+  "Rendering settings; no weapon stat.",
+  "What Attenuation does on screen is not established (not the ring width)."
+ ],
+ "crossCheck": {
+  "against": "BF6 Datamining/reports/weapon-analyzer-research/2026-12-07-field-order-test/proposals.tsv (names by field order against Battlefield 2042) and 2026-12-07-older-game-names/bf6-class-guid-bridge.tsv",
+  "classNames": {
+   "Class_d2e7a1f3": "DofComponentData",
+   "Class_3205ef37": "TonemapComponentData",
+   "Class_f4e8a68e": "no 2042 partner",
+   "Class_c9dfc4fd": "no 2042 partner",
+   "Class_cfb19bdc (lens flare)": "no 2042 partner"
+  },
+  "DofComponentData": "10 of 10 fields named by both methods agree (the mask name is in the order-based proposal list each time); CompositeEnableNearBlur is named by the mask and marked new-in-BF6 by the order method.",
+  "TonemapComponentData": "2 agree (AutoExposureDarkestExclude, AutoExposureBrightestExclude); 2 differ: Field_f5698b4b is UseUniformSpotMeterScale by the mask (order method: ClampEV) and Field_99d0da97 is SpotMeterScaleX (order method: AutoExposureHigherThreshold, AutoExposureLowerThreshold or MinEV). The mask reads the file's own name list, so the order-based proposals are wrong on these two.",
+  "meaning": "Independent support for both methods where 2042 has the field, and a measured miss of the order method where BF6 added fields."
+ }
+}

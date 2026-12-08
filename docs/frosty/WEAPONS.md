@@ -2975,3 +2975,35 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 - **What the mode-setting graphs can set:** death-flow rules only (skip man-down, request revive, bleed-out on squad wipe, quick respawn, customise while down) and the diving breath time. Battle royale differs in down state and a 20 s skip-mandown time; single-player has a 0.87 movement modifier.
 - **Limit:** a stored default is not proof of a live server's setting; playlists and Portal can set 69 listed rows. Dark and winter mode switches are stored false.
 - **Census:** 5,365 mutator rows in 63 registries, 567 read by a graph; tables by topic in `L4127-mutator-census.json`.
+
+## L4128 - Mk 1 Mod 0 through the roster-wide checks on 2.1.3.0 (8 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-08-L4128-mk1mod0-roster-checks.json). Every scalar leaf of `MRGGS_WB` and `GS_MRGGS` was compared with the six other DMRs and with the Mk 24, and the standouts tabulated across all 69 site weapons.
+
+Read from the 2.1.3.0 raw files after the update run (decodes in
+`reports\weapon-analyzer-research\2026-12-08-update-2130\K-review\work`).
+
+- **Mk 1 Mod 0 flat damage is the authored site curve.** `PD_65x48mm_Semi_Match` holds the health
+  curve (`Field_2ad7e688`) 41.5 at 0, 21, 21, 75 and 75 m, and the armor curve (`Field_7e05a1ae`)
+  26.05 at 0, 31, 31, 85 and 85 m. The break points are the usual ones with equal values. The
+  SVDM and M39 EMR bullets have the same shape with falloff on the health curve
+  (41.5 / 37.6 / 34.4) and a flat armor curve (27.5). The plain-field falloff values in the bullet
+  (start 40, end 36, 26.5 to 51.5 m) are leftovers: `PD_556x45mmNATO` and `PD_65x48mm` carry the
+  same four numbers. The in-game description ("excels at long range lethality") fits a curve
+  with no falloff; nothing in the files marks it as a placeholder. The M250 is the one other site
+  weapon with a flat health curve (26.05). Community reports of 8 December 2026 (relayed by the
+  operator) say the Mk 1 Mod 0 has no damage falloff in game, like the M250; not measured by us.
+- **Recovery-time exponent.** SVDM 1.1 and M39 EMR 1.0 became 0.75, the value the Mk 1 Mod 0
+  ships with (decrease factor 16 on all three). SVK-8.6 stays at 1.333; LMR27, GRT-CPS and VSSM
+  at 0.5555.
+- **Protection index field.** `<W>_WB` `Field_58d70acb.Field_9ba8b76b` equals the site's
+  `protectionIndex` on all 69 weapons (Mk 1 Mod 0: 3). The bullet material is the top 12 bits of
+  `Field_c7584f55.Field_48288193` (69 of 69).
+- **Built on the Mk 24.** `MRGGS_WB` differs from `MRGGA_WB` on 56 of 1,414 scalar leaves (rates, reload times, velocity, protection index, one repeated flag). What it keeps from the assault rifle sets it apart from every other DMR:
+  - **Zeroing: a single 75 m distance, no bracket.** Its zeroing block is the carbines' (`Field_410f6aa8` [75], minimum and maximum -1, RangeFindingInAdsOnly false, delay 0.01). The six other DMRs and the seven bolt-action rifles store the 100 to 500 bracket. The site's `isZeroableWeapon()` goes by class, so the Soldier Target view offers the Mk 1 Mod 0 the 100 to 500 m zero cycle; by the files it has none. Not checked in game. See the L4072 proposal.
+  - **Suppression-receive value 0.05**, the value of 52 weapons; five other DMRs, the sniper rifles and the shotguns store 0.2 (VSSM 0; names by layout, L4116).
+  - **Dispersion block `Field_f40a1d28` 0 / 0 / 0**, as on 37 weapons; the other DMRs store 5.0 / 4 / 1 (DecreasePerSecond and the two uniform-dispersion counts, L4117 names).
+  - **`MaxAmmoCountInWeapon` 61**, the 60-round rifles' value, with magazines of 10, 15 and 20.
+- **Shot-interval field.** `Field_440ed7fa` is 0.067 s (four 1/60 s frames) against 60 / 257.142 = 0.233 s; on the other semi-automatic and automatic weapons it equals 60 / rate (RPK-74M 0.1 against 0.088; manual actions 0.4). The Mk 24 stores 0.1. The field has no known consumer (L4094), so this is an outlier, not a fire-rate claim.
+- **Other roster values.** Sway archetype 3 (as M39 EMR, SVDM, Mk 24). No class-trait package. Magazine count field `Field_4614adfe` 13 for the 10-round, 11 for the 15-round, 8 for the 20-round (M39 EMR base 7). Hip recoil amount exponent -2 where the other DMRs store -3 (on the site).
+- **Stored but not offered:** Hollow Point and Match ammunition branches (`U_PRG_MRGGS_AMO_HollowPoint`, `U_PRG_MRGGS_AMO_Match`) have no record in `Equipment_MRGGS`.

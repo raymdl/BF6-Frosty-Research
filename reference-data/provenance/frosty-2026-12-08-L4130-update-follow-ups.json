@@ -1,0 +1,116 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-08",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4130",
+    "title": "2.1.3.0 follow-ups: record keys, shared unlocks, supply crate, reticle colour, interface files",
+    "status": "finding",
+    "summary": "After the update run: AAM record keys are per-record identity keys found in no other file and not GUID or name hashes (one M39 EMR leftover record shares the NFX 8.00x keys under an S-VPS descriptor); two packages can answer to one unlock and the weapon file decides (KTS100 60-round magazine has no reload effect); the Fire Support supply crate now applies Affector_AutoreplenishPlus where the ordinary crate applies Affector_SupplyBase; the custom reticle colour is set by one compiled graph on the Sight and SecondarySight slots with no Mk 1 Mod 0 difference; scoreboard and kill feed files changed while the bot marker fields and images remain.",
+    "reopenWhen": "An in-game look confirms or refutes the Mk 1 Mod 0 reticle colour report or the M39 EMR scope names, or the AAM key consumer is found."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Weapons/DMR/M39EMR/AAM_M39EMR",
+    "format": "raw-ebx",
+    "sha256": "b6e8367567efd68bca378c0c5009fd4ff82ba7865017067eb0128c3697bb6cf5",
+    "question": "Do records share key sets",
+    "result": "useful",
+    "conclusion": "Record 095628a1 (descriptor AD_NX8_1, name S-VPS 6.00x) is labelled M39EMR - SCP - NX8-4 and carries the keys of record 66d5f333 (AD_NX8_4, NFX 8.00x); a separate record labelled M39EMR - SCP - NX8-1 has its own keys. 68 same-file key-set pairs exist across 70 AAM files; this is the only pair with different names."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_Magazine/FastMagazine/WPM_MAG_Fast_Ultimax_W10",
+    "format": "raw-ebx",
+    "sha256": "2ca111287c95f06fbe7a08c87502585e0f70b8a087777b9eaeb5b0a23104b114",
+    "question": "Which unlock selects it and what it carries",
+    "result": "useful",
+    "conclusion": "Field_819acc98 names U_WPM_MAG_Fast_W10, the unlock WPM_MAG_Fast_W10 also names; no imported effect on 2.1.3.0 (two draw effects on 2.1.2.5); Ultimax_WB lists this package and not the generic one."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/Throwables/SupplyCrate/Gadget_SupplyCrate_WB",
+    "format": "raw-ebx",
+    "sha256": "185f4dd8ca1724319e493ee028cc5c0e6a2ee51ab6b6a3b5fdb1321a46adbf66",
+    "question": "Why it shrank from 15,378 to 7,752 bytes",
+    "result": "useful",
+    "conclusion": "The embedded deployable entity (Class_6aa94740 and 17 component objects) is gone; a fourth modifier branch (unlock 4102c130) imports PB_SupplyCrate_FireSupport."
+   },
+   {
+    "path": "common/hardware/gadgets/throwables/supplycrate/PB_SupplyCrate_FireSupport",
+    "format": "raw-ebx",
+    "sha256": "bfd6d250b2857e86048d597885466e762a24f3009a6ee84c286ab36ef5e1490d",
+    "question": "What the Fire Support crate applies",
+    "result": "useful",
+    "conclusion": "New supply-area block Class_86c8d676: radius pair 1.75, seven effects equal to PB_SupplyCrate's except Affector_AutoreplenishPlus in place of Affector_SupplyBase."
+   },
+   {
+    "path": "Common/FX/Weapons/Logic/VFX_Weapons_Shared_ScopeShaderManager",
+    "format": "raw-ebx",
+    "sha256": "54f343539c92614b4bd3b5788e4358589fc8faacffe368bbbceb7cee1d1aebd5",
+    "question": "How the custom reticle colour is applied",
+    "result": "useful",
+    "conclusion": "Compiled body d6bcc5f3fff8a519 (172-line listing): with OptionHUDColor_ScopeReticle_EnableOverride on it reads OptionHUDColor_ScopeReticle and sets shader parameter hash 822950480 on the parts in definition slots Sight and SecondarySight. MD_MRGGS and MRGGS_WB bind those slots as seven other weapons do."
+   },
+   {
+    "path": "Common/UI/Scoreboard/Assets/DataBindings/MP_ScoreboardPlayer_DBD",
+    "format": "raw-ebx",
+    "sha256": "89f857f509573d1a389e7dd79faae21f11892cbff93a9ddb5d8d98218177e7de",
+    "question": "Do the scoreboard fields for bot markers still exist",
+    "result": "useful",
+    "conclusion": "IsAIPlayer and PlatformIcon are still fields; catalog SHA-1 unchanged from 2.1.2.5. T_UI_Player_Bot_Icn and T_UI_Kill_Bot_Icn are unchanged in the catalog. KillFeedEntrySegmentListCell shrank 3,686 to 3,428 bytes (no 2.1.2.5 copy to diff)."
+   },
+   {
+    "path": "Common/Shaders/SharedParameters/Scope/SPC_Scope",
+    "format": "raw-ebx",
+    "sha256": "a9d3301e68a19b8d16e40467f82ab3722883d64410a54be69d472d53cf7ac132",
+    "question": "What is the parameter the scope shader manager sets for the custom reticle colour",
+    "result": "useful",
+    "conclusion": "Entry with key 310d3a50-f595-c042-f11a-f8250180caae (the 16 key bytes the graph holds at its data offset db0: hash c042f595310d3a50, type 25f81af1 vec3, flags 8001, id aeca) and default (0, 0, 0). Its 32-bit name hash aecac042 equals the seeded hash (seed 6875ca4d) of common/shaders/sharedparameters/scope/sp_reticlecolorhighlightcolorblind, a name this file's import table lists. The graph's second key (76615bf6-f002-4db6-...) is sp_externalmagnifier by the same test."
+   }
+  ],
+  "run": {
+   "root": "BF6 Datamining/reports/weapon-analyzer-research/2026-12-08-update-2130/K-review/work",
+   "orchestrator": "Claude Fable 5.2",
+   "workers": []
+  }
+ },
+ "method": "Raw EBX of both builds decoded with each build's descriptors; guarded captures of 8 December on 2.1.3.0 (ui-scoreboard-killfeed, ui-scoreboard-playerwidget, ui-baseline with two graph bodies, ui-grenade-warning); catalog SHA-1 and size comparison between 2.1.2.5 and 2.1.3.0 (scripts/frosty-update-extras.py).",
+ "aamKeys": {
+  "records": 6908,
+  "distinctKeys": 20630,
+  "perRecord": "3 (7 on the 29 Underslung Mount records with keys, 2 on 3)",
+  "searched": [
+   "byte scan of 30,102 captured raw files for six key values: found only in AAM files",
+   "Field_de6f63b3 ids of 22,900 objects",
+   "DJB-xor of 611,975 instance, file and catalog GUID strings",
+   "DJB-xor and FNV-1 of 142,298 names and strings from the weapon, descriptor and catalog files"
+  ],
+  "result": "no key resolved"
+ },
+ "pp19Magazines": "Six magazine records in Equipment_PP19; U_PRG_PP19_MAG_Compact1 (25 rounds) has its kill switch stored true in KST_CH1_S3_Weapons.",
+ "otherShrunkenFiles": {
+  "WorldIcon_IconGrenadeWarning": "16,636 to 7,864 bytes; imports the new Context_WorldIconGrenade; circle and ring images unchanged",
+  "Glacier_Soldier": "282 to 270 objects; no longer imports PresEx_QueryMeshDefinitionUnlocks, MutatorDatabase_Cosmetics_CH2, CharacterSet or two character set unlocks",
+  "GME_Sim_Breakthrough_Round": "six fewer Class_f5c6eb31 entries"
+ },
+ "limits": [
+  "Community reports (reticle colour, bot markers) are leads; neither is confirmed in game by us.",
+  "The size of the Fire Support resupply bonus is not stored in the three effect files."
+ ],
+ "reticleColourParameter": {
+  "name": "Common/Shaders/SharedParameters/Scope/SP_ReticleColorHighlightColorblind",
+  "method": "Shader parameter name hash of the 7 December run (seeded djb2-xor over the lower-cased path, key match on id<<16 | hash>>48); tested against the 73 shared-parameter names found in 51,610 raw files of 2.1.3.0: one exact 32-bit match. A 298-million-name generated search found nothing else.",
+  "whereTheKeyOccurs": [
+   "VFX_Weapons_Shared_ScopeShaderManager (EBX and compiled graph d6bcc5f3fff8a519)",
+   "SPC_Scope",
+   "PresEx_IGLA",
+   "PresEx_IGLA_Audio"
+  ],
+  "notIn": "none of the 157 M4A1 optic shader dumps of 17 November (2.1.2.0); those hold the unnamed vec3 key 9f434c7fc8d3f804 in 36 files, which is therefore a different parameter",
+  "mk1mod0": "No file names the Mk 1 Mod 0 in this chain; the cause of the reported failure is not found."
+ }
+}

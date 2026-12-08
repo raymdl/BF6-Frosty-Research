@@ -152,44 +152,6 @@ write extension.tsv with that field's value for every file. In summary.txt list 
 non-default values.
 ```
 
-### C. Signal cross-check (after Stage 3 has the three lists; Haiku, `haiku-worker`)
-
-```text
-TASK - cross-check the three change signals. Inputs: <patch summary file>, <comparison.json
-from frosty-capture-compare.py>. Write signals.tsv: one row per asset route that appears in
-any signal, with columns in_patch_summary, catalog_sha1_changed, raw_sha256_changed, added,
-removed, guid_same_path_changed. In summary.txt give the count for each combination and list
-every route where the signals disagree. Do not judge which signal is right.
-```
-
-### D. Diff triage (Stage 7, by the guide's diffing rules; Sonnet, split the changed list into batches of about 40 files)
-
-```text
-TASK - diff triage for batch <n>. Inputs: <RUN>/batch-<n>.tsv with route, old raw path, new
-raw path. Decode old with <old descriptors> and new with <new descriptors>.
-For each file match objects by $guid and $class. For objects with a null $guid, pair by class
-and position only as a candidate, then confirm the pair: both objects must be referenced from
-the same field path of an already matched object, or be the only object of that class in both
-files. Give every row a match column: guid, confirmed or uncertain. Report field differences
-on uncertain pairs with category "uncertain"; they are not changes until the orchestrator has
-checked them. Compare field paths inside matched objects, keeping array order.
-Write changes.tsv: route, object class, match, field path, old value, new value, category.
-Category rules, in this order:
-  uncertain      the object pair is not confirmed (above)
-  string-id      field is Field_8cf424e7 or Field_fefe9de1
-  expression     field is Field_0c18a620, Field_aa4fa860 or Field_c7ffe639
-  fx-reference   field is Field_0679f638
-  cosmetic       route contains /Art/Skins/, _Textures/Decals/ or _Charms/
-  reordered      object identities, values, references and array order all agree
-  other          everything else (do not classify further)
-In summary.txt: per file, the count per category, and the full list of "other" changes for
-files with fewer than 30 of them. List files where objects could not be matched, and every
-uncertain pair.
-Also list "control" files: in the batch but with zero changes.
-CONTROLS (required, in controls.txt): <a file in the batch with a known added object and one
-with a known removed object, which the orchestrator names>: both must appear in changes.tsv.
-```
-
 ### E. Consistency scan (Stage 6; Sonnet, one scan per worker)
 
 ```text
@@ -309,6 +271,10 @@ commit before the update), and the raw indexes. Edit nothing outside <RUN>/K-rev
    raw file yourself and compare it with the site data copy. Do not take the Result column or
    the site checks as the expected value.
 2. Rows not applied, held or not applicable: say whether the stated reason holds in the files.
+2a. Removals: for every value site.diff removes (a description, choice, override or tooltip
+   link), read the record on the new build and say whether the game still stores or links it.
+2b. Not verifiable: list every applied value that is computed or inferred and not stored in
+   the files, with the inputs you checked. Do not pass these silently.
 3. Assignments: for every noise category and every out-of-scope class, read at least 20 rows
    (all rows when there are fewer) and report any that is a real stored change.
 4. Reach: for every shared package (WPM_*, WME_*, PD_*) that changed, count the weapons it

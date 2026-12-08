@@ -13,7 +13,7 @@ objs = load(sys.argv[1])[0]
 print(len(objs), "objects;", objs[0].get("Field_0c59fa06"))
 S = strings()
 for o in objs:
-    if o["$class"] != "Class_ccf7da47":
+    if o["$class"] not in ("Class_ccf7da47", "Class_7f133c7b"):  # 7f133c7b: Underslung Mount records since 2.1.3.0
         continue
     r = imp(o.get("Field_85b318a1"))
     route = r[0] if r else None
