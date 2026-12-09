@@ -262,7 +262,7 @@ L649 retains 17 UI mechanic quantities and separates 128 model/caliber/label tok
 
 The 73 selected vehicle WF routes include all 69 controlled firing owners and four saved routes without such a profile. All 12 AA/scout owners are retained by L650 as **changes in Season 5**. The gadget and underbarrel owners added by L648 are on the [gadget page](GADGETS.md#transfer-census-gadget-side-l640-l645-l648). Durability and named Season 5 validation exclusions stay separate from extraction.
 
-L649 corrects three L644 array boundaries: `Field_2ad7e688` has three local curve references and three null pointers; the referenced `Field_5279388d` arrays use the valid empty-array sentinel and decode `[]`. `Field_6008eb31` is null on all six owners. An empty curve is not a zero-damage conclusion. L651 adds receipt-local owner identities, reload-phase limits and the selected weapon damage-curve identity to the transfer census.
+Array boundaries (L649): `Field_2ad7e688` has three local curve references and three null pointers; the referenced `Field_5279388d` arrays use the valid empty-array sentinel and decode `[]`. `Field_6008eb31` is null on all six owners. An empty curve is not a zero-damage conclusion. L651 adds receipt-local owner identities, reload-phase limits and the selected weapon damage-curve identity to the transfer census.
 
 The second community pass retains 29 mechanic leads. Titles and chapters are candidate topics, with no measured gadget/vehicle test promoted. Later patch changes limit older videos to their own version. [Statement ledger](../../../BF6%20Datamining/reports/weapon-analyzer-research/2026-09-30T234837-0400-gadget-vehicle-semantics/ea-stated-numbers.json), [UI statements](../../../BF6%20Datamining/reports/weapon-analyzer-research/2026-09-30T234837-0400-gadget-vehicle-semantics/L649/ui-statements-v2.json) and [handoff](../../../BF6%20Datamining/reports/weapon-analyzer-research/2026-09-30T234837-0400-gadget-vehicle-semantics/handoff.md) preserve the exact limits. Remaining effects: **unconfirmed; no recording planned**.
 
@@ -1114,13 +1114,13 @@ Status: partial. Build 1.4.3.5, Head 4909002.
 
 Five same-owner option controls pass. The table has 36 included roots and 92 candidate stations. Two roots and stations are drone context only. The source census has 166 EqSlots, 151 Eq options and 173 ordered preset-slot occurrences.
 
-Exact Eq U, or Eq -> Ability.Field_f86e0433 U, originally found 74 exact U joins, of which 72 had a companion WF. L3257 retains the two U-only seat components and adds five MBT ammo consumer joins. The L3253 table presentation is superseded by L3257. 49 stations have no configured weapon component in the source map. The table retains all stations and all 78 unresolved slots. RHIB candidate seat 1 retains its fixed context Ability/U/WF control.
+Exact Eq U, or Eq -> Ability.Field_f86e0433 U, found 74 exact U joins, of which 72 had a companion WF. L3257 retains the two U-only seat components and adds five MBT ammo consumer joins. 49 stations have no configured weapon component in the source map. The table retains all stations and all 78 unresolved slots. RHIB candidate seat 1 retains its fixed context Ability/U/WF control.
 
 Each slot retains ordered options, Field_bf67ccc6 selected reference, exact Field_3a640553 marker, and actual preset array references. All 166 selected references equal option 0. 47 slots have one option. These are source facts; initial game selection remains unresolved.
 
 Shared markers group variants only after each slot has an exact option U association to the station. Shared Feature or WMD imports do not assign options. The rejected marker-only method and its AA/MBT collision are recorded in where-not-to-look.json.
 
-4799 raw checks were read again; all match. No site, simulator or game-runtime change was made. No file above 50 MB was created. Earlier revisions of the lead-owned table were replaced by this final bounded method.
+4799 raw checks were read again; all match. No site, simulator or game-runtime change was made. No file above 50 MB was created.
 
 [Receipt](../../reference-data/provenance/frosty-2026-10-01-L3253-vehicle-loadout-slots.json). Full output remains in `C:\Users\royal\Documents\BF6 Datamining\reports\weapon-analyzer-research\2026-10-01T-vehicle-loadout-slots-L3250\L3253`.
 
@@ -1132,7 +1132,7 @@ Source pass: partial. This correction supplements L3253. Committed L3253 files r
 
 False selected cases: Bradley 0/CV90 0 TRV150 MortarDrop; Bradley 1/CV90 1 IFV Passenger Equipment1/3 SmokeLauncher; FA18F 1 Passenger Primary3 JammingPod. Matching alternate options remain exact source facts.
 
-Every rootRecipeIdentityConfirmed flag is false. A recipe with all options matched is source-associated, but recipe applicability remains unresolved. First-preset selected references are conditional on recipe applicability. The corrected table separates partial candidates from all-options source associations. It retains 78 variants with no station association.
+Every rootRecipeIdentityConfirmed flag is false. A recipe with all options matched is source-associated, but recipe applicability remains unresolved. First-preset selected references are conditional on recipe applicability. The table separates partial candidates from all-options source associations. It retains 78 variants with no station association.
 
 Validation checked all 125 associations, their partitions and all 7 removed selected projections. No new raw value, capture, runtime behavior or site change is claimed. Prior five Eq control checks remain the basis of the unchanged option U method; RHIB fixed configuration passes while EqSlot remains unresolved.
 
@@ -1162,7 +1162,7 @@ All 72 remaining Eq options were traced through their selected producer roles. T
 
 All 1,124 capture routes passed. All 166 slot rows are byte-identical to the 1.4.3.0 probe and retain their ordered options and selected references. The final table has 151 captured Eq options, of which 149 occur in slot lists. 79 have exact seat-map owners; 77 have companion weapon consumers. 72 remain unresolved. JammingPod and MortarDrop have exact seat-component U owners without a companion WF. Five MBT ammo options join to both main weapon components through exact producer tokens and typed WMD conditions. The fixed 120 mm main weapon is not an EqSlot.
 
-94 unique slot variants produce 138 station-variant associations: 129 have all options matched to the station, and nine are partial candidates. Six selected references do not match their candidate station and are not projected. All 92 source station definitions remain in the table, with the two remote/drone definitions marked separately. All rootRecipeIdentityConfirmed flags remain false. The three preset columns are conditional source recipe selections; Loadout 1 is first preset, default activation unconfirmed. L3257 supersedes L3253/L3255 table presentation. No native playability, recipe applicability or active-default claim is made.
+94 unique slot variants produce 138 station-variant associations: 129 have all options matched to the station, and nine are partial candidates. Six selected references do not match their candidate station and are not projected. All 92 source station definitions remain in the table, with the two remote/drone definitions marked separately. All rootRecipeIdentityConfirmed flags remain false. The three preset columns are conditional source recipe selections; Loadout 1 is first preset, default activation unconfirmed. No native playability, recipe applicability or active-default claim is made.
 
 Verification passed for all 166 rows, 389 option references and 173 preset references, plus 36 raw re-reads for the two U-only joins. No site proposal is ready.
 
@@ -1765,8 +1765,8 @@ What this adds to the rule:
 
 Three things do not fit or are not settled:
 
-- **Bomb names are crossed.** The file `PB_Bomb_GBU39` gives the figures EA lists for the attack jet's Mk82 (300 to 400 / 1080), and `PB_Bomb_Mk82AIR` gives the figures EA lists for the fighter jet's GBU-39 (410 to 535 / 1455). Read by file name, neither matches. Either the notes swap the two lines or the files are used the other way round; stored data does not say which.
-- **IFV HEI-T low figure.** EA states 10 to 30 against tanks. The rule gives 12 to 30 (registry StartDamage 50 x 0.3). Helicopters (100) and jets (150) match. L3324 recorded EA's low figure as absent; the notes do state 10.
+- **Bomb names are crossed.** The file `PB_Bomb_GBU39` gives the figures EA lists for the attack jet's Mk82 (300 to 400 / 1080), and `PB_Bomb_Mk82AIR` gives the figures EA lists for the fighter jet's GBU-39 (410 to 535 / 1455). The files are used by name (attack jets carry the Mk82 file and fighter jets the GBU-39 file, shown below), so EA's two lines are swapped against the files.
+- **IFV HEI-T low figure.** EA states 10 to 30 against tanks. The rule gives 12 to 30 (registry StartDamage 50 x 0.3). Helicopters (100) and jets (150) match.
 - **M4A1 SLAM.** EA states 199 to 363. The EFP gives 43 to 113.75 (StartDamage 130 x 0.4375) and 143 to 213.75 with the body explosion (100 x 1) added. A direct product of 131.25 plus the body's 100 would give 199 to 362.5, but no stored damage value gives 131.25. This remains a dead end for stored data, as in L3321.
 
 A registry row `PB_C4...BlastDamage` stores 180. No saved file has that name and no stored link to the C-4 projectile `PNS_C4` (own value 100) was found. 100 x 3.5 is EA's 350; 180 x 3.5 would be 630.
@@ -1841,7 +1841,7 @@ Still open, with the test that would settle each:
 How each number is formed:
 
 - Damage per hit is stored direct damage times the grid value, plus stored blast damage times the blast material's grid value, at close range with the full blast.
-- Health is the stored root value (`Class_f2a56983.Field_9040392c`), shown in the column heads. Effective health is not established. The Abrams and Leopard store 1200, while EA's and creators' figures treat a tank as 1000; the dataset gives both counts for those two.
+- Health is the stored root value (`Class_f2a56983.Field_9040392c`), shown in the column heads, and it is the health in use (L3330 below). The Abrams and Leopard have 1200; EA's and creators' figures treat a tank as 1000, and the dataset's `hitsIfHealth1000` counts for those two do not apply.
 - For vehicles on target material 119 the four counts are turret (75%) / body (100%) / side (150%) / rear (200%). One count means the angle makes no difference. That these steps apply to the Bradley and JLTV as they do to tanks is an assumption (L3328).
 - Mobile anti-air rounds against aircraft are doubled to agree with EA's figures (L3322).
 - Not included: repair, active protection, upgrades, range falloff, partial blast.
@@ -1918,7 +1918,7 @@ Still open, with the test that would settle each:
 
 This settles two open items from stored data plus an official statement:
 
-- **Health (L3330).** The stored root health is the health in use; tanks have 1200, not the 1000 that EA's damage ranges seemed to imply. In the hits-to-kill dataset the counts for stored health are the ones to read; the `hitsIfHealth1000` figures for the two tanks no longer apply.
+- **Health (L3330).** The stored root health is the health in use; tanks have 1200. In the hits-to-kill dataset the counts for stored health are the ones to read; the `hitsIfHealth1000` figures for the two tanks do not apply.
 - **Shared damage (L3328).** The vehicles EA names all store target material 119, so one hit deals the same damage to each and removes a larger share of an IFV (1000) or an armoured transport (800) than of a tank (1200).
 
 IFV and anti-air health (1000) is stored but not stated by EA. 65 raw-offset checks matched.
@@ -2246,7 +2246,7 @@ Still open, with the test that would settle each:
 | `VB_VEH_Tank_Leopard` | 1200 | 200 | 400 | 16.67% / 33.33% |
 
 - Which field is which is not stored: both are 400 on the CB90. `Field_1a7c18f1` is the smaller or equal value on most vehicles but the larger on the MQ-9 and the CROWS turret, so the order cannot be read from the values.
-- If a vehicle turns critical at the lower number and recovers at the higher, a tank turns critical below 200 of 1200 and recovers above 400. That reading is an inference.
+- Which number is the critical threshold is settled by the registry defaults in the next section: a single threshold, 400 for tanks.
 - That the row name "disabled" is EA's "critical health" is a join by meaning.
 
 114 raw-offset checks matched.
@@ -2282,7 +2282,7 @@ Test that would settle the order: damage a tank in steps and note the health at 
 | `VB_VEH_Tank_Gepard` | 1000 | 300 | 30% | 300 | 200 |
 | `VB_VEH_Tank_Leopard` | 1200 | 400 | 33.33% | 400 | 200 |
 
-- With registry defaults in use there is a single threshold: 400 for tanks (one third of 1200), 500 for the UH60, 300 for the others. **This replaces the reading offered in L3347** (critical below 200, recover above 400).
+- With registry defaults in use there is a single threshold: 400 for tanks (one third of 1200), 500 for the UH60, 300 for the others.
 - The own `Field_1a7c18f1` is lower than the registry number on 19 vehicles: another own-versus-registry dispute.
 - `RepairRateModifier` is 1.0 on every vehicle with a row.
 
@@ -2507,7 +2507,7 @@ Tests: gunner chaingun hits to destroy a hovering attack helicopter (88 or 200 p
 | `WF_Vehicles_ScoutHeli_PrimaryWeapon_Minigun` | 621 | 34 / 18 | 34 / 18 | 28.56 / 15.12 |
 | `WF_Vehicles_TransportHeli_Gunner_Minigun` | 621 | 34 / 20 | 34 / 20 | 28.56 / 16.8 |
 
-- Headshots for these bullets: scalar 1.34 (L3338); the head table also holds 1.4 and the index used by vehicle weapons is not read.
+- Headshots for these bullets: 1.4, head-table entry 11 (L3369 below). The 1.34 of L3338 is the cell scalar.
 
 50 raw-offset checks matched.
 
@@ -2589,7 +2589,7 @@ Test: one assault rifle bullet on a Scout Helicopter and on an Attack Helicopter
 | `WF_Vehicles_ScoutHeli_PrimaryWeapon_Minigun` | 11 | 621 | 34 / 18 | 47.6 / 25.2 | 45.56 |
 | `WF_Vehicles_TransportHeli_Gunner_Minigun` | 11 | 621 | 34 / 20 | 47.6 / 28 | 45.56 |
 
-- Replaces the head value 1.34 in L3338, which was the cell scalar.
+- The 1.34 of L3338 is the cell scalar, not the head value.
 - Soldier multipliers for these guns: head 1.4, chest 1.0, stomach and limbs 0.84 (L3363).
 - The own value of the index in the vehicle files is not read.
 
@@ -2687,7 +2687,7 @@ Test: count Scout Helicopter minigun shots to overheat (112 or 150).
 | `Affector_IFVVehicleHealthOverride_F2P` | 750 | 200 | 0 | 1 |
 | `Affector_TankVehicleHealthOverride_F2P` | 800 | 200 | 0 | 1 |
 
-- UH-79 override 1250 equals EA's [1.3.1.0](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-3-1-0) Battle Royale value; L3358 had found no stored 1250.
+- UH-79 override 1250 equals EA's [1.3.1.0](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-3-1-0) Battle Royale value.
 - `6f28bf9c` (200) fits a critical-health threshold; `cbf2ad7c` 0.25 on the multiplayer disabled-state affector is near EA's 'slowed by 80 percent' (which would be 0.2) and is not recorded as that figure.
 
 Single-player modifiers (not for multiplayer pages):
@@ -2710,9 +2710,9 @@ Single-player modifiers (not for multiplayer pages):
 
 42 raw-offset checks matched.
 
-## L3383 - Vehicle upgrade multiplier affectors against registry rank rows (9 October 2026) - Replaced by L3384 (counts corrected)
+## L3383, L3384 - Vehicle upgrade multiplier affectors against registry rank rows (9 October 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3383-vehicle-upgrade-multiplier-affectors.json). Dataset: `reference-data/frosty/vehicle-upgrade-multiplier-affectors.json`. One multiplier per affector file (`Field_8cf424e7`, lock-on time `Field_e2280e0b`, spot time `Field_f95f67f4`). Registry pairing is by name only. Rows that differ come first, then rows that agree, then file-only values:
+Receipts: [L3383](../../reference-data/provenance/frosty-2026-10-09-L3383-vehicle-upgrade-multiplier-affectors.json), [L3384](../../reference-data/provenance/frosty-2026-10-09-L3384-vehicle-upgrade-multiplier-affectors-corrected.json). Dataset: `reference-data/frosty/vehicle-upgrade-multiplier-affectors-corrected.json`. The table has 13 pairs, seven of them agreeing, and ten file-only values. One multiplier per affector file (`Field_8cf424e7`, lock-on time `Field_e2280e0b`, spot time `Field_f95f67f4`). Registry pairing is by name only. Rows that differ come first, then rows that agree, then file-only values:
 
 | Affector file | File value | Registry row (name-only join) | Registry default |
 |---|---|---|---|
@@ -2741,43 +2741,6 @@ Single-player modifiers (not for multiplayer pages):
 | `Affector_Vehicles_TailRotor_StabilizerMultiplier` | 0.5 | none | - |
 
 - Registry and file values are recorded separately. By L3356 and L3373 the registry is the likelier live value where they differ; that rule was shown for weapon rows only. L4058 (30 October, 2.1.1.0): the 67 site weapons have 0 differing pairs over 15,879 rows, so no site number depends on the rule; none of the 631 attachment-effect files (`WME_`, `WPM_`, `GDM_`, `GID_`, `AAM_`, `GRM_`, `GBM_`) has a registry row; the 98 differing pairs are 36 infantry gadget or launcher rows and 62 vehicle bullet rows. The AAHV heat pair (file 0.125, registry 0.13) gives 8 shots to overheat under both values, so it cannot decide precedence; the proposed in-game check is the M136 AT aimed standing spread (file 0.0, registry 0.35 degrees; `GS_AT4` imports the row's group). The `M16A3_WB - InitialSpeed.z` 720 row has an owner label that is no asset and no importer, the `PB_C4` pattern. [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4058-registry-precedence-census.json).
-- File-only values can be stale (L3343).
-
-36 raw-offset checks matched.
-
-Tests: time a full turret turn with and without the gun handling upgrade; lock-on time against an IFV with the anti-spotting upgrade.
-
-## L3384 - Vehicle upgrade multiplier affectors, corrected counts (replaces L3383) (9 October 2026)
-
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3384-vehicle-upgrade-multiplier-affectors-corrected.json). Dataset: `reference-data/frosty/vehicle-upgrade-multiplier-affectors-corrected.json`. L3383 stated 14 pairs, eight agreeing and nine file-only; the table it printed was right and the counts are 13, seven and ten. One multiplier per affector file (`Field_8cf424e7`, lock-on time `Field_e2280e0b`, spot time `Field_f95f67f4`). Registry pairing is by name only. Rows that differ come first, then rows that agree, then file-only values:
-
-| Affector file | File value | Registry row (name-only join) | Registry default |
-|---|---|---|---|
-| `Affector_Vehicles_Abilities_IFV_Antispotting_LockOnTime` | 0.8 | `Passives_Vehicles_IFV_Antispotting_LockOnTime.RankData[0].LockingTimeMultiplier` | 0.6 |
-| `Affector_Vehicles_Abilities_AttackHeli_AntiRadar_LockOnTime` | 0.8 | `Passives_Vehicles_AttackHeli_AntiRadar_LockOnTime.RankData[0].LockingTimeMultiplier` | 0.7 |
-| `Affector_VEH_PassiveAbility_CaptureSpeed` | 1.1 | `Passives_Vehicles_CaptureSpeed_Affector.RankData[0].Value` | 1.15 |
-| `Affector_Vehicles_6Wheels_ImprovedSteeringRatio` | 1.02 | `Passives_Vehicles_Shared_Gunhandling_ImprovedSteeringRatio.RankData[0].Value` | 1.03 |
-| `Affector_VEH_Tank_TurretVelocity_YawMultiplier` | 1.2 | `Passives_Vehicles_Shared_GunHandling_YawMultiplier.RankData[0].Value` | 1.3 |
-| `Affector_VEH_Tank_TurretVelocity_PitchMultiplier` | 1.2 | `Passives_Vehicles_Shared_GunHandling_PitchMultiplier.RankData[0].Value` | 1.3 |
-| `Affector_Vehicles_Abilities_IFV_Antispotting_SpotTimeMultiplier` | 0.75 | `Passives_Vehicles_IFV_Antispotting_SpotTimeMultiplier.RankData[0].SpotTimeMultiplier` | 0.75 |
-| `Affector_Vehicles_Abilities_AA_Antispotting_SpotTimeMultiplier` | 0.75 | `Passives_Vehicles_AA_Antispotting_SpotTimeMultiplier.RankData[0].SpotTimeMultiplier` | 0.75 |
-| `Affector_Vehicles_Abilities_AttackHeli_AntiRadar_SpottingDuration` | 0.75 | `Passives_Vehicles_AttackHeli_AntiRadar_SpottingDuration.RankData[0].SpotTimeMultiplier` | 0.75 |
-| `Affector_Vehicles_Abilities_AttackHeli_GroundTargetDetection_LockOnTime` | 1.1 | `Vehicle_Ability_AttackHeli_GroundTargetDetection_LockOnTimePenalty.RankData[0].LockingTimeMultiplier` | 1.1 |
-| `Affector_VEH_Ability_ProximityDetectionSystem_RangeIncreaseModifier` | 1.3 | `Passives_Vehicles_IFV_EquipmentUpgrade_ProximityDetectionSystemRadiusMultiplier.RankData[0].Value` | 1.3 |
-| `Affector_Vehicles_6Wheels_MassMultiplier` | 1.04 | `Passives_Vehicles_Shared_Durability_MassMultiplier.RankData[0].Value` | 1.04 |
-| `Affector_VEH_AirRadarRangeIncreaseMultiplier` | 1.5 | `Passives_Vehicles_AA_EquipmentUpgrade_AirRadarRadiusMultiplier.RankData[0].Value` | 1.5 |
-| `Affector_Vehicles_Abilities_AA_Antispotting_LockOnTime` | 0.8 | none | - |
-| `Affector_VEH_GroundRadarRangeIncreaseMultiplier` | 1.5 | none | - |
-| `Affector_Vehicles_Boost_ConsumptionRate` | 1.15 | none | - |
-| `Affector_Vehicles_Boost_RecoveryReduction` | 0.5 | none | - |
-| `Affector_Vehicles_CruiseSpeedReductionModifier` | 0.84 | none | - |
-| `Affector_Vehicles_IFV_CruiseSpeedModifier` | 0.92 | none | - |
-| `Affector_Vehicles_MBT_CruiseSpeedModifier` | 0.92 | none | - |
-| `Affector_Vehicles_Rotor_EngineUpgradeMultiplier` | 1.15 | none | - |
-| `Affector_Vehicles_Rotor_MassMultiplier` | 0.85 | none | - |
-| `Affector_Vehicles_TailRotor_StabilizerMultiplier` | 0.5 | none | - |
-
-- Registry and file values are recorded separately. By L3356 and L3373 the registry is the likelier live value where they differ; that rule was shown for weapon rows only.
 - File-only values can be stale (L3343).
 
 36 raw-offset checks matched.
@@ -2843,7 +2806,7 @@ Tests: time a full turret turn with and without the gun handling upgrade; lock-o
 
 [Receipt](../../reference-data/provenance/frosty-2026-11-29-L4107-per-vehicle-and-projectile-graphs.json). Read from 24 of the 84 gameplay graphs among 237 bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4107`). Stored logic; not checked in game.
 
-- **Flares differ by aircraft.** UH-60: 12 salvos at 400 per minute, 1.8 s. MH-47: 3 at 200 per minute, 0.9 s (the salvo role of the 3 is by parallel with the UH-60). The earlier line "1.8 s on every aircraft" holds for the UH-60 graph only. After launch an affector lasts `Vehicle_Ability_Flare_IsLockableTime` 2.75 minus the smaller of two lock times. Kill switch `TracerDart_Removed By Countermeasures` is stored false.
+- **Flares differ by aircraft.** UH-60: 12 salvos at 400 per minute, 1.8 s. MH-47: 3 at 200 per minute, 0.9 s (the salvo role of the 3 is by parallel with the UH-60). After launch an affector lasts `Vehicle_Ability_Flare_IsLockableTime` 2.75 minus the smaller of two lock times. Kill switch `TracerDart_Removed By Countermeasures` is stored false.
 - **Missile and bomb graphs hold no guidance.** AIM-54, AIM-120, RBS-70 and torpedo graphs are 1 to 2 kB stubs that spawn a child projectile: no seeker cone, lock time, turn rate, fuse or arming value. Those sit in the projectile files and the `LockingController_*` graphs.
 - **Cluster munitions.** CBU-105 opens about 190 m up and drops 2 sets of 5 BLU-108 canisters 0.1 s apart; each canister pops at 30 to 50 m and releases 4 skeets; each skeet scans an 11 degree cone to 33 to 55 m for enemy targets. Gator mines, Rockeye and ATACMS bomblets are 13 each, in rings of 1, 4 and 8.
 - **Phalanx:** 3.0 s bursts with 1.0 s cooldown (`PhalanxBurstDuration`, `PhalanxBurstCooldown`), a cut burst about 2.0 s; rotation 270, aim escalation 13 s. HIMARS rockets are engaged only if `KST_AutoAAShootdownHIMARS` is on (stored false). What it engages and at what range is in the AutoAA target-finding graphs, not read.
@@ -2864,7 +2827,7 @@ Tests: time a full turret turn with and without the gun handling upgrade; lock-o
 - **Flares** (shared mirrored graph): 12 flares per use at 400 per minute, 0.15 s apart; a lock begun within `Vehicle_Ability_Flare_IsLockableTime` 2.75 s of the press is shaken through `Affector_Flares_RemoveSignature`.
 - **Smoke:** smoke applies `Affector_HideFromLockOn` (the same class as the flare affector), a locking-jammer affector and strips laser paint. Smoke Screen lays volumes only while moving: one per 0.5 s, at least 1 m apart, 5 m behind. The passenger launcher fires 4 grenades per press.
 - **Active Protection (MBT):** the body only applies a state-time affector when a saturation kill switch (stored false) is on; no timer, charge, radius or interception logic is in it.
-- **Passives:** anti-spotting and anti-lock-on switch off while laser painted or hit and return 10 s later. Helicopter anti-lock passives need speed above 32 (attack) or 27.5 (scout) to switch on, re-evaluated once a second. The affector payloads store 0.8 lock-on resistance for AA, IFV and attack helicopter, against registry rank rows of IFV 0.6 and attack helicopter 0.7: which applies is unknown. Radar resistance: seen on air radar within 0.6 of 700 m and on ground radar within 0.5.
+- **Passives:** anti-spotting and anti-lock-on switch off while laser painted or hit and return 10 s later. Helicopter anti-lock passives need speed above 32 (attack) or 27.5 (scout) to switch on, re-evaluated once a second. The affector payloads store 0.8 lock-on resistance for AA, IFV and attack helicopter, against registry rank rows of IFV 0.6 and attack helicopter 0.7: the registry value is live for the IFV and AA and likely for helicopters (L4110 below). Radar resistance: seen on air radar within 0.6 of 700 m and on ground radar within 0.5.
 - **Durability and Enhanced Loading** only toggle flag affectors; the 0.85 damage multiplier and the reload multipliers are not read in any graph. Enhanced Loading switches off while a countermeasure is active.
 - **Emergency Repair** applies an extra-heal affector with payload 0.0 / 70.0 / 2.0 and never reads the registry `ExtraHealingAmount` 50.
 - **Other:** Mobile Trophy works only with charges left and a friendly soldier within 13.5 m (one charge per 10 s, maximum 3); threat detection 4 s passive spot and 10 s active spot; explosives detection pulse 1.5 s over 30 m; below-radar altitude under 25 (helicopter) and 50 (jet); boat ramp deploys below speed 9 and depth 2.5.
@@ -2877,7 +2840,7 @@ Tests: time a full turret turn with and without the gun handling upgrade; lock-o
 
 - **Interception is native.** The MBT Active Protection ability body only applies a state-time affector (registry: active 5.0 s, recharge 32 s; the ability file itself says 4.0 and 32). The missile warning and kill system samples a bone position on a 20-tick cadence and tests no projectile (registry: active 3.6 s, recharge 20 s). Mobile Trophy does charge accounting only (3 charges, 10 s each, 13.5 m friendly-soldier radius, only at damage state 0). What gets intercepted, in what arc and radius, is in no graph or asset.
 - **Phalanx:** the controller runs its target search one frame in four, with a 300.0 `MaximumRange` default in the prefab. The logic that decides what it engages sits in three child graphs (`SimEx_AutoAA_FindAndValidateTargets`, `FindMissileTargets`, `SimEx_Phalanx_ControlFiring`) that are **not in the build catalog**, so they cannot be captured. A hostile is flagged as a target for 8 s (20 s under spawn-camp protection). Weapon: 20 mm, rate 1200 (burst 550), muzzle speed 1100, damage 10, falloff 250 to 600 m.
-- **Lock-on resistance, binding shown (was "unknown" above):** each passive's affector stores 0.8 in its own file and imports a registry row: IFV 0.6, AA 0.6, attack and scout helicopter 0.7. EA's 1.3.1.0 line (40% locking resistance for IFV and AA) equals the registry 0.6, so the registry value is live for those two (L4126); for helicopters 0.7 is likely; an in-game lock-time comparison would confirm (0.6 means the lock takes 1.67 times as long, 0.8 means 1.25 times).
+- **Lock-on resistance, binding shown:** each passive's affector stores 0.8 in its own file and imports a registry row: IFV 0.6, AA 0.6, attack and scout helicopter 0.7. EA's 1.3.1.0 line (40% locking resistance for IFV and AA) equals the registry 0.6, so the registry value is live for those two (L4126); for helicopters 0.7 is likely; an in-game lock-time comparison would confirm (0.6 means the lock takes 1.67 times as long, 0.8 means 1.25 times).
 - **Range finders:** a 1,000 m ray every fifth frame; the display shows at least 40 m and is capped by the HUD maximum.
 - **Negative results:** the HIMARS main graph, the B-1 and the AAV7A1 graphs are locomotion only; `SimEx_AIM120_Pitbull` only spawns the missile; the eight ammo-toggle bodies are identical apart from the affector (switch recharge 0.5 s) and their logic child is not in the catalog; no graph holds vehicle entry, exit, seat-switch, flip, stuck, water-damage or resupply values. Found: vehicle abandon 5 s (15 s when destroyed), passenger damage 2 when an air vehicle is destroyed at 25 m or higher.
 - **Confirms:** threat detection (mark buffer 5 s, spot 4 s, active 10 s), seismic scanner (radius 36, pulse 3 s, spot 2 s, x1.35 with Satellite Uplink), shell damage rows.

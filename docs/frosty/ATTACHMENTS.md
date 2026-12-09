@@ -14,7 +14,7 @@ site choice to its modifiers is in the [data graph](DATA_GRAPH.md).
 
 Season 2 text resolves `7BFF8D02` to Professional's Headtaker and `B2FEF564` to Side Effects. Four pointer/StringId reads and two independent parent StringId re-reads passed against the current strings table. The package metadata and token bodies inspected do not establish fitted choices. Their resolved image references and similarly named token objects are not a functional identity chain. EA's remaining 50/45 points are validation predictions until the exact choice/budget consumer is joined. No weight, handling or package value change is proposed.
 
-The initial SVCh/SVDM import nomination was corrected before interpretation. Current SVDM file/exported GUIDs are `05ca9d8b-e332-4c53-9088-6673203a37ac` / `fe832261-9f01-415b-a7dc-f530a519af9a`. The failed nomination is retained in the run; no finding uses it.
+SVDM file/exported GUIDs are `05ca9d8b-e332-4c53-9088-6673203a37ac` / `fe832261-9f01-415b-a7dc-f530a519af9a`. 
 <!-- gunfight-ranked-equipment:end -->
 
 ## Supplemental source owner atlas (1.4.3.5, L792)
@@ -142,7 +142,7 @@ this set. Its 358 WPM selector lists support 6,007 selector-to-WB joins. The GS 
 covers 8,367 binding structures across eight structure types, supporting 5,089
 selector-to-GS joins. The [parent fresh-decode check](../../reference-data/provenance/frosty-audit-branches-validation-2026-09-23.json)
 independently matches every root branch/action reference, selector identity and GS
-binding tuple. Earlier one-structure-type results were incomplete and are superseded.
+binding tuple.
 Eight references whose target XML was absent were resolved through the catalog and
 hash-checked raw target objects. Layout warnings remain.
 
@@ -153,7 +153,7 @@ in their decoded source files; global/native use remains unresolved. All eight
 action fields are retained. In addition to the main selector list, 191 imports
 occur in `Field_f1f008ba`, 135 in `Field_2717f5c2` and 139 in `Field_072fe4eb`.
 These fields include underbarrel and bipod references and require separate joins.
-The earlier selector-to-GS/WB totals cover `Field_7e54e22c` only.
+The selector-to-GS/WB totals cover `Field_7e54e22c` only.
 The [linked Ability ID check](../../reference-data/provenance/frosty-audit-action-ability-ids-2026-09-23.json)
 matches all 139 action IDs to the exact linked Ability's ID. This confirms the
 serialized association for 135 underbarrel and four bipod actions; it does not
@@ -174,8 +174,8 @@ buckshot firing reference and a separate Dragon's Breath projectile effect with
 priority `9000`. That composition needs native application proof. HK417A2, M4A1
 and XM7 also have inline Generic parts with a draw-step operand of `1`.
 All 40 unmatched secondary references are `U_WPM_UBL_Any` in the checked parent
-WB part lists; they are not evidence of global non-use. The earlier draft's zero
-WPM counts checked only the main action list and cannot describe these paths.
+WB part lists; they are not evidence of global non-use. Zero
+WPM counts from the main action list alone cannot describe these paths.
 
 The [SRU membership check](../../reference-data/provenance/frosty-audit-sru-validation-2026-09-23.json)
 freshly validates all five SRU roots and their 186 distinct member targets. The four
@@ -252,8 +252,7 @@ keeps source identities separate from live availability:
   unresolved. Both inspected registry defaults are false.
 - `AD_M4A1_ERG_Flare` directly resolves to **Mag Flare** (`ECC4BCCE`) and
   **Enables reloading while aiming down sights.** (`ECC670D6`) in the current US
-  strings export. This corrects a transcription error in the worker draft that
-  made the strings appear absent. UI wording is not native effect activation proof.
+  strings export. UI wording is not native effect activation proof.
   The [exact package trace](../../reference-data/provenance/frosty-mag-flare-capability-2026-09-23.json)
   links the selected FlaredMagwell package to `WME_ADSReload_P10`, which contains
   boolean settings and no established reload-speed multiplier. A future utility
@@ -820,15 +819,12 @@ render record) and [tools](TOOLS.md#frostycmd) (`export-meshes`, `export-texture
 | Thermal palette | Part → `VE_*` → `T_FLIR_*` | GRIM, PAS-35 and TS-HD left clear, TH-RDS green: operator decisions |
 | Lens opening on screen | Lens width (mm) × 720 / tan(render FOV / 2) / (lens z − MD.Sight.Main z), px of a 2560×1440 screen | Median 4.5% on 37 optics. Magnified optics run about 8% large (a dark vignette inside the eyepiece): multiply by 0.919 when there is no screenshot |
 | Red-dot core size | 2.62 / tan(render FOV / 2) px | Median 6.5% on nine optics |
-| Reticle size, any other optic | **Not in the files.** Size model 7.03 × zoom^0.27 × size / tan(render FOV / 2), size = lens block `97fa34b5d22335f5` | About 12% typical; not valid for variable optics at their lowest zoom. One aimed screenshot gives the true size |
+| Reticle size, any other optic | Texture width on a 2560×1440 screen = 7.2 × size / tan(render FOV / 2) px, size = lens block `97fa34b5d22335f5`; no zoom term | k = 7.06 to 7.32 on the 24 optics with a usable fit; the other eight (weak fits) match by overlay |
 | Iron-sight outlines | The iron attachment's meshes through the variant chain, every distinct section; the default barrel and `Weapon_Base` meshes for a missing front or rear | Outlines match 72 aimed screenshots |
 | Iron-sight size on screen | Eye at MD.Sight.Main z on the mesh sight line, at the ADS render FOV | Median 0.8%, worst 4.2% on 46 screenshots |
 
 **Limits**
 
-- The missing reticle-size factor is probably among the 11 run-time parameters of
-  `Common/Shaders/SharedParameters/Scope/SPC_Scope`, which code sets. Every other
-  lens-block value was tried and rejected (status report, O6).
 - The opening rule fails on three kinds of optic: the scope vignette above, the CQ RDS
   (window wider than its glass mesh) and the TS-HD (the visible circle is the eyepiece
   ring).
@@ -899,18 +895,15 @@ Scripts and check images: `builds\2.1.2.5\reports\optic-redraw-2026-12-07`
 
 | Part of the drawing | Rule from the files | Check on the new screenshots |
 |---|---|---|
-| Reticle size | Texture width on a 2560×1440 screen = 7.2 × size / tan(render FOV / 2) px, size = lens block `97fa34b5d22335f5`. No zoom term: the texture spans size / 100 in tangent units of the render FOV | k = 7.06 to 7.32 on the 24 optics with a usable fit; the other eight (weak fits) match by overlay. This replaces the size model and "not in the files" |
+| Reticle size | Texture width on a 2560×1440 screen = 7.2 × size / tan(render FOV / 2) px, size = lens block `97fa34b5d22335f5`. No zoom term: the texture spans size / 100 in tangent units of the render FOV | k = 7.06 to 7.32 on the 24 optics with a usable fit; the other eight (weak fits) match by overlay |
 | Line weight | The texture's SDF edge is lens block `f7d324c09b21388d` (0.49 to 0.54 on most, 2Pro 0.596, 1p87 0.635, 1p88 0.72, TH-RDS 0.39, R4T 0.396) | By eye on all 41. The old per-optic cut (0.33 to 0.49) had thickened lines to match pre-rework shots |
 | Red-dot size | The same size rule; the dot is the `T_RET_RedDot_SDF` texture inside its edge (0.375): 0.128 of the texture width, 2.6 to 3.9 px | Bright core 2.3 to 3.9 px on nine optics; with glow 3.9 to 6.7 px at half brightness |
 | Reticle position | The lens-mesh centre. Lens block `0933dd6b5696b82a` holds that point on 31 of 41 optics; the rest carry another optic's value | Screenshots show sway and are not used for position |
 | Lit marks on four variables | Lens block `bb58169a4c1d1138` = 1 (MC-CO, DVO, NGFC, SM Rifle Variable): the lit marks are smaller than the etched ones and grow with zoom (MC-CO 0.48 × zoom on eight levels) | 0.45 × the rule size at the lowest zoom is read from the four screenshots (0.42 to 0.48), **not a file value** |
-| Scope housing | Every housing triangle projected from the MD.Sight.Main eye point at the render FOV (`eyeview.py`), cut by the preview box. Replaces the fixed 18.7 px ring | PAS-35 eyecup 705 px against about 760 px. The PAS-35 needs its separate `thermal_anpas35_eyepiece` mesh |
+| Scope housing | Every housing triangle projected from the MD.Sight.Main eye point at the render FOV (`eyeview.py`), cut by the preview box | PAS-35 eyecup 705 px against about 760 px. The PAS-35 needs its separate `thermal_anpas35_eyepiece` mesh |
 
-Still measured, not from the files: the visible lens opening (the mesh opening is 0 to
-18% off and fails on LDS, 1P86, PAS-35, MGO, PA-SL and TS-HD; the 17 November
-measurements were re-checked by overlay and kept), and the 0.45 above. The TS-HD keeps
-the lens-plus-ring drawing: its mesh lens is 25% smaller than the visible circle and the
-eye view fills the screen. Separate housing meshes, exported on 7 December 2026 to
+Still measured, not from the files: the shadow ring (eye-view rules below) and the 0.45 above.
+Separate housing meshes, exported on 7 December 2026 to
 `builds\2.1.2.5\reports\optic-meshes-parts-2026-12-07` and checked by overlay on the
 screenshots: drawn are `sniperoptic_nx84_cap` (NFX flip cap) and
 `midzoom_pac25_capfront` (PA-SL: only its tab shows, at the left edge); not shown in game
@@ -928,37 +921,31 @@ drawings got the same line colour and weight (`builds\2.1.2.5\reports\iron-redra
 Lit reticle look (7 December 2026, `glow_measure.py`, `glow_sheet.py`, `glow\`). In game a lit
 mark is pale at its centre and saturated at its edge: a file red with 0 to 40 in green and
 blue shows 255,107,~108 at a line's 1 px core (SU-123, 2Pro, 1p87, TH-RDS) and about
-255,175,170 at a dot's centre, with a 1 px saturated rim. The drawings were flat colour
-with a blur, which read as fat. They now carry a white overlay inside each mark (60% at a
-dot's centre; lines 18% to 35%), fading out before the edge. The line strength follows lens
+255,175,170 at a dot's centre, with a 1 px saturated rim. The drawings carry a white overlay inside each mark (60% at a
+dot's centre; lines 18% to 35%), fading out before the edge; flat colour with a blur reads as fat. The line strength follows lens
 block `3df79acbaaeb73e5` (0 to 1, 1.47 on PA-SL; name not in the files): measured core
 green/blue is about 40 to 66 where it is 0, 107 at 0.7, 120 to 155 at 1. This is a
 correlation on 38 optics, not a traced shader input. Not from files: GRIM 1.50x, PAS-35
 3.00x and TS-HD 6.00x show a dim flat reticle in their thermal picture (drawn at 60 to 70%
-opacity, no pale centre, no blur), and the wide halo the Osa-7 and S-VPS lines had before
-the rework is gone (removed). Still open: lit lines thinner than one drawn pixel are drawn
+opacity, no pale centre, no blur). Still open: lit lines thinner than one drawn pixel are drawn
 at one pixel, so the 6x and up scopes (1p88, SSDS, NFX) show heavier lines than the game.
 
-**Eye view for every optic (7 December 2026, later the same day; replaces the mode split
-above).** An overlay of each drawing on its screenshot (`overlay.py`, `eye_pure.py`) and
-three independent visual reviews showed the 21 low-zoom and variable optics, still drawn
-as a flat whole-optic view, had windows too large, and the scopes' measured openings were
-wrong in shape (BF-2M and LDS ovals). Now 40 of 41 are drawn the same way from the meshes
-(TS-HD keeps its ring: its projected housing does not fit the screenshot):
+**Eye view for every optic (7 December 2026).** All 41 optics are drawn the same way from the
+meshes, checked by an overlay of each drawing on its screenshot (`overlay.py`, `eye_pure.py`)
+and three independent visual reviews. A flat whole-optic view draws the windows of low-zoom
+and variable optics too large, and measured openings get the shape wrong (BF-2M and LDS ovals).
 
 - **Housing**: every housing triangle from the MD.Sight.Main eye point at the render FOV,
-  with a true per-pixel depth buffer. The earlier one-depth-per-triangle fill drew false
-  step lines on slanted faces (the "doodles" on 2Pro and R-VPS).
+  with a true per-pixel depth buffer. A one-depth-per-triangle fill draws false
+  step lines on slanted faces (2Pro, R-VPS).
 - **Glass is not housing**: base meshes hold lens discs, domes and panes as their own
   sections (6 to 270 vertices; housing bodies have 1,700 and up). Sections under 400
-  vertices, or under 3 mm thick about their own plane, are left out. Treating them as
-  housing had hidden the window on LDS, MGO and the open reflex sights.
-- **Which glass**: the picture is on the glass nearest the eye. On 11 optics that is a
-  glass section of the base mesh, not the `_lens` mesh: 1 to 7 mm nearer on ten, 40.7 mm
-  on the A-P2 1.75x, whose `_lens` mesh is its far lens (apparent 177 px against 198 px
-  for the rear pane; measured 194). The reticle stays centred on the `_lens` mesh.
-  Corrected the same day on a full-resolution overlay: on the A-P2 that rear pane is only
-  a cover. The picture is 168 x 152 px, the size of the far pane (167 x 157), with the
+  vertices, or under 3 mm thick about their own plane, are left out. Treated as
+  housing they hide the window on LDS, MGO and the open reflex sights.
+- **Which glass**: the picture is on the glass nearest the eye. On ten optics that is a
+  glass section of the base mesh, 1 to 7 mm nearer than the `_lens` mesh. The reticle
+  stays centred on the `_lens` mesh. Exception, the A-P2 1.75x: its rear pane is only a
+  cover, and the picture is 168 x 152 px, the size of the far pane (167 x 157), with the
   tube between drawn black. Rule: where a cover pane sits in front of the `_lens` mesh on
   flat (non-round) glass and a pane 5 mm or more behind it looks under 95% of its size,
   the picture is that far pane. Only the A-P2 meets it; on the 1p87 the `_lens` mesh is
@@ -968,19 +955,14 @@ wrong in shape (BF-2M and LDS ovals). Now 40 of 41 are drawn the same way from t
   are not drawn; no other optic has any.
 - **Edge trim (full-resolution check, `win_check.py`, `wincheck\`)**: on TH-RDS, ROX (top
   and sides) and GRIM the whole nearest glass matches the game window to the pixel, while
-  "less housing in front" shaved 4 to 14 px a side. The rule now takes housing in front
+  "less housing in front" shaves 4 to 14 px a side. The rule takes housing in front
   off only where it reaches into the glass (a covered strip under 8% of the glass width
   is ignored), ignores a ring that trims all four sides about evenly (largest trim under
   2x the smallest), and ignores a mesh that covers the whole glass (RO-M, S-VPS). Real
   cut-ins stay: the flat bottom on RO-S and R-MR, the ROX notch, the Mini Flex deck. The
-  shadow ring is drawn on round glass only. Left over against the measured widths: CQ RDS
-  -4% (the game window is about 7 px taller at the top than its glass mesh), GRIM -3%,
+  shadow ring is drawn on round glass only. Left over against the measured widths: GRIM -3%,
   DVO -6% (its whole drawing is about 5% small, so its eye values are probably off).
-- **Window (superseded by the two points around it)**: the lens mesh from the eye point, less housing nearer the eye; where that
-  housing trims the lens on all four sides the whole lens is used (the game shows it
-  whole: ST Prism, PAS-35, A-P2 and eight others). Against the earlier measured widths
-  the result is within 3% on 32 optics and 4 to 8% small on eight.
-- **Shadow ring**: on 19 tube sights the game draws a black ring inside the lens edge
+- **Shadow ring**: on 28 optics the game draws a black ring inside the lens edge
   (picture 85 to 97% of the lens). Nothing in the meshes or the lens block gives it (best
   correlation of any block value 0.41), so its inner edge is the measured picture width.
   This is the one screenshot-measured value left in the drawings.
@@ -998,49 +980,44 @@ fuller option shown and not chosen. Smooth housings (LDS) still carry few lines.
 with creases down to 50 px (operator choice): it is a smooth casting and this picks up the
 hood pillars beside the window.
 
-Later on 7 December 2026 (full-size overlays, `zoom_overlay.py`):
+Further rules (full-size overlays, `zoom_overlay.py`):
 
 - **TS-HD 6.00x** is the HISS-HD thermal unit clipped in front of the NX81 day scope (the
   S-VPS scope; the files hold `OB_WEPATT_MidZoom_NX81_Base_1P_HISSHD`). The eye looks
   through the NX81, so the drawing is the NX81 base and lens at the TS-HD's own values
   (MD.Sight.Main z -120, render FOV 22). That gives the round rim with the crown at the
   top right; the thermal box is hidden behind the rim. The projected rim is about 5 to 7%
-  smaller than in the screenshot. All 41 are now eye views.
+  smaller than in the screenshot.
 - **Tube interior**: housing that faces the sight axis and joins the glass all the way
   round is the inside of a tube or hood. It is drawn black where the wall runs 9.5 mm or
   more towards the eye from the glass: SU-123 (19.3), R-VPS (14.0), 1P86 (11.7), GRIM
   (10.2), MGO (10.0). The files do not say which interiors are lit; 9.5 is set from the
   screenshots, between the LERT (8.8 mm, lit gold) and the MGO (black).
-  Drawn in a dark housing tone (`#39423f`), not black, by operator choice: pure black read
+  Drawn in a neutral dark housing tone (`#3d4040`), not black, by operator choice: pure black read
   as a void. Where a ring sits directly inside a tube (R-VPS, MGO) the ring is a step darker
-  (`#2b2d2d`) so the two do not merge. The tone was changed to neutral `#3d4040` (the first had a green cast), and the
-  A-P2 band and the measured shadow ring use it too: the frames are drawn light, so a black
+  (`#2b2d2d`) so the two do not merge. The A-P2 band and the measured shadow ring use the same tone: the frames are drawn light, so a black
   ring read as a hole (operator choice; the game's ring is black). Interior shading that is
   not about evenly thick all the way round is not drawn (2Pro, R-MR, ROX).
-- **Covered glass, final rule**: each connected piece of glass covered by housing in front
+- **Covered glass**: each connected piece of glass covered by housing in front
   is kept whole if it reaches 8% of the glass width into the glass anywhere, and ignored
   whole otherwise. On the ROX, RO-S and R-MR the hood and deck are one piece, so the
   hood's rounded corners are kept; on TH-RDS and GRIM the lapping strip is dropped.
 - **1p87 window**: its 8-vertex glass pane is tilted and sits up to about 1 mm proud of the
-  frame lip in the mesh, so the lip never counted as in front and the window was the bare
-  octagonal pane (387 x 283 px). In game the lip shows through the glass edge as a rounded
+  frame lip in the mesh, so the lip does not count as in front and the bare pane would give an octagonal window
+  (387 x 283 px). In game the lip shows through the glass edge as a rounded
   rectangle of about 364 x 259 px. Counting housing up to 1.5 mm behind the pane as covering
   it gives 359 x 257 px (`PANE_PROUD`, 1p87 only).
-- **Lead for the shadow ring**: the same 1.5 mm margin, tried on all 41, gives the measured
-  picture width without any measurement on R4T (225 px against 228), NFX (1,075 / 1,084),
-  SSDS (765 / 755), 1p88 (906 / 909 re-read at full resolution) and 1p87, but comes out
-  small on CCO (225 / 258) and LDS (509 / 575). Not applied generally. If it holds, the
-  ring is housing just behind the glass and the last measured value can go.
-  **Checked on all 41 the same day and rejected** (`ring_lead.py`, `ring-lead.json`): the
-  picture width was read on each 7 Dec screenshot by a radial walk in from the glass edge
-  and compared with the mesh window at margins of 0 to 3 mm. No one margin fits: at 1.5 mm
-  10 of 29 readable optics are within 2%, at 0 mm 9 are, and the best margin per optic
-  runs from 0 to 3 mm. CCO, LDS, ST Prism and QMK come out 12 to 17% small at any margin.
-  The R-VPS edge is a soft gradient about 90 px wide, which is a shader vignette, not
-  geometry. The ring stays a measured value. (The automatic reading triggers at the first
-  light, so it reads wider than the half-brightness widths used in the drawings.)
+- **The shadow ring is not housing just behind the glass** (`ring_lead.py`, `ring-lead.json`):
+  counting housing up to a margin behind the glass as covering it was tried on all 41 at
+  margins of 0 to 3 mm, against the picture width read on each 7 Dec screenshot by a radial
+  walk in from the glass edge. No one margin fits: at 1.5 mm 10 of 29 readable optics are
+  within 2%, at 0 mm 9 are, and the best margin per optic runs from 0 to 3 mm. CCO, LDS,
+  ST Prism and QMK come out 12 to 17% small at any margin. The R-VPS edge is a soft gradient
+  about 90 px wide, which is a shader vignette, not geometry. The ring stays a measured
+  value. (The automatic reading triggers at the first light, so it reads wider than the
+  half-brightness widths used in the drawings.)
 - **1p88 ring**: at full resolution its picture starts about 20 px inside the glass edge
-  (909 of 949 px); the older measured width (942) gave no ring. It now has one.
+  (909 of 949 px), so it has a ring.
 - **1p88 hidden piece**: its housing mesh holds a separate 464-triangle piece standing up
   to 47 mm above the objective end and out to one side (an open front cap by its place and
   shape). It projected as a block at the top left of the ring; the M2010 screenshot shows
@@ -1049,30 +1026,25 @@ Later on 7 December 2026 (full-size overlays, `zoom_overlay.py`):
   mirrored (the side knob is on the correct side).
 - **Thermal glass**: GRIM, PAS-35 and TS-HD get a black glass (operator choice; their
   picture is near black in game). The TH-RDS keeps its green screen.
-- **Eye 8.5 mm nearer than MD.Sight.Main** (`rim_scale.py`, `rim-scale.json`): on the 7 Dec
-  screenshots the housing's outer edge is 1.03 to 1.08 times the projection's, and the
-  ratio grows as the eye-to-optic distance falls (about 1.035 at 260 mm, 1.07 at 125 mm),
-  while far parts such as the 1p88 turret line up. That is what an eye D mm nearer gives
-  (an edge at depth d looks d / (d - D) larger). D on 21 optics with clean readings:
-  median 8.5 mm, middle half 6.7 to 9.4. With `EYE_FORWARD = 8.5` applied to every optic
-  the mean size error on 28 clean optics falls from 4.2% to 0.6%. One value for all 41,
-  measured from screenshots at first. **Traced the same day: it is the scope bone.** Optic
-  meshes are stored at the bind position of `Wep_Scope_ATT` in the weapon skeleton
-  (0, 104.632, 8.483 mm from `Wep_Align`), and an optic's MD.Sight.Main is in the optic's
-  own frame, that is, measured from that bone. So in mesh coordinates the eye is at
-  MD z + 8.483 mm (and MD y + 104.632 mm: that equals the lens-mesh centre within 1 mm on
-  30 of 34 optics that have a record on the screenshot gun; the two far off, RO-M and
-  Osa-7, are matched to a short/tall variant's record). `EYE_FORWARD` is now 8.483, a
-  file value. The earlier opening rule in this page (lens z - MD z) left the 8.483 out.
-  The glass grows with it, so the shadow ring is now drawn on 28 optics.
-- **CQ RDS, closed (7 Dec 2026)**: it was the eye position. The drawings put the eye at the
-  lens-mesh centre; the files (MD.Sight.Main x, y + scope bone) put it 1.3 mm lower and
-  0.5 mm to one side on the CQ RDS, a 10 px shift of the whole housing on screen. With the
-  file eye x and y the outline, hood ears, riser and glass all fit the screenshot. The
-  file x and y are now used on every optic (`eye_xy` in `eyeview.py`): 37 of 41; they are
-  within 0.4 mm of the lens centre except CQ RDS, Mini Flex (-1.1 mm) and MGO (-1.2 mm).
-  Kept at the lens centre: Osa-7 and 3VZR (the record found is another mount variant's,
-  8 to 10 mm off) and MC-CO and SSDS (no record found).
+- **The eye is at the scope bone.** Optic meshes are stored at the bind position of
+  `Wep_Scope_ATT` in the weapon skeleton (0, 104.632, 8.483 mm from `Wep_Align`), and an
+  optic's MD.Sight.Main is in the optic's own frame, that is, measured from that bone. So
+  in mesh coordinates the eye is at MD z + 8.483 mm and MD y + 104.632 mm (that equals the
+  lens-mesh centre within 1 mm on 30 of 34 optics that have a record on the screenshot gun;
+  the two far off, RO-M and Osa-7, are matched to a short/tall variant's record).
+  `EYE_FORWARD` is 8.483, a file value. Screenshot check (`rim_scale.py`, `rim-scale.json`):
+  without the offset the housing's outer edge on the 7 Dec screenshots is 1.03 to 1.08 times
+  the projection's, and the ratio grows as the eye-to-optic distance falls (about 1.035 at
+  260 mm, 1.07 at 125 mm), while far parts such as the 1p88 turret line up; the offset that
+  fits 21 optics with clean readings has a median of 8.5 mm (middle half 6.7 to 9.4), and
+  applying it lowers the mean size error on 28 clean optics from 4.2% to 0.6%. The glass
+  grows with it, which is why the shadow ring is drawn on 28 optics.
+- **Eye x and y from the files** (`eye_xy` in `eyeview.py`): the eye is at MD.Sight.Main
+  x, y plus the scope bone on 37 of 41 optics. That is within 0.4 mm of the lens centre
+  except on the CQ RDS (1.3 mm lower and 0.5 mm to one side, a 10 px shift of the whole
+  housing on screen, with which its outline, hood ears, riser and glass fit the screenshot),
+  Mini Flex (-1.1 mm) and MGO (-1.2 mm). Kept at the lens centre: Osa-7 and 3VZR (the record
+  found is another mount variant's, 8 to 10 mm off) and MC-CO and SSDS (no record found).
 - **Lit marks over the shadow ring**: lit marks are clipped to the whole glass, etched
   marks to the picture (the PAS-35 status text sits on the ring in game).
 - **Hair-thin lit lines**: a lit line under one drawn pixel is still drawn one pixel wide
@@ -1087,17 +1059,16 @@ Later on 7 December 2026 (full-size overlays, `zoom_overlay.py`):
 
 **Iron sights checked against screenshots (7 December 2026).** `iron_overlay.py` in
 `builds/2.1.2.5/reports/iron-redraw-2026-12-07` lays each of the 72 drawings over its
-screenshot at true scale (`overlay/`). All 72 fit after two fixes:
+screenshot at true scale (`overlay/`). All 72 fit; two are special cases:
 
-- **UMG-40 CQB Sights**: the stored screenshot showed the aperture sight. A new capture
-  replaced it (`Iron sights/UMG40_CQB_Sights.webp`; the old file is in `Iron sights/older/`)
-  and the drawing fits it unchanged.
-- **SGX**: the rule put the eye on the line through the tops of the two wing plates and
-  the front post tip (eye 139.3 mm, above the whole rear sight), because it took the
-  9.9 mm gap between the plates for the notch. The real notch is the centre plate, 4.6 mm
-  lower. The SGX now uses the MD.Sight.Main height (133.4 mm, `MD_EYE_FOR` in `all72.py`),
-  which is within 2 mm of the line through the centre plate, and fits. This is the second
-  wrongly picked opening after the M60 (notch-bar rule above).
+- **UMG-40 CQB Sights**: the screenshot is `Iron sights/UMG40_CQB_Sights.webp` (the file
+  in `Iron sights/older/` shows the aperture sight); the drawing fits it.
+- **SGX**: uses the MD.Sight.Main height (133.4 mm, `MD_EYE_FOR` in `all72.py`), which is
+  within 2 mm of the line through the centre plate, its real notch, and fits. The sight-line
+  rule takes the 9.9 mm gap between the two wing plates for the notch and puts the eye on
+  the line through their tops and the front post tip (139.3 mm, above the whole rear
+  sight, 4.6 mm too high). With the M60 (notch-bar rule above) it is one of two weapons
+  where the rule picks the wrong opening.
 - **Why not the MD height everywhere** (`eye_compare.py`, `eye-compare.json`): all 72 were
   drawn both ways and scored. MD.Sight.Main y is the front post tip height (66 of 70
   within 0.5 mm). It matches the sight-line eye on 49; on 19 the rear opening sits above
@@ -1110,13 +1081,13 @@ screenshot at true scale (`overlay/`). All 72 fit after two fixes:
   vertices, same bounds) and its scope bone is at the same 104.632 / 8.483 mm, so it
   confirms the mesh and bone reads. It has no aimed view; nothing was taken from it.
 
-**B36A4 iron sight (found 7 December 2026).** Its blueprint holds several ADS render
-FOV records (37, 20, 32); `all72.py` took the first (37), but the iron-sight part's own
-value is 20 (the September render-FOV report), so the sight was drawn at 0.53 × its
-size. The opening is 143 px wide in the screenshot against 145 px at FOV 20. It is the
-only weapon where the first record is not the iron sight's. The fix (use the value
-joined to the iron-sight part) is in the copied `all72.py` in
-`builds\2.1.2.5\reports\iron-redraw-2026-12-07`, and the site drawing was redrawn with it
+**B36A4 iron sight (7 December 2026).** Its blueprint holds several ADS render
+FOV records (37, 20, 32). The iron-sight part's own value is 20 (the September render-FOV
+report), and the B36A4 is the only weapon where the first record is not the iron sight's.
+The drawing uses the value joined to the iron-sight part: the opening is 143 px wide in the
+screenshot against 145 px at FOV 20, where the first record (37) would draw the sight at
+0.53 × its size. That rule is in the copied `all72.py` in
+`builds\2.1.2.5\reports\iron-redraw-2026-12-07`, and the site drawing uses it
 (60 mm body, as picked before). That copy runs on the open build: it and a copy of
 `resolve_variants.py` keep their caches (`guid-index.pkl`, `decoded\`) in that folder and
 read everything else from the sealed 2.1.2.0 folders; `python all72.py <weapon id>`.
@@ -1325,12 +1296,12 @@ weapons, all on barrels:
 
 No shared barrel package imports a sway effect, and the site models
 barrel sway only through these per-weapon values (`weaponSwayMultByWeapon` on the barrel).
-The site applies Mini Scout Short ×1.033862 since 23 September. GGH22's Short and
+GGH22's Short and
 Extended barrels are not offered in game. BROD3 is deferred: how its two parts combine
 is not known.
 [Receipt](../../reference-data/provenance/frosty-source-leads-2026-09-23.json).
 
-**Superseded by L94 (26 September): these locals are sight-gated.** The second
+**These locals are sight-gated (L94, 26 September).** The second
 selector on the SGX wrapper is `U_WPM_SCA_CantedIronSights`, and the object's
 `Field_e77336c8` is 2. That value appears only on the 60 canted-iron locals;
 optic parts use 1 and unconditional sway effects use −1. Mini Scout Short 1.033862
@@ -1339,9 +1310,9 @@ and BROD 3 1.016938 have the same canted + ConditionalShort pairing. GGH-22's
 an unconditional iron-sight local (1.05–1.22), which the 25 September recordings
 do not show as a general ADS multiplier. The M4A1 iron/ROX ratios of 0.642 and
 0.684 fit the shared ×0.667 package, not ×0.729, and BROD 3's 0.978 and 0.987 fit
-1.0, not 1.076. The site's SGX CQB/Long and Mini Scout Short values therefore
-likely apply only while aiming through canted irons. They were removed from the
-site on 26 September (operator approval); the menu descriptions for CQB and the
+1.0, not 1.076. The SGX CQB/Long and Mini Scout Short values therefore
+likely apply only while aiming through canted irons, and the site does not apply them
+(removed 26 September, operator approval); the menu descriptions for CQB and the
 Mini Scout 12" SBR mention no sway, while Long keeps its shared ×1.5.
 [L94 receipt](../../reference-data/provenance/frosty-2026-09-26-L94-optic-accessory-and-local-sight-sway.json).
 
@@ -1462,13 +1433,11 @@ Evidence: [Tungsten trace](../../reference-data/provenance/sniper-tungsten-recoi
 [Mobility trace](../../reference-data/provenance/composite-mobility-source-trace-2026-09-21.json),
 [ADS indicator measurements](../../reference-data/provenance/ks18k-ads-indicator-2026-09-21.json),
 [paired panels](../../reference-data/provenance/composite-combination-results-2026-09-21.json).
-Dated trace files preserve the status at collection time; the indicator follow-up
-supersedes the earlier pending KS18K production status.
+Dated trace files preserve the status at collection time.
 
 ## Burst recoil duration overrides (L13, 24 September 2026)
 
-The current file has five `ERGOS.weaponOverrides` recoil leaves, not the earlier
-19-row starting count. All five store `recoilDurationAdd: -0.0006`: Burst Training
+The current file has five `ERGOS.weaponOverrides` recoil leaves. All five store `recoilDurationAdd: -0.0006`: Burst Training
 on SG553R, PW5A3 and CZ3A1; Burst Mode on SL9 and GRT-BC. Their GS records bind
 `GRM_AutoIdentifier_P00` to `U_WPM_ERG_BurstFireActive`
 (`588728fd-2ae7-4424-aa22-45d9b3c82ba0`). The shared modifier adds -0.0006 to
@@ -1810,13 +1779,11 @@ are GS-only `GID_ADSTime_BRL` +1 bindings on EF88 Extended, BROD3 Extended and t
 VSSM barrels, where the site follows the WB (0). EF88 panels read Mobility 52 for
 Basic and 48 for Extended, matching the WB-only index, which supports W2.
 
-Sights carry category-wide effects the site omits. Every var_high and thermal optic
+Sights carry category-wide effects. Every var_high and thermal optic
 on all 56 weapons imports `WME_ADSMoveSpeed_M05` (one ADS-move tier slower; AK205
 0.67 → 0.60, Mobility −2). Every iron sight except BROD3 and the six bolt-action
 rifles imports `WPM_Sway_IronSights_P05` (weapon and camera sway ×0.666667). Iron
-is the site's default sight, so any optic would show +50% weapon sway. The site's
-reason for leaving out optic effects, that a category cannot identify one optic,
-does not apply to these uniform effects. Both were applied on 25 September and
+is the site's default sight, so any optic would show +50% weapon sway. Both effects are uniform across their category, so the site applies them (25 September);
 confirmed in game the same day: M4A1 menu captures show ADS move 0.82 → 0.75 with
 Variable High/Thermal, and M4A1 recordings show reduced iron-sight sway (ratio 0.67)
 ([captures](../../reference-data/provenance/sight-sway-ads-move-captures-2026-09-25.json)).
@@ -1854,8 +1821,7 @@ selectors (`7672760d` Player, `6d45cd64` Enemy, `e67ab0f5` Squad) that swap in
 The one non-ammo, non-velocity hit is the P90 Heavy Recoil Spring
 (`WME_Firerate900_M10`: RateOfFire 800, single 400). It does have an ability
 branch: `P90_Ability` SC_Ergonomic entry → `U_PRG_P90_Improved_Recoil_Spring_Base_900`
-→ `U_WPM_ERG_HeavyRecoilSpring900_W10`. That corrects the 13 September note,
-which said it had none. No `Attachment_P90_ERG_*` asset or English string
+→ `U_WPM_ERG_HeavyRecoilSpring900_W10`. No `Attachment_P90_ERG_*` asset or English string
 references it, and the 7 September menu shows 900 RPM for every USG-90 ergo
 choice (None, Improved Mag Catch, Aftermarket Buffer). Keep the site's 899.999
 RPM and ergo list. The operator treats it as a probable in-development
@@ -1951,9 +1917,8 @@ have four matching FLOAT32 hashes. The M4A1 owner control associates them with
 and 25 on the base profile, and 5, 2.5, 5 and 15 on Dragon's Breath. Both
 curve pointers are raw-null.
 
-The previous null child GUIDs on the M4A1 registry control were a reporting
-omission. The [L73 child GUID correction](../../reference-data/provenance/frosty-2026-09-26-L73-registry-child-guid-reporting-correction.json)
-records the four exported GUIDs; the supported names and values are unchanged.
+The [L73 child GUID receipt](../../reference-data/provenance/frosty-2026-09-26-L73-registry-child-guid-reporting-correction.json)
+records the four exported child GUIDs of the M4A1 registry control; the supported names and values are unchanged.
 
 These source names and values do not establish native scalar fallback or curve
 precedence. No distance units are established. The [L73D receipt](../../reference-data/provenance/frosty-2026-09-26-L73D-ecr-m26-incendiary-naming-limit.json)
@@ -2150,7 +2115,7 @@ Read from the 2.1.3.0 raw files after the update run (decodes in
 
 [Receipt](../../reference-data/provenance/frosty-2026-12-08-L4129-scope-glint-lens-flare.json). The 15 `Common/FX/Weapons/LensFlareData` files were captured on 2.1.3.0 (`builds/2.1.3.0/reports/lens-flare-data-2026-12-08`).
 
-- **Glint belongs to the weapon, not the scope.** Only the seven bolt-action rifles hold a default lens-flare file (in the main weapon component, `Class_542ac52c` `Field_d9effc5c`). No other weapon has one, whatever scope it carries, all seven DMRs included. The SVK-8.6 file does name the M2010 ESR flare, but only inside a package that also selects `PD_SP_Enemy_.338LapuaMagnum_Semi` under the single-player enemy unlock: that is the campaign enemy sniper, not a multiplayer glint (corrected the same day; the first reading counted it). The flare objects embedded in 52 weapon files are taclight flares.
+- **Glint belongs to the weapon, not the scope.** Only the seven bolt-action rifles hold a default lens-flare file (in the main weapon component, `Class_542ac52c` `Field_d9effc5c`). No other weapon has one, whatever scope it carries, all seven DMRs included. The SVK-8.6 file does name the M2010 ESR flare, but only inside a package that also selects `PD_SP_Enemy_.338LapuaMagnum_Semi` under the single-player enemy unlock: that is the campaign enemy sniper, not a multiplayer glint . The flare objects embedded in 52 weapon files are taclight flares.
 - **The Interdictor already uses its AG file.** `DesertTechHTI_WB` imports `WeaponLensFlareData_DesertTechHTI_AG`, the file its AG Coating selects, and no plain Interdictor flare file exists. By the files AG Coating changes nothing on the Interdictor, which always shows the small glint (candidate game bug or deliberate; not checked in game). No plain Interdictor flare file exists in any of the seven retained catalogs (1.4.2.5 to 2.1.3.0), so this is not new. A scan of every weapon for attachment modifiers that select the asset the weapon already uses (2,331 comparable aim-level and lens-flare pairs) finds this one case only.
 - **Glint is a lens-flare file chosen by a modifier.** `Class_acc96a6e` objects carry a priority and point at a `WeaponLensFlareData_*` file. Ten exist: AG Coating on seven rifles, the ELR-40 Single Shot magazine, the iron-sight package `WPM_NoScopeGlint`, and the single-player enemy package in the SVK-8.6 weapon file.
 - **All sniper flares are the same.** The ELR-40, M2010 ESR, L115, PSR and SV-98 files have no differing value: four sprites of 0.015 x 0.015, 0.03 x 0.015, 0.06 x 0.015 and 0.06 x 0.06. The Mini Scout has the first three.
@@ -2199,7 +2164,24 @@ Read from the 2.1.3.0 raw files after the update run (decodes in
 
 - **The thumb pose rule.** While aiming (`ZoomIn.Node` of `1P.Wep.ADSTransitions.SF`), the game runs `Wep.ADS.LeftThumb.SLC`. That layer touches the left thumb only (`LeftThumb.BML`) and takes its pose from `Wep.ADS.LeftThumb.CDB`, a table keyed on sight type, weapon (`FB.Wep.SpecificWeapon.EnumGS`) and grip (`Wep.Attachment.Grip.EnumGS`). Every matching row uses one pose, `P_1P_HK433_Stand_Idle_ADS_LeftThumb_01`, authored on the M433. The fallback row is "no animation".
 - **Who gets it (18 rows, 17 weapons, any optic).** Low-Profile Stubby, Ribbed Stubby and Adjustable Angled: AK-205, M433, NVO-228E, M39 EMR, M1014, AK4D, SVDM, QBZ-192, PW5A3. Low-Profile and Ribbed Stubby only: UMG-40, SG 553R, PP-19. Low-Profile Stubby only: 18.5KS-K, M2010 ESR. Ribbed Stubby only: SCW-10, PW7A2. Also the Compact Handstop on the PW5A3, and no grip on the M433, QBZ-192 and L85A3. Iron sights are exempt on the M433, QBZ-192 and L85A3 only.
-- **What matches the reports.** The M2010 ESR row names only the Low-Profile Stubby, the grip a community post found worst, with any optic. The B36A4 has no row, so it shows no thumb with no grip (operator's optic screenshots, 7 December).
-- **Rail items.** Every left-rail and top-rail item on the Mk 1 Mod 0 and the M2010 ESR sets `Wep.OccupyRail.Bool` (right-rail and top-rail on the DRS-IAR); empty slots leave it false. No game data file reads the flag. Scans covered 43,852 collection files and about 8,300 animation controllers, nodes and graphs. So the rule that removes the thumb when a rail item is fitted (the rangefinder on the M2010) runs in game code. Two M2010 rangefinder skins (WSL0016, WSE0068) do not set the flag.
-- **Not explained here.** The Mk 1 Mod 0 (`MRGG_S`) and DRS-IAR (`M27`) have no thumb-table row. Their thumb comes from their own hand-pose sets (`HPoses.LeftHand.MRGGS.PC`, `HPoses.LeftHandM27.PC`) and the shared grip-family pose: Adjustable Angled uses `HPoses_Rifle_AngledGrip` and the stubbies use `HPoses_Rifle_VertGrip` (`HPoses.GripPose.Attach.LeftHand.CDB`). Pose bone data is compressed and was not decoded, so thumb height is not read from the files.
+- **The bug depends on the soldier skin (operator checks, 9 December, 2.1.3.0 firing range, standing, level aim).** Screenshots seen, not kept.
+  - **Seized Horizon (Support; Task Force Vector, Atlas; black gloves, bare forearms).** Mk 1 Mod 0 with a magnified optic: the thumb sits in the lower part of the scope view.
+  - **Fall Ranger (Assault; tan gloves, sleeves).** Same gun and optic: no thumb in view. Also none on the M2010 ESR (stubby grip, empty left rail, iron sights and scope).
+  - **Class.** Class and skin changed together and are not separated. The operator doubts the class plays a part, and no first-person animation file reads it (scan of 77,205 raw files).
+  - **Match screenshot.** The operator's Mk 1 Mod 0 match screenshot of the same day shows the same Seized Horizon glove (same shape and stitching); it looks tan under the map's lighting. The match and the firing range agree.
+  - **The weapon-side table does not predict it.** With Fall Ranger no thumb shows both with a row (M2010 ESR) and without one (Mk 1 Mod 0). Whether the pose causes, fixes or is unrelated to the bug is not established.
+  - **Old reports.** The community posts (M2010 ESR with the Low-Profile Stubby, MP5 iron sight, M27-IAR with an LPVO) are old and predate the current build (operator, 9 December).
+- **The soldier side (traced 9 December, 2.1.3.0).** Run folder `builds\2.1.3.0\reports\soldier-1p-arms-meshes-2026-12-09` (`results.md`). In short: shape, skinning and outfit setup do not explain the skin difference. One hand-material setting matches it, but what that setting does is not in the files.
+  - **Outfits.** Seized Horizon is Atlas (`CHA0034PUCK`) outfit Set_007. Fall Ranger is `CHA0017HIVE` outfit Set_005. Other Atlas outfits: Standard Issue (default, Set_001), Viral Agent (Set_006), Trusted Reserve (Set_008).
+  - **Same skeleton.** Both outfits put their first-person parts on the shared `SKE_Soldier_1P` with identity transforms. The arm meshes use exactly its 203 bones. No per-skin bone scale, offset or hand pose. The per-set `RenderbonesData` files are third-person physics chains.
+  - **Same thumb shape.** On all 14 first-person arm meshes of the two characters, the thumb tip moves with `LeftHandThumb3` alone and is the same size within about 2 mm. Against Fall Ranger, every outfit's thumb surface sits within 1.1 mm (median) and 5.3 mm (max). Seized Horizon is +0.7 mm and +3.9 mm, so it is not an outlier. With one animation pose, the thumb lands in nearly the same place on every skin.
+  - **No stray vertices.** On none of the 14 meshes does a vertex weighted mainly to a left-hand or left-forearm bone lie more than 12 cm from that bone. Seized Horizon's arm mesh is the only one with four materials; the extra one is `M_Glass`, 23 vertices on the right forearm.
+  - **Same outfit setup.** In the character data files (`CD_CHA0034PUCK`, `CD_CHA0017HIVE`, `CD_CHA0042WIND`) each outfit lists its parts, bundles, patch tags and third-person bounds. The first-person part entries are the same on every outfit. No outfit sets a hand pose, hand offset or first-person value. The arm mesh files have the same settings on all 17 checked, apart from the resource reference, a hash and the material count.
+  - **One material setting matches.** Every first-person hand material has the same 102 settings. One integer, `65a3e3c636f88bf4` (name unknown), is 0 on Seized Horizon and 1 on Fall Ranger. Across 451 first-person hand materials it is 1 on 418 and 0 on 33. On Atlas it is 0 on Set_007, Set_008 (Trusted Reserve) and Set_009, and 1 on Set_001, 003, 005 and 006. No other hand setting moves with it. Its name was searched with the 7 December parameter-name hash (2.76 billion candidates, control passed): no real name, one nonsense chance hit. Its key occurs in none of 77,570 captured game data files. So what it does is not in the files.
+  - **EA's Last Hand fix (2.1.3.0 notes, items 3 and 4).** Scopes of 2.50x or higher obstructed the view with the Last Hand skin, and its shoulder showed in first person. Last Hand is `CHA0042WIND` outfit Set_003. In 2.1.3.0, of that character's 150 files (voice left out) only Set_003's first-person arm and body mesh files (same size, new record hash) and its character data file changed. No texture, outfit, unlock or animation file of it changed. So EA fixed a skin-specific scope obstruction in the skin's own first-person mesh data. The 2.1.2.5 contents were not kept, so what changed inside is not read. Last Hand's hand setting is 1 now; its old value is not known. Six other outfits' first-person meshes also changed in 2.1.3.0 without a note (KNOW Set_006, RAZE Set_006, FINE Set_013, TACK Set_008, ROCK Set_003, WAIT Set_001).
+  - **Where the trail stops.** The ADS pose data is compressed and was not decoded. The engine code that draws the scope view and reads the material setting cannot be read. So the files do not show where the thumb ends up in ADS on either skin, or what EA changed for Last Hand.
+  - **Check that tests the setting.** With the same class, gun and optic, compare Atlas skins: Trusted Reserve (setting 0) against Standard Issue or Viral Agent (setting 1). If only Trusted Reserve shows the thumb, the setting predicts the bug. If only Seized Horizon shows it, the cause is that skin's own first-person mesh, as with Last Hand.
+- **Listed pairs the site does not offer.** The table lists Adjustable Angled for the AK-205, NVO-228E and PW5A3; the site data offers no Adjustable Angled on them.
+- **Rail items.** Every left-rail and top-rail item on the Mk 1 Mod 0 and the M2010 ESR sets `Wep.OccupyRail.Bool` (right-rail and top-rail on the DRS-IAR); empty slots leave it false. No game data file reads the flag. Scans covered 43,852 collection files and about 8,300 animation controllers, nodes and graphs. So any rule that changes the thumb when a rail item is fitted (the rangefinder on the M2010, by the community report) runs in game code. Two M2010 rangefinder skins (WSL0016, WSE0068) do not set the flag.
+- **Guns without a row.** The Mk 1 Mod 0 (`MRGG_S`) and DRS-IAR (`M27`) have no thumb-table row. Their thumb keeps the position set by their own hand-pose sets (`HPoses.LeftHand.MRGGS.PC`, `HPoses.LeftHandM27.PC`) and the shared grip-family pose: Adjustable Angled uses `HPoses_Rifle_AngledGrip` and the stubbies use `HPoses_Rifle_VertGrip` (`HPoses.GripPose.Attach.LeftHand.CDB`). Pose bone data is compressed and was not decoded, so thumb height is not read from the files.
 - **Table format (CDB).** The row block follows a u32 count (lanes × 16-row groups). `Field_74701328` gives each key's first lane (65535 = continuation). A one-lane key stores a value byte and a mask byte (mask 0 = any). A multi-lane key is a bit set over the enum. First match wins. This was checked on `HPoses.GripPose.Attach.LeftHand.CDB`, whose 23 rows line up with its 23 clip imports.

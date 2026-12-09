@@ -1053,8 +1053,7 @@ resolves the source table association. All 63 captured GS assets have
 references (`Field_fdc3ebd3`, `Field_d9d776d4`) to `IDA_Weapons`. In 62 assets, the
 same block's `Field_62694562/Field_6b28f68f` points to a GRX record named
 `GS_<weapon>.IdleDecreaseTargetDuration`. BREN3 has a null registry anchor; its
-table references and indices are still present. This corrects the preliminary
-negative result. The table's folder is `Arrays/ZoomTransitions/`, and the ADS
+table references and indices are still present. The table's folder is `Arrays/ZoomTransitions/`, and the ADS
 comparison below supports an ADS-timing relationship.
 
 `IDA_Weapons/Field_1d1fad13` has 20 floats, from 0.483334 to a repeated 0.116667.
@@ -1062,8 +1061,8 @@ The inspected GS indices range from 1 to 6. Both members of each pair are equal.
 The later [raw registry binding audit](../../reference-data/provenance/frosty-audit-registry-bindings-2026-09-23.json)
 resolves their names through paired field-hash and named-child arrays:
 `Field_6138f58f` is `StationaryIndex`; `Field_54a69c98` is `MovingIndex`.
-All 62 named GS anchors agree. This supersedes the earlier value-only ambiguity;
-the array entries and child pointers were also checked directly in the 6P67 bytes.
+All 62 named GS anchors agree; the array entries and child pointers were also
+checked directly in the 6P67 bytes.
 Direct zero-based lookup gives candidate values 0.233334 for M4A1 (index 4) and
 0.416667 for Interdictor (index 1). These are source lookup candidates, not measured
 recovery times: native indexing, units, application and recovery-state switching
@@ -1106,10 +1105,6 @@ or exclude a contribution from AZTT; its two-frame relation remains a numeric ca
 ([receipt](../../reference-data/provenance/frosty-2026-09-29-L125-fzt-general01-ads-in.json)). The separate SSA sprint
 array directly reproduces all 12 sprint timings after seconds-to-milliseconds
 conversion, and its exact WB selectors agree for all 63 weapons.
-
-**ADS-out on 2.1.1.0 (L4067, 30 October).** The index re-reads on 67 of 67 weapon bodies (UINT32 at `/Field_db03e8a9/Field_2b6f2936`; the registry names it `WeaponZoomTransitionIndex.Index` on 66 owners, RSAR999 has no row) and equals the site's per-weapon ADS index on all 67; the General_01 and General_10 ladders (16 FZTT files) are byte-identical to 1.4.3.5. Season 5: Mk 24 index 3 (233.334 ms), ELR-40 and Z84M 1 (333.334), RSPR 5 (166.667). No registry row names an ADS-out field or the receiving field of the ADS-time attachment steps (`Field_9540bd8e`, `Field_4692836a` still unnamed), and the nine ADS-time GID/WME assets are unchanged, so attachments are not applied to ADS-out. Proposal: an "ADS Out" Mobility row, base only; validation is one recording (M4A1 index 4 predicted 200 ms against M240L index 1 predicted 333 ms, ADS-in 250 against 433 in the same clip as the control). [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4067-ads-out-2110-proposal.json).
-
-**ADS-out on 2.1.1.0 (L4067, 30 October).** The index re-reads on 67 of 67 weapon bodies (UINT32 at `/Field_db03e8a9/Field_2b6f2936`; the registry names it `WeaponZoomTransitionIndex.Index` on 66 owners, RSAR999 has no row) and equals the site's per-weapon ADS index on all 67; the General_01 and General_10 ladders (16 FZTT files) are byte-identical to 1.4.3.5. Season 5: Mk 24 index 3 (233.334 ms), ELR-40 and Z84M 1 (333.334), RSPR 5 (166.667). No registry row names an ADS-out field or the receiving field of the ADS-time attachment steps (`Field_9540bd8e`, `Field_4692836a` still unnamed), and the nine ADS-time GID/WME assets are unchanged, so attachments are not applied to ADS-out. Proposal: an "ADS Out" Mobility row, base only; validation is one recording (M4A1 index 4 predicted 200 ms against M240L index 1 predicted 333 ms, ADS-in 250 against 433 in the same clip as the control). [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4067-ads-out-2110-proposal.json).
 
 **ADS-out on 2.1.1.0 (L4067, 30 October).** The index re-reads on 67 of 67 weapon bodies (UINT32 at `/Field_db03e8a9/Field_2b6f2936`; the registry names it `WeaponZoomTransitionIndex.Index` on 66 owners, RSAR999 has no row) and equals the site's per-weapon ADS index on all 67; the General_01 and General_10 ladders (16 FZTT files) are byte-identical to 1.4.3.5. Season 5: Mk 24 index 3 (233.334 ms), ELR-40 and Z84M 1 (333.334), RSPR 5 (166.667). No registry row names an ADS-out field or the receiving field of the ADS-time attachment steps (`Field_9540bd8e`, `Field_4692836a` still unnamed), and the nine ADS-time GID/WME assets are unchanged, so attachments are not applied to ADS-out. Proposal: an "ADS Out" Mobility row, base only; validation is one recording (M4A1 index 4 predicted 200 ms against M240L index 1 predicted 333 ms, ADS-in 250 against 433 in the same clip as the control). [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4067-ads-out-2110-proposal.json).
 
@@ -1398,8 +1393,7 @@ retains all 63 identities, both timing blocks and the reload arrays. Primary
 `60 / (BoltActionTime / BoltActionSpeed + BoltActionDelay + 60 / RateOfFire)`
 reproduces all six bolt-rifle site RPM values within 0.00001 RPM. This numeric
 agreement does not select the native block or establish the completion fraction's
-role. Reload comparisons must divide stored time by `ReloadSpeed`: this resolves
-the earlier direct-scalar differences. The three shell-fed shotguns also include
+role. Reload comparisons must divide stored time by `ReloadSpeed`. The three shell-fed shotguns also include
 their documented reload and post-reload delays. The empty-reload capture below
 settles the two differing stored-time choices for SOR-300SC and GRT-CPS under its
 tested conditions. The DTA table and exact WB selector separately reproduce both Sym draw
@@ -1417,8 +1411,7 @@ The second bolt block has a confirmed local owner chain:
 `Class_897c99a7.Field_9690d604/0` → `Class_582cbe36`.
 Its parent selector includes `89c5e29e-fc24-495b-9435-d30f7403e993`, also the exact
 selector in `WM_ReconTrait.Field_819acc98[0]`. The six exact per-weapon indices
-are in the timing receipt. This corrects the earlier `Field_bbbfb375` ownership
-lead and identifies the Recon-trait binding. Native activation, inheritance of
+are in the timing receipt. This identifies the Recon-trait binding. Native activation, inheritance of
 the unset time, and speed/completion-fraction composition still need proof.
 
 ### ADS Bolt and scoped shot cadence (23 September 2026)
@@ -1520,12 +1513,9 @@ The phase items have no verified names and the threshold's runtime meaning is un
 per-weapon `ReloadSpeed` (`Field_1c533b56`) of the same `ReloadInfoArray` entry.
 `tacRld = [0].ReloadTimeBulletsLeft / [0].ReloadSpeed` matches 60 of 63 weapons;
 the three shell-fed shotguns use the delay composition above. `emptyRld =
-[1].ReloadTimeBulletsLeft / [1].ReloadSpeed` now matches all 58 applicable weapons
-after the two recorded corrections. M44 and TRR8 use their sole `[0]` entry,
+[1].ReloadTimeBulletsLeft / [1].ReloadSpeed` matches all 58 applicable weapons. M44 and TRR8 use their sole `[0]` entry,
 giving 60 of 60 non-null empty values. For example, M4A1
-gives 2.15 / 0.977272 = 2.200 and SL9 gives 3.284 / 1.031407 = 3.184. The direct
-candidate comparison previously used undivided time; that comparison did not
-establish a site mismatch.
+gives 2.15 / 0.977272 = 2.200 and SL9 gives 3.284 / 1.031407 = 3.184. 
 
 **Which empty value applies.** Entry `[1]` stores `ReloadTime` (`Field_85ff24a0`),
 `ReloadTimeBulletsLeft` (`Field_fc66e75e`) and a phase-time list (`Field_dc244b57`).
@@ -1544,7 +1534,7 @@ timed the last shot to the first shot of the new magazine (auto-reload, hipfire,
 
 Every weapon measures `ReloadTimeBulletsLeft` plus one fire interval. `ReloadTime`
 3.284 would predict 3.384 and 3.451 s, so it does not govern these two weapons.
-The site's `emptyRld` is now 3.2 (SOR-300SC) and 3.034 (GRT-CPS); both
+The site's `emptyRld` is 3.2 (SOR-300SC) and 3.034 (GRT-CPS); both
 `ReloadSpeed` values are 1. The extra interval most likely reflects the
 auto-reload waiting for the next permitted shot; the video cannot place it before
 or after the reload. Limits: one build, default loadouts, auto-reload only.
@@ -1572,8 +1562,7 @@ The site's no-pause timing for the six matches source and the operator's
 recordings (no burst delay; [28 September](../../reference-data/provenance/frosty-2026-09-28-burst-cadence.json)). M16A4 and GRT-BC show the
 predicted ~33 ms extra delay after each burst; SL9's earlier mismatch came from
 rounded 60 fps timing. The site stores rounded within-burst rates for GRT-BC (830)
-and SL9 (771); source is 830.769 and 771.428 (operator review). The site's earlier GRT-BC 240.127 and SL9 337.5 predated
-Frosty and were replaced with the source values on 23 September.
+and SL9 (771); source is 830.769 and 771.428 (operator review).
 
 **Rounds per burst.** `Field_58d70acb/Field_ca2ec42a` matches the site's
 `burstRounds` on all nine burst weapons: 2 on KORD 6P67, SL9, UMG-40 and KV9, 3 on the
@@ -1716,8 +1705,8 @@ Each class has an `Ability_<Class>Trait` and a `U_Ability_<Class>Trait` selector
 `Common/Gameplay/InRoundProgression/WeaponTraits/<Class>/`. Carbines, DMRs,
 shotguns and sidearms have no trait. Membership was checked against all 63 site
 roots: each trait reaches exactly the site weapons of its class, with no
-exceptions. The four Season 5 weapons (Mk 24, ELR-40, Z84M, RSPR) were not checked;
-with them the site has 12 assault rifles, 11 LMGs, 11 SMGs and 7 sniper rifles; L4070 (30 October, 2.1.1.0) confirms their membership by import-table GUID (Mk 24 `WM_AssaultTrait`, ELR-40 `WM_ReconTrait` and `WPM_SwayPenalty`, Z84M `WPM_SupportTrait`, RSPR the Engineer GS key) and re-reads all 11 trait operands unchanged (`WME_WSway_M10` 2.25, `WME_WSway_P10` 0.4444444). With the site's default loadout applied the Assault figures are deploy 533.3 off-class / 466.7 on-class ms and sprint recovery 166.7 / 133.3; Support one ADS step (L110 433 to 367 ms); Engineer hip 1.804 / 2.255 to 1.352 / 1.690 degrees; the site shows the off-class value for those three classes and the on-class value (sway 1.0) for Recon. The 19 audit-screen AR and LMG values equal the off-class numbers, and the audit does not record the soldier class, so the proposed chip's validation is one stat-screen glance (M433 Sprint Recovery on an Assault against a Support soldier: 133 against 167 ms if the screen applies the trait). [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4070-class-trait-chip-proposal.json). The official class guide (EA Help, "How do classes work in
+exceptions. With the four Season 5 weapons (Mk 24, ELR-40, Z84M, RSPR)
+the site has 12 assault rifles, 11 LMGs, 11 SMGs and 7 sniper rifles; L4070 (30 October, 2.1.1.0) confirms their membership by import-table GUID (Mk 24 `WM_AssaultTrait`, ELR-40 `WM_ReconTrait` and `WPM_SwayPenalty`, Z84M `WPM_SupportTrait`, RSPR the Engineer GS key) and re-reads all 11 trait operands unchanged (`WME_WSway_M10` 2.25, `WME_WSway_P10` 0.4444444). With the site's default loadout applied the Assault figures are deploy 533.3 off-class / 466.7 on-class ms and sprint recovery 166.7 / 133.3; Support one ADS step (L110 433 to 367 ms); Engineer hip 1.804 / 2.255 to 1.352 / 1.690 degrees; the site shows the off-class value for those three classes and the on-class value (sway 1.0) for Recon. The 19 audit-screen AR and LMG values equal the off-class numbers, and the audit does not record the soldier class, so the proposed chip's validation is one stat-screen glance (M433 Sprint Recovery on an Assault against a Support soldier: 133 against 167 ms if the screen applies the trait). [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4070-class-trait-chip-proposal.json). The official class guide (EA Help, "How do classes work in
 Battlefield 6?") says the bonus applies when that class equips its signature
 weapon; most modes use open weapons. Native activation is not decoded, and the
 site does not model traits.
@@ -1890,12 +1879,12 @@ trace below now records its inputs and limits. The 13 September table below is o
 |---|---|---|
 | `Recoil.Zoomed.VerticalRecoilMin` / `Max` / `Increase` | 6 / 5 / 2 distinct | Per-weapon archetype constants (0.578, 0.42, 0.35, 0.43, or 0.6 with Max 0 and Increase 0.6), not tracking RecoilAmount; not imported. [L111](../../reference-data/provenance/frosty-2026-09-28-L106-L111-orchestrator-trial.json) extracted all 882 values; with `UsePolarRecoil` true they probably belong to a non-polar path. |
 | `Recoil.Zoomed.HorizontalRecoilLeft` / `Right` | 6 distinct each (±0.2–0.6) | Per-weapon horizontal bounds; relation to direction variation not verified. |
-| `Recoil.Zoomed.MaxVerticalRecoil`, `UsePolarRecoil` | Current raw values (L111): 20 on 60 weapons, 90 on ES57, GGH22 and P18; the site's full-magazine vertical climb peaks at 8.6 degrees (DB-12), so the cap is never reached. Polar flag true on all 63 site weapons | [L33 raw check](../../reference-data/provenance/frosty-2026-09-24-L33-polar-recoil-build-separated.json) supersedes the old non-polar outlier claim; both aim states are true. Native equation remains unresolved. |
+| `Recoil.Zoomed.MaxVerticalRecoil`, `UsePolarRecoil` | Current raw values (L111): 20 on 60 weapons, 90 on ES57, GGH22 and P18; the site's full-magazine vertical climb peaks at 8.6 degrees (DB-12), so the cap is never reached. Polar flag true on all 63 site weapons | [L33 raw check](../../reference-data/provenance/frosty-2026-09-24-L33-polar-recoil-build-separated.json): both aim states are true. Native equation remains unresolved. |
 | `IdleDecreaseTargetDuration.StationaryIndex` / `MovingIndex` | 6 distinct in the 63-weapon 1.4.3.0 raw pass | Linked to `IDA_Weapons`; values follow the ADS ladder minus about one frame, and indices match ADS animation indices in 62 of 64 weapons. Native use unresolved ([trace](#idle-duration-table-1430-23-september-2026)). |
 | `ReloadInfoArray[].ReloadThreshold` | 36 distinct (0.72–0.8 common) | Probably the fraction at which ammo is committed. |
 | `ReloadInfoArray[].ReloadDelay` / `PostReloadDelay` | 7 nonzero entries on 4 weapons ([L105](../../reference-data/provenance/frosty-2026-09-28-L105-reload-delays.json)) | M87A1, DB-12 and M1014 tactical reloads already add both delays; their empty entries are not displayed. RPK-74M empty reload 3.1 s omits `PostReloadDelay` 0.084 s (3.184 s if counted; operator review). Native timing unresolved. |
 | `Ammo.NumberOfMagazines` | 12 distinct | Reserve ammo; not a TTK input. |
-| `StanceChangePenalties.*` | Varies by class on 1.4.3.0 (L119): `MinAngleOffset` 0.2-7.0 degrees and `Duration` 0.6-0.9 s per transition, zoomed and unzoomed | The 13 September note that it is identical across weapons is superseded; see [Stance change penalties](#stance-change-penalties-l120-29-september-2026). |
+| `StanceChangePenalties.*` | Varies by class on 1.4.3.0 (L119): `MinAngleOffset` 0.2-7.0 degrees and `Duration` 0.6-0.9 s per transition, zoomed and unzoomed | See [Stance change penalties](#stance-change-penalties-l120-29-september-2026). |
 | `CameraRecoil.Spring*`, `UseTimeSinceLastShot` | Near uniform | Camera recoil is not modeled. |
 | `RecoilFadeOut*`, `FirstShotMultiplierVerticalRecoil`, `AutoReplenish*`, `BridgeDelay` | One value | Uniform configured values; native use is unresolved. Neutral values do not prove absence or inactivity. |
 
@@ -2038,9 +2027,7 @@ verifies the standard and Slug projectile selections. The examined Shot registry
 anchors name speed, speed variation, damage indices and spawn delay; they do not
 identify a pellet-direction distribution. Empty arrays in the two PDs are unnamed
 and cannot prove absence of patterns. SDK direction names remain mapping clues.
-Keep the existing unavailable pellet-impact statistics until a typed consumer or
-controlled impact result supports a model. The single direction plotted per shell
-is not a pellet simulation. No random-only runtime mechanism is established.
+No random-only runtime mechanism is established.
 
 Controlled impact result, 22 October 2026: the operator's Firing Range wall
 recordings (Analyzer `reference-data/provenance/shotgun-pattern-measurement-2026-10-22.md`)
@@ -2048,7 +2035,7 @@ put every pellet of a shell inside a cone whose radius is the blueprint
 firing-dispersion angle (KS-18K 0.8°, M87A1 1.0°, DB-12 1.2°), at ADS and standing
 hipfire alike, with the hip spread moving the shell rather than widening the
 pattern, random centre-weighted placement, and no widening across rapid ADS
-strings. The Analyzer's Firing Range now samples pellets on that model; the
+strings. The Analyzer's Firing Range samples pellets on that model; the
 source mechanism and the density law remain untraced.
 
 ## DB-12 pellet-field naming limit (L72, 26 September 2026)
@@ -2718,7 +2705,7 @@ No site value changes. 166 raw-offset checks matched.
 - Stored bases (L4001): 27 and 64.285713 on the M45A1 and Skorpion files, 54 and 150 on the other 61. EA 1.3.3.0: both sidearms use subsonic ammunition by default.
 - 64.29 x 0.14 = 9: the suppressor factor multiplies the base. The site already multiplies.
 - Site: 54 / 150 for every weapon, so it shows 54 / 150 and 0 / 21 for these two where the game shows 27 / 64 and 0 / 9.
-- Proposal: per-weapon base 27 / 64.285713 for `m45a1` and `vz61` in `sim/applyAttachments.js`. No in-game test is needed; the L4001 test is withdrawn.
+- Proposal: per-weapon base 27 / 64.285713 for `m45a1` and `vz61` in `sim/applyAttachments.js`. No in-game test is needed.
 - The screenshot records for these weapons are still marked provisional (machine-read).
 
 6 raw-offset checks matched.
@@ -2761,7 +2748,7 @@ No site value changes. 166 raw-offset checks matched.
 | 55 | upper chest | 26 |
 
 - Mid chest and upper chest: 26. Belly, arms, legs: 22. Head: 36 (26 headshots).
-- The 26-to-22 change is at upper-belly height (hits 9 and 10, 6 and 7), where the site draws it. The L99 rest-pose projection predicted 22 up to 136 cm; that is not what the game shows for a soldier in the aiming stance. The site's chest zone is kept and the L99 proposal is withdrawn.
+- The 26-to-22 change is at upper-belly height (hits 9 and 10, 6 and 7), where the site draws it. A rest-pose projection would put 22 up to 136 cm; that is not what the game shows for a soldier in the aiming stance. The site's chest zone is kept.
 - Several headshots registered with the sight just beside or above the visible helmet, in line with the larger stored head capsule. Not measured.
 - Limits: aim points judged by eye; bots facing the shooter in an aiming stance; no upright or back-view test.
 
@@ -2865,7 +2852,7 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 | `Field_c30df0ef` (projectile) | 5 buckshot, 35 standard, 100 .416 and .375, 3500 APFSDS | penetration or destruction power |
 | `Field_18f6a79f`, `Field_987d381c`, `Field_38941f45` | selectors beside MinAngle and MaxAngle | track the ADS spread-increase model the site already has |
 
-- **Single-weapon outliers, unexplained:** the VSSM has seven gun-sway values zeroed that every other weapon sets (unchanged since 1.4.3.5); the Interdictor stores -0.0254 and -0.0762 (one and three inches in metres) in two recoil-struct fields beside its known 20 / 6 pair. Forty-two outliers are listed in the run folder; 21 follow from the projectile choice.
+- **Single-weapon outliers:** the VSSM has seven gun-sway values zeroed that every other weapon sets (unexplained; unchanged since 1.4.3.5); the Interdictor stores -0.0254 and -0.0762 (one and three inches in metres) in two recoil-struct fields beside its known 20 / 6 pair (position offsets, below). Forty-two outliers are listed in the run folder; 21 follow from the projectile choice.
 - **Timing comparisons that would test the ladders:** sprint-exit to first shot on a P18, PW5A3, M4A1 and M60 (0.2 / 0.3 / 0.4 / 0.8 s if `Field_79600a6a` is that delay); ADS-exit to first shot on an L110, M2010 ESR and AK-205.
 
 ## L4111 - Suppression penalties in the gun-sway data, recoil position offsets and projectile suppression and impulse (29 November 2026)
@@ -2873,7 +2860,7 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 [Receipt](../../reference-data/provenance/frosty-2026-11-29-L4111-suppression-penalties-recoil-offsets-projectile-scalars.json). Follow-up to L4102 (run folder `2026-11-29-reopen-sweep/L4111`). Struct identities come from layout fits against the engine type dump (`Bf6-Strings.txt`); member order inside each struct is not matched, so leaf names are tentative.
 
 - **Suppression penalties (new mechanic in the weapon data).** `Field_61fdaea7` of the gun-sway class fits `GunSwayData.SuppressionPenalties`: a threshold level, angle penalties by stance and movement state, an exponent offset and relative penalties. On 67 weapons the threshold is 0.9 and the penalties are one shared set (angle 0.5 / 1.0 in one block and 0.05 or 0.2 / 1.0 in the other, exponent offset -0.67, relative 0.1 / 0.1 / 0.2). **The VSSM stores zero penalties and a threshold of 1.0.** Reading: above suppression level 0.9 every weapon but the VSSM gets added minimum spread. No modifier class targets the struct and no registry row names it.
-- **Correction to L4081:** it labelled `Field_61fdaea7` as the stance-change penalties. Those are `Field_5c6d9405`.
+- **Stance-change penalties are `Field_5c6d9405`**, not `Field_61fdaea7`.
 - **Suppression is separate from sway.** L4099 found suppression sway stored switched off; this is a spread penalty in the weapon's own data, read natively.
 - **Interdictor recoil position offsets:** in the `RecoilData` struct (`Field_c5d1c8fe`) the Interdictor alone stores -0.0254 and -0.0762 m (one and three inches): a rearward weapon or view displacement range. The 20 / 6 pair is another member of the same struct, angle-like.
 - **Projectile scalars:** `Field_832e839f` sits in a five-float struct that fits `WeaponSuppressionData`: a per-projectile suppression amount in tiers (buckshot 1 to 2, SMG 3.5 to 6, pistol 8, rifle 10, MG 15, sniper 20, .416 and .375 50), with distance-like siblings (12, and 100 / 70 / 50 / 35 / 25). `Field_c30df0ef` reads as `ImpactImpulse` (shotgun 5, standard 35, tank APFSDS 3500; repair tools 15, so it is not suppression). Moderate confidence for both.
@@ -2999,11 +2986,21 @@ Read from the 2.1.3.0 raw files after the update run (decodes in
 - **Protection index field.** `<W>_WB` `Field_58d70acb.Field_9ba8b76b` equals the site's
   `protectionIndex` on all 69 weapons (Mk 1 Mod 0: 3). The bullet material is the top 12 bits of
   `Field_c7584f55.Field_48288193` (69 of 69).
-- **Built on the Mk 24.** `MRGGS_WB` differs from `MRGGA_WB` on 56 of 1,414 scalar leaves (rates, reload times, velocity, protection index, one repeated flag). What it keeps from the assault rifle sets it apart from every other DMR:
-  - **Zeroing: a single 75 m distance, no bracket.** Its zeroing block is the carbines' (`Field_410f6aa8` [75], minimum and maximum -1, RangeFindingInAdsOnly false, delay 0.01). The six other DMRs and the seven bolt-action rifles store the 100 to 500 bracket. The site's `isZeroableWeapon()` goes by class, so the Soldier Target view offers the Mk 1 Mod 0 the 100 to 500 m zero cycle; by the files it has none. Not checked in game. See the L4072 proposal.
-  - **Suppression-receive value 0.05**, the value of 52 weapons; five other DMRs, the sniper rifles and the shotguns store 0.2 (VSSM 0; names by layout, L4116).
-  - **Dispersion block `Field_f40a1d28` 0 / 0 / 0**, as on 37 weapons; the other DMRs store 5.0 / 4 / 1 (DecreasePerSecond and the two uniform-dispersion counts, L4117 names).
-  - **`MaxAmmoCountInWeapon` 61**, the 60-round rifles' value, with magazines of 10, 15 and 20.
+- **Built on the Mk 24.** Three things point to it:
+  - **File comparison.** `MRGGS_WB` differs from `MRGGA_WB` on 56 of 1,414 scalar leaves (rates, reload times, velocity, protection index, the zeroing distance, one repeated flag). The comparison was run against the Mk 24 and the six other DMRs only, not the whole roster.
+  - **Assault-rifle values it shares with the Mk 24 and no other DMR.** Dispersion block `Field_f40a1d28` 0 / 0 / 0, as on 37 weapons; the other DMRs store 5.0 / 4 / 1 (DecreasePerSecond and the two uniform-dispersion counts, L4117 names). `MaxAmmoCountInWeapon` 61, the 60-round rifles' value, with magazines of 10, 15 and 20. A single-distance zeroing block where the other DMRs store a bracket.
+  - **Names.** The asset names are `MRGGA` (Mk 24) and `MRGGS` (Mk 1 Mod 0), and the in-game description calls it the "Sniper companion to the Mk 24".
+- **Zeroing: a single 75 m distance, matching neither its class nor the Mk 24.**
+  - **Stored.** `Field_410f6aa8` [75], minimum and maximum -1, RangeFindingInAdsOnly false, delay 0.01.
+  - **Mk 24.** The same single-distance shape with [100], the assault-rifle value. So the shape is shared with the Mk 24, and the 75 is one of the 56 changed leaves, not something kept from it.
+  - **Other DMRs.** The six other DMRs and the seven bolt-action rifles store the bracket: [100, 200, 300, 400, 500], minimum 100, maximum 1000, RangeFindingInAdsOnly true, delay 0.4.
+  - **Roster rule.** On the other 68 weapons the list follows the class without exception: [75] on the 10 carbines, [100] on the 12 assault rifles and 11 LMGs, [60] on the 11 SMGs, 7 sidearms and 4 shotguns, the bracket on 6 DMRs and 7 sniper rifles. The Mk 1 Mod 0 is the only weapon whose list is another class's.
+  - **Where the value lives.** The 13 bracket weapons link named `Shot.Zeroing` records; the Mk 1 Mod 0's block, like the other single-distance blocks, has no such link, so the 75 is written in its own weapon file.
+  - **In game.** Zeroing is stuck at 75 m (operator's clan report, 8 December 2026). The site locks it to 75 m (`fixedZero`); site bug list entry #34.
+  - **Suspected cause.** Two parts, with different confidence.
+    - **No bracket: probably a leftover of the Mk 24 conversion.** All five zeroing fields are in the single-distance shape, and the same file keeps two other assault-rifle leftovers that do not suit a 10-round DMR (the dispersion block and the 61-round cap). The DMR zeroing setup looks like a step that was not done.
+    - **The 75: unexplained.** It is not the Mk 24's 100, so something set it. Either the designers chose a fixed carbine-length zero for this gun, or the block was filled from a carbine's values. The files do not say which; no earlier build of this weapon exists to compare.
+- **Suppression-receive value 0.05**, the value of 52 weapons; five other DMRs, the sniper rifles and the shotguns store 0.2 (VSSM 0; names by layout, L4116).
 - **Shot-interval field.** `Field_440ed7fa` is 0.067 s (four 1/60 s frames) against 60 / 257.142 = 0.233 s; on the other semi-automatic and automatic weapons it equals 60 / rate (RPK-74M 0.1 against 0.088; manual actions 0.4). The Mk 24 stores 0.1. The field has no known consumer (L4094), so this is an outlier, not a fire-rate claim.
 - **Other roster values.** Sway archetype 3 (as M39 EMR, SVDM, Mk 24). No class-trait package. Magazine count field `Field_4614adfe` 13 for the 10-round, 11 for the 15-round, 8 for the 20-round (M39 EMR base 7). Hip recoil amount exponent -2 where the other DMRs store -3 (on the site).
 - **Stored but not offered:** Hollow Point and Match ammunition branches (`U_PRG_MRGGS_AMO_HollowPoint`, `U_PRG_MRGGS_AMO_Match`) have no record in `Equipment_MRGGS`.

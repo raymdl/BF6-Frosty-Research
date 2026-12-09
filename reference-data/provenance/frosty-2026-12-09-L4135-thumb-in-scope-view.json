@@ -10,8 +10,8 @@
     "id": "L4135",
     "title": "Thumb in the scope view: the ADS left-thumb pose table and the rail flag",
     "status": "finding",
-    "summary": "In ADS the game lays one thumb pose, authored on the M433 (P_1P_HK433_Stand_Idle_ADS_LeftThumb_01), over the left thumb only (LeftThumb.BML), picked by Wep.ADS.LeftThumb.CDB on sight type x weapon x grip: 18 rows on 17 weapons, nearly all with the Low-Profile Stubby, Ribbed Stubby or Adjustable Angled, any optic, with iron sights exempt only on the M433, QBZ-192 and L85A3. Every other weapon and grip gets no thumb pose. The M2010 ESR row (Low-Profile Stubby only) matches the community report that this grip is the worst and the optic does not matter. Every left-rail and top-rail item sets Wep.OccupyRail.Bool, but no game data file reads it, so the rule that drops the thumb when a rail item is fitted (rangefinder on the M2010) runs in game code. The Mk 1 Mod 0 (MRGG_S) and DRS-IAR (M27) are not in the table, so their thumb comes from their own hand-pose sets and the shared grip-family pose, whose bone data was not read.",
-    "reopenWhen": "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+    "summary": "Bug 35 (thumb in the scope view) depends on the soldier skin, by operator firing-range checks on 2.1.3.0 (9 Dec 2026, screenshots seen, not kept): on the Mk 1 Mod 0 with the same magnified optic, standing with a level aim, the Support skin Seized Horizon (Atlas, outfit CHA0034PUCK Set_007) puts the thumb in the scope view and the Assault skin Fall Ranger (outfit CHA0017HIVE Set_005) does not. Class and skin changed together; the operator doubts the class plays a part, and no first-person animation file reads it. The soldier-side files do not explain it by shape, skinning or setup: both outfits bind their first-person parts to the shared SKE_Soldier_1P with identity transforms; the character data (CD) gives every outfit the same first-person entry and no hand pose, offset or first-person setting; the arm mesh files have the same settings on all 17 checked; on every first-person arm mesh of the two characters the thumb tip is weighted fully to LeftHandThumb3 and lies within 1.1 mm (median) and 5.3 mm (max) of Fall Ranger's surface (Seized Horizon +0.7 and +3.9 mm, not an outlier), and no vertex near the left hand is stray or stretched. One per-skin difference lines up with the two observations: on the first-person hand material, the integer setting 65a3e3c636f88bf4 is 0 on Seized Horizon and 1 on Fall Ranger. Across 451 first-person hand materials it is 1 on 418 and 0 on 33; among Atlas outfits it is 0 on Set_007, Set_008 (Trusted Reserve) and Set_009, and 1 on Set_001 (Standard Issue), 003, 005 and 006 (Viral Agent). Its name is not found (2.76 billion candidates under the 7 December parameter-name hash) and no captured game data file holds its key, so what it does is not in the files. EA's precedent: the 2.1.3.0 notes fix a scope obstruction on the Last Hand skin (CHA0042WIND Set_003); in that update only Set_003's first-person arm and body mesh files and the character's CD changed for that character, so EA fixed it in the skin's own first-person mesh data. The old contents were not kept, so what changed inside is not read. The weapon-side table does not predict the bug: in ADS the game lays one thumb pose (P_1P_HK433_Stand_Idle_ADS_LeftThumb_01) over the left thumb, picked by Wep.ADS.LeftThumb.CDB on sight type x weapon x grip (18 rows on 17 weapons), and with Fall Ranger no thumb shows both with a row (M2010 ESR) and without one (Mk 1 Mod 0). The ADS pose is compressed and not decoded. The match screenshot shows the same Seized Horizon glove. The community reports are old. Every left-rail and top-rail item sets Wep.OccupyRail.Bool, but no game data file reads it.",
+    "reopenWhen": "The operator compares Atlas skins with the same class, gun and optic (Trusted Reserve, setting 0, against Standard Issue or Viral Agent, setting 1); the setting's name or reader is found; the ADS pose data is decoded; or a game update changes Seized Horizon's first-person mesh or material files."
    }
   ],
   "assets": [
@@ -86,16 +86,169 @@
     "question": "Which M2010 ESR grip is in the thumb table, and what the rangefinder sets",
     "result": "useful",
     "conclusion": "Its only stubby is BCM (Low-Profile Stubby, grip value 9, also the WSL0016 and WSE0223 skins), the one grip the thumb table lists for the M2010. The flashlights, the laser module, the base Elity ballistic calculator (rangefinder) and its WSE0002, WSE0180 and WSL5501 skins set Wep.OccupyRail.Bool true; the WSL0016 and WSE0068 rangefinder skins set only their attach offset, not the flag. Every TopRailAttachment item sets the flag."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0034PUCK/Character_CHA0034PUCK",
+    "format": "raw-ebx",
+    "sha256": "5d14496266cd07186b8b7f0f1465ea81999cc29a9fde36eece2f280292287f00",
+    "question": "Which outfit each Atlas skin loads",
+    "result": "useful",
+    "conclusion": "Field_8f77fbb3 maps U_PUCK_CSL5338 (Seized Horizon) to U_CDV_CHA0034PUCK_Set_007, U_PUCK_CSL5416 to Set_008, U_PUCK_CSE5620 to Set_006, U_PUCK_CSE0297 to Set_009, U_PUCK_CSE0191 to Set_003, U_PUCK_CSL0058 to Set_005; the base unlock uses the CD default (Set_001)."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0034PUCK/CD_CHA0034PUCK",
+    "format": "raw-ebx",
+    "sha256": "31c4801c19359ad69e551c44db0f5c0cc9401821554edc068914d1c5c8041be9",
+    "question": "Does the Seized Horizon outfit carry a first-person skeleton, bone scale or hand setting",
+    "result": "useful",
+    "conclusion": "CharacterSet option U_PF_CHA0034PUCK_Set_007: parts on SKE_Soldier_3P and SKE_Soldier_1P with identity transforms, bundle pf_cha0034puck_set_007_1620qds_bundle_1p, setters only ClassIdentifier.<class>.Offset. The ClassIdentifier slot offers all four classes (ClassIdentifier.SoldierClass.EnumGS 0-3). Default CharacterSet option Set_001."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0017HIVE/CD_CHA0017HIVE",
+    "format": "raw-ebx",
+    "sha256": "fc5b16a4847b373da25e5d477d0ef02f63d7219654724043d8b4488bec3dea4e",
+    "question": "The same for Fall Ranger",
+    "result": "useful",
+    "conclusion": "CharacterSet option U_PF_CHA0017HIVE_Set_005: parts on SKE_Soldier_3P and SKE_Soldier_1P with identity transforms; setters ClassIdentifier offsets, face-cover and patch-locator states only; no hand setting."
+   },
+   {
+    "path": "Common/Characters/_Soldier/SKE_Soldier_1P",
+    "format": "raw-ebx",
+    "sha256": "06cf07dc0e055240b927e63910952b69abeefc001775a5fabd0ff998de102b96",
+    "question": "First-person bone order and bind pose",
+    "result": "useful",
+    "conclusion": "203 bones (Field_059e9a54); LeftHand 137, LeftHandThumb1-4 159-162, LeftThumbBridge_VPJ 163; model pose Field_793003f0 puts LeftHandThumb1 at (0.482, 1.137, 0.240) m."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0034PUCK/set/set_007/cha0034puck_set_007_1parms_mesh",
+    "format": "raw-ebx",
+    "sha256": "85e35b28bd0024c3a9556c26efc9663467701217df290a53dc882530855a6ca4",
+    "question": "Does the arm mesh asset carry a per-skin setting",
+    "result": "inconclusive",
+    "conclusion": "Same fields and values as cha0017hive_set_005_1parms_mesh apart from its material list and resource; geometry is in the MeshSet resource."
+   },
+   {
+    "path": "common/characters/mp/main/cha0034puck/set/set_007/cha0034puck_set_007_1parms_mesh",
+    "format": "raw-res",
+    "sha256": "960da07a1e7291142456e95f2c3a97c45abb6d31d3ff6ce475c4aa9d73d82142",
+    "question": "Seized Horizon's first-person thumb shape and weights",
+    "result": "useful",
+    "conclusion": "Sections M_Upperbody, M_Glass, M_Arms, M_Hands, M_Upperbody_Shadow; bones 0..202. Thumb tip weighted fully to LeftHandThumb3, 35.8 mm long; against Fall Ranger +0.7 mm median, +3.9 mm max along the normal. No vertex weighted mainly to a left-hand or left-forearm bone lies more than 12 cm from that bone (bind pose); the M_Glass section is 23 vertices on the right forearm."
+   },
+   {
+    "path": "common/characters/mp/main/cha0017hive/set/set_005/cha0017hive_set_005_1parms_mesh",
+    "format": "raw-res",
+    "sha256": "3d82e7325c8856274ad669bfa5780f93244af5b9b581b5232ccbd9c80eeabc7e",
+    "question": "Fall Ranger's first-person thumb shape and weights",
+    "result": "useful",
+    "conclusion": "Sections M_Upperbody, M_Arms, M_Gloves and three shadow sections; thumb tip weighted fully to LeftHandThumb3, 34.8 mm long."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0034PUCK/Set/Set_007/CHA0034PUCK_Set_007_RenderbonesData",
+    "format": "raw-ebx",
+    "sha256": "2dcbfcdd7ba28ca3850cb53751c772d6fc01851f3bc517c02800afaed2d96e58",
+    "question": "Does the outfit drive extra bones that could move the hand",
+    "result": "unrelated-to-question",
+    "conclusion": "SkinEx_Verlet_1Chain physics chains on third-person outfit bones only."
+   },
+   {
+    "path": "win32/pf/pf_cha0034puck_set_007_1620qds_bundle_1p/meshvariationdb_win32",
+    "format": "raw-ebx",
+    "sha256": "ac9cd0fa61470422c04f521939c305c598801a542fc1a0fcdd2026ca7afc89fa",
+    "question": "Which shader the first-person arm materials use",
+    "result": "useful",
+    "conclusion": "All four arm materials point to Systems/Render/Mesh/DefaultShader (shader id 1699879367), as on every first-person outfit of the two characters; the real per-material settings are in the shader-state depot."
+   },
+   {
+    "path": "win32/pf/pf_cha0034puck_set_007_1620qds_bundle_1p_win32_shaderstate/shaderblockdepot_11163760079327134507",
+    "format": "raw-res",
+    "sha256": "287cfb6560ee27d8c845399574f9104afeef9d441632ee3d04c90ed02b627408",
+    "question": "Seized Horizon's first-person hand material settings",
+    "result": "useful",
+    "conclusion": "Hand block (T_CHA0034PUCK_Set_007_Hands_*): 102 parameters; 65a3e3c636f88bf4 = 0."
+   },
+   {
+    "path": "win32/pf/pf_cha0017hive_set_005_155ed8w_bundle_1p_win32_shaderstate/shaderblockdepot_12329854386761191779",
+    "format": "raw-res",
+    "sha256": "987c2860c35fd57db4f113647dd52417fd18aeb0eb146b356ac07b7a17ba0554",
+    "question": "Fall Ranger's first-person hand material settings",
+    "result": "useful",
+    "conclusion": "Hand block (T_CHA0017HIVE_Set_005_Hands_*): the same 102 parameter names; 65a3e3c636f88bf4 = 1. Four d63...-family layer indices also differ from Seized Horizon's."
+   },
+   {
+    "path": "Animations/Common/ClassIdentifier.SoldierClass.EnumGS",
+    "format": "raw-ebx",
+    "sha256": "dcb0b5b2307f5fbb3a53eeeb21320e9b883f9d7ba96b5d3170d2d26d48c91748",
+    "question": "Does first-person animation read the class the character file sets",
+    "result": "useful",
+    "conclusion": "Referenced only by the two CDs in 77,205 raw files."
+   },
+   {
+    "path": "Animations/Glacier/Global/Gamestates/Collection.SoldierClass.EnumGS",
+    "format": "raw-ebx",
+    "sha256": "041051e3a8a765dcd93ff575870857bcd1ffd43e6a02a0d2ad3df37c23483111",
+    "question": "Which animation controllers branch on class",
+    "result": "useful",
+    "conclusion": "19 controllers, all menu, lobby, store, customise, battle-pass and class-select screens; no first-person or weapon controller."
+   },
+   {
+    "path": "Common/UI/Static/MetaData/C2S1/UICosmeticsCharacterSkins_C2S1B1",
+    "format": "raw-ebx",
+    "sha256": "35ae3935f8c26d0383270c3d289235ed8429ba32333d193cb428989407de9691",
+    "question": "Skin names for the Atlas outfits",
+    "result": "useful",
+    "conclusion": "PUCK_CSL5338 Seized Horizon, PUCK_CSE5620 Viral Agent, PUCK_CSL5416 Trusted Reserve, PUCK_CSE0297 no English string. Fall Ranger (HIVE_CSL0031) and Standard Issue are in UICosmeticsCharacterSkins_S2B1."
+   },
+   {
+    "path": "Common/UI/Static/MetaData/C2S1/UICosmeticsCharacterSkins_C2S1B2",
+    "format": "raw-ebx",
+    "sha256": "e6fc660df85cfba933f4e2c5f20a34bc35c1a3ac377dffd33b1213d3e86ff3e5",
+    "question": "Which outfit is the Last Hand skin (patch notes 2.1.3.0 item 3)",
+    "result": "useful",
+    "conclusion": "Record WIND_CSL5485: name Last Hand (string 2732B86F), description of a card dealer."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0042WIND/Character_CHA0042WIND",
+    "format": "raw-ebx",
+    "sha256": "615be7c6766698d0f535280ba8feefc10b28a36badd9e3ff79614641dced124a",
+    "question": "Which outfit is the Last Hand skin",
+    "result": "useful",
+    "conclusion": "Field_8f77fbb3 maps U_WIND_CSL5485 (Last Hand) to U_CDV_CHA0042WIND_Set_003 and U_WIND_CSL5661 to Set_002. Unchanged between 2.1.2.5 and 2.1.3.0."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0042WIND/CD_CHA0042WIND",
+    "format": "raw-ebx",
+    "sha256": "b793f739a51f94ab6702b3a22da956522b237ca2d7805bc2e977155ace2bb4c5",
+    "question": "What EA's 2.1.3.0 Last Hand fix changed; whether character data sets per-outfit first-person values",
+    "result": "useful",
+    "conclusion": "Changed in 2.1.3.0 (44,196 to 45,472 bytes). Set_003's entry lists two first-person parts on SKE_Soldier_1P with identity transforms, like every outfit of the three characters checked; no hand pose, offset or first-person value. The old contents were not kept."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0042WIND/set/set_003/cha0042wind_set_003_1parms_mesh",
+    "format": "raw-ebx",
+    "sha256": "d33b1568a56848fee18c190df527714ebed288936bc3db80f1c58b144a5f87af",
+    "question": "What EA's 2.1.3.0 Last Hand fix changed",
+    "result": "useful",
+    "conclusion": "Record hash changed in 2.1.3.0 at the same size (1,352 bytes), as did cha0042wind_set_003_1p_mesh; the settings equal every other first-person arm mesh apart from the resource reference, a hash and three material slots. So the fix is in the mesh data, which was not read for 2.1.2.5."
+   },
+   {
+    "path": "Common/Characters/MP/Main/CHA0042WIND/set/set_003/cha0042wind_set_003_1p_mesh",
+    "format": "raw-ebx",
+    "sha256": "9a94453e2269e12be7417ad7c371303c57a4cc8d11e3bcdc533e20f6c53e7f25",
+    "question": "What EA's 2.1.3.0 Last Hand fix changed",
+    "result": "inconclusive",
+    "conclusion": "Record hash changed in 2.1.3.0 at the same size (1,104 bytes); settings equal the other first-person body meshes. The shoulder fix (notes item 4) fits this file; its 2.1.2.5 contents were not kept."
    }
   ],
   "site": []
  },
- "question": "Why the soldier's left thumb covers the scope view with some grip and rail combinations (ATTACHMENT_BUGS.md #35)",
+ "question": "Why the soldier's left thumb covers the scope view (ATTACHMENT_BUGS.md #35): the weapon side (grip, rail, thumb pose table) and the soldier side (skin; class kept as an unseparated confound)",
  "reports": [
   "Operator: Mk 1 Mod 0, PVQ-31 4.00x, Adjustable Angled (9 Dec 2026)",
   "Reddit: DRS-IAR, LPVO, stubby grip",
   "EA forum: M2010 ESR, worst with the Low-Profile Stubby and an empty left rail; no thumb with the rangefinder; optic does not matter",
-  "Operator: B36A4 with no grip shows no thumb (optic redraw screenshots, 7 Dec 2026)"
+  "Operator: B36A4 with no grip shows no thumb (optic redraw screenshots, 7 Dec 2026)",
+  "Operator firing-range checks, 2.1.3.0 (9 Dec 2026), standing, level aim. Fall Ranger skin (Assault): M2010 ESR (stubby grip, empty left rail, iron sights and scope) and Mk 1 Mod 0 (magnified optic) show no thumb in view in ADS. Seized Horizon skin (Support, Task Force Vector, Atlas): Mk 1 Mod 0 with the same optic shows the thumb in the lower part of the scope view. The Mk 1 Mod 0 match screenshot of the same day shows the same Seized Horizon glove in view, tinted tan by the map's lighting (operator's side-by-side comparison)."
  ],
  "captures": [
   "builds/2.1.3.0/reports/hand-pose-thumb-2026-12-09",
@@ -106,7 +259,13 @@
   "anim-layer-controllers-2026-12-09 (749)",
   "anim-controllers-rest-2026-12-09 (3681)",
   "anim-graph-misc-2026-12-09 (3826)",
-  "m27-enumerator-2026-12-09 (Wep.Rifle.M27.EnumeratorPairGS: the DRS-IAR sets FB.Wep.SpecificWeapon.EnumGS to M27, value 40; MRGGS's pair, captured earlier, sets MRGG_S, value 141)"
+  "m27-enumerator-2026-12-09 (Wep.Rifle.M27.EnumeratorPairGS: the DRS-IAR sets FB.Wep.SpecificWeapon.EnumGS to M27, value 40; MRGGS's pair, captured earlier, sets MRGG_S, value 141)",
+  "soldier-skin-thumb-2026-12-09 (217: character, CD, unlock, outfit mesh and RenderbonesData files of CHA0034PUCK and CHA0017HIVE)",
+  "soldier-1p-meshvariation-2026-12-09 (18 first-person mesh variation databases of the two characters)",
+  "anim-1p-global-class-2026-12-09 (5,180: every Glacier global and first-person asset animation file not captured before)",
+  "anim-assets-rest-class-2026-12-09 (12,091: every other Glacier and Common animation asset)",
+  "soldier-1p-arms-meshes-2026-12-09 (FrostyCmd export-meshes of the 14 arm meshes, export-res of 473 first-person shader-state depots, scripts, results.md, results.txt, class-scan.txt)",
+  "last-hand-skin-2026-12-09 (365: Last Hand character, CD, unlock and first-person mesh files of CHA0042WIND, and the U_PF and U_CDV outfit files of every character)"
  ],
  "method": "Decoded the CDB match tables from raw bytes: the row block follows a u32 count (lanes x 16-row groups); per key, lanemap Field_74701328 gives the first lane (65535 = continuation); a key with one value lane carries a value byte and a mask byte (mask 0 = any), a key with several lanes is a bit set over the enum values. Checked against HPoses.GripPose.Attach.LeftHand.CDB, whose 23 rows map one-to-one onto its 23 clip imports. Enum names from Wep.SightType.Enum, Wep.SpecificWeapon.Enum and Wep.Attachment.Grip.Enum; in-game grip names from the AD_ title rows in ATTACHMENTS.md.",
  "thumbTable": {
@@ -275,11 +434,30 @@
   ]
  },
  "railFlagSearch": "GUID (both byte orders) and name-string scans over capture/collection/raw (43,852 files) and every 2026-12-09 report folder (about 8,300 animation controllers, nodes, graphs, blend masks and game states): Wep.OccupyRail.Bool appears only in its own file and the 69 MD_ files that set it. Wep.HandAttachOverlap.Bool and Wep.HPoseRailGripOffset.Vec3 have no writer in data either; Wep.HandAttachOverlap.Cached.Bool is read only by Wep.Attachment.Grip.CDB.",
- "notExplained": "MRGG_S (Mk 1 Mod 0) and M27 (DRS-IAR) have no thumb-table row, so the ADS thumb layer gives them no pose; their thumb in the scope view comes from HPoses.LeftHand.MRGGS.PC / HPoses.LeftHandM27.PC and the grip-family pose (Adjustable Angled -> AngledGrip, stubbies -> VertGrip), whose bone data is compressed and was not read.",
+ "notExplained": "What the hand-material setting 65a3e3c636f88bf4 does, and whether it decides whether the thumb shows. What EA changed inside the Last Hand first-person meshes. Whether the class or the character plays a part (not separated in game; the operator doubts the class does). Whether the thumb table (no MRGG_S or M27 row) interacts with the skin.",
  "limits": [
   "Pose bone data (thumb height) not decoded for any clip.",
+  "The skin dependence rests on one operator comparison (Seized Horizon on Support against Fall Ranger on Assault, Mk 1 Mod 0, firing range, 2.1.3.0, 9 Dec 2026); class and skin are confounded. The hand-material setting matches that one comparison only; its effect is not known. Whether the thumb table causes, fixes or is unrelated to the bug is not established. The community reports are old and do not reflect the current build (operator, 9 Dec 2026).",
+  "The table lists Adjustable Angled for the AK-205, NVO-228E and PW5A3, which the site data does not offer on those guns; the M2010 ESR offers only the Low-Profile Stubby of the three listed grips.",
   "The rail rule is inferred from the M2010 report plus the flag's setters; its code is not readable.",
   "The thumb table was not compared with earlier builds: no earlier capture of it exists.",
-  "Two M2010 ESR rangefinder skins (WSL0016, WSE0068) do not set the rail flag; if the code rule reads only that flag, the thumb would stay with those skins fitted. Not checked in game."
- ]
+  "Two M2010 ESR rangefinder skins (WSL0016, WSE0068) do not set the rail flag; if the code rule reads only that flag, the thumb would stay with those skins fitted. Not checked in game.",
+  "Thumb geometry is compared in the bind pose; the ADS pose is not decoded, so the thumb's position in ADS is not computed for any skin.",
+  "8 of 473 first-person shader-state depots were not parsed by parse_depot (cha0008idol_set_003, cha0011mute_set_007, cha0013melt_set_005, cha0014fuel_set_004, cha0015belt_set_003, cha0021spin_set_013, cha0052heal_set_001, cha0052heal_set_002); their hand setting is unknown.",
+  "The Last Hand comparison rests on catalog record hashes and sizes; the 2.1.2.5 file contents were not kept, so the fix is located (Set_003's first-person meshes) but not read.",
+  "The setting's name was searched, not found: 2.76 billion candidates under the 7 December parameter-name hash, one nonsense chance hit (expected 0.64)."
+ ],
+ "soldierSide": {
+  "skins": "Seized Horizon = U_PUCK_CSL5338 -> U_CDV_CHA0034PUCK_Set_007 (Character_CHA0034PUCK, Atlas). Fall Ranger = U_HIVE_CSL0031 -> U_CDV_CHA0017HIVE_Set_005. Default (first CharacterSet option): PUCK Set_001 (Standard Issue), HIVE Set_001. Viral Agent = PUCK Set_006, Trusted Reserve = PUCK Set_008, PUCK_CSE0297 = PUCK Set_009 (no English name; its bundle uses Set_008's arm mesh). HIVE Set_007, 008 and 012 use Set_001's arm mesh. Every CD offers all four ClassIdentifier options; the class options set patch-placement offsets and 3P.TorsoGearProcedural.Enable.Bool only.",
+  "skeleton": "The CharacterSet option of each outfit lists its parts with SKE_Soldier_3P or SKE_Soldier_1P and identity transforms (Field_20933c0b). The first-person arm meshes' bone list is 0..202, exactly SKE_Soldier_1P's 203 bones (thumb bones 159-163).",
+  "renderbones": "CHA0034PUCK_Set_007_RenderbonesData and cha0017hive_set_005_RenderbonesData hold only SkinEx_Verlet_1Chain chains (27 between them) on third-person outfit bones; the first-person arm meshes have no extra bones.",
+  "thumbGeometry": "MeshSet layout: per section, streams one after another (stream k at voff + sum of stride x vcount before it; the total equals the next section's voff). Position half4, blend indices ushort4 x2, weights ubyte4 x2 (sum 255), normal half4. In the bind pose (SKE_Soldier_1P model pose), the thumb tip (weight >= 0.99 on LeftHandThumb3) of all 14 meshes extends 34.8-36.0 mm along the bone and +-10 to 16 mm across. Thumb2 and Thumb3 surfaces of every outfit against Fall Ranger, along the vertex normal: median -0.0 to +1.1 mm, max 2.9 to 5.3 mm; Seized Horizon +0.7 / +3.9 mm. On the whole left hand the two gloves differ by 2.2 mm median; Fall Ranger is the bulkier one at the back of the hand and thumb base (up to 12 mm), Seized Horizon on the ring and little fingers (up to 10 mm).",
+  "classScan": "GUID (both byte orders) and SoldierClass text scans over capture/collection/raw and every 2.1.3.0 report folder, 77,205 raw files, including all 2,569 Glacier controllers and every Glacier global and asset animation file: the class states (ClassIdentifier.SoldierClass.EnumGS, MM.SoldierClass.Enum(GS), Collection.SoldierClass.Enum(GS), MM.SoldierClass.Recon.EnumGSItem, ClassIdentifier.<class>.Offset) are read only by 19 menu, lobby, store and class-select controllers (Collection.SoldierClass.EnumGS), SoldierMotionMachine, SoldierOnlyPublicChannels, three DQD_ UI data queries, the two CDs and MD_CHA_Shared_DropBag. The scan also covers all 1,884 Kingston controllers, but only 338 of 583 Kingston global files and 7 of 529 Kingston assets.",
+  "handMaterial": "All first-person outfit materials use Systems/Render/Mesh/DefaultShader in the mesh variation database; the compiled shader-state depot holds the per-material blocks. Every first-person hand block has the same 102 parameter names. Seized Horizon's hand block differs from Fall Ranger's in five integers only: four of the eight d63...-family values (per-channel layer indices that vary freely between body parts on every outfit) and 65a3e3c636f88bf4 (type a1c34f4a): 0 on Seized Horizon, 1 on Fall Ranger. Over 473 exported depots (465 parsed), the hand block has it 1 on 418 and 0 on 33 (the 33 listed in hand-flag.json); body blocks have 0, bare-skin arm blocks have 0 or 1. No other hand-block value separates the 0 and 1 groups.",
+  "notRead": "The ADS animation pose (compressed bone data), the engine code that draws the scope view or reads the material setting, and the 2.1.2.5 contents of the Last Hand first-person meshes. So the files do not show where the thumb ends up in ADS for either skin, what the setting changes, or what EA changed for Last Hand.",
+  "lastHand": "Patch notes 2.1.3.0 items 3-4: scopes of 2.50x or higher no longer obstruct view with the Last Hand skin; its shoulder mesh no longer shows in first person with certain weapons. Last Hand = WIND_CSL5485 (UICosmeticsCharacterSkins_C2S1B2) -> U_CDV_CHA0042WIND_Set_003 (Character_CHA0042WIND Field_8f77fbb3). Between the 2.1.2.5 and 2.1.3.0 catalogs, of 150 CHA0042WIND files (voice excluded) only cha0042wind_set_003_1parms_mesh (1,352 bytes both builds), cha0042wind_set_003_1p_mesh (1,104 bytes both) and CD_CHA0042WIND (44,196 to 45,472 bytes) changed; no Last Hand texture, outfit, unlock or mesh variation file changed. Same-size mesh files with a new record hash point to new mesh data (the files hold the mesh resource reference). Six other outfits' first-person meshes also changed without a note (KNOW Set_006 arms, RAZE Set_006 body, FINE Set_013 arms, TACK Set_008 body, ROCK Set_003 and WAIT Set_001 both). No 2.1.2.5 copy of these files or of the 1P shader-state depots exists, so the old contents and the old hand-setting value are not read; Last Hand's hand block has the setting at 1 on 2.1.3.0, its upper-body block also 1 (21 of 559 upper-body blocks).",
+  "characterData": "CD_CHA0034PUCK, CD_CHA0017HIVE and CD_CHA0042WIND hold one CharacterSet entry (Class_0653128c) per outfit: third-person part bounds, the parts list (third-person parts on SKE_Soldier_3P, two first-person parts on SKE_Soldier_1P, all identity transforms), patch tags, bundle names and links to motion-machine variable setters (patch locators, face cover, class-identifier offsets, 3P.TorsoGearProcedural). The first-person part entries are the same on every outfit; no outfit sets a hand pose, hand offset or first-person value. Field_67c7e5dd and Field_0f096849 differ between outfits but group Seized Horizon with Viral Agent and Set_005, not with Trusted Reserve.",
+  "meshFiles": "All 17 first-person arm mesh files checked (14 of PUCK and HIVE, 3 of WIND) and 17 first-person body mesh files have the same settings apart from the resource reference, a hash and the material count. Seized Horizon's arm mesh is the only one with four materials: M_Upperbody (with 951 vertices on Spine1), M_Glass (23 vertices on the right forearm), M_Arms and M_Hands. No vertex weighted mainly to a left-hand or left-forearm bone lies more than 12 cm from that bone in the bind pose on any of the 14 meshes.",
+  "settingName": "Name search with the 7 December parameter-name hash (seeded djb2-XOR, seed 0x6875ca4d, over common/shaders/sharedparameters/<folder>/sp_<name>; target id 26729, 32-bit name hash 686965a3; control common/shaders/sharedparameters/scope/sp_reticlesize lands on its known key): 16.0 million harvested strings whole, 11.9 million tokens after 191 folder prefixes, and 151 hand, first-person, skin and render words in 1 to 3 word names after 34 prefixes; 2.76 billion candidates, expected chance hits 0.64; one hit, environment/acb483, which is not a name. The key's 8 bytes occur in none of 77,570 captured EBX files. Script name_flag.py, output name-flag.txt."
+ }
 }

@@ -90,7 +90,7 @@ No operation control (add, replace or multiply) exists for any of these. Equal n
 
 | Item | Class | Statement |
 |---|---|---|
-| Supply Pouch | Attributed UI statement | UI `CF806780`: single-use pouch that replenishes ammo and medical supplies for the owner or teammates; fully restores health and a portion of ammo capacity for primary and secondary weapons (corrected 26 November 2026: this row had the two halves reversed; the text is unchanged in 2.1.2.0 and 2.1.2.5). |
+| Supply Pouch | Attributed UI statement | UI `CF806780`: single-use pouch that replenishes ammo and medical supplies for the owner or teammates; fully restores health and a portion of ammo capacity for primary and secondary weapons (text unchanged in 2.1.2.0 and 2.1.2.5). |
 | Supply Pouch | Stored source value | Provider selects five effect entries (auto-replenish, GasMask and NVG resupply, three ammo rows to PrimaryWeapon and Sidearm). Unnamed lifetime candidate 60 and UI-only 30 / 15 classified. Resource and mode applicability of the GasMask and NVG effects is unproved. |
 | Supply Crate / Supply Bag | Stored source value | Pickup reaches enable and callback graphs (RIDs `4416c7136c35d68f`, `0ec7446691fdd4a3`); the callback binds the self-speedup affector. AmmoCrate selects PrimaryWeapon and Sidearm. Crate parents select the MedicCrate healing affector: two null-reference f32 wrappers with literals 0 and 20, a direct 2.5, three false flags; its selector selects the Ignore_Damage token, a configuration token and not damage immunity. |
 | ActiveMedic (Restock Allies) | Attributed UI statement | UI `B29284A3`: "Resupply and heal nearby friendly forces for 10 seconds. Reviving teammates takes only 1.7 seconds." Both Support paths select ActiveMedic (slot 3); Support path 2 selects CrateResupplyPlus (slot 0). KST children store Boolean false with unknown polarity. |
@@ -196,7 +196,7 @@ Every lock-on weapon points at one or more locking controller objects (`Class_9a
 | `WB_IGLA` | 1.8 / 0.5 / 1.5 / 0.1 / 600 / 39 and 1.2 / 0.5 / 1.5 / 0.1 / 800 / 39 |
 | `WB_Javelin` | 1.8 / 0.5 / 1.5 / 0.1 / 650 / 39 and 1 / 0.5 / 1.5 / 0.1 / 750 / 39 |
 | `WB_MBTLAW` | 3 / -1 / 5 / 0.5 / 650 / 0 |
-| `WB_PLD` (laser designator) | 1.2 / -1 / 1 / 1.5 / 750 / 0 and 1.2 / -1 / 1 / 1.5 / 650 / 0; registry primary 1.5 and secondary 1.2 lock time with ray length 750 |
+| `WB_PLD` (laser designator) | 1.2 / -1 / 1 / 1.5 / 750 / 0 and 1.2 / -1 / 1 / 1.5 / 650 / 0; the registry agrees (lock 1.2 on both, ray 750 and 650; L4126) |
 | Fighter air-to-air (`F22`, `SU57`) | 1 / -1 / 0.5 / 1.5 / 800 / 0 and 0.625 / -1 / 0.5 / 1.5 / 800 / 0; registry 665 default and 800 painted, lock time 1 for both |
 | Attack helicopter air-to-air | 1.25 / -1 / 0.5 / 1.5 / 800 / 0; registry 650 default and 780 painted |
 | Mobile AA missile (`Gepard`) | 1 / -1 / 0.5 / 1 / 800 / 0 and 0.625 / -1 / 0.5 / 1 / 800 / 0; registry 650 default and 780 painted |
@@ -320,10 +320,10 @@ Stored on 2.1.2.5 (one worker read; values that confirm an earlier lead say so):
   `Field_5ef7b9a1` 60 (the hash is TimeToLive elsewhere; here a candidate).
 - Ammunition entries 0, 1, 2: `Field_5b881d59` 2, 3, 4 (unnamed; confirms L3315; which weapon
   class takes which entry is not stored in a read field). Healing 0 / 20 / 2.5 (confirms L3315).
-- The supply sphere lists ten effects, not five: healing, ammunition, auto-replenish, gas mask,
+- The supply sphere lists ten effects: healing, ammunition, auto-replenish, gas mask,
   NVG resupply and five REDSEC ammunition pouches (1.0 each).
 - Not found: cooldown, pickup radius, gravity, gas mask and NVG amounts. The "health regeneration
-  25 for 4" in the Supply row below was not found in the gadget registry on 2.1.2.5; open.
+  25 for 4" in the Supply row below is not in the gadget registry on 2.1.2.5: the rows were removed.
 - Open: whether the 0.1 registry value is the whole throw-to-fire delay at run time, and what the
   three zeroed object-8 fields are. A timing from throw to the next shot would settle both.
 
@@ -757,11 +757,9 @@ A standard repair at 40 would then be a third of a tank's own regeneration rate,
 
 Test: repair a tank from a known health for exactly 10 s; 400 gained means 40 health per second.
 
-## L3366 - Claymore fragmentation damage 50 (9 October 2026)
+## L3366, L3367 - Claymore: the 50 in its projectile file is a shared value, not its damage (9 October 2026)
 
-**Withdrawn in L3367 below: the value 50 is shared by other gadgets and is not the Claymore's damage.**
-
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3366-claymore-fragment-damage-50.json). EA's [1.3.1.0 notes](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-3-1-0): Claymore fragmentation base close-range damage 65 to 50. The blast object holds BlastDamage 1 (L164), so the figure is elsewhere: `M18Claymore_Projectile` has a property list (`Class_1788e77e`) of name-hash and value pairs with three floats:
+Receipts: [L3366](../../reference-data/provenance/frosty-2026-10-09-L3366-claymore-fragment-damage-50.json), [L3367](../../reference-data/provenance/frosty-2026-10-09-L3367-claymore-50-shared-default.json). EA's [1.3.1.0 notes](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-3-1-0): Claymore fragmentation base close-range damage 65 to 50. The blast object holds BlastDamage 1 (L164), and no registry row is named for Claymore damage. `M18Claymore_Projectile` has a property list (`Class_1788e77e`) of name-hash and value pairs with three floats:
 
 | Name hash | Value |
 |---|---|
@@ -769,15 +767,9 @@ Test: repair a tank from a known health for exactly 10 s; 400 gained means 40 he
 | `2b71592f` | 50 |
 | `2b7158ae` | 15 |
 
-The 50 equals EA's figure. The names are hashes of one family; what 30 and 15 mean is not read. No registry row is named for Claymore damage. 3 raw-offset checks matched.
+The same three values under the same name hashes are in 8 gadget projectile files, among them `PBNS_ATMine`, `PB_M4SLAM`, `PB_NS_EODBot_Mines`, `PBNS_MobileJammer` and `PBNS_ProximityGrenade`. A value shared by mines, a jammer and a sensor grenade is not a damage figure, so this 50 is not the Claymore's damage; what the three values mean is not read. 7 raw-offset checks matched.
 
-Test: health lost to an enemy Claymore at 1 m and at the edge of its range.
-
-## L3367 - Correction: the Claymore's 50 is a shared value, not its damage (9 October 2026)
-
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3367-claymore-50-shared-default.json). L3366 above is withdrawn. The same three values under the same name hashes (30, 50, 15) are in 8 gadget projectile files, among them `PBNS_ATMine`, `PB_M4SLAM`, `PB_NS_EODBot_Mines`, `PBNS_MobileJammer` and `PBNS_ProximityGrenade`. A value shared by mines, a jammer and a sensor grenade is not a damage figure; the match with EA's Claymore figure was a coincidence.
-
-The Claymore's fragmentation damage (EA: 50) is not located in stored data: blast object BlastDamage 1, no registry row, no file-specific value. 4 raw-offset checks matched.
+The Claymore's damage is computed in its graph: 50 against a standing target and 100 against a sprinter (L4105 below).
 
 Test: health lost to an enemy Claymore at 1 m.
 
@@ -941,30 +933,9 @@ Test: health lost by a tank to one JAGM hit.
 
 Test: health lost in the first and in the eighth second inside an incendiary grenade fire.
 
-## L3385 - Repair Tool and EOD Bot damage to vehicles (9 October 2026) - Replaced by L3386
+## L3385, L3386 - Repair Tool and EOD Bot: affectors, vehicle damage and the stacking table (9 October 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3385-repair-tool-vehicle-damage-affector.json). Dataset: `reference-data/frosty/repair-tool-vehicle-damage-affector.json`. `Affector_RepairToolDamageVehicle` and `Affector_EODBot_DamageVehicle` hold the same seven entries on material 479. Per application, times the grid value:
-
-| Entry | InitialDamage | Tank / IFV (x1) | Helicopter (x1.25) | Light vehicle (x2) |
-|---|---|---|---|---|
-| 0 | 10 | 10 | 12.5 | 20 |
-| 1 | 5 | 5 | 6.25 | 10 |
-| 2 | 7.5 | 7.5 | 9.375 | 15 |
-| 3 | 12.5 | 12.5 | 15.625 | 25 |
-| 4 | 15 | 15 | 18.75 | 30 |
-| 5 | 17.5 | 17.5 | 21.875 | 35 |
-| 6 | 20 | 20 | 25 | 40 |
-
-- Registry: `RepairTool_Damage Vehicle Rank` 3, `RepairTool_BR_Damage Vehicle Rank` 5, `RepairTool_Apply Damage/ Repair Interval` 0.1. If the rank is the entry index: 12.5 in multiplayer, 17.5 in Battle Royale (candidate, joined by name).
-- 12.5 every 0.1 s would be 125 per second against a tank, about twice the repair rate; the tick rate is not confirmed.
-
-36 raw-offset checks matched.
-
-Test: health an enemy tank loses in 5 s of Repair Tool use.
-
-## L3386 - Repair Tool affectors and the stacking table (9 October 2026, replaces L3385)
-
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3386-repair-tool-affectors-and-stacking-table.json). Dataset: `reference-data/frosty/repair-tool-affectors-and-stacking-table.json`. Registry rows:
+Receipts: [L3385](../../reference-data/provenance/frosty-2026-10-09-L3385-repair-tool-vehicle-damage-affector.json), [L3386](../../reference-data/provenance/frosty-2026-10-09-L3386-repair-tool-affectors-and-stacking-table.json). `Affector_RepairToolDamageVehicle` and `Affector_EODBot_DamageVehicle` hold the same seven damage entries. Dataset: `reference-data/frosty/repair-tool-affectors-and-stacking-table.json`. Registry rows:
 
 | Registry row | Default |
 |---|---|
@@ -1009,7 +980,8 @@ Damage entries (both damage affectors, material 479), per application, times the
 | 6 | 20 | 20 | 25 | 40 |
 
 - `Damage Vehicle Rank` 3 and 5 point at 12.5 and 17.5 if the rank is the entry index (candidate, joined by name).
-- Whether the damage to enemy vehicles is the `AntiRepair` per-second row (30) or a damage entry per 0.1 s is not settled; L3385 wrongly ruled the first out.
+- Damage to an enemy vehicle is the damage entry (12.5 at rank 3), not an `AntiRepair` row: those rows are reduced repair on a friendly vehicle under Anti-Repair (L4114 below). Whether every 0.1 s tick re-triggers the damage is not stored.
+- Test: health an enemy tank loses in 5 s of Repair Tool use.
 
 81 raw-offset checks matched.
 
@@ -1023,7 +995,7 @@ Tests: repair time of a damaged tank with one and with two repairers; health an 
 - Supply crate (`SimEx_SupplyCrate_Granite`): tick period 5 s (floor 0.01); each tick applies a per-weapon-class ammunition affector with parameter 4.95; the target must have health above 0.
 - Flashbang, Stun Drill and Stun Drill trigger flash share one rule: effect class from view angle (in front, sides, behind) and close or far range, six duration tunables, plus 0.2 s, through `Affector_Flashbang`.
 - Concussion grenade: three rings (close, mid, max radius tunables), each with its own duration tunable and its own entry of `Affector_ConcussionGrenade`.
-- PTKM1R: only vehicles faster than `VehicleMovingThreshold` and between MinimumRange and MaximumRange trigger it; scan period 0.1 s; an owner-state branch uses a 180 half-angle and 1.5 x MaximumRange.
+- PTKM1R: only vehicles faster than `VehicleMovingThreshold` and between MinimumRange and MaximumRange trigger it; scan period 0.1 s; without a perk the scan uses a 180 half-angle and range 50, with it a 90 half-angle and 1.5 x MaximumRange (L4105 below).
 - Incendiary, thermobaric, proximity grenade and others are described in the findings file; those rows are a delegated reading and are not individually raw-checked.
 
 14 raw-offset checks matched.
@@ -1129,8 +1101,7 @@ reader's summary per gadget is in [the mechanics overview](../guides/GADGET_MECH
   `M320_LVG_BlastRadius` 3.5; four `Thermobaric …` rows (fire damage duration 4); `AirburstIncendiary_
   SmokeBlockingRadius` 2.5; `Drone_Destroy Gadget Cooldown` 5; `VSC_Total Ammo Supplies` 15 and
   `VSC_Resupply Neutral Vehicles Max Time` 15; `AdrenalineShot_Rank` 5; `SupplyPouch_
-  HealthRegenerationRate` 25 and `SupplyPouch_RegenerationDuration` 4 (this closes the open item
-  above: the "25 for 4" rows were removed, not missed); `PB_M320Smoke` and `PB_M320StickyLauncher`.
+  HealthRegenerationRate` 25 and `SupplyPouch_RegenerationDuration` 4 (the "25 for 4" rows); `PB_M320Smoke` and `PB_M320StickyLauncher`.
 - Added rows: full `WB_IGLA` and `PB_NS_IGLA` sets; `WB_UAVJammer` and `VEH_UAVJammer` (Signal
   Jammer); `BR_*_AmmoProvided` 60, 5, 50, 60, 10; `ATMine_TransportDetectionInterval` 2; four
   `PTKM1R_CivilianVehicle…` rows (dispersion 4 to 12, velocity 10 to 30).
@@ -1216,10 +1187,10 @@ not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 
 - **Launchers:** the graphs in this slice are presentation only (the Javelin locking-rate graph holds UI thresholds). Lock rules stay with the locking-controller objects above.
 - **Mine arming (new):** the M15 AT mine arms 2.0 s after placement, the PTKM-1R 1.5 s.
-- **PTKM-1R scan (corrects the line above about a 180 half-angle owner-state branch):** without the perk (id 3318450748, unresolved) the scan uses `SearchHalfAngle` 180, range 50 and minimum range 5; with it the half-angle is 90 and the range `MaximumRange` x 1.5 = 75. Scan every 0.1 s; vehicles slower than 4.5 are ignored. Its civilian-vehicle dispersion runs 4 to 12 over speeds 10 to 30.
+- **PTKM-1R scan:** without the perk (id 3318450748, unresolved) the scan uses `SearchHalfAngle` 180, range 50 and minimum range 5; with it the half-angle is 90 and the range `MaximumRange` x 1.5 = 75. Scan every 0.1 s; vehicles slower than 4.5 are ignored. Its civilian-vehicle dispersion runs 4 to 12 over speeds 10 to 30.
 - **Claymore (formula completed):** `Range` 15, `BaseDamage` 2, `PelletCount` 700, `PelletLimit` 25, stance factors 1.19 standing and 0.79 crouched, armour 0.67, rounded to 5, and `SprintModifier` 2 for a sprinting target. Result: 50 against a standing target and 100 against a sprinter (35 and 65 with armour). No range falloff in this graph.
 - **Concussion:** rings confirmed (3.5 s within 5 m, 2.5 s within 7, 1.5 s within 9). The ADS block (L4099) compares remaining **ticks** with 40, not seconds.
-- **Thermobaric (conflict, settled by L4109 below: the tunable graph is the player's):** `SimEx_Thermobaric` hard-codes fire 3.0 s and concussion 2.5 s; `SimEx_OverlapAndApplyThermobaricAffector` reads `Fire damage duration` 2.5 and `Concussion effect duration` 1.0. Which graph is live is not shown; the 4.0 s in the table above is in neither.
+- **Thermobaric:** two graphs. `SimEx_Thermobaric` hard-codes fire 3.0 s and concussion 2.5 s; `SimEx_OverlapAndApplyThermobaricAffector` reads `Fire damage duration` 2.5 and `Concussion effect duration` 1.0. The player projectile uses the second (L4109 below); the 4.0 s in the table above is in neither.
 - **Incendiary:** fire radius 2.2 against the grenade radius 1.7; exit burn 4.0 s; update every 0.25 s.
 - **Flashbang:** durations confirmed (3.5 / 2.5 / 1.5 / 1.0 / 0.6 / 0.2 s plus 0.2, ranges 6 and 12 m, angles 60 and 90); screen intensity by rank 1.0 / 0.8 / 0.6 / 0.3 / 0.2 / 0.1.
 - **Supply Pouch:** effect lasts 10.1 s (15.1 s with perk id 265749456, unresolved), 1 s tick.
@@ -1232,7 +1203,7 @@ not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 
 [Receipt](../../reference-data/provenance/frosty-2026-11-29-L4104-gadget-graphs-defib-nvg-pld-repair.json). Read from 19 of the 61 gameplay graphs among 118 gadget bodies captured on 29 November (run folder `2026-11-29-reopen-sweep/L4104`; all 44 recorded constants re-read by the lead). Stored logic; not checked in game.
 
-- **Defibrillator charge tiers (new):** charge time 0.3 s; progress below 0.40 gives tier 0, then tiers step at 0.52, 0.64, 0.76 and 0.88, with full charge the top. Both the revive affector and the enemy damage affector hold 50, 60, 70, 80, 90, 100, so a tap revives for 50 and a full charge for 100 (the full-charge index is one past the six entries: what it resolves to is open). A perk (id 2964503376, unresolved) changes one parameter from 2.0 to 5.0.
+- **Defibrillator charge tiers (new):** charge time 0.3 s; progress below 0.40 gives tier 0, then tiers step at 0.52, 0.64, 0.76 and 0.88, with full charge the top. Both the revive affector and the enemy damage affector hold 50, 60, 70, 80, 90, 100, so a tap revives for 50 and a full charge for 100 (the full-charge index is one past the six entries and resolves to the last, L4126 below). A perk (id 2964503376, unresolved) changes one parameter from 2.0 to 5.0.
 - **Quick Plating (answers the 25% against 1.5 question):** `SimEx_CeramicArmor` multiplies the plating stat by 1.76 with the Pointman perk and 2.34 without: ratio 0.752, about 25% faster, as the text says. Battle royale only.
 - **NVG:** reserve 51, drain 1.0 per second, recharge 11 per second, usable again at 20; each extra goggle pickup adds 15 (cap 75) and drains first at 0.5 per second.
 - **Gas mask:** multiplayer values reserve 40, drain 1.0 (only in gas), recharge 3.0, usable at 20. The Fumigator 1.2 multipliers are only in the battle-royale branch, so the text's +20% is not applied in the multiplayer branch.
@@ -1240,7 +1211,7 @@ not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 - **PLD:** a painted vehicle is spotted at paint start when `PLD_SpotVehicleOnLaserPaintStarted` is on (stored true; polarity assumed), otherwise at half the lock. Enhanced Perception adds 3 s to the soldier 5 s, vehicle 30 s and gadget 20 s spot durations, with range x1.33 and angle x1.1.
 - **Signal (UAV) jammer:** radius 21 m; the jammed state is re-applied with a 2.1 s parameter, so it clears about 2 s after leaving. Handheld jammer self-use 15 s.
 - **EOD bot:** the 120 s lifetime stops draining while it is arming an objective; arm distance 3.0; repair range is the tunable 3.2 (the graph's 4.0 is an unreached fallback, L4126).
-- **Repair tool:** rank 3 selects 12.5 from the damage table; parameters 0.1 (damage) and 0.25 (repair). Per tick or per second is not settled here.
+- **Repair tool:** rank 3 selects 12.5 from the damage table; parameters 0.1 (damage) and 0.25 (repair). The repair rows are per second (L4114 below).
 - **Drone:** top speed 8.5, slowed to 0.85 / 0.75 / 0.70 with one, two or three stuck items. **Sniper Decoy:** hides scope glint for friendlies within 5 m. **Tracer dart:** Interact within 4 m removes an attached dart.
 - **Checks without a recording:** tap-revive against a full-charge revive (50 against 100 health); NVG shuts off after about 51 s; in gas with Fumigator the mask lasts 40 s, not 48; Perimeter Defense lasts 8 s with the perk, not 10.
 
@@ -1272,12 +1243,12 @@ not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 
 ## L4126 - Conflicting values reconciled from raw (29 November 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4126-reconciled-conflicting-values.json). Ten places where two records disagreed, each re-read from raw on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4126`). These supersede the conflicting lines in the sections above and in the plain-English guides.
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4126-reconciled-conflicting-values.json). Ten places where two records disagreed, each re-read from raw on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4126`). The verdicts below are the values to use.
 
 | Item | Verdict |
 |---|---|
-| PLD second ray | **650** (primary 750, lock 1.2 s on both). The older "750 on both" came from two copies removed after 2.1.1.0; the deployed unit's blueprint still matches 750 by value. |
-| Decoy fake-shot interval | Two gadgets. The **Sniper Decoy is 1.5 to 6 s** (the older guide is right). The 0.5 to 2.5 s read in L4109 belongs to a throwable Decoy that is in no loadout. |
+| PLD second ray | **650** (primary 750, lock 1.2 s on both). Two copies that stored 750 on both were removed after 2.1.1.0; the deployed unit's blueprint still matches 750 by value. |
+| Decoy fake-shot interval | Two gadgets. The **Sniper Decoy is 1.5 to 6 s**. The 0.5 to 2.5 s read in L4109 belongs to a throwable Decoy that is in no loadout. |
 | Incendiary interval | Two quantities: the exit affector's stored tick 0.2 (burn affector 0.1), and a 0.25 argument when the fire-radius graph applies it. |
 | EOD bot repair range | **3.2** (the tunable). The 4.0 in L4104 is a fallback the graph never reaches. |
 | AT mine 1.8 and 2.0 | Two quantities: 1.8 is the ability file's active field; 2.0 is the arming value in the mine's graph. |

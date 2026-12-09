@@ -2,7 +2,7 @@
 
 [Weapons](WEAPONS.md) · [Research queue](../working/FROSTY_RESEARCH_QUEUE.md)
 
-This page records multiplayer soldier source configuration and display proposals. Serialized values, inferred meanings and effective match behavior are separate. Reads use 1.4.3.5, Head 4909002, descriptor `4c28ad656c175d9a8540245a3e6b57284c2e54d76cbd41b4ab480be1024816a1`, except the [2.1.1.0 recheck (L4056)](#l4056---class-traits-training-paths-and-perks-on-2110-21-october-2026), which reads 2.1.1.0 (Head 5382784). Earlier receipts retain their original build and Head.
+This page records multiplayer soldier source configuration and display proposals. Serialized values, inferred meanings and effective match behavior are separate. Each section names the build it reads (2.1.1.0, 2.1.2.5 or 2.1.3.0 in the later ones); a section that names none reads 1.4.3.5, Head 4909002, descriptor `4c28ad656c175d9a8540245a3e6b57284c2e54d76cbd41b4ab480be1024816a1`. Receipts keep the build and Head they were read on.
 
 <!-- gunfight-L1103:start -->
 ## Selected handling settings and gunfight movement
@@ -23,7 +23,6 @@ Named Jump_HorizontalVelocityCap `8` and Swimming_DiveSpeed `1.5` are structural
 <!-- gunfight-L1103:end -->
 
 <!-- gunfight-ranked-soldier:start -->
-
 
 ## Ranked melee, ping and sneaking route qualification
 
@@ -306,7 +305,7 @@ The L1002 reader identifies exact controlled curve/table schemas in the current 
 <!-- native-semantics:L1006:start -->
 ### Authored local-state enum boundary (L1006)
 
-Current named local objects use `Class_3038efcc.Field_b6657270` as exact enum descriptor 852, hash `3a012691`. InLobby stores 0 and Active stores 1 in OverlayPicker. Other exact current owners contain multiple distinct authored names with the same value: mode settings have ten names at 0, mutators have four at 0, and the NVG filter has RawAlign and NVG at 1. Independently controlled type and raw reads pass. The proposed unique state-ordinal control fails: that route is wrong. No semantic absence claim follows from it. Keep the enum role unnamed; these values are not qualified global stance/state IDs or compiled state transitions. No reader or atlas semantic promotion is made. See the [receipt](../../reference-data/provenance/frosty-2026-10-01-L1006-authored-state-enum-control.json).
+Current named local objects use `Class_3038efcc.Field_b6657270` as exact enum descriptor 852, hash `3a012691`. InLobby stores 0 and Active stores 1 in OverlayPicker. Other exact current owners contain multiple distinct authored names with the same value: mode settings have ten names at 0, mutators have four at 0, and the NVG filter has RawAlign and NVG at 1. Independently controlled type and raw reads pass. The values do not form a unique state ordinal. No semantic absence claim follows from that. Keep the enum role unnamed; these values are not qualified global stance/state IDs or compiled state transitions. No reader or atlas semantic promotion is made. See the [receipt](../../reference-data/provenance/frosty-2026-10-01-L1006-authored-state-enum-control.json).
 <!-- native-semantics:L1006:end -->
 
 <!-- native-semantics:L1008:start -->
@@ -588,11 +587,9 @@ Rows matching `Revive / Melee / ThermalSignature / Spot / Mortar / Zipline / Fal
 
 ## L3370 - Soldier materials 579 and 587: the 'against armor' values (9 October 2026)
 
-> Replaced by L3380 below. The statement here that no saved file names these materials came from an incomplete file search; the armor affectors name them.
-
 [Receipt](../../reference-data/provenance/frosty-2026-10-09-L3370-soldier-armor-materials-579-587.json). Dataset: `reference-data/frosty/soldier-armor-materials.json`. EA's [1.3.3.0 notes](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-3-3-0) give a chest multiplier 'against armor' of 0.84 (automatic), 0.91 (DMR) and 0.67 (sniper). L3362 could not place them: the chest material 115 reads 1.0.
 
-`Common/Gameplay/Soldier/Glacier_Soldier` object 55 (`Class_041026f6`) holds two packed materials, 579 and 587, and no other saved file names either. Material 579, both level grids:
+`Common/Gameplay/Soldier/Glacier_Soldier` object 55 (`Class_041026f6`) holds two packed materials, 579 and 587; the armor affectors also name them (L3380 below). Material 579, both level grids:
 
 | Array value | Scalar | Projectile materials |
 |---|---|---|
@@ -610,9 +607,7 @@ Rows matching `Revive / Melee / ThermalSignature / Spot / Mortar / Zipline / Fal
 
 Test: in a mode with armor plates, one rifle bullet to the chest of a plated and of an unplated enemy at the same range.
 
-## L3374 - Dead end: 13 unidentified target materials with soldier-style arrays (9 October 2026)
-
-> Replaced by L3380 below. The statement here that no saved file names these materials came from an incomplete file search; the armor affectors name them.
+## L3374 - 13 target materials with soldier-style arrays (9 October 2026)
 
 [Receipt](../../reference-data/provenance/frosty-2026-10-09-L3374-unidentified-soldier-style-target-materials.json). Dataset: `reference-data/frosty/unidentified-target-materials.json`. Beyond the player soldier's materials (24, 115, 25, 26; and 579, 587 of L3370), these target materials have a multiplier array against bullets. Single values, or for tables the entries at index 1 / 2 / 3 / 11:
 
@@ -632,7 +627,7 @@ Test: in a mode with armor plates, one rifle bullet to the chest of a plated and
 | 536 | 0.84 | 2.2223 | 2.223 | 1 | 1 |
 | 586 | table: 1.34 / 1.5 / 1.75 / 1.4 | table: 1.34 / 1.5 / 1.75 / 1.4 | table: 1.34 / 1.5 / 1.75 / 1.4 | table: 1.34 / 1.5 / 1.75 / 1.4 | table: 1.34 / 1.5 / 1.75 / 1.4 |
 
-No saved file names any of them (47,686 files searched) and the bone collision file uses only 24, 115, 25 and 26. What they belong to is not readable from the capture. 89 raw-offset checks matched.
+The armor affectors name them (L3380 below); the bone collision file uses only 24, 115, 25 and 26. 89 raw-offset checks matched.
 
 ## L4085 - REDSEC armor settings and plate models (9 November 2026)
 
@@ -666,7 +661,7 @@ Test: the in-game tests in section 6 of the outward doc; test 2 (one chest hit's
 
 **Re-screen, 30 October 2026 (L4061).** Of the 116 negative closures audited by L4009, 46 are of the form "stored, no consumer found, site left alone"; screened against the stat-screen audit, EA notes and later leads, 30 stand, 14 cannot be screened without a measurement, and this one is reopened: EA 1.3.3.0 states the chest-against-armor figures 0.84 / 0.91 / 0.67 that material 579 stores, and the site has no armor option. On 2.1.1.0 material 579 sits at offset 11592 of `Glacier_Soldier` (11604 before) and the head material word 587 is not found. [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4061-negative-closure-rescreen.json); the full screening table is in it.
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3380-armor-upgrade-material-swaps.json). Dataset: `reference-data/frosty/armor-material-swaps.json`. Replaces L3370 and withdraws L3374 above: their file search was incomplete (three raw roots, low bits required to equal 0x80). Armor affectors do name these materials.
+[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3380-armor-upgrade-material-swaps.json). Dataset: `reference-data/frosty/armor-material-swaps.json`. Armor affectors name the materials of L3370 and L3374 above. A search for them must cover every raw root and must not require the low bits to equal 0x80.
 
 Swap affectors (`Class_99b2c2df`; kind 1 soft, 2 ceramic):
 
@@ -785,7 +780,7 @@ Tests: one knife swing front and back; defibrillator on an enemy uncharged and c
 | `Melee_Shared_Sledgehammer_WeaponFiring` | 0 | -1 | 0.1 | 0.2 |
 | `Melee_Shared_EODArm_WeaponFiring` | 0.1 | 0.1 | 0.05 | 0.15 |
 
-- Sprint speed: no stored bonus for knife, defibrillator or repair tool. `MSA_Hip_Melee` and `MSA_Hip_Weapons` are both [1]; all 36 gadget blueprints use sprint settings index 0 and those files hold recovery times only; the only sprint multipliers are the soldier rows 1.857 and 2.05. An unowned gadget registry row `SprintModifier` 2.0 has no identified consumer.
+- Sprint speed: the gadget files store no bonus for knife, defibrillator or repair tool; their abilities reference `FastSprintRequired` (L4014 below). `MSA_Hip_Melee` and `MSA_Hip_Weapons` are both [1]; all 36 gadget blueprints use sprint settings index 0 and those files hold recovery times only; the only sprint multipliers are the soldier rows 1.857 and 2.05. An unowned gadget registry row `SprintModifier` 2.0 has no identified consumer.
 
 Test: time a fixed sprint distance holding a rifle, a knife, the defibrillator and the repair tool.
 
@@ -812,12 +807,12 @@ Published measurements (TheXclusiveAce, November 2025 and July 2026) against sto
 |---|---|---|
 | Walking, any item | 3.5 | standing pose first speed 3.5 |
 | Gun except LMG, sprint | 6.05 | standing pose second speed 6.05 |
-| LMG without Support proficiency | 5.75 | 0.95 x 6.05; no stored 0.95 found |
+| LMG without Support proficiency | 5.75 | 0.95 x 6.05; the 0.95 is a compiled constant of the movement graph (L4015 below) |
 | Gun with adrenaline shot | about 6.65 | 1.1 x 6.05 = 6.655; two soldier rows read 1.1 |
 | Sledgehammer (July 2026) | 6.5 | 1.857 x 3.5 = 6.4995 |
 | Knife-type melee, defibrillator, repair tool | 7.15 | 2.05 x 3.5 = 7.175, or 1.1 x 6.5 = 7.15; a pose entry also stores 7.15 |
 
-- The size of the fast sprint is matched by value only; the equation is not read. This supersedes the L4013 line that no stored value relates to the bonus.
+- The size of the fast sprint is matched by value only; the equation is not read.
 - July 2026 timings before the EOD Bot Arm change (1.4.2.5): EOD arm 400 ms to first hit and 800 ms between hits, Sledgehammer 1100 ms between hits; the speaker says menu hit-delay values do not match in-game timing.
 
 Test: timed sprint with a rifle, an LMG, a knife and the Sledgehammer.
@@ -850,14 +845,14 @@ Inputs of the movement-speed block:
 | 88 | `Affector_BarbedWire_SpeedSlowdown` | affector |
 | 89 | `Affector_SwiftTriageSprint` | affector |
 
-- Compiled constants at 4628, 4632, 4636: 1.1, 0.95, 1.1818. On the stored sprint speed 6.05 (L4014): 6.655 (adrenaline, measured about 6.65), 5.7475 (LMG, measured 5.75), 7.1499 (knife, defibrillator, repair tool, measured 7.15).
+- Compiled constants at 4628, 4632, 4636: 1.1, 0.95, 1.1818. On the stored sprint speed 6.05 (L4014): 6.655 (adrenaline, measured about 6.65), 5.7475 (LMG, measured 5.75), 7.1499, which equals the measured knife, defibrillator and repair-tool sprint 7.15 by value only: 1.1818 is the modifier ceiling without fast sprint (L4016 below), not the knife bonus.
 - Not disassembled: the pairing of constant and condition is by value and adjacency. The Sledgehammer's 6.5 and the role of the 2.05 / 1.857 multipliers stay open.
 
 7 raw-offset checks matched.
 
 ## L4075 - Movement speed in m/s on 2.1.1.0 (30 October 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-30-L4075-movement-speed-ms-proposal.json). Walk 3.5 (`Glacier_Soldier` +3224) and sprint 6.05 (+3216) re-read at the L4014 offsets; `Glacier_Soldier` and `GRX_Glacier_Soldier` changed bytes but all eight pose entries and every registry row are identical except the added `ArmorGrantSpawnPlate` (FastSprintTopSpeedMultiplier 2.05 at +17956, DefaultStandSprintTopSpeedMultiplier 1.857 at +23276). All 189 `RootLayerLogic` input imports are identical. The LMG x0.95 membership is exactly the 11 site LMGs (both tag imports in their Ability and Equipment files; the other 56 weapons have none). The raw ADS-move index equals the site `defAms` and `ADS_MOVE_TIERS` tier on all 67 weapons (M4A1 index 7, 0.67). Per weapon: walk 3.5 m/s, sprint 6.05, firing walk 2.8, LMG sprint 5.7475, ADS walk 3.5 x ratio (1.47 to 2.8875); the ADS-walk and firing-walk compositions are assumed. Proposal: a Mobility row (walk / ADS walk / sprint in m/s) beside Strafe Spd; validation is a timed 50 m sprint (8.26 s, 8.70 s with an LMG) and walk (14.29 s). The compiled movement resource was renumbered (`2bfca9f18b8f10e9` to `0550f387167b0bdd`) and is in no 2.1.1.0 capture, so the 0.95, 0.8, 1.1 and 1.1818 constants remain 1.4.3.5 readings; the gun input of about 0.931 is unread. Out of scope: the L849 ADS-move offsets are wrong on 2.1.1.0 for the M433, L110, SGX and M2010 ESR (corrected offsets in the run folder's `values.json`).
+[Receipt](../../reference-data/provenance/frosty-2026-10-30-L4075-movement-speed-ms-proposal.json). Walk 3.5 (`Glacier_Soldier` +3224) and sprint 6.05 (+3216) re-read at the L4014 offsets; `Glacier_Soldier` and `GRX_Glacier_Soldier` changed bytes but all eight pose entries and every registry row are identical except the added `ArmorGrantSpawnPlate` (FastSprintTopSpeedMultiplier 2.05 at +17956, DefaultStandSprintTopSpeedMultiplier 1.857 at +23276). All 189 `RootLayerLogic` input imports are identical. The LMG x0.95 membership is exactly the 11 site LMGs (both tag imports in their Ability and Equipment files; the other 56 weapons have none). The raw ADS-move index equals the site `defAms` and `ADS_MOVE_TIERS` tier on all 67 weapons (M4A1 index 7, 0.67). Per weapon: walk 3.5 m/s, sprint 6.05, firing walk 2.8, LMG sprint 5.7475, ADS walk 3.5 x ratio (1.47 to 2.8875); the ADS-walk and firing-walk compositions are assumed. Proposal: a Mobility row (walk / ADS walk / sprint in m/s) beside Strafe Spd; validation is a timed 50 m sprint (8.26 s, 8.70 s with an LMG) and walk (14.29 s). The compiled movement resource was renumbered (`2bfca9f18b8f10e9` to `0550f387167b0bdd`) and was captured on 9 November (L4083 below): the 0.95, 0.8, 1.1 and 1.1818 constants are the same on 2.1.1.0; the gun input of about 0.931 is unread. Out of scope: the L849 ADS-move offsets are wrong on 2.1.1.0 for the M433, L110, SGX and M2010 ESR (corrected offsets in the run folder's `values.json`).
 
 ## L4016 - Movement-speed logic disassembled (10 October 2026)
 
@@ -886,7 +881,7 @@ WeaponMoveSpeedMultiplierOutput = m * f(firing ? 0.8 : 1, ...)      (dragging: D
 ```
 
 - Knife, defibrillator, repair tool: 3.5 x 2.05 = 7.175 m/s (measured 7.15). Sledgehammer: 3.5 x 1.857 = 6.50 (measured 6.5). The cap of 1.0 under fast sprint is why adrenaline does not stack on a knife.
-- 1.1818 is the modifier ceiling without fast sprint, not the knife bonus (corrects L4015). 1.1 is shared by four sprint affectors; 0.95 is the LMG penalty.
+- 1.1818 is the modifier ceiling without fast sprint, not the knife bonus. 1.1 is shared by four sprint affectors; 0.95 is the LMG penalty.
 - Open: guns measure 6.05, which needs a weapon input of about 0.931 that is not stored in any file searched.
 - Format notes, listing and the reader are in the run folder (`move-speed-disassembly`).
 
@@ -905,7 +900,7 @@ target        = firingPenalty ? 0.8 : 1
 ```
 
 - **Reading:** with Agile Shooter the x0.8 firing multiplier is not applied at all: firing walk stays 3.5 m/s instead of 2.8 ([L4075](#l4075---movement-speed-in-ms-on-2110-30-october-2026) values). The game text says only "reduced".
-- **Limits (first reading, both since resolved below):** the id-to-check pairing was by order, and the function between the 0.8 and the output (`2ae5ca1e`) was undecoded.
+- **Limit:** the function between the 0.8 and the output (`2ae5ca1e`) is undecoded (probably smoothing).
 - **All four ids identified** ([follow-up receipt](../../reference-data/provenance/frosty-2026-11-09-L4083-move-speed-upgrade-ids-identified.json), 9 November pre-update baseline, Head 5383516): the first is `WeaponTraits/Support/Ability_SupportTrait` and the fourth `SwiftTriage/Ability_SwiftTriage`. Each ability's text matches the branch its check gates, which supports the by-order pairing four out of four.
 - **Support LMG sprint exemption:** the Support weapon trait skips the LMG x0.95 sprint penalty (5.7475 m/s off-class, 6.05 on Support). It is a yes/no check, not a stored multiplier, which is why the 4 October base-traits census found no sprint operand.
 - **2.1.1.0 confirmed** ([receipt](../../reference-data/provenance/frosty-2026-11-09-L4083-move-speed-logic-2110.json)): the movement resource `0550f387167b0bdd` was captured on 9 November (`movement-graph-body-2026-11-09`, Head 5383516). It holds the same four ids in the same order, the same constants at the same offsets (0.25, 0.8, 1.5, 1.1, 0.95, 1.1818, 1.75) and the same branches, so the [L4016](#l4016---movement-speed-logic-disassembled-10-october-2026) pseudo-code is a current-build reading. New detail: the firing penalty applies to `CurrentSoldierWeaponType` 0 and 3 to 7 only, and its target passes through `2ae5ca1e` with a rate built from 60 and 0.1 (probably smoothing; undecoded). Its id is in `capture\expression-graph-resource-ids-extra-2026-11-09.txt`, to be captured alongside the 304-id list after an update.
@@ -917,7 +912,7 @@ target        = firingPenalty ? 0.8 : 1
 
 ## L4091 - Perk and trait checks in the compiled graphs (29 November 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4091-upgrade-checks-in-graphs.json). The [L4083](#l4083---agile-shooter-the-commando-ability-gates-the-firing-movement-penalty-9-november-2026) method applied to all 300 graph bodies of 2.1.2.5. Perks and class traits act through `HasUpgrade?` calls: 44 calls in 17 bodies, 32 distinct ids, 23 matched to an ability file and 9 unidentified. This is the activation consumer that L404 lacked. Readings are of stored logic; none is checked in game.
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4091-upgrade-checks-in-graphs.json). The [L4083](#l4083---agile-shooter-the-commando-ability-gates-the-firing-movement-penalty-9-november-2026) method applied to all 300 graph bodies of 2.1.2.5. Perks and class traits act through `HasUpgrade?` calls: 44 calls in 17 bodies, 32 distinct ids, 23 matched to an ability file and 9 unidentified. This is the activation consumer that L404 lacked. Readings are of stored logic; only the revive health below is checked in game.
 
 - **Id rule:** an ability's `Field_de6f63b3` equals the DJB-xor hash (`h = 5381; h = h * 33 ^ c`) of its instance GUID string (checked on `Ability_SupportTrait` only).
 - **Revive time is chosen by perk** (`SimEx_DragRevive_Team`):
@@ -968,11 +963,11 @@ disallowFire = sprintBlock OR DisallowFire OR HealthState != 1 OR IsReloading
 ```
 
   Id 3323056528 is the Compact Handstop's ability (the site's "Fire while Sprinting" utility); the value is the first four bytes of the `U_ATT_EvoHandstop` GUID. It is not a built-in weapon trait. Nineteen weapons have the ability branch; fourteen also have the attachment record in their equipment list, and the site offers the handstop on the same fourteen. EF88, BROD 3, VSSM, M4A1 and SG 553R have the branch only, with no record, so nothing is offered there ([L4098](../../reference-data/provenance/frosty-2026-11-29-L4098-slim-angled-handstop-dual-shot.json)).
-- **Fall slowdown** (`SimEx_SoldierMaster`): a damaging fall sets a speed channel to `FallDamageSpeedMod.Value` [0.75, 0.6, 0.45, 0.225, 0, 0] for `.Duration` [0.25, 0.45, 0.6, 1.0, 1.25, 1.25] s by fall class (damage entries 0 / 25 / 50 / 75 / 100 / 999); with Soft Landing the value is 1. `FallDamageMinHeight` 3.0. The class-to-entry mapping of the first stage and the channel's consumer are unread.
+- **Fall slowdown** (`SimEx_SoldierMaster`): a damaging fall sets a speed channel to `FallDamageSpeedMod.Value` [0.75, 0.6, 0.45, 0.225, 0, 0] for `.Duration` [0.25, 0.45, 0.6, 1.0, 1.25, 1.25] s by fall class (damage entries 0 / 25 / 50 / 75 / 100 / 999); with Soft Landing the value is 1. `FallDamageMinHeight` 3.0. The class-to-entry mapping of the first stage is in L4099 below; the channel's consumer is unread.
 - **Door barge:** fire, zoom and reload are blocked until `DoorInteractionBlockFireAndZoom` 0.7 s has passed.
 - **Drowning:** progress falls by `dt / SoldierDivingBreathTime`; `Swimming_BreathResetTime` 1.0 s.
 - **Not in any graph:** regeneration timing (no graph imports `RegenerationDelay`, `RegenerationRate` or `RegenerationAmount`; graphs only apply or remove the regen affectors, and `Affector_AutoRegen_Resilient` carries the same 30 / 2.5 / 0 payload as `Affector_FasterRegen`), scoped breath hold (duration, cooldown, sway factor) and flinch. The graph route is closed for these three.
-- **Bodies never captured** (sources exist): `SimEx_TacticalWeaponMovement`, `SimEx_OnGround`, `SimEx_StanceTransitionLogic`, `SimEx_ProneLogic`, `SimEx_JumpAcceleration`, the current `SimEx_Melee`, `SimEx_SoftArmor`, `SimEx_CeramicArmor`; ids in the receipt. About 30 soldier-combat graphs remain unread (`SimEx_CheckStartVault_InAir`, the rest of the root graph, `SimEx_FreezeMechanic`, dragging, flashlight spotting).
+- **Bodies not in this capture, captured on 29 November** (see L4103 below): `SimEx_TacticalWeaponMovement`, `SimEx_OnGround`, `SimEx_StanceTransitionLogic`, `SimEx_ProneLogic`, `SimEx_JumpAcceleration`, the current `SimEx_Melee`, `SimEx_SoftArmor`, `SimEx_CeramicArmor`; ids in the receipt. About 30 soldier-combat graphs remain unread (`SimEx_CheckStartVault_InAir`, the rest of the root graph, `SimEx_FreezeMechanic`, dragging, flashlight spotting).
 
 ## L4099 - Soldier graphs, second pass: landing roll, Confirmed Kill, suppression, parachute and ladder (29 November 2026)
 
@@ -988,7 +983,7 @@ stage = man down ? 3 : AllowLandingRoll ? 2 : in air ? 1 : 0
 entry = stage 1 ? fall class : stage 2 ? clamp(fall class - 2, 0, 5)        entries 0 / 25 / 50 / 75 / 100 / 999
 ```
 
-  A roll lowers the damage entry by two classes: a 50-damage fall costs 0 and a 75-damage fall 25. Holding ADS refuses the roll. This fills the class-to-entry mapping L4095 left open; the stage integer is joined by register flow (assumed).
+  A roll lowers the damage entry by two classes: a 50-damage fall costs 0 and a 75-damage fall 25. Holding ADS refuses the roll. The stage integer is joined by register flow (assumed).
 - **Confirmed Kill** (`Ability_Killshot`, id 679624271; `SimEx_DamageReceived`): for a Recon (`SoldierClass` 3) with a bolt-action rifle and the perk, a kill flagged with the boolean that also sets `HeadShotKill` sets `Killshot_Killed` and `SkipMandown` on the victim: no downed state. This is the consumer the September Killshot lead (L116) did not find. **Confirmed in game by the operator (29 November 2026): when the attacker has the perk, the victim cannot be revived.** That settles the perk entity as the attacker.
 - **Suppression:** no graph writes a suppression level; only Spotting, SpotOnSuppression and Swift Triage read it. Rise, decay and delay are native. Eight tunables have no graph consumer (`SuppressionResistance` 0.75, `KillshotSuppressionResistance` 0.25, `SuppressionMasteryReduction` 0.75, `SuppressionInterruptsHoldBreath` false and others). `SuppressionSwayEnabled = NOT KS_SuppressionSway`, and the stored switch is true: suppression sway is off, which fits the site's chip-only sway. The Adrenaline Shot and Giga Shield affectors are one suppression-cleanse class (entry -100).
 - **Parachute:** fire, zoom or a weapon change during actions 8 or 14 latches `ParachuteCombaRequested` (ints 9, 8, 14 at offsets 716 to 724 of `SimEx_SimpleParachutePhysics`).
@@ -1056,7 +1051,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 
 [Receipt](../../reference-data/provenance/frosty-2026-10-10-L4023-mandown-bleedout-and-revive-graphs.json). Read from compiled expression graphs with `exgraph.py`; detail in the run folder (`expression-graphs/findings/soldier-state.md`).
 
-- `SimEx_IsInManDown`: `IsBledout` is set when `HealthValue` < -90. Drain = rate x frame time. Rate table 1.6667, 2.2222, 3.3333, 1.1111, selected by `ManDownExperienceType`; a fast case uses 200. (L4121, 29 November: that table is reached only when the kill switch `Deathflow_Bleedout_Incremental` is on, and it is stored false; the stored defaults give crawling 1.5 and downed 6.7. See the L4121 section below.) Divided by a request-revive slowdown tunable (separate values for multiplayer, battle royale, Gauntlet and single player) and by `HemostaticSmoke_BleedoutMulti`.
+- `SimEx_IsInManDown`: `IsBledout` is set when `HealthValue` < -90. Drain = rate x frame time. On stored defaults the rate is crawling 1.5 and downed 6.7; a fast case uses 200. A rate table 1.6667, 2.2222, 3.3333, 1.1111, selected by `ManDownExperienceType`, is reached only when the kill switch `Deathflow_Bleedout_Incremental` is on, and it is stored false (L4121 below). Divided by a request-revive slowdown tunable (separate values for multiplayer, battle royale, Gauntlet and single player) and by `HemostaticSmoke_BleedoutMulti`.
 - `SimEx_DragRevive_Team`: total time from `ReviveTotalTime`, the Support and battle royale variants and `ActiveReviveTimeReduction`, floored at 0.1. Remaining time counts down by frame time x modifier; the modifier is `DraggingReviveTimeMovingModifier` when the reviver's speed is at least `Deathflow_MovingReviveSpeedThreashold` and the revive is past its first 0.75 s and before its last 0.7 s, otherwise 1.
 - Revive completion applies `AffectorRevive_HealthRestored` (entry chosen by a per-class health rank tunable, after an upgrade test that selects the Triage rank first, [L4091](#l4091---perk-and-trait-checks-in-the-compiled-graphs-29-november-2026)), `AffectorRevive_Regen` (parameter `PostRevive_RegenerationDuration`), conditionally `Affector_Gadget_CeramicArmor` (parameter 0.1, entry 2), and removes the man-down damage modifier.
 - Defibrillator revive (`SimEx_GetRevive`) applies `AffectorRevive_Defibrillator_Revive` with parameter 0.5.
@@ -1097,7 +1092,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 [Receipt](../../reference-data/provenance/frosty-2026-10-10-L4028-player-and-feature-graphs.json). Read from compiled expression graphs with `exgraph.py`; detail in the run folder (`expression-graphs/findings/player-features.md`).
 
 - Respawn delay (`ActSimEx_PlayerOwner_UpdateOnChange`, 0x0 to 0x8b4): `GameMode_RespawnDelay_Team1/2`, else `DefaultRespawnDelay`, x `Generic_RespawnDelayMultiplier_PerTeam` x `SoldierRespawnDelayMultiplier_PerTeam`; Gauntlet subtracts `Gauntlet_Mission_PlacementRedeployTimeBonus`. In `SimEx_PlayerOwner` the redeploy timer is clamped between `MinRespawnTime` and 150 (a 100 clamp also exists).
-- Psy gas (`SimEx_PsyGasLogic`): hallucination amount 0..1 with Mid and Top thresholds, snapped to 0 below 0.0001; health regeneration blocked above `PsyGas_BlockHealthRegenThreshold`; damage over time only at hallucination level 2, with no mask, and health at or above 35. Gas volumes apply `Affector_PsyGas_Damage` with parameter 1.1 once per second.
+- Psy gas (`SimEx_PsyGasLogic`): hallucination amount 0..1 with Mid and Top thresholds, snapped to 0 below 0.0001; health regeneration blocked above `PsyGas_BlockHealthRegenThreshold`; damage over time only at hallucination level 2, with no mask, health at or above 35, and the switch `DoT_Enabled` on (stored false, L4123 below). Gas volumes apply `Affector_PsyGas_Damage` with parameter 1.1 once per second.
 - Contracts: every contract-values graph is one game-mode switch (2 battle royale, 3 Conquest, 4 Breakthrough, 13 Tactical Obliteration, 10 unnamed) picking a timer and a count tunable; each objective type needs its kill switch off and its mutator on; drop rates come from `BaseDropRate_<mode>`.
 - Thermal signature: updated every 0.25 s with 0.25 smoothing and a 0.05 floor; depends on stance, water and speed; a soldier being revived fades toward 0.5.
 - Spotting: capture-point self-unspot radius 5; Rush objective 8 m for 30 s; suppression above 0.5 spots the suppressor for 5 s; ping and spot durations come from spot-duration tunables.
@@ -1128,7 +1123,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 - **Stick curves and acceleration.** Standard curve polynomial 0.2, 0, 0.45, 0, 0.35; the BF2042 curve passes 0.5 to 0.114 and 0.75 to 0.319; acceleration presets and the option `StickAimingAccelerationAmount` (default 0.7) are tabulated in the run folder.
 - **Sensitivity options (defaults):** `MouseSensitivity` 0.015 on a 0 to 0.15 range in steps of 0.00075 (step 20 of 200); `JoystickSensitivity` 1.75; `UniformSoldierAiming` true with coefficient 1.78 (0 to 3); base and per-zoom sliders 1.0 (0.1 to 2.0), each per-zoom slider multiplied by the base; `FieldOfViewScaleADS` false; vertical ratios mouse 1.0, stick 0.56, stick zoomed 0.8.
 - **Hipfire formula explained.** The confirmed constants are not stored anywhere, but 0.0017362342283 = K x 0.00075 and 0.002314981532 = K x 0.001 with K = 2.3149815: degrees per count = K x (stored option + 0.001).
-- **No ADS formula is stored.** The mouse options feed only the input graph `DiceEx_InputSensitivity_Default` (body `c0127bf82fd24e6f`), since read in L4112 below: it only clamps the stored option, and the -6.117019176 reported here as a constant is a function hash. Zoom levels store FOV in degrees and 1 / magnification; picture-in-picture FOV = 2 x atan(tan(27.5 degrees) x widening x 1 / magnification) holds on every level.
+- **No ADS formula is stored.** The mouse options feed only the input graph `DiceEx_InputSensitivity_Default` (body `c0127bf82fd24e6f`), since read in L4112 below: it only clamps the stored option and holds no float constant but 1.0. Zoom levels store FOV in degrees and 1 / magnification; picture-in-picture FOV = 2 x atan(tan(27.5 degrees) x widening x 1 / magnification) holds on every level.
 - **Check without a recording:** the in-game 360-degree distance panel at hip, 4x and 10x with Uniform aiming on and off. A 4x-to-hip ratio of 0.3125 means the tangent rule, 0.25 the magnification rule, 0.5 the square-root rule.
 
 ## L4103 - Newly captured soldier graphs: stance, jump, mount, squad revive, crosshair (29 November 2026)
@@ -1164,7 +1159,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 | Agile Shooter | reduced firing slowdown | the x0.8 firing movement factor is removed | vaguer than logic |
 | Confirmed Kill | sniper headshot kills cannot be revived | bolt-action category and a headshot flag | narrower than text (confirmed in game) |
 | Defense-Focused | tracking extended by 5 s, +2 intercepts | `PerimeterDefenseTimerExtension` 3.0 s, +2 | contradicts on the time |
-| Overheat Control | gadgets 50% slower, vehicle weapons 10% | 0.5 on a gadget graph; the 10% not found | partly verified |
+| Overheat Control | gadgets 50% slower, vehicle weapons 10% | 0.5 on a gadget graph; 0.9 on vehicles in the perk's own graph (L4122 below) | verified |
 
 - **Ids named from what they gate (no hash proof):** Intel Gadget Upgrade (radius x1.5), Giga Shield, Supercharge (5 s after a defibrillator revive), Mark Target (15 s), Improved Jammer (radius x2.0), Improvisor, Triage / Swift Recovery (revive health rank 0).
 - **No graph tests it:** 91 of 102 perk texts have no `HasUpgrade?` site; 13 of those have their own ability graph (Quick Plating, Ripple, Combat High, Stance Flak, Low Profile and others, listed with resource ids in the table).
@@ -1173,7 +1168,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 
 ## L4112 - Sensitivity input graphs: no hipfire conversion and no zoom rule (29 November 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4112-sensitivity-input-graphs.json). Both sensitivity graphs were listed in full on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4112`). **Correction to L4101 above:** the -6.117019176 it reported as a constant is a function hash in the call table, and the bodies hold no float constant but 1.0.
+[Receipt](../../reference-data/provenance/frosty-2026-11-29-L4112-sensitivity-input-graphs.json). Both sensitivity graphs were listed in full on 2.1.2.5 (run folder `2026-11-29-reopen-sweep/L4112`). The -6.117019176 in the call table is a function hash; the bodies hold no float constant but 1.0.
 
 - **Soldier graph:** mouse output = the stored option clamped to 0 to 0.15; joystick output = the stored option clamped to 0.25 to 4.0. Nothing else enters: no offset, scale, field of view, magnification, Uniform option or per-zoom slider. It is referenced only by remote-control gadgets (drones, EOD bot, PLD); soldier aiming controllers read the options directly.
 - **Vehicle graph:** mouse output = clamp(vehicle mouse option 0.3 x the seat category's option x a coefficient, 0, 3.0). The coefficient is 1.0 for plane pilot, helicopter pilot and insertion transport when not in freelook, and 0.05 for turret, tank, transport and jet and in freelook. Joystick output has no coefficient.
@@ -1209,7 +1204,7 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 - **Bolt-action and shotgun presentation graphs:** the eight `PresEx_<weapon>` bodies are byte-identical and hold no cycle logic. The crosshair variants share one mapping.
 - **Stance spam channel:** no graph in the slice reads it and nothing decays the meter; its consumer is native or elsewhere. `JumpLandingSpeedPenalty` has one reader, the jump graph.
 - **`PresEx_Revive` 1.7** is a water offset, not a revive time.
-- **Unverified carry-overs:** Overheat Control vehicle factor 0.9 (since verified in the perk's own graph by L4122 below); skip-mandown hold 1.0 s; supply-station trigger radius 16.0 m with an affector 0.5 x3; mount delays 0 / 0.5 / 1.0 s; loadout overlay 15 s and 12 m.
+- **Unverified carry-overs:** skip-mandown hold 1.0 s; supply-station trigger radius 16.0 m with an affector 0.5 x3; mount delays 0 / 0.5 / 1.0 s; loadout overlay 15 s and 12 m.
 - **Five 128-byte bodies** hold no code or constants.
 
 ## L4119 - Stored numbers behind every perk, by the data route (29 November 2026)
@@ -1232,14 +1227,14 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 - **Movement:** Evasion Training and Improviser sprint x1.1; Soft Landing x0.85.
 - **Gadgets and vehicles:** Thermal Overdrive repair 40 to 60 per second; Overheat Control gadget heat x0.5 and vehicle x0.9; Extra Rockets +2; Extra Grenades +1; Mortar Support delay 3 s, 2 volleys of 2 shells, radius 8.
 - **Suppression perks are name-matched only:** Hardened (0.75, 0.75, 0.25), Infantry Support 0.75 and Confirmed Kill 0.25 sit in soldier registry rows that no graph or data file reads, so their role is assumed.
-- **Open between leads:** Unrelenting Reload stores both values (lead re-read, 29 November): 1.15 in `WM_AssaultGadgetReload`, matching the text, and 1.1 in each of the five underbarrel `WPM_UBL_*_Reload` packages, so the underbarrel launchers get less than the stated 15%; and this lead found no number for Quick Plating where L4104 read 1.76 against 2.34 in the armor graph: settled by L4122 below (the 1.76 and 2.34 are the plating values; the 1.5 is a clamp on another stat).
+- **Unrelenting Reload stores both values** (lead re-read, 29 November): 1.15 in `WM_AssaultGadgetReload`, matching the text, and 1.1 in each of the five underbarrel `WPM_UBL_*_Reload` packages, so the underbarrel launchers get less than the stated 15%. Quick Plating's numbers are in the armor graph (1.76 against 2.34, L4122 below); the 1.5 is a clamp on another stat.
 - **Checks without a recording:** regeneration start after 2.5 s with Quick Recovery against 5 s; spawn adrenaline lasting 5 s, not 2; a revive inside an Active Medic aura taking 1.5 s, not 1.7.
 
 ## L4121 - Final sweep of all graph bodies: bleed-out gating, revive blocks, melee reach, thermal signature (29 November 2026)
 
 [Receipt](../../reference-data/provenance/frosty-2026-11-29-L4121-final-sweep-unread-gameplay-graphs.json). A master table of all 1,268 bodies scored by content (run folder `2026-11-29-reopen-sweep/L4121`, `L4121-master-table.json`): 240 are read; among multiplayer graphs 56 with gameplay logic remain unread, 693 are presentation and 42 empty. Twenty-four more were read here. Stored logic; not checked in game.
 
-- **Bleed-out rate (corrects the L4023 line above):** the table 1.6667 / 2.2222 / 3.3333 / 1.1111 is reached only when the kill switch `Deathflow_Bleedout_Incremental` is on, and it is stored **false**. On stored defaults the rate is `Deathflow_BleedOut_Crawling` 1.5 or `Deathflow_BleedOut_Mandown` 6.7 (state meanings inferred from the names), 100 underwater and 200 while customizing (float at offset 2124). The drain is divided by 4 while a revive request is pending and by 4 again inside Hemostatic Smoke. Other values: crawling immunity 3, skip-mandown hold 1 s, reviver search radius 50 m.
+- **Bleed-out rate:** the table 1.6667 / 2.2222 / 3.3333 / 1.1111 is reached only when the kill switch `Deathflow_Bleedout_Incremental` is on, and it is stored **false**. On stored defaults the rate is `Deathflow_BleedOut_Crawling` 1.5 or `Deathflow_BleedOut_Mandown` 6.7 (state meanings inferred from the names), 100 underwater and 200 while customizing (float at offset 2124). The drain is divided by 4 while a revive request is pending and by 4 again inside Hemostatic Smoke. Other values: crawling immunity 3, skip-mandown hold 1 s, reviver search radius 50 m.
 - **Revive blocks (team graph):** jumping blocks the revive for `ReviveJumpBlockTime` 2 s; water deeper than 1.1 m aborts it; a 0.4 s start buffer; moving does not change the time (`DraggingReviveTimeMovingModifier` 1).
 - **Melee reach:** 2.5 m, plus 0.3 m when the speed is 2 or more; cone 25 degrees plus 5; a second-chance pass at 2 m. Takedowns sit behind `KS_MeleeTakeDowns`, stored false (how the graph uses it is unresolved).
 - **Thermal signature:** speed 0 to 6 maps onto a minimum by stance (0.5 standing, 0.25 crouched, 0.1 prone) and a maximum of 1 on land, 0.6 in water, 0.4 underwater, 0.1 downed; smoothed at 0.25.
@@ -1252,12 +1247,12 @@ L4057 (same day) lists the 2.1.1.0 `SimEx_IsInMandown` body as changed in substa
 
 [Receipt](../../reference-data/provenance/frosty-2026-11-29-L4123-remaining-gameplay-graphs-pings-thermal.json). Forty-nine more graphs read from the final sweep's unread list (run folder `2026-11-29-reopen-sweep/L4123`). The lead re-read the recorded constants: 83 equal; eight differ only in a type label; two minor constants in event graphs do not reproduce and are not used here. Stored logic; not checked in game.
 
-- **Ping and spot durations (corrects the line above that the seven `Q...Spot_Duration` rows store no readable default):** each is a six-entry table: enemy ping 15 s; revive ping 15 s; pickup and item 15 s (30 in one slot); location 15 s or 120 s; danger 15 s or 120 s; objective 600 s. Which slot applies is set outside the graph. An enemy ping on a target with the Stealth upgrade lasts x0.66 (9.9 s). Pinging from a vehicle is stored off. Ping accuracy distances 30 and 25 are stored.
+- **Ping and spot durations:** each is a six-entry table: enemy ping 15 s; revive ping 15 s; pickup and item 15 s (30 in one slot); location 15 s or 120 s; danger 15 s or 120 s; objective 600 s. Which slot applies is set outside the graph. An enemy ping on a target with the Stealth upgrade lasts x0.66 (9.9 s). Pinging from a vehicle is stored off. Ping accuracy distances 30 and 25 are stored.
 - **Thermal optic brightness:** every 0.25 s the target is a remap of speed 0 to 8 between a stance minimum (0.5 standing, 0.25 crouched, 0.1 prone or in water) and a maximum (1 on land, 0.6 in water, 0.4 underwater, 0.1 downed), scaled down to half at zero health, clamped 0.025 to 1. The shown value rises a quarter of the gap and falls a tenth every 0.083 s. There is no cut-off: a soldier never vanishes, only dims. (The simulation-side graph of L4121 uses speed 0 to 6.)
 - **Night vision display:** low-battery indicator below 30%, image degradation from 25% down, deploy 0.65 s and undeploy 0.6 s.
 - **Spawn armor:** `SpawnWithArmor` is stored 0; 1 would give soft armor and 2 ceramic, each needing its ability. Confirms no plates in standard multiplayer.
 - **Overlays:** squad, spotted, killer and potential-revivee overlays on; squad overlay to 50 m; enemy gadget overlays on, friendly and squad gadget overlays off.
-- **Psy gas (corrects the line above):** damage over time also needs the switch `DoT_Enabled`, stored false.
+- **Psy gas:** damage over time needs the switch `DoT_Enabled`, stored false.
 - **Tank templates (vehicles):** boost drain per second 0.13 (CV90, Bradley) or 0.14 (Leopard, Abrams, Gepard), refill 0.105 or 0.115; forward cap 45.5 / 43 / 43 / 48 / 45 km/h for CV90 / Leopard / Abrams / Gepard / Bradley; reverse 12 km/h. Helicopter rotor spool-up 3 s (MH-47 6 s), spool-down 16 s; the flight model itself is in graphs not captured. Not re-verified by the lead.
 - **Mortar toggles:** direct and indirect arc; four charge levels stepping down from 3. Ranges per charge are in affectors not captured.
 - **Negative results:** the repair tool and EOD repair presentation graphs hold no overheat threshold, cooldown or lockout (only a barrel glow from 0.55 heat); the defibrillator presentation graph does not show the charge tiers; the 22 weapon presentation graphs hold barrel glow, reload cue and audio constants and no gameplay number.
