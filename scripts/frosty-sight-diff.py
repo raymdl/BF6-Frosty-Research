@@ -242,7 +242,7 @@ def diff(section, old, new, rows):
 
 
 def compare(a):
-    rows, failed = [], []
+    rows, failed, read = [], [], {}
     diff("file", read_tsv(Path(a.old) / "sight-files.tsv", 2), read_tsv(Path(a.new) / "sight-files.tsv", 2), rows)
     diff("lens", read_tsv(Path(a.old) / "sight-values.tsv", 2), read_tsv(Path(a.new) / "sight-values.tsv", 2), rows)
     md = 0
@@ -267,8 +267,14 @@ def compare(a):
                 x = eye_points(old[r][0], to, dec) if r in old else {}
                 y = eye_points(new[r][0], tn, dec) if r in new else {}
             except Exception as e:
-                failed.append(f"{r}: {type(e).__name__}: {e}"); continue
+                failed.append(f"{r}: {type(e).__name__}: {e}"); read[r] = "decode failed"; continue
+            read[r] = "decoded: eye points compared"
             diff("eye", {f"{r} {k}": v for k, v in x.items()}, {f"{r} {k}": v for k, v in y.items()}, rows)
+    if getattr(a, "routes_read", None):
+        with open(a.routes_read, "w", encoding="utf-8", newline="\n") as f:
+            f.write("route\tverdict\n")
+            for r in sorted(read):
+                f.write(f"{r}\t{read[r]}\n")
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("section\tkey\tkind\told\tnew\n")
         for r in rows:
@@ -292,6 +298,7 @@ def main():
     c.add_argument("--out", required=True)
     for n in ("--old-index", "--new-index", "--old-descriptors", "--new-descriptors"):
         c.add_argument(n)
+    c.add_argument("--routes-read", help="TSV to write: every MD_ file whose eye points were compared (route ledger)")
     a = ap.parse_args()
     if a.cmd == "compare" and len({bool(a.old_index), bool(a.new_index), bool(a.old_descriptors), bool(a.new_descriptors)}) > 1:
         sys.exit("Give all four of --old-index, --new-index, --old-descriptors, --new-descriptors, or none.")

@@ -14,10 +14,12 @@ Three reports for the final update report, all from files the run already holds 
 
 usage: python scripts/frosty-update-extras.py --old <builds/old> --new <builds/new> --out <report.md>
 """
-import argparse, collections, json, re, subprocess, sys, tempfile
+import argparse, collections, importlib.util, json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+_bp = importlib.util.spec_from_file_location("buildpaths", HERE / "buildpaths.py")
+buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
 SKIP = re.compile(r"(?i)(^|/)(levels?|sound|audio|vo|animations?|art|textures?|images|fx/(?!weapons/logic)|"
                   r"characters|vehicles/.*/art|cinematics?|skins)(/|$)|/(T|OV|OB|MAT|SK|AS)_[^/]*$|MotionMachine")
 AREAS = ("Common/UI/", "Common/GameSetup/", "Common/Gameplay/", "Common/FX/Weapons/Logic/", "Game/GlacierMP/",
@@ -51,14 +53,14 @@ def decode(build, pattern):
     """Decoded assets of every raw file matching the glob pattern in the build's captures."""
     cap = build / "capture"
     files = {}
-    for raw in [cap / "collection/raw", cap / "collection-fresh-cache/raw", *sorted((build / "reports").glob("mp-copies-*/raw"))]:
+    for raw in buildpaths.raw_roots(build):
         for f in raw.rglob(pattern):   # later folders win: the multiplayer copy is the one the game reads
             files[f.relative_to(raw).as_posix().lower()] = f
     with tempfile.TemporaryDirectory() as tmp:
         lst, out = Path(tmp) / "list.txt", Path(tmp) / "decoded.json"
         lst.write_text("\n".join(str(f) for f in files.values()), encoding="utf-8")
         subprocess.run([sys.executable, "-I", str(HERE / "frosty-ebx-decode.py"), "--descriptors",
-                        str(cap / "toolchain/SharedTypeDescriptors.ebx"), "--ebx-list", str(lst), "--out", str(out)],
+                        str(buildpaths.descriptors(build)), "--ebx-list", str(lst), "--out", str(out)],
                        check=True, capture_output=True)
         return json.load(open(out, encoding="utf-8"))["assets"]
 

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-r"""Run Stage 0 or Stage 1 of the game update procedure as one command.
+r"""Run Stage 0, Stage 1 or the new build's capture window of the game update procedure as one command.
 
   python scripts/frosty-update-run.py stage0 [--dry-run] [--force] [--sights] [--client <id>]
   python scripts/frosty-update-run.py stage1 [--dry-run] [--name client-new] [--previous-label <label>]
       [--old-extra <capture folder>]... [--new-extra <capture folder>]...
+  python scripts/frosty-update-run.py window --build <new build> --check <Stage 1 check folder> [--dry-run]
+  python scripts/frosty-update-run.py stage3 --old-build <old> --new-build <new> --run <run folder>
+  python scripts/frosty-update-run.py lists --old-build <old> --new-build <new> --run <run folder> [--expect <json>]
+  python scripts/frosty-update-run.py lists --selftest
 
 Common arguments (before or after the subcommand):
   --datamining DIR   default C:\Users\royal\Documents\BF6 Datamining
@@ -15,7 +19,7 @@ Common arguments (before or after the subcommand):
                      paths, and change nothing (the read-only checks still run)
 
 The procedure is docs/GAME_UPDATE_GUIDE.md in the Analyzer repo (Stage 0, Stage 1, and Stage 2
-step 5 for the multiplayer copies). This script only chains the scripts that guide names.
+step 3 for the multiplayer copies). This script only chains the scripts that guide names.
 
 stage0 (while the old build is still installed):
   Need check: guard passes, the baseline exists and no game file (other than EAAntiCheat*,
@@ -37,22 +41,43 @@ stage1 (guard fails on a new bf6.exe; the game must be closed):
   inputs, also written to <check folder>\stage1-summary.md. The hotfix or new-build decision
   (step 6) is never made here.
 
-Baseline (both subcommands): the open build's newest capture\pre-update-*\collection, else
+window (a new build was decided and its folder and BUILD.json exist; the game must be closed):
+  Every Frosty job of the update in one go, so the game is closed once: the Stage 1 capture
+  (taken with --extend-from, so it is already the full capture) is copied in as
+  capture\collection with its route list; toolchain copies; the build's own graph IDs file and
+  graph bodies; strings; multiplayer copies; sight files; attachment icon atlas pages. Then it
+  prints YOU CAN PLAY NOW, and after that writes the catalog files and runs record and verify.
+
+stage3 (no Frosty): writes the run folder's shared inputs (raw-index-old.tsv, raw-index-new.tsv,
+  changed-routes.tsv, changed-not-held.tsv, new-assets.tsv, removed-assets.txt, all read through buildpaths.py) and runs
+  the always-run scripts on the new build and, as the control, the old one: multi-package scan,
+  bug rules, check-all, then the visual recoil census, vehicle archetypes and update extras.
+  Writes stage3-summary.md.
+lists (no Frosty): the four change lists (weapon diff, equipment lists, registry diff, sight list)
+  with their controls on the saved 2.1.1.0 to 2.1.2.0 pair, lists-counts.json and
+  lists-summary.md. --selftest replays 2.1.2.5 to 2.1.3.0 into a temporary folder and compares
+  with scripts\update-expected-2.1.2.5-2.1.3.0.json: run it after changing any list script.
+
+Baseline (stage0 and stage1): the open build's newest capture\pre-update-*\collection, else
 capture\collection; its descriptors are the descriptorsFile of the BUILD.json client whose
 frostyArchiveHead is the baseline's gameHead.
 
 Nothing is ever deleted or overwritten: a target that exists stops the step.
 """
 import argparse
+import collections
 import datetime
 import hashlib
+import importlib.util
 import json
 import msvcrt
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 RESEARCH = Path(__file__).resolve().parent.parent
@@ -453,7 +478,7 @@ def stage0(a):
                   "dry run" if DRY else ("" if all(copied) else "UNEXPECTED: a file was not copied")))
     export_strings(a, folder / "fs_us_loc.strings.tsv")
 
-    say("\n== 5. Multiplayer copies (guide, Stage 2 step 5: run again in Stage 0) ==")
+    say("\n== 5. Multiplayer copies (guide, Stage 2 step 3: run again in Stage 0) ==")
     code, text = run("multiplayer copies", py("frosty-mp-copies.py", f"mp-copies-{a.date}", "--build", a.build,
                                               "--datamining", a.datamining, "--game", a.game))
     if code and "Nothing to write" in text:
@@ -598,6 +623,7 @@ def stage1(a):
     say("\n== 3. Capture the new client ==")
     code, text = run("capture", py("frosty-capture.py", check_name, "--build", a.build, "--into",
                                    f"reports/{check_name}/collection", "--catalog", "--routes-file", routes,
+                                   "--extend-from", (fresh or collection) / "asset-catalog.json",
                                    "--update-check", "--datamining", a.datamining, "--game", a.game))
     if code:
         say(f"\nSTOP: the capture failed. Nothing after it was run. The cache: {cache_note}.")
@@ -615,7 +641,8 @@ def stage1(a):
     if fresh:
         cmd += ["--baseline-catalog", str(fresh)]
     run("compare", cmd, save=check / "comparison.txt", expected=(0, 1), marker="Written:")
-    if fresh:
+    fresh_raw = fresh if fresh and (fresh / "raw-status.jsonl").is_file() else None
+    if fresh_raw:
         say("\nThe baseline's rebuilt-cache-only routes are compared separately. Exit 1 is expected here: every")
         say("route outside collection-fresh-cache counts as 'missing in baseline'.")
         run("compare fresh-cache", py("frosty-capture-compare.py", fresh, new, check / "comparison-fresh-cache.json"),
@@ -632,7 +659,7 @@ def stage1(a):
     say("\n== 5c. Hotfix check ==")
     cmd = py("frosty-hotfix-check.py", collection, new, "--out-dir", check / "hotfix-check",
              "--old-descriptors", descriptors, "--new-descriptors", runtime_descriptors)
-    for extra in ([str(fresh)] if fresh else []) + a.old_extra:
+    for extra in ([str(fresh_raw)] if fresh_raw else []) + a.old_extra:
         cmd += ["--old-extra", extra]
     for extra in a.new_extra:
         cmd += ["--new-extra", extra]
@@ -659,7 +686,418 @@ def stage1(a):
     if not DRY:
         target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     say("\nStopped before the decision. Next: guide Stage 1 step 6 (hotfix, new build, or held); record comes after it.")
+    say("For a new build: keep the game closed, create the build folder (guide), then run")
+    say(f"  python scripts/frosty-update-run.py window --build <new build> --check \"{check}\"")
+    say("which copies this capture in (no second capture) and runs the other Frosty jobs.")
     return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
+
+
+# ---------- capture window of a new build ----------
+
+ATLAS_PAGE = re.compile(r"/AttachmentAtlases/[^/]+_atlas\d+$", re.I)
+
+
+def export_atlas_pages(a, bdir, catalog):
+    """FrostyCmd export-textures of every attachment icon atlas page the catalog lists."""
+    target = bdir / "reports" / f"attachment-icon-atlases-{a.date}"
+    exe = Path(a.runtime) / "FrostyCmd.exe"
+    cmd = [exe, "export-textures", "bf6", a.game, target / "routes.txt", target / "chunks"]
+    if DRY:
+        say(f"WOULD WRITE: {target / 'routes.txt'} (atlas pages in {catalog})")
+        return run("atlas pages", cmd, cwd=exe.parent)
+    if target.exists():
+        say(f"\n[atlas pages]\nNOT RUN: {target} exists")
+        STEPS.append(("atlas pages", None, str(target), "UNEXPECTED: target exists"))
+        return None, ""
+    pages = sorted(e["path"] for e in load_json(catalog)["assets"] if ATLAS_PAGE.search(e["path"]))
+    lock = open(Path(a.datamining) / ".frosty-capture.lock", "a+")
+    try:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        busy = running("FrostyCmd")
+        if busy is None or busy:
+            raise OSError
+    except OSError:
+        say("\n[atlas pages]\nNOT RUN: the capture lock is held or a FrostyCmd is running")
+        STEPS.append(("atlas pages", None, str(target), "UNEXPECTED: lock held or FrostyCmd running"))
+        lock.close()
+        return None, ""
+    try:
+        target.mkdir(parents=True)
+        (target / "routes.txt").write_text("\n".join(pages) + "\n", encoding="ascii")
+        say(f"WROTE: {target / 'routes.txt'} ({len(pages)} pages)")
+        return run("atlas pages", cmd, cwd=exe.parent)
+    finally:
+        lock.close()
+
+
+def window(a):
+    """Every Frosty job of a new build in one window, then the message that the game can start."""
+    bdir = Path(a.datamining) / "builds" / a.build
+    capture = bdir / "capture"
+    collection = capture / "collection"
+    say(f"Capture window for new build {a.build} ({bdir}), date {a.date}" + (" [DRY RUN: nothing is changed]" if DRY else ""))
+    if not guard(a) and not DRY:
+        sys.exit(f"STOP: guard fails: the installed bf6.exe is not a recorded client of {a.build}. "
+                 "Create the build folder and its BUILD.json first (guide, Stage 1 step 6).")
+    busy = running("bf6", "FrostyCmd")
+    if (busy is None or busy) and not DRY:
+        sys.exit(f"STOP: {'the process check failed' if busy is None else 'running: ' + ', '.join(busy)}. "
+                 "Close the game and any FrostyCmd, then run window again.")
+
+    def there(step, path):
+        """True when a job's output is already on disk: a second run does only what is missing."""
+        if Path(path).exists():
+            say(f"\n[{step}]\nALREADY THERE: {path}")
+            STEPS.append((step, None, str(path), "already there"))
+            return True
+        return False
+
+    say("\n== 1. The Stage 1 capture becomes the build's capture ==")
+    fresh_catalog = capture / "collection-fresh-cache" / "asset-catalog.json"
+    if a.check:
+        source = Path(a.check) / "collection"
+        routes = source / "routes-extended.txt"
+        for path in (source / "raw-status.jsonl", source / "asset-catalog.json", source / "capture-identity.json", routes):
+            if not path.is_file():
+                sys.exit(f"STOP: {path} is missing; the check capture was not an extended one. Capture again (guide, Stage 2).")
+        head = load_json(bdir / "BUILD.json")["clients"][-1].get("frostyArchiveHead")
+        taken = load_json(source / "capture-identity.json").get("gameHead")
+        if head != taken:
+            message = (f"BUILD.json gives the newest client frostyArchiveHead {head}, and {source} was captured at Head "
+                       f"{taken}. Set frostyArchiveHead and sdkVersion from its capture-identity.json, or give the right --check.")
+            if not DRY:
+                sys.exit("STOP: " + message)
+            say("WOULD STOP: " + message)
+    if collection.exists():
+        say(f"{collection} exists: used as it is.")
+    elif not a.check:
+        sys.exit(f"STOP: {collection} is missing. Give --check <the Stage 1 check folder>.")
+    else:
+        partial = capture / "collection.copying"
+        if partial.exists():
+            sys.exit(f"STOP: {partial} is left from an interrupted copy. Remove it and run window again.")
+        say(("WOULD COPY: " if DRY else "COPY: ") + f"{source} -> {collection}")
+        say("  its catalog, which comes from a rebuilt cache, goes to " + str(fresh_catalog))
+        if not DRY:
+            shutil.copytree(source, partial)
+            for folder, _, names in os.walk(partial):   # a sealed build's files are read-only; these are not sealed
+                for name in names:
+                    os.chmod(Path(folder) / name, stat.S_IREAD | stat.S_IWRITE)
+            fresh_catalog.parent.mkdir(parents=True)
+            shutil.move(str(partial / "asset-catalog.json"), fresh_catalog)
+            shutil.copyfile(partial / "capture-identity.json", fresh_catalog.parent / "capture-identity.json")
+            shutil.copyfile(partial / "routes-extended.txt", capture / "raw-routes.txt")
+            partial.rename(collection)
+        STEPS.append(("copy capture", None, str(collection), "dry run" if DRY else ""))
+
+    # The copied catalog gives one file GUID to two assets in places (2.1.3.0: 1,195 GUIDs), and the site
+    # checks stop on that. The cache the Stage 1 capture built is now a loaded cache, whose catalog does
+    # not: one catalog-only pass on it gives capture\collection its catalog.
+    say("\n== 1b. Loaded-cache catalog ==")
+    if not there("loaded-cache catalog", collection / "asset-catalog.json"):
+        code, _ = run("loaded-cache catalog", py("frosty-capture.py", "loaded-catalog", "--build", a.build, "--into",
+                                                 "capture/loaded-catalog", "--catalog", "--datamining", a.datamining,
+                                                 "--game", a.game))
+        if code == 0:
+            shutil.copyfile(capture / "loaded-catalog" / "asset-catalog.json", collection / "asset-catalog.json")
+            run("record", build_tool(a, "record", a.build))
+
+    say("\n== 2. Toolchain ==")
+    sources = [Path(a.runtime) / part for part in TOOLCHAIN] + [COLLECTOR]
+    for source_file in sources:
+        copy_file(source_file, capture / "toolchain" / source_file.name)
+    absent = [f.name for f in sources if not f.is_file()]
+    STEPS.append(("toolchain copies", None, str(capture / "toolchain"),
+                  "UNEXPECTED: missing " + ", ".join(absent) if absent else "dry run" if DRY else ""))
+
+    say("\n== 3. Graph bodies ==")
+    ids = capture / "expression-graph-resource-ids.txt"
+    if ids.is_file():
+        say(f"{ids} exists: used as it is.")
+    else:
+        run("graph IDs", py("frosty-graph-ids.py", ids, collection / "raw", "--descriptors",
+                            Path(a.runtime) / "SharedTypeDescriptors.ebx"))
+    if not there("graph bodies", capture / "graph-bodies"):
+        run("graph bodies", py("frosty-capture.py", "graph-bodies", "--build", a.build, "--into", "capture/graph-bodies",
+                               "--resource-ids-file", ids, "--datamining", a.datamining, "--game", a.game))
+
+    say("\n== 4. Strings ==")
+    if not there("strings export", capture / "fs_us_loc.strings.tsv"):
+        export_strings(a, capture / "fs_us_loc.strings.tsv")
+
+    say("\n== 5. Multiplayer copies ==")
+    held = sorted((bdir / "reports").glob("mp-copies-*/raw-status.jsonl"))
+    code, text = (None, "") if held and there("multiplayer copies", held[-1].parent) else run("multiplayer copies", py("frosty-mp-copies.py", f"mp-copies-{a.date}", "--build", a.build,
+                                              "--datamining", a.datamining, "--game", a.game))
+    if code and "Nothing to write" in text:
+        STEPS[-1] = (STEPS[-1][0], code, "", "result: the capture already holds every multiplayer copy")
+
+    say("\n== 6. Sight files ==")
+    meshes = None
+    for build in sorted((p.name for p in bdir.parent.iterdir() if (p / "BUILD.json").is_file() and p.name != a.build),
+                        key=lambda n: [int(x) for x in re.findall(r"\d+", n)], reverse=True):
+        lists = sorted(p for p in (bdir.parent / build / "reports").glob("sight-files-*/mesh-list.txt")
+                       if re.fullmatch(r"sight-files-\d{4}-\d{2}-\d{2}[a-z]?", p.parent.name))
+        if lists:
+            meshes = lists[-1]
+            break
+    if there("sight files", bdir / "reports" / f"sight-files-{a.date}"):
+        pass
+    elif meshes is None:
+        say("NOT RUN: no earlier build has a sight-files mesh-list.txt.")
+        STEPS.append(("sight files", None, "", "UNEXPECTED: no mesh list"))
+    else:
+        run("sight files", py("frosty-sight-diff.py", "export", f"sight-files-{a.date}", "--build", a.build,
+                              "--meshes", meshes, "--datamining", a.datamining, "--game", a.game, isolated=True))
+
+    say("\n== 7. Attachment icon atlas pages ==")
+    if not there("atlas pages", bdir / "reports" / f"attachment-icon-atlases-{a.date}"):
+        export_atlas_pages(a, bdir, fresh_catalog if fresh_catalog.is_file() else collection / "asset-catalog.json")
+
+    bad = [s for s in STEPS if s[3].startswith("UNEXPECTED")]
+    say("\n" + "=" * 72)
+    if bad:
+        say("FROSTY JOBS NOT ALL DONE: " + ", ".join(s[0] for s in bad) + ". Keep the game closed until they are.")
+    else:
+        say("YOU CAN PLAY NOW: every Frosty job of this update is done. The rest of the run reads saved files.")
+    say("=" * 72)
+
+    say("\n== 8. Catalog files, record, verify (no Frosty) ==")
+    if not there("catalog files", capture / "catalog"):
+        run("catalog files", py("frosty-catalog-files.py", collection / "asset-catalog.json", capture / "catalog"))
+    run("record", build_tool(a, "record", a.build))
+    run("verify", build_tool(a, "verify", a.build))
+    say("\n== Summary ==")
+    for row in summary_table():
+        say(row)
+    say("\nNot done here: the multiplayer atlas pages and the atlas decode (guide, new content), the missing")
+    say("descriptor check (guide, Stage 2 step 1), and compressing and verifying the sealed build.")
+    return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
+
+
+# ---------- stage 3 inputs and the change lists (no Frosty; the game can run) ----------
+
+SITE = RESEARCH.parent / "BF6 Weapon Analyzer"
+CONTROL_PAIR = ("2.1.1.0", "2.1.2.0")   # the saved pair every list control runs on
+CONTROL_ROWS = {"controlWeaponDiffRows": 4105, "controlSightRows": 140}
+
+
+def paths():
+    spec = importlib.util.spec_from_file_location("buildpaths", SCRIPTS / "buildpaths.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def run_folder(a):
+    if not a.run:
+        sys.exit("Give --run <run folder>.")
+    folder = Path(a.run)
+    if not DRY:
+        folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def rebuilt_catalog(bp, a, build):
+    """Route set of the build's rebuilt-cache catalog (the fresh-cache part when it has one)."""
+    capture = bp.build_dir(build, a.datamining) / "capture"
+    fresh = capture / "collection-fresh-cache" / "asset-catalog.json"
+    doc = load_json(fresh if fresh.is_file() else capture / "collection" / "asset-catalog.json")
+    return {e["path"].lower(): (e["path"], e.get("sha1"), e.get("originalBytes")) for e in doc["assets"]}
+
+
+def write_inputs(a, run_dir):
+    """raw-index-old/new.tsv, changed-routes.tsv, new-assets.tsv, removed-assets.txt; returns their counts."""
+    bp = paths()
+    old = bp.write_index(a.old_build, run_dir / "raw-index-old.tsv", a.datamining)
+    new = bp.write_index(a.new_build, run_dir / "raw-index-new.tsv", a.datamining)
+    shutil.copyfile(run_dir / "raw-index-new.tsv", run_dir / "raw-index.tsv")   # the name the worker briefs use
+    changed = sorted(k for k in old.keys() & new.keys() if old[k][2] != new[k][2])
+    with open(run_dir / "changed-routes.tsv", "w", encoding="utf-8", newline="\n") as f:
+        f.write("route\told_path\tnew_path\n")
+        for k in changed:
+            f.write(f"{new[k][0]}\t{old[k][1]}\t{new[k][1]}\n")
+    was, now = rebuilt_catalog(bp, a, a.old_build), rebuilt_catalog(bp, a, a.new_build)
+    added, removed = sorted(now[k][0] for k in now.keys() - was.keys()), sorted(was[k][0] for k in was.keys() - now.keys())
+    # Changed by the catalog, captured now, and not held by the old build: no old copy to diff against.
+    not_held = sorted(now[k][0] for k in now.keys() & was.keys() & new.keys() - old.keys() if now[k][1:] != was[k][1:])
+    with open(run_dir / "changed-not-held.tsv", "w", encoding="utf-8", newline="\n") as f:
+        f.write("route\tnew_path\n")
+        for route in not_held:
+            f.write(f"{route}\t{new[route.lower()][1]}\n")
+    with open(run_dir / "new-assets.tsv", "w", encoding="utf-8", newline="\n") as f:
+        f.write("route\tnew_path\n")
+        for route in added:
+            f.write(f"{route}\t{new.get(route.lower(), ('', 'not captured'))[1]}\n")
+    (run_dir / "removed-assets.txt").write_text("\n".join(removed) + "\n", encoding="utf-8", newline="\n")
+    counts = {"oldRoutes": len(old), "newRoutes": len(new), "changedRoutes": len(changed),
+              "catalogAdded": len(added), "catalogAddedCaptured": sum(r.lower() in new for r in added),
+              "catalogRemoved": len(removed), "changedOldCopyNotCaptured": len(not_held)}
+    say("Inputs: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+    for folder in bp.folders(a.old_build, a.datamining):
+        say(f"  old folder: {folder}")
+    for folder in bp.folders(a.new_build, a.datamining):
+        say(f"  new folder: {folder}")
+    return counts
+
+
+def write_summary(run_dir, name, title, extra=()):
+    lines = [f"# {title}", "", *summary_table(), "", *extra]
+    for line in lines:
+        say(line)
+    if not DRY:
+        (run_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        say(f"WRITTEN: {run_dir / name}")
+
+
+def stage3(a):
+    """Shared inputs and the always-run scripts of a new build against the build before it."""
+    run_dir = run_folder(a)
+    say(f"Stage 3 inputs and always-run scripts: {a.old_build} -> {a.new_build}, run folder {run_dir}"
+        + (" [DRY RUN]" if DRY else ""))
+    extra = []
+    if not DRY:
+        counts = write_inputs(a, run_dir)
+        extra = ["Inputs: " + ", ".join(f"{k} {v}" for k, v in counts.items())]
+    builds = Path(a.datamining) / "builds"
+    for build, tag in ((a.new_build, "new"), (a.old_build, "old (control)")):
+        label = build.replace(".", "")
+        run(f"multi-package scan {tag}", py("frosty-multi-package-scan.py", "--build", build, "--out",
+                                             run_dir / f"multi-package-{label}.json", isolated=True))
+        run(f"bug rules {tag}", py("frosty-bug-rules.py", "--build", build, "--out", run_dir / f"bug-rules-{label}.json",
+                                    isolated=True))
+        run(f"check-all {tag}", [sys.executable, "-I", SITE / "scripts" / "frosty-check-all.py", "--build", builds / build,
+                                 "--research", RESEARCH, "--out", run_dir / f"check-all-{label}"], expected=(0, 1))
+    label = a.new_build.replace(".", "")
+    run("visual recoil census", py("frosty-visual-recoil-census.py", "--build", a.new_build, "--out",
+                                   run_dir / f"visual-recoil-census-{label}.json", "--compare",
+                                   RESEARCH / "reference-data/frosty/visual-recoil-census.json", isolated=True), expected=(0, 1))
+    run("vehicle archetypes", py("frosty-vehicle-archetypes.py", "--build", a.new_build, "--out",
+                                 run_dir / f"vehicle-archetypes-{label}.json", "--compare",
+                                 RESEARCH / "reference-data/frosty/vehicle-archetypes.json", isolated=True), expected=(0, 1))
+    run("update extras", py("frosty-update-extras.py", "--old", builds / a.old_build, "--new", builds / a.new_build,
+                            "--out", run_dir / f"update-extras-{label}.md"))
+    write_summary(run_dir, "stage3-summary.md", f"Stage 3 inputs and always-run scripts: {a.old_build} to {a.new_build}",
+                  [*extra, "", "Exit 1 from check-all or a --compare script is a result to read, not a failure."])
+    return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
+
+
+def tsv_rows(path, column=None):
+    """Data row count of a TSV, or a count per value of one column."""
+    rows = [l.rstrip("\n").split("\t") for l in open(path, encoding="utf-8")][1:]
+    return dict(sorted(collections.Counter(r[column] for r in rows).items())) if column is not None else len(rows)
+
+
+def newest_sights(a, build):
+    found = sorted(p.parent for p in (Path(a.datamining) / "builds" / build / "reports").glob("sight-files-*/sight-files.tsv")
+                   if re.fullmatch(r"sight-files-\d{4}-\d{2}-\d{2}[a-z]?", p.parent.name))
+    return found[-1] if found else None
+
+
+def lists(a):
+    """The four change lists of a build pair with their controls, and their counts."""
+    bp = paths()
+    if a.selftest:
+        a.old_build, a.new_build = EXPECTED_PAIR
+        a.run = tempfile.mkdtemp(prefix="update-lists-selftest-")
+        a.expect = str(SCRIPTS / f"update-expected-{a.old_build}-{a.new_build}.json")
+    run_dir = run_folder(a)
+    controls = run_dir / "controls"
+    say(f"Change lists: {a.old_build} -> {a.new_build}, run folder {run_dir}" + (" [DRY RUN]" if DRY else ""))
+    counts = {}
+    if not DRY:
+        controls.mkdir(exist_ok=True)
+        counts.update(write_inputs(a, run_dir))   # always written again: a capture may have been added since stage3
+        for side, build in zip(("old", "new"), CONTROL_PAIR):
+            # 2.1.1.0 has no multiplayer copies, so the control compares campaign copies on both sides
+            bp.write_index(build, controls / f"raw-index-{side}.tsv", a.datamining, mp_copies=False)
+    pair = ["--old-build", a.old_build, "--new-build", a.new_build]
+    control = ["--old-build", CONTROL_PAIR[0], "--new-build", CONTROL_PAIR[1]]
+    descriptors = lambda old, new: ["--old-descriptors", bp.descriptors(old, a.datamining),
+                                    "--new-descriptors", bp.descriptors(new, a.datamining)]
+
+    read = lambda name: ["--routes-read", run_dir / f"routes-read-{name}.tsv"]
+    run("weapon diff", py("frosty-weapon-semdiff.py", *pair, "--out", run_dir / "sem-changes.tsv", *read("weapon-diff"),
+                          isolated=True))
+    control_inputs = ["--old-index", controls / "raw-index-old.tsv", "--new-index", controls / "raw-index-new.tsv",
+                      *descriptors(*CONTROL_PAIR)]
+    run("weapon diff control", py("frosty-weapon-semdiff.py", "--controls", "2.1.2.0", *control_inputs,
+                                  "--out", controls / "sem-control.tsv", isolated=True))
+    # First assignment of the weapon diff rows: noise settled, the rest grouped (frosty-update-assign.py).
+    start = py("frosty-update-assign.py", run_dir / "sem-changes.tsv", "--out", run_dir / "assign-start.tsv")
+    build_rules = RESEARCH / "docs" / "updates" / f"{a.new_build}-assign-rules.json"
+    if build_rules.is_file():
+        start += ["--build-rules", str(build_rules)]
+    code, text = run("weapon diff first assignment", start)
+    if code == 0:
+        counts["weaponDiffFirstAssignment"] = json.loads([l for l in text.splitlines() if l.startswith("{")][-1])
+    run("equipment lists", py("frosty-equipment-list-diff.py", *pair, "--out", run_dir / "equipment-list-diff.tsv",
+                              *read("equipment-lists"), isolated=True))
+    code, text = run("equipment lists control", py("frosty-equipment-list-diff.py", *control,
+                                                   "--out", controls / "equip-control.tsv", isolated=True))
+    if code == 0 and not re.search(r"M27IAR\tremoved\t\S*BallisticTip", text):
+        STEPS[-1] = (*STEPS[-1][:3], "UNEXPECTED: the control's removed M27IAR Ballistic Tip row is missing")
+    run("registry diff", py("frosty-registry-diff.py", *pair, "--out", run_dir / "registry-diff.tsv", *read("registry-diff")))
+    old_sights, new_sights = newest_sights(a, a.old_build), newest_sights(a, a.new_build)
+    if old_sights and new_sights:
+        run("sight list", py("frosty-sight-diff.py", "compare", old_sights, new_sights,
+                             "--old-index", run_dir / "raw-index-old.tsv", "--new-index", run_dir / "raw-index-new.tsv",
+                             *descriptors(a.old_build, a.new_build), "--out", run_dir / "sight-changes.tsv",
+                             *read("sight-list"), isolated=True))
+    else:
+        say("\n[sight list]\nNOT RUN: a build has no reports\\sight-files-<date> folder")
+        STEPS.append(("sight list", None, "", "UNEXPECTED: no sight-files folder"))
+    sights = Path(a.datamining) / "builds" / CONTROL_PAIR[1] / "reports"
+    run("sight list control", py("frosty-sight-diff.py", "compare", sights / "sight-files-2026-11-18",
+                                 sights / "sight-files-check-2026-11-18",
+                                 *control_inputs, "--out", controls / "sight-control.tsv", isolated=True))
+
+    # Every other changed, added or removed gameplay file gets the same reader, so the ledger can count it
+    # as decoded: vehicles, gadgets, soldier and the new weapon files. Its rows are read only when in scope.
+    run("other gameplay diff", py("frosty-weapon-semdiff.py", *pair, "--prefix", "common/hardware/", "--prefix",
+                                  "common/gameplay/", "--include-added", "--out", run_dir / "sem-changes-other.tsv",
+                                  *read("other-gameplay-diff"), isolated=True))
+    ledger = py("frosty-update-ledger.py", "--run", run_dir)
+    acks = RESEARCH / "docs" / "updates" / f"{a.new_build}-route-acks.json"
+    if acks.is_file():
+        ledger += ["--acks", str(acks)]
+    run("route ledger", ledger, expected=(0, 1))
+
+    extra = []
+    if not DRY:
+        ledger_counts = run_dir / "route-ledger-counts.json"
+        if ledger_counts.is_file():
+            counts["routeLedger"] = load_json(ledger_counts)
+        for key, name, column in (("weaponDiffRows", "sem-changes.tsv", None), ("weaponDiffKinds", "sem-changes.tsv", 4),
+                                  ("otherGameplayDiffRows", "sem-changes-other.tsv", None),
+                                  ("equipmentListRows", "equipment-list-diff.tsv", None),
+                                  ("equipmentListChanges", "equipment-list-diff.tsv", 1),
+                                  ("registryRows", "registry-diff.tsv", None), ("registryChanges", "registry-diff.tsv", 1),
+                                  ("sightRows", "sight-changes.tsv", None),
+                                  ("controlWeaponDiffRows", "controls/sem-control.tsv", None),
+                                  ("controlSightRows", "controls/sight-control.tsv", None)):
+            if (run_dir / name).is_file():
+                counts[key] = tsv_rows(run_dir / name, column)
+        (run_dir / "lists-counts.json").write_text(json.dumps(counts, indent=1) + "\n", encoding="utf-8")
+        # The controls run on a sealed pair, so their row counts never move: checked on every run.
+        for key, want in CONTROL_ROWS.items():
+            if counts.get(key) != want:
+                STEPS.append((f"control count {key}", None, "", f"UNEXPECTED: {counts.get(key)} rows, {want} expected"))
+        extra = ["Counts (lists-counts.json):", "", "```json", json.dumps(counts, indent=1), "```"]
+        if a.expect:
+            expected = load_json(a.expect)
+            wrong = {k: (v, counts.get(k)) for k, v in expected.items() if counts.get(k) != v}
+            extra += ["", f"Expected counts ({a.expect}): " + ("all equal" if not wrong else "DIFFERENT")]
+            extra += [f"  {k}: expected {v[0]}, got {v[1]}" for k, v in wrong.items()]
+            STEPS.append(("expected counts", None, a.expect, "UNEXPECTED: counts differ" if wrong else ""))
+    write_summary(run_dir, "lists-summary.md", f"Change lists: {a.old_build} to {a.new_build}", extra)
+    bad = any(s[3].startswith("UNEXPECTED") for s in STEPS)
+    if a.selftest:
+        say("\nSELF-TEST " + ("FAILED" if bad else "PASSED") + f" (outputs in {run_dir})")
+    return 1 if bad else 0
+
+
+EXPECTED_PAIR = ("2.1.2.5", "2.1.3.0")
 
 
 def main():
@@ -683,6 +1121,16 @@ def main():
     s1.add_argument("--previous-label", help="label in the renamed cache file name (default: the open build name)")
     s1.add_argument("--old-extra", action="append", default=[], help="extra baseline capture folder for the hotfix check")
     s1.add_argument("--new-extra", action="append", default=[], help="extra new capture folder for the hotfix check")
+    w = sub.add_parser("window", parents=[common])
+    w.add_argument("--check", help="the Stage 1 check folder whose collection becomes capture/collection")
+    for name in ("stage3", "lists"):
+        part = sub.add_parser(name, parents=[common])
+        part.add_argument("--old-build")
+        part.add_argument("--new-build")
+        part.add_argument("--run", help="run folder the outputs are written to")
+    part.add_argument("--expect", help="JSON of expected counts; a difference is reported and fails the command")
+    part.add_argument("--selftest", action="store_true",
+                      help="run the saved pair into a temporary folder and compare with its stored counts")
     a = ap.parse_args()
     a.datamining = getattr(a, "datamining", DM)
     a.game = getattr(a, "game", GAME)
@@ -691,10 +1139,14 @@ def main():
     DRY = getattr(a, "dry_run", False)
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.date):
         sys.exit("--date must be yyyy-mm-dd")
+    if a.command in ("stage3", "lists"):
+        if not getattr(a, "selftest", False) and not (a.old_build and a.new_build):
+            sys.exit("Give --old-build and --new-build.")
+        sys.exit({"stage3": stage3, "lists": lists}[a.command](a))
     a.build = getattr(a, "build", None) or open_build(a)
     if not (Path(a.datamining) / "builds" / a.build / "BUILD.json").is_file():
         sys.exit(f"STOP: no BUILD.json for build {a.build} under {a.datamining}")
-    sys.exit(stage0(a) if a.command == "stage0" else stage1(a))
+    sys.exit({"stage0": stage0, "stage1": stage1, "window": window}[a.command](a))
 
 
 if __name__ == "__main__":

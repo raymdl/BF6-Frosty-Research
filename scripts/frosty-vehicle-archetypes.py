@@ -17,6 +17,7 @@ This reads serialized links only; it makes no claim about runtime use.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
@@ -126,6 +127,9 @@ def compare(new, old_path):
 
 
 def main():
+    _bp = importlib.util.spec_from_file_location("buildpaths", Path(__file__).resolve().parent / "buildpaths.py")
+    buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
+    sys.argv[1:] = buildpaths.expand(sys.argv[1:], "capture-dir")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--capture-dir", required=True, type=Path)
     parser.add_argument("--descriptors", required=True, type=Path)

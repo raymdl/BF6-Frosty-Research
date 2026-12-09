@@ -78,7 +78,15 @@ for f in changed:
 
 braw, nraw = raw(base_dir), raw(new_dir)
 missing_new = sorted(braw[k]["path"] for k in braw.keys() - nraw.keys())
-missing_base = sorted(nraw[k]["path"] for k in nraw.keys() - braw.keys())
+# Routes an --extend-from capture added itself (routes-extended.txt beyond routes.txt) were never
+# in the baseline's list: they are counted on their own, not as missing in the baseline.
+given, extended = (os.path.join(new_dir, n) for n in ("routes.txt", "routes-extended.txt"))
+added_by_capture = set()
+if os.path.isfile(given) and os.path.isfile(extended):
+    read = lambda p: {l.strip().lower() for l in open(p, encoding="utf-8-sig") if l.strip()}
+    added_by_capture = read(extended) - read(given)
+missing_base = sorted(nraw[k]["path"] for k in nraw.keys() - braw.keys()
+                      if nraw[k]["path"].lower() not in added_by_capture)
 both = [k for k in braw.keys() & nraw.keys() if braw[k]["status"] == nraw[k]["status"] == "success"]
 raw_diff = sorted(nraw[k]["path"] for k in both if braw[k]["sha256"] != nraw[k]["sha256"])
 new_fail = sorted(nraw[k]["path"] for k in nraw if nraw[k]["status"] != "success" and braw.get(k, {}).get("status") == "success")
@@ -98,6 +106,7 @@ result = {
     "catalog": {"added": added, "removed": removed, "changed": changed,
                 "changedAnyByArea": by_area(set().union(*changed.values()))},
     "raw": {"coverageComplete": complete, "missingInNew": missing_new, "missingInBaseline": missing_base,
+            "addedByCapture": len(added_by_capture),
             "comparedRoutes": len(both), "sha256Changed": raw_diff, "sha256ChangedByArea": by_area(raw_diff),
             "newFailures": new_fail, "newSuccesses": new_ok, "failuresInBoth": still_fail,
             "diskHashMismatch": disk_bad},
@@ -112,7 +121,8 @@ print(f"Catalog changes by area: {result['catalog']['changedAnyByArea']}")
 print(f"Raw: {len(braw)} baseline routes, {len(nraw)} new; {len(both)} compared; SHA-256 changed {len(raw_diff)} "
       f"{result['raw']['sha256ChangedByArea']}; new failures {len(new_fail)}; new successes {len(new_ok)}; "
       f"failing in both {len(still_fail)}")
-print(f"Coverage: missing in new {len(missing_new)}, missing in baseline {len(missing_base)}")
+print(f"Coverage: missing in new {len(missing_new)}, missing in baseline {len(missing_base)}"
+      + (f"; {len(added_by_capture)} routes added by the capture itself are not counted" if added_by_capture else ""))
 for p in raw_diff[:30]:
     print("  raw changed:", p)
 print(f"Disk re-hash: {len(both)} files per side; mismatches baseline {len(disk_bad['baseline'])}, new {len(disk_bad['new'])}")

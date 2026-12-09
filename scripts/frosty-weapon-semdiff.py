@@ -46,6 +46,7 @@ EXPR = {"Field_0c18a620", "Field_aa4fa860", "Field_c7ffe639"}
 FX = {"Field_0679f638"}
 DEFAULTS = (None, 0, 0.0, False, "[]", "", ZERO)
 PREFIXES = ("common/hardware/weapons/", "common/gameplay/inroundprogression/weapontraits/")
+EXCLUDE = ()
 
 
 def cosmetic(route):
@@ -62,13 +63,15 @@ def read_index(path):
     return idx
 
 
-def changed_routes(old, new):
+def changed_routes(old, new, read=None):
     out = []
     for r in sorted(old.keys() & new.keys()):
         l = r.lower()
-        if old[r][1] == new[r][1] or not any(p in l for p in PREFIXES):
+        if old[r][1] == new[r][1] or not any(p in l for p in PREFIXES) or any(p in l for p in EXCLUDE):
             continue
         if "materialgrid" in l or l.endswith("_mesh") or cosmetic(r):
+            if read is not None:
+                read[r] = "not decoded: mesh, material grid or cosmetic"
             continue
         out.append(r)
     return out
@@ -229,6 +232,9 @@ def controls_2120(rows):
 
 
 def main():
+    _bp = importlib.util.spec_from_file_location("buildpaths", Path(__file__).resolve().parent / "buildpaths.py")
+    buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
+    sys.argv[1:] = buildpaths.expand(sys.argv[1:], "index")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--old-index", required=True)
     ap.add_argument("--new-index", required=True)
@@ -236,24 +242,63 @@ def main():
     ap.add_argument("--new-descriptors", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--controls", choices=["2.1.2.0"])
+    ap.add_argument("--prefix", action="append", help="lower-case path part a route must contain, in place of the "
+                    "weapon folders; repeatable (for example common/hardware/vehicles/)")
+    ap.add_argument("--exclude", action="append", default=[], help="lower-case path part that takes a route out; repeatable")
+    ap.add_argument("--include-added", action="store_true", help="also decode the routes only the new build has, "
+                    "one route-added row each, and list the routes only the old build has as route-removed")
+    ap.add_argument("--routes-read", help="TSV to write: every route this run looked at, with what it did (route ledger)")
     a = ap.parse_args()
+    global PREFIXES, EXCLUDE
+    if a.prefix:
+        PREFIXES = tuple(p.lower() for p in a.prefix)
+    EXCLUDE = tuple(p.lower() for p in a.exclude)
     old, new = read_index(a.old_index), read_index(a.new_index)
     to, tn = dec.type_descriptors(Path(a.old_descriptors)), dec.type_descriptors(Path(a.new_descriptors))
-    routes = changed_routes(old, new)
+    read = {}
+    routes = changed_routes(old, new, read)
     rows, kept, failed = [], 0, []
     emit = lambda *r: rows.append(r)
     for r in routes:
         stem = r.rsplit("/", 1)[-1]
         if stem.startswith(("MD_", "T_", "Equipment_")):
+            read[r] = "not decoded: MD_, T_ or Equipment_ file (another reader's)"
             continue
         try:
             x, y = load(old[r][0], to), load(new[r][0], tn)
         except Exception as e:
             failed.append(f"{r}: {type(e).__name__}: {e}")
+            read[r] = "decode failed"
             continue
+        before = len(rows)
         if has_real_change(x, y):
             kept += 1
             semdiff(r, x, y, emit)
+        read[r] = f"decoded: {len(rows) - before} rows" if len(rows) > before else "decoded: no real change"
+    if a.include_added:
+        scoped = lambda r: any(p in r.lower() for p in PREFIXES) and not any(p in r.lower() for p in EXCLUDE) \
+            and "materialgrid" not in r.lower() \
+            and not r.lower().endswith("_mesh") and not cosmetic(r)
+        for r in sorted(new.keys() - old.keys()):
+            if not scoped(r):
+                continue
+            try:
+                objects = load(new[r][0], tn)["objects"]
+            except Exception as e:
+                failed.append(f"{r}: {type(e).__name__}: {e}")
+                read[r] = "decode failed"
+                continue
+            emit(r, objects[0].get("$class", "") if objects else "", "", "", "route-added", "", len(objects))
+            read[r] = f"decoded: added file, {len(objects)} objects"
+        for r in sorted(old.keys() - new.keys()):
+            if scoped(r):
+                emit(r, "", "", "", "route-removed", "", "")
+                read[r] = "decoded: removed file, listed"
+    if a.routes_read:
+        with open(a.routes_read, "w", encoding="utf-8", newline="\n") as f:
+            f.write("route\tverdict\n")
+            for r in sorted(read):
+                f.write(f"{r}\t{read[r]}\n")
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("route\tclass\tmatch\tkeypath\tkind\told\tnew\n")
         for r in rows:

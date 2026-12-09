@@ -23,6 +23,7 @@ overrides are applied only where a rule says so (entries 20 and 24).
 import argparse
 import collections
 import datetime
+import importlib.util
 import json
 import os
 import pathlib
@@ -977,6 +978,9 @@ def run(c, only):
 
 
 def main():
+    _bp = importlib.util.spec_from_file_location("buildpaths", pathlib.Path(__file__).resolve().parent / "buildpaths.py")
+    buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
+    sys.argv[1:] = buildpaths.expand(sys.argv[1:], "collection-raw")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("raw", help=r"<data>\builds\<build>\capture\collection\raw")
     ap.add_argument("--out", default="bug-rules.json")

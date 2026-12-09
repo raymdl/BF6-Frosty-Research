@@ -42,14 +42,12 @@ def part(name):
 
 
 def raw_folders():
-    def date(p):
-        m = re.search(r"\d{4}-\d{2}-\d{2}", p.parent.name)
-        return (m[0] if m else "", p.parent.name)
-    def mp(p):
-        return p.parent.name.startswith("mp-copies-")
-    later = sorted((p for p in (BUILD / "reports").glob("*/raw") if p.is_dir()), key=lambda p: (mp(p), date(p)))
-    fresh = [p for p in [BUILD / "capture/collection-fresh-cache/raw"] if p.is_dir()]
-    return [BUILD / "capture/collection/raw"] + fresh + later
+    """The build's raw folders in the one reading order (scripts/buildpaths.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("buildpaths", REPO / "scripts" / "buildpaths.py")
+    buildpaths = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(buildpaths)
+    return buildpaths.raw_roots(BUILD)
 
 
 def held_routes():

@@ -15,7 +15,7 @@ removals.
       --old-descriptors <file> --new-descriptors <file>
       [--old-extra <capture folder>]... [--new-extra <capture folder>]... --out <tsv>
 """
-import argparse, importlib.util, os
+import argparse, importlib.util, os, sys
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location("frosty_ebx_decode", Path(__file__).with_name("frosty-ebx-decode.py"))
@@ -67,6 +67,9 @@ def offered(files, types):
 
 
 def main():
+    _bp = importlib.util.spec_from_file_location("buildpaths", Path(__file__).resolve().parent / "buildpaths.py")
+    buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
+    sys.argv[1:] = buildpaths.expand(sys.argv[1:], "folders")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("old", help="Old collection folder (with raw\\)")
     parser.add_argument("new", help="New collection folder (with raw\\)")
@@ -75,10 +78,16 @@ def main():
     parser.add_argument("--old-extra", action="append", default=[], help="Further old capture folder (with raw\\); repeatable, later wins")
     parser.add_argument("--new-extra", action="append", default=[], help="Further new capture folder (with raw\\); repeatable, later wins")
     parser.add_argument("--out", required=True, help="TSV to write")
+    parser.add_argument("--routes-read", help="TSV to write: every equipment list read (route ledger)")
     args = parser.parse_args()
 
     old = offered(weapon_files(args.old, args.old_extra), decode.type_descriptors(args.old_descriptors))
     new = offered(weapon_files(args.new, args.new_extra), decode.type_descriptors(args.new_descriptors))
+    if args.routes_read:
+        with open(args.routes_read, "w", encoding="utf-8", newline="\n") as f:
+            f.write("route\tverdict\n")
+            for key in sorted(old.keys() | new.keys()):
+                f.write(f"{(new.get(key) or old.get(key))[0]}\tdecoded: offered attachments compared\n")
     rows = []
     for key in sorted(old.keys() | new.keys()):
         name = (new.get(key) or old.get(key))[0].rsplit("/", 1)[1]

@@ -23,6 +23,7 @@ This reads stored values only; it makes no claim about what the game does with t
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
@@ -41,13 +42,15 @@ def routes(raws):
     found = {}
     for raw in raws:
         base = raw / SCOPE
-        if not base.is_dir():
-            sys.exit(f"missing: {base}")
+        if not base.is_dir():   # a later capture folder need not hold weapon files
+            continue
         for path in base.rglob("*.ebx"):
             route = path.relative_to(raw).as_posix()[:-4]
             if "materialgrid" in route.lower():
                 continue
             found[route] = path
+    if not found:
+        sys.exit(f"no {SCOPE} files in: {', '.join(map(str, raws))}")
     return found
 
 
@@ -140,6 +143,9 @@ def compare(new, old):
 
 
 def main():
+    _bp = importlib.util.spec_from_file_location("buildpaths", Path(__file__).resolve().parent / "buildpaths.py")
+    buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
+    sys.argv[1:] = buildpaths.expand(sys.argv[1:], "raws")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw", action="append", required=True, type=Path)
     ap.add_argument("--descriptors", required=True, type=Path)

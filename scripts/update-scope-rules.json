@@ -1,0 +1,16 @@
+[
+ {"class": "mesh or material grid", "pattern": "_mesh$|materialgrid(?!/curvedata/)", "reason": "geometry and material tables; the sight list reads the sight meshes it needs from its own export"},
+ {"class": "cosmetic", "pattern": "/art/skins?/|_charms/|/_textures/decals/|customization/|(^|/)skins?/", "reason": "skins, charms, decals and other cosmetics change no value the site shows"},
+ {"class": "art asset", "pattern": "/(T|OV|OB|MAT|SK|AS|TX|PF)_[^/]*$|(^|/)(textures?|images)/|^common/ui/assets/|_autogen$|^[^/]+$|_shaderstate", "reason": "textures, materials, skeletons, prefabs, UI images and unnamed generated assets (shader parameter variations)"},
+ {"class": "sound and voice", "pattern": "^common/(sound|vo|audio)/|(^|/)(sound|audio|vo)/", "reason": "audio files and their logic"},
+ {"class": "animation", "pattern": "^animations/|(^|/)animations?/|MotionMachine|^_AF/", "reason": "animation assets; reload and deploy timings are read from weapon files, not from these"},
+ {"class": "level or environment", "pattern": "(^|/)levels?/|^common/environment/|^common/fx/levels/", "reason": "maps, level layers and environment props"},
+ {"class": "character", "pattern": "^common/characters/", "reason": "soldier models and outfits"},
+ {"class": "effects", "pattern": "^common/fx/(?!weapons/logic/)", "reason": "visual effects other than the weapon effect logic"},
+ {"class": "Portal mod builder", "pattern": "^game/glacierportal/modbuilder/", "reason": "Portal editor blocks and their texts"},
+ {"class": "single player", "pattern": "^game/glaciersp/|^diceai/sp/|^win32/", "reason": "campaign files and platform bundles; multiplayer does not read them"},
+ {"class": "development and test", "pattern": "^game/dev/|^test/|/testing/|autotest", "reason": "developer test content"},
+ {"class": "player profile and store UI", "pattern": "^common/ui/(playerprofile|platoons|chapter|store|frontend)/|^persistence/uiplayercard", "reason": "menus for profile, platoons, chapters and store"},
+ {"class": "cinematic", "pattern": "^cinematics/", "reason": "videos"},
+ {"class": "engine and telemetry", "pattern": "^systems/|^common/telemetry/", "reason": "engine system files, the data version stamp and telemetry definitions"}
+]

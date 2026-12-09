@@ -13,6 +13,10 @@ builds/<build>/<--into>), a new folder that is never reused; print the per-route
 frosty-build.py record. Exits non-zero if the lock, process check, guard, collector or record fails.
 
 --catalog writes the full 110 MB catalog (build and hotfix captures only).
+--extend-from <previous build's asset-catalog.json> makes the capture the whole update capture in
+one Frosty pass: the collector adds every catalog asset that matches scripts/update-route-rules.json
+and is new or changed against that catalog, and writes the full list to routes-extended.txt. Give
+it the rebuilt-cache catalog of the previous build, and run on a renamed (rebuilt) cache.
 --update-check is for the Stage 1 capture after a game update: guard is expected to fail on the
 new client, so it is skipped, and record is left to the update procedure after its decision.
 """
@@ -34,6 +38,8 @@ ap.add_argument("name", help="capture name, <topic>-<yyyy-mm-dd>; the folder und
 ap.add_argument("routes", nargs="*")
 ap.add_argument("--routes-file")
 ap.add_argument("--catalog", action="store_true")
+ap.add_argument("--extend-from", help="previous build's asset-catalog.json: also capture new and changed assets that match the route rules")
+ap.add_argument("--route-rules", default=str(RESEARCH / "scripts" / "update-route-rules.json"))
 ap.add_argument("--resource-ids-file", help="file of 16-digit resource IDs whose raw bodies are also captured")
 ap.add_argument("--build", default="1.4.3.0")
 ap.add_argument("--into", help="output folder relative to builds/<build>/ (default reports/<name>)")
@@ -46,7 +52,7 @@ a = ap.parse_args()
 routes = list(a.routes)
 if a.routes_file:
     routes = [l.strip() for l in open(a.routes_file, encoding="utf-8-sig") if l.strip()] + routes
-if not routes and not a.catalog and not a.resource_ids_file:
+if not routes and not a.catalog and not a.resource_ids_file and not a.extend_from:
     sys.exit("Nothing to capture: give routes, --resource-ids-file or --catalog.")
 if a.update_check and not a.catalog:
     sys.exit("--update-check needs --catalog: the update comparison reads the catalog.")
@@ -89,9 +95,24 @@ if routes:
     cmd += ["-RoutesFile", str(routes_txt)]
 if a.catalog:
     cmd.append("-Catalog")
+if a.extend_from:
+    rules = json.load(open(a.route_rules, encoding="utf-8"))
+    import re
+    pat, prefixes, exclude = re.compile(rules["pattern"], re.I), tuple(rules["prefixes"]), rules.get("exclude")
+    baseline = out / "route-baseline.tsv"
+    with open(baseline, "w", encoding="utf-8", newline="\n") as f:
+        for e in json.load(open(a.extend_from, encoding="utf-8-sig"))["assets"]:
+            low = e["path"].lower()
+            if (exclude and exclude in low) or not (low.startswith(prefixes) or pat.search(e["path"])):
+                continue
+            f.write("\t".join((low, e.get("sha1") or "", str(e["originalBytes"]), e["guid"])) + "\n")
+    cmd += ["-ExtendBaselineFile", str(baseline), "-ExtendRulesFile", str(Path(a.route_rules).resolve())]
 if a.resource_ids_file:
     cmd += ["-ResourceIdsFile", str(Path(a.resource_ids_file).resolve())]
 run = subprocess.run(cmd, capture_output=True, text=True)
+for line in run.stdout.splitlines():
+    if line.startswith("Route list extended"):
+        print(line)
 if run.returncode:
     print(run.stdout[-2000:], run.stderr[-2000:])
     sys.exit("Collector failed; see output above. Check for a stuck FrostyCmd/powershell process.")

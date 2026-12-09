@@ -8,12 +8,16 @@ check, not a confirmed bug.
 import argparse
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    _bp = importlib.util.spec_from_file_location("buildpaths", Path(__file__).resolve().parent / "buildpaths.py")
+    buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
+    sys.argv[1:] = buildpaths.expand(sys.argv[1:], "raws+catalogs")
     parser = argparse.ArgumentParser(description=__doc__)
     spec = importlib.util.spec_from_file_location('raw_tree', ROOT / 'scripts/frosty-raw-tree.py')
     raw_tree = importlib.util.module_from_spec(spec)
