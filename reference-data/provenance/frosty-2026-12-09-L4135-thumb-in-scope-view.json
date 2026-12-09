@@ -1,0 +1,285 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-09",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4135",
+    "title": "Thumb in the scope view: the ADS left-thumb pose table and the rail flag",
+    "status": "finding",
+    "summary": "In ADS the game lays one thumb pose, authored on the M433 (P_1P_HK433_Stand_Idle_ADS_LeftThumb_01), over the left thumb only (LeftThumb.BML), picked by Wep.ADS.LeftThumb.CDB on sight type x weapon x grip: 18 rows on 17 weapons, nearly all with the Low-Profile Stubby, Ribbed Stubby or Adjustable Angled, any optic, with iron sights exempt only on the M433, QBZ-192 and L85A3. Every other weapon and grip gets no thumb pose. The M2010 ESR row (Low-Profile Stubby only) matches the community report that this grip is the worst and the optic does not matter. Every left-rail and top-rail item sets Wep.OccupyRail.Bool, but no game data file reads it, so the rule that drops the thumb when a rail item is fitted (rangefinder on the M2010) runs in game code. The Mk 1 Mod 0 (MRGG_S) and DRS-IAR (M27) are not in the table, so their thumb comes from their own hand-pose sets and the shared grip-family pose, whose bone data was not read.",
+    "reopenWhen": "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Animations/Glacier/Controllers/Wep.ADS.LeftThumb.CDB",
+    "format": "raw-ebx",
+    "sha256": "0449eb06cea86d59635eb8d28bc6b27c51fa02287fbef6d04c35c83a07072284",
+    "question": "Which weapon, sight and grip combinations get the ADS thumb pose",
+    "result": "useful",
+    "conclusion": "Keys FB.Wep.SightType.EnumGS (value+mask), FB.Wep.SpecificWeapon.EnumGS (value+mask), Wep.Attachment.Grip.EnumGS (24-bit set); 22 rows, first match wins: rows 0-2 iron sights on HK433/QBZ192/L85A3 -> no animation; rows 3-20 -> P_1P_HK433_Stand_Idle_ADS_LeftThumb_01 on 17 weapons (grip sets StubbyGrip_BCM, StubbyGrip_Tango, AngledGrip_HFGA, plus Default on HK433/QBZ192/L85A3 and HandStop_CZEvo on MP5MLI); row 21 fallback -> Adtv_OMa_NoAnimation_01. MRGG_S and M27 have no row."
+   },
+   {
+    "path": "Animations/Glacier/Controllers/Wep.ADS.LeftThumb.SLC",
+    "format": "raw-ebx",
+    "sha256": "76a2f08ec299fb2f02d2fb09295659384183df722003a38927315f00b76887c3",
+    "question": "How the thumb table is applied",
+    "result": "useful",
+    "conclusion": "One layer: the LeftThumb CDB through blend mask LeftThumb.BML at weight 1.0, blend times 16; default clip Adtv_OMa_NoAnimation_01. No rail, overlap or grip-pose state is read here."
+   },
+   {
+    "path": "Animations/Kingston/Controllers/ZoomIn.Node",
+    "format": "raw-ebx",
+    "sha256": "3474407c5861c20eb6ca840b4dc4558ea1aec918584d0d09544db4709827bfc8",
+    "question": "When the thumb layer runs",
+    "result": "useful",
+    "conclusion": "State node of 1P.Wep.ADSTransitions.SF entered on FB.ADS.Bool; both its pose slots are Wep.ADS.LeftThumb.SLC. Its other conditions are ANT.Trigger.Exit.ADS and two weapon checks (PLD, SelfHeal); no rail state."
+   },
+   {
+    "path": "Animations/Glacier/Assets/1P/Weapons/Rifles/HK433/P_1P_HK433_Stand_Idle_ADS_LeftThumb_01",
+    "format": "raw-ebx",
+    "sha256": "91ce379ec643838546ecd4987ea901de4aa655f155d75ed730a344bbcd81dad7",
+    "question": "What the thumb pose is",
+    "result": "blocked-by-decoding",
+    "conclusion": "A 9-frame pose clip filed under the M433's 1P folder; the bone data is a compressed resource (fb99a2cc6a885a43) that was not decoded, so the thumb's height is not read from the file."
+   },
+   {
+    "path": "Animations/Glacier/Controllers/HPoses.GripPose.Attach.LeftHand.CDB",
+    "format": "raw-ebx",
+    "sha256": "d7473d0ee880f000250170382336946e684a31a3805a8bdb37e26990c1dc1c94",
+    "question": "Which hand pose family each grip uses",
+    "result": "useful",
+    "conclusion": "Keyed on Wep.Attachment.Grip.EnumGS: stubby grips, vertical grips, grip pods and MagpulMVG -> HPoses_Rifle_VertGrip; MagpulAFG, AFG2, Troy and HFGA -> HPoses_Rifle_AngledGrip; HandStop_CZEvo -> HandStopGrip; M320 -> Launcher; BipodFolded -> Journey.HPose.Bipod.EC; RK2_B25U -> CantedGrip; ACE module -> AceModuleGrip; anything else -> HPoses_Rifle."
+   },
+   {
+    "path": "Animations/Glacier/Controllers/HPoses.GripPose.Lefthand.CDB",
+    "format": "raw-ebx",
+    "sha256": "76f8076dedb66ebdcb10edf7667f9a67c07769d900bccbd123d411f8b2f0da19",
+    "question": "Do the Mk 1 Mod 0 and DRS-IAR have their own left-hand poses",
+    "result": "useful",
+    "conclusion": "Yes: MRGG_S -> HPoses.LeftHand.MRGGS.PC, M27 -> HPoses.LeftHandM27.PC (64 rows, fallback Hposes.LeftHand.Rifle.PC). Pose data not decoded."
+   },
+   {
+    "path": "Animations/Glacier/Global/Gamestates/Wep.OccupyRail.Bool",
+    "format": "raw-ebx",
+    "sha256": "7e076be6f0a11da69f95b5003754d9d9959bd221d7b2abfc964859e2ccde927c",
+    "question": "Who reads the rail-occupied flag",
+    "result": "inconclusive",
+    "conclusion": "A plain bool state. Its GUID and name occur only in this file and in the 69 MD_ weapon files that set it; no captured controller, node, graph or blueprint reads it, so the reader is game code."
+   },
+   {
+    "path": "Common/Hardware/Weapons/DMR/MRGGS/MD_MRGGS",
+    "format": "raw-ebx",
+    "sha256": "24151c00a485c2064c496644c4da52adfb24a9b04085e0a957c69fd766fc9134",
+    "question": "What the Mk 1 Mod 0's grips and rail items set",
+    "result": "useful",
+    "conclusion": "Every grip sets FB.GripPoseEnable.Bool true, its own Wep.Attachment.Grip.EnumGS value (HFGA 19, Tango Stubby 11, BCM 9) and MD.AttachOffset.Underbarrel.Vec3; the bipod sets Wep.GripPose.EnumGS 45 and FB.GripPoseEnable.NoOffset.Bool. All four LeftRailAttachment and all six TopRailAttachment items set Wep.OccupyRail.Bool true."
+   },
+   {
+    "path": "Common/Hardware/Weapons/BoltAction/M2010ESR/Art/MD_M2010ESR",
+    "format": "raw-ebx",
+    "sha256": "ee03975dfaa3d93fa60a5224ca020a301342b058b3e3c8f1ad3d1dddf0fb8fef",
+    "question": "Which M2010 ESR grip is in the thumb table, and what the rangefinder sets",
+    "result": "useful",
+    "conclusion": "Its only stubby is BCM (Low-Profile Stubby, grip value 9, also the WSL0016 and WSE0223 skins), the one grip the thumb table lists for the M2010. The flashlights, the laser module, the base Elity ballistic calculator (rangefinder) and its WSE0002, WSE0180 and WSL5501 skins set Wep.OccupyRail.Bool true; the WSL0016 and WSE0068 rangefinder skins set only their attach offset, not the flag. Every TopRailAttachment item sets the flag."
+   }
+  ],
+  "site": []
+ },
+ "question": "Why the soldier's left thumb covers the scope view with some grip and rail combinations (ATTACHMENT_BUGS.md #35)",
+ "reports": [
+  "Operator: Mk 1 Mod 0, PVQ-31 4.00x, Adjustable Angled (9 Dec 2026)",
+  "Reddit: DRS-IAR, LPVO, stubby grip",
+  "EA forum: M2010 ESR, worst with the Low-Profile Stubby and an empty left rail; no thumb with the rangefinder; optic does not matter",
+  "Operator: B36A4 with no grip shows no thumb (optic redraw screenshots, 7 Dec 2026)"
+ ],
+ "captures": [
+  "builds/2.1.3.0/reports/hand-pose-thumb-2026-12-09",
+  "grip-pose-controllers-2026-12-09",
+  "left-thumb-ads-2026-12-09",
+  "specific-weapon-enum-2026-12-09",
+  "hand-attach-overlap-2026-12-09",
+  "anim-layer-controllers-2026-12-09 (749)",
+  "anim-controllers-rest-2026-12-09 (3681)",
+  "anim-graph-misc-2026-12-09 (3826)",
+  "m27-enumerator-2026-12-09 (Wep.Rifle.M27.EnumeratorPairGS: the DRS-IAR sets FB.Wep.SpecificWeapon.EnumGS to M27, value 40; MRGGS's pair, captured earlier, sets MRGG_S, value 141)"
+ ],
+ "method": "Decoded the CDB match tables from raw bytes: the row block follows a u32 count (lanes x 16-row groups); per key, lanemap Field_74701328 gives the first lane (65535 = continuation); a key with one value lane carries a value byte and a mask byte (mask 0 = any), a key with several lanes is a bit set over the enum values. Checked against HPoses.GripPose.Attach.LeftHand.CDB, whose 23 rows map one-to-one onto its 23 clip imports. Enum names from Wep.SightType.Enum, Wep.SpecificWeapon.Enum and Wep.Attachment.Grip.Enum; in-game grip names from the AD_ title rows in ATTACHMENTS.md.",
+ "thumbTable": {
+  "columns": [
+   "row",
+   "pose",
+   "sight",
+   "weapon",
+   "grips"
+  ],
+  "rows": [
+   [
+    0,
+    "none",
+    "IronSights",
+    "M433 (HK433)",
+    "any grip"
+   ],
+   [
+    1,
+    "none",
+    "IronSights",
+    "QBZ-192 (QBZ192)",
+    "any grip"
+   ],
+   [
+    2,
+    "none",
+    "IronSights",
+    "L85A3 (L85A3)",
+    "any grip"
+   ],
+   [
+    3,
+    "thumb",
+    "any",
+    "QBZ-192 (QBZ192)",
+    "no grip"
+   ],
+   [
+    4,
+    "thumb",
+    "any",
+    "L85A3 (L85A3)",
+    "no grip"
+   ],
+   [
+    5,
+    "thumb",
+    "any",
+    "AK-205 (AK205)",
+    "Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    6,
+    "thumb",
+    "any",
+    "M433 (HK433)",
+    "no grip, Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    7,
+    "thumb",
+    "any",
+    "NVO-228E (ACE32)",
+    "Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    8,
+    "thumb",
+    "any",
+    "M39 EMR (M39EMR)",
+    "Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    9,
+    "thumb",
+    "any",
+    "M1014 (M1014)",
+    "Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    10,
+    "thumb",
+    "any",
+    "AK4D (G3A4)",
+    "Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    11,
+    "thumb",
+    "any",
+    "18.5KS-K (185KSK)",
+    "Low-Profile Stubby"
+   ],
+   [
+    12,
+    "thumb",
+    "any",
+    "UMG-40 (UMP40)",
+    "Low-Profile Stubby, Ribbed Stubby"
+   ],
+   [
+    13,
+    "thumb",
+    "any",
+    "SVDM (SVDM)",
+    "Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    14,
+    "thumb",
+    "any",
+    "SG 553R (SIG553R)",
+    "Low-Profile Stubby, Ribbed Stubby"
+   ],
+   [
+    15,
+    "thumb",
+    "any",
+    "QBZ-192 (QBZ192)",
+    "Low-Profile Stubby, Ribbed Stubby, Adjustable Angled"
+   ],
+   [
+    16,
+    "thumb",
+    "any",
+    "SCW-10 (APC10)",
+    "Ribbed Stubby"
+   ],
+   [
+    17,
+    "thumb",
+    "any",
+    "PW7A2 (MP7)",
+    "Ribbed Stubby"
+   ],
+   [
+    18,
+    "thumb",
+    "any",
+    "PW5A3 (MP5MLI)",
+    "Low-Profile Stubby, Ribbed Stubby, Compact Handstop, Adjustable Angled"
+   ],
+   [
+    19,
+    "thumb",
+    "any",
+    "M2010 ESR (M2010)",
+    "Low-Profile Stubby"
+   ],
+   [
+    20,
+    "thumb",
+    "any",
+    "PP-19 (PP19)",
+    "Low-Profile Stubby, Ribbed Stubby"
+   ],
+   [
+    21,
+    "none",
+    "any",
+    "any weapon",
+    "any grip (fallback row)"
+   ]
+  ]
+ },
+ "railFlagSearch": "GUID (both byte orders) and name-string scans over capture/collection/raw (43,852 files) and every 2026-12-09 report folder (about 8,300 animation controllers, nodes, graphs, blend masks and game states): Wep.OccupyRail.Bool appears only in its own file and the 69 MD_ files that set it. Wep.HandAttachOverlap.Bool and Wep.HPoseRailGripOffset.Vec3 have no writer in data either; Wep.HandAttachOverlap.Cached.Bool is read only by Wep.Attachment.Grip.CDB.",
+ "notExplained": "MRGG_S (Mk 1 Mod 0) and M27 (DRS-IAR) have no thumb-table row, so the ADS thumb layer gives them no pose; their thumb in the scope view comes from HPoses.LeftHand.MRGGS.PC / HPoses.LeftHandM27.PC and the grip-family pose (Adjustable Angled -> AngledGrip, stubbies -> VertGrip), whose bone data is compressed and was not read.",
+ "limits": [
+  "Pose bone data (thumb height) not decoded for any clip.",
+  "The rail rule is inferred from the M2010 report plus the flag's setters; its code is not readable.",
+  "The thumb table was not compared with earlier builds: no earlier capture of it exists.",
+  "Two M2010 ESR rangefinder skins (WSL0016, WSE0068) do not set the rail flag; if the code rule reads only that flag, the thumb would stay with those skins fitted. Not checked in game."
+ ]
+}

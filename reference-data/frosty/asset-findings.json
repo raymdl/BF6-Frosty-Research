@@ -2148,6 +2148,10 @@
     "frosty-2026-12-08-L4134-visual-environment-field-names": {
       "path": "reference-data/provenance/frosty-2026-12-08-L4134-visual-environment-field-names.json",
       "reportSha256": "20533315c5c3749c3526fbeb6134ff8cb36aa81f5e74621e82fd152eb0032d40"
+    },
+    "frosty-2026-12-09-L4135-thumb-in-scope-view": {
+      "path": "reference-data/provenance/frosty-2026-12-09-L4135-thumb-in-scope-view.json",
+      "reportSha256": "7953557e7badd4e39fa24d846be170682c27af529433f142681bf004e1ca4234"
     }
   },
   "assets": {
@@ -104557,6 +104561,312 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "A wider capture of visual-environment files (soldier, suppression, night vision) is wanted: the same method will name their fields."
+          ]
+        }
+      ]
+    },
+    "Animations/Glacier/Controllers/Wep.ADS.LeftThumb.CDB": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "Which weapon, sight and grip combinations get the ADS thumb pose",
+          "result": "useful",
+          "conclusion": "Keys FB.Wep.SightType.EnumGS (value+mask), FB.Wep.SpecificWeapon.EnumGS (value+mask), Wep.Attachment.Grip.EnumGS (24-bit set); 22 rows, first match wins: rows 0-2 iron sights on HK433/QBZ192/L85A3 -> no animation; rows 3-20 -> P_1P_HK433_Stand_Idle_ADS_LeftThumb_01 on 17 weapons (grip sets StubbyGrip_BCM, StubbyGrip_Tango, AngledGrip_HFGA, plus Default on HK433/QBZ192/L85A3 and HandStop_CZEvo on MP5MLI); row 21 fallback -> Adtv_OMa_NoAnimation_01. MRGG_S and M27 have no row.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "0449eb06cea86d59635eb8d28bc6b27c51fa02287fbef6d04c35c83a07072284"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Animations/Glacier/Controllers/Wep.ADS.LeftThumb.SLC": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "How the thumb table is applied",
+          "result": "useful",
+          "conclusion": "One layer: the LeftThumb CDB through blend mask LeftThumb.BML at weight 1.0, blend times 16; default clip Adtv_OMa_NoAnimation_01. No rail, overlap or grip-pose state is read here.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "76a2f08ec299fb2f02d2fb09295659384183df722003a38927315f00b76887c3"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Animations/Kingston/Controllers/ZoomIn.Node": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "When the thumb layer runs",
+          "result": "useful",
+          "conclusion": "State node of 1P.Wep.ADSTransitions.SF entered on FB.ADS.Bool; both its pose slots are Wep.ADS.LeftThumb.SLC. Its other conditions are ANT.Trigger.Exit.ADS and two weapon checks (PLD, SelfHeal); no rail state.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "3474407c5861c20eb6ca840b4dc4558ea1aec918584d0d09544db4709827bfc8"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Animations/Glacier/Assets/1P/Weapons/Rifles/HK433/P_1P_HK433_Stand_Idle_ADS_LeftThumb_01": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "What the thumb pose is",
+          "result": "blocked-by-decoding",
+          "conclusion": "A 9-frame pose clip filed under the M433's 1P folder; the bone data is a compressed resource (fb99a2cc6a885a43) that was not decoded, so the thumb's height is not read from the file.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "91ce379ec643838546ecd4987ea901de4aa655f155d75ed730a344bbcd81dad7"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Animations/Glacier/Controllers/HPoses.GripPose.Attach.LeftHand.CDB": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "Which hand pose family each grip uses",
+          "result": "useful",
+          "conclusion": "Keyed on Wep.Attachment.Grip.EnumGS: stubby grips, vertical grips, grip pods and MagpulMVG -> HPoses_Rifle_VertGrip; MagpulAFG, AFG2, Troy and HFGA -> HPoses_Rifle_AngledGrip; HandStop_CZEvo -> HandStopGrip; M320 -> Launcher; BipodFolded -> Journey.HPose.Bipod.EC; RK2_B25U -> CantedGrip; ACE module -> AceModuleGrip; anything else -> HPoses_Rifle.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "d7473d0ee880f000250170382336946e684a31a3805a8bdb37e26990c1dc1c94"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Animations/Glacier/Controllers/HPoses.GripPose.Lefthand.CDB": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "Do the Mk 1 Mod 0 and DRS-IAR have their own left-hand poses",
+          "result": "useful",
+          "conclusion": "Yes: MRGG_S -> HPoses.LeftHand.MRGGS.PC, M27 -> HPoses.LeftHandM27.PC (64 rows, fallback Hposes.LeftHand.Rifle.PC). Pose data not decoded.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "76f8076dedb66ebdcb10edf7667f9a67c07769d900bccbd123d411f8b2f0da19"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Animations/Glacier/Global/Gamestates/Wep.OccupyRail.Bool": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "Who reads the rail-occupied flag",
+          "result": "inconclusive",
+          "conclusion": "A plain bool state. Its GUID and name occur only in this file and in the 69 MD_ weapon files that set it; no captured controller, node, graph or blueprint reads it, so the reader is game code.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "7e076be6f0a11da69f95b5003754d9d9959bd221d7b2abfc964859e2ccde927c"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Common/Hardware/Weapons/DMR/MRGGS/MD_MRGGS": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "What the Mk 1 Mod 0's grips and rail items set",
+          "result": "useful",
+          "conclusion": "Every grip sets FB.GripPoseEnable.Bool true, its own Wep.Attachment.Grip.EnumGS value (HFGA 19, Tango Stubby 11, BCM 9) and MD.AttachOffset.Underbarrel.Vec3; the bipod sets Wep.GripPose.EnumGS 45 and FB.GripPoseEnable.NoOffset.Bool. All four LeftRailAttachment and all six TopRailAttachment items set Wep.OccupyRail.Bool true.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "24151c00a485c2064c496644c4da52adfb24a9b04085e0a957c69fd766fc9134"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
+          ]
+        }
+      ]
+    },
+    "Common/Hardware/Weapons/BoltAction/M2010ESR/Art/MD_M2010ESR": {
+      "contents": "Traced by frosty-2026-12-09-L4135-thumb-in-scope-view.",
+      "findings": [
+        {
+          "question": "Which M2010 ESR grip is in the thumb table, and what the rangefinder sets",
+          "result": "useful",
+          "conclusion": "Its only stubby is BCM (Low-Profile Stubby, grip value 9, also the WSL0016 and WSE0223 skins), the one grip the thumb table lists for the M2010. The flashlights, the laser module, the base Elity ballistic calculator (rangefinder) and its WSE0002, WSE0180 and WSL5501 skins set Wep.OccupyRail.Bool true; the WSL0016 and WSE0068 rangefinder skins set only their attach offset, not the flag. Every TopRailAttachment item sets the flag.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-09-L4135-thumb-in-scope-view",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "ee03975dfaa3d93fa60a5224ca020a301342b058b3e3c8f1ad3d1dddf0fb8fef"
+            }
+          ],
+          "inspectionDate": "2026-12-09",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A game update changes Wep.ADS.LeftThumb.CDB or its pose clip, an animation-pose reader makes HPoses_* / P_1P_* bone data readable (thumb height per weapon), or an in-game check on a listed weapon contradicts the table (for example the thumb showing on the M2010 ESR with a grip other than the Low-Profile Stubby while the left rail is empty)."
           ]
         }
       ]
