@@ -2158,30 +2158,167 @@ Read from the 2.1.3.0 raw files after the update run (decodes in
 - **Cross-check against the Battlefield 2042 field-order names (7 December).** `Class_d2e7a1f3` is `DofComponentData` and `Class_3205ef37` is `TonemapComponentData` by class GUID. On depth of field the two methods agree on 10 of 10 shared fields. On tonemap they agree on 2 and differ on 2 (`Field_f5698b4b` is UseUniformSpotMeterScale, not ClampEV; `Field_99d0da97` is SpotMeterScaleX): the mask reads the file's own name list, so those two order-based proposals are wrong. The scope, thermal colour and lens-flare classes have no 2042 partner.
 - **Scope of the method.** Only visual-environment components carry the name list; no other class in the 17,657 weapon files does. It would name fields in other visual-environment files (soldier screen effects, night vision) if those are ever wanted.
 
-## L4135 - Thumb in the scope view: the ADS left-thumb pose table and the rail flag (9 December 2026)
+## L4135 - The hand drawn in the scope picture on some soldier skins (9 December 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-12-09-L4135-thumb-in-scope-view.json). Visual only; no stat. Site bug list entry #35.
+[Receipt](../../reference-data/provenance/frosty-2026-12-09-L4135-thumb-in-scope-view.json). Visual only; no stat. Site bug list entry #35; the GRT-CPS rail guards (entry #36) have their own heading below. Run folder `builds\2.1.3.0\reports\soldier-1p-arms-meshes-2026-12-09`. In-game checks are the operator's (2.1.3.0, firing range unless stated); stills and per-still readings are in the receipt.
 
-- **The thumb pose rule.** While aiming (`ZoomIn.Node` of `1P.Wep.ADSTransitions.SF`), the game runs `Wep.ADS.LeftThumb.SLC`. That layer touches the left thumb only (`LeftThumb.BML`) and takes its pose from `Wep.ADS.LeftThumb.CDB`, a table keyed on sight type, weapon (`FB.Wep.SpecificWeapon.EnumGS`) and grip (`Wep.Attachment.Grip.EnumGS`). Every matching row uses one pose, `P_1P_HK433_Stand_Idle_ADS_LeftThumb_01`, authored on the M433. The fallback row is "no animation".
-- **Who gets it (18 rows, 17 weapons, any optic).** Low-Profile Stubby, Ribbed Stubby and Adjustable Angled: AK-205, M433, NVO-228E, M39 EMR, M1014, AK4D, SVDM, QBZ-192, PW5A3. Low-Profile and Ribbed Stubby only: UMG-40, SG 553R, PP-19. Low-Profile Stubby only: 18.5KS-K, M2010 ESR. Ribbed Stubby only: SCW-10, PW7A2. Also the Compact Handstop on the PW5A3, and no grip on the M433, QBZ-192 and L85A3. Iron sights are exempt on the M433, QBZ-192 and L85A3 only.
-- **The bug depends on the soldier skin (operator checks, 9 December, 2.1.3.0 firing range, standing, level aim).** Screenshots seen, not kept.
-  - **Seized Horizon (Support; Task Force Vector, Atlas; black gloves, bare forearms).** Mk 1 Mod 0 with a magnified optic: the thumb sits in the lower part of the scope view.
-  - **Fall Ranger (Assault; tan gloves, sleeves).** Same gun and optic: no thumb in view. Also none on the M2010 ESR (stubby grip, empty left rail, iron sights and scope).
-  - **Class.** Class and skin changed together and are not separated. The operator doubts the class plays a part, and no first-person animation file reads it (scan of 77,205 raw files).
-  - **Match screenshot.** The operator's Mk 1 Mod 0 match screenshot of the same day shows the same Seized Horizon glove (same shape and stitching); it looks tan under the map's lighting. The match and the firing range agree.
-  - **The weapon-side table does not predict it.** With Fall Ranger no thumb shows both with a row (M2010 ESR) and without one (Mk 1 Mod 0). Whether the pose causes, fixes or is unrelated to the bug is not established.
-  - **Old reports.** The community posts (M2010 ESR with the Low-Profile Stubby, MP5 iron sight, M27-IAR with an LPVO) are old and predate the current build (operator, 9 December).
-- **The soldier side (traced 9 December, 2.1.3.0).** Run folder `builds\2.1.3.0\reports\soldier-1p-arms-meshes-2026-12-09` (`results.md`). In short: shape, skinning and outfit setup do not explain the skin difference. One hand-material setting matches it, but what that setting does is not in the files.
-  - **Outfits.** Seized Horizon is Atlas (`CHA0034PUCK`) outfit Set_007. Fall Ranger is `CHA0017HIVE` outfit Set_005. Other Atlas outfits: Standard Issue (default, Set_001), Viral Agent (Set_006), Trusted Reserve (Set_008).
-  - **Same skeleton.** Both outfits put their first-person parts on the shared `SKE_Soldier_1P` with identity transforms. The arm meshes use exactly its 203 bones. No per-skin bone scale, offset or hand pose. The per-set `RenderbonesData` files are third-person physics chains.
-  - **Same thumb shape.** On all 14 first-person arm meshes of the two characters, the thumb tip moves with `LeftHandThumb3` alone and is the same size within about 2 mm. Against Fall Ranger, every outfit's thumb surface sits within 1.1 mm (median) and 5.3 mm (max). Seized Horizon is +0.7 mm and +3.9 mm, so it is not an outlier. With one animation pose, the thumb lands in nearly the same place on every skin.
-  - **No stray vertices.** On none of the 14 meshes does a vertex weighted mainly to a left-hand or left-forearm bone lie more than 12 cm from that bone. Seized Horizon's arm mesh is the only one with four materials; the extra one is `M_Glass`, 23 vertices on the right forearm.
-  - **Same outfit setup.** In the character data files (`CD_CHA0034PUCK`, `CD_CHA0017HIVE`, `CD_CHA0042WIND`) each outfit lists its parts, bundles, patch tags and third-person bounds. The first-person part entries are the same on every outfit. No outfit sets a hand pose, hand offset or first-person value. The arm mesh files have the same settings on all 17 checked, apart from the resource reference, a hash and the material count.
-  - **One material setting matches.** Every first-person hand material has the same 102 settings. One integer, `65a3e3c636f88bf4` (name unknown), is 0 on Seized Horizon and 1 on Fall Ranger. Across 451 first-person hand materials it is 1 on 418 and 0 on 33. On Atlas it is 0 on Set_007, Set_008 (Trusted Reserve) and Set_009, and 1 on Set_001, 003, 005 and 006. No other hand setting moves with it. Its name was searched with the 7 December parameter-name hash (2.76 billion candidates, control passed): no real name, one nonsense chance hit. Its key occurs in none of 77,570 captured game data files. So what it does is not in the files.
-  - **EA's Last Hand fix (2.1.3.0 notes, items 3 and 4).** Scopes of 2.50x or higher obstructed the view with the Last Hand skin, and its shoulder showed in first person. Last Hand is `CHA0042WIND` outfit Set_003. In 2.1.3.0, of that character's 150 files (voice left out) only Set_003's first-person arm and body mesh files (same size, new record hash) and its character data file changed. No texture, outfit, unlock or animation file of it changed. So EA fixed a skin-specific scope obstruction in the skin's own first-person mesh data. The 2.1.2.5 contents were not kept, so what changed inside is not read. Last Hand's hand setting is 1 now; its old value is not known. Six other outfits' first-person meshes also changed in 2.1.3.0 without a note (KNOW Set_006, RAZE Set_006, FINE Set_013, TACK Set_008, ROCK Set_003, WAIT Set_001).
-  - **Where the trail stops.** The ADS pose data is compressed and was not decoded. The engine code that draws the scope view and reads the material setting cannot be read. So the files do not show where the thumb ends up in ADS on either skin, or what EA changed for Last Hand.
-  - **Check that tests the setting.** With the same class, gun and optic, compare Atlas skins: Trusted Reserve (setting 0) against Standard Issue or Viral Agent (setting 1). If only Trusted Reserve shows the thumb, the setting predicts the bug. If only Seized Horizon shows it, the cause is that skin's own first-person mesh, as with Last Hand.
-- **Listed pairs the site does not offer.** The table lists Adjustable Angled for the AK-205, NVO-228E and PW5A3; the site data offers no Adjustable Angled on them.
-- **Rail items.** Every left-rail and top-rail item on the Mk 1 Mod 0 and the M2010 ESR sets `Wep.OccupyRail.Bool` (right-rail and top-rail on the DRS-IAR); empty slots leave it false. No game data file reads the flag. Scans covered 43,852 collection files and about 8,300 animation controllers, nodes and graphs. So any rule that changes the thumb when a rail item is fitted (the rangefinder on the M2010, by the community report) runs in game code. Two M2010 rangefinder skins (WSL0016, WSE0068) do not set the flag.
-- **Guns without a row.** The Mk 1 Mod 0 (`MRGG_S`) and DRS-IAR (`M27`) have no thumb-table row. Their thumb keeps the position set by their own hand-pose sets (`HPoses.LeftHand.MRGGS.PC`, `HPoses.LeftHandM27.PC`) and the shared grip-family pose: Adjustable Angled uses `HPoses_Rifle_AngledGrip` and the stubbies use `HPoses_Rifle_VertGrip` (`HPoses.GripPose.Attach.LeftHand.CDB`). Pose bone data is compressed and was not decoded, so thumb height is not read from the files.
-- **Table format (CDB).** The row block follows a u32 count (lanes × 16-row groups). `Field_74701328` gives each key's first lane (65535 = continuation). A one-lane key stores a value byte and a mask byte (mask 0 = any). A multi-lane key is a bit set over the enum. First match wins. This was checked on `HPoses.GripPose.Attach.LeftHand.CDB`, whose 23 rows line up with its 23 clip imports.
+- **The bug.** On some soldier skins the left hand, usually the thumb, is drawn inside the optic's picture: enlarged, in its lower part, at most up to the aim point. The hand itself stays below the optic at normal size. Seen from 1.00x to 8x.
+- **What decides the skin.** One integer in the skin's first-person hand material, `65a3e3c636f88bf4` (unnamed; record id 26729): 0 on every skin seen showing the hand, 1 on every skin seen hiding it.
+- **Suspected cause (inferred).** Every fixed optic draws its view as a separate picture. The game leaves the soldier's hand out of it by a route of its own, and the setting puts the hand material on that route; at 0 the hand is drawn. A drawn hand shows only where it falls inside the picture's view, so gun, grip and optic decide whether and how much. EA's 2.1.3.0 Last Hand fix fits a fix that turned the setting on and rebuilt the mesh.
+- **Gun parts follow another rule.** They are drawn in the picture below 2.50x and left out from 2.50x up, by the optic's `SightType` (below); the hand is left out at every zoom checked on an unaffected skin. Gun and scope materials do not carry the hand setting. Gun-part materials have a switch of their own with the same mesh signature, `0576325c7dd2932d` (bug 36); the hand setting may be the hand material's counterpart of it (1 on most hand materials, 0 on body materials).
+
+**Evidence for the setting**
+
+- **Seven skins, each as the setting says** (Mk 1 Mod 0, PVQ-31 4.00x). Hand shown, 0: Seized Horizon and Trusted Reserve (Atlas), Night Owl (`CHA0014FUEL` Set_012), Primed Execution (`CHA0009ROAR` Set_020), Shoalshadow Harrower (`CHA0010WILT` Set_013); the last three were predicted before they were checked. Hidden, 1: Standard Issue (Atlas) and Fall Ranger (`CHA0017HIVE` Set_005; also none on the M2010 ESR). Four characters, Support and Assault, both factions show it; Trusted Reserve and Standard Issue are the same character and class. A match screenshot shows the same glove as the firing range.
+- **Same character, gun and hand placement, 1.00x to 8x** (GRT-CPS, stubby grip, Atlas; at the hip both hold the thumb up over the top rail):
+
+| Optic | Seized Horizon (0) | Standard Issue (1) |
+| --- | --- | --- |
+| Osa-7 1.00x, TH-RDS 1.00x, SU-123 1.50x, 1p87 1.50x, GRIM 1.50x, A-P2 1.75x, RO-M 1.75x | Hand at the bottom of every picture (largest in the RO-M and GRIM) | No hand; a small gun part at the bottom of the 1p87 and RO-M pictures |
+| CCO 2.00x | Hand across the bottom | No hand; a small gun part at the bottom |
+| 8x | Back of the hand fills the lower left | No hand |
+
+- **Nothing else in the block moves with it** (`depot_struct.py` → `depot-struct.json`; receipt `rootCause.wholeBlock`). All 451 hand blocks have the same 102 settings in one of two record layouts, both found at 0 and at 1; no other value or texture separates the groups (best single value: 30 of 33 at 0, 315 of 418 at 1). The depot stores no shader or permutation id.
+- **Spread.** 33 of 441 first-person outfits with a hand material store 0; over all soldier materials it is 1 on most hand blocks and 0 on body blocks (receipt `soldierSide.handMaterial`). The key occurs in none of 77,570 captured game data files.
+- **Shadow-UV signature** (`mesh_sections.py` → `mesh-sections.json`; all 386 `*_1parms_mesh`). A mesh section's 8 bytes at +0x110 are a depot key, so each hand block has a hand section and a shadow section (`M_Hands_Shadow`). At 0 no shadow section carries TexCoord0: 381 of 381 blocks (22 hand, 359 body; 8 hand blocks at 0 have no shadow section). At 1, 305 of 319 hand shadow sections carry it. Nothing else in the sections follows the setting. Inferred: the mesh build gives the shadow section UVs only when the material needs them.
+- **Read by a few shader programs** (`reader_scan.py` → `reader-scan.json`; receipt `rootCause.reader`). Of 42,201 shader and render resources, only expression-shader binding sets (1,923) hold parameter keys, and 5 hold this one, used by 24 `permutationshareddata` resources; which passes they draw was not decoded. Bytecode and shader databases hold no parameter key at all, so their silence says nothing.
+- **EA's Last Hand fix** (2.1.3.0 notes, items 3 and 4: view obstructed with scopes of 2.50x or higher; shoulder in first person; receipt `soldierSide.lastHand`). Last Hand (Torrent, `CHA0042WIND` Set_003) stores 1 with shadow UVs; Torrent's Conspiracy Realist (Set_002) stores 0 without. Of Torrent's files only Last Hand's first-person arm and body meshes and the character data file (as for 71 of 103 characters) changed in 2.1.3.0; six other outfits' first-person meshes changed without a note. Last Hand's 2.1.2.5 value cannot be read (shader-state data sit outside the EBX catalogs and no 2.1.2.5 copy was kept), so whether its material changed is not known.
+
+**What decides whether it shows on an affected skin**
+
+- **Where the left hand sits.** The thumb shows when the hand stays on the handguard with the thumb up at rail height, in the optic's line of sight. Gun shape, grip reach and rail items set that.
+- **Grip reach below the rail** (bounds `Field_8216b412`; `grip_enum.py` → `grip-enum.tsv`). Each grip's value (`Wep.Attachment.Grip.EnumGS`) picks a left-hand pose family in `HPoses.GripPose.Attach.LeftHand.CDB`. Seized Horizon, SSDS 6.00x:
+
+| Grip (internal, value) | Pose family | Reach | Thumb in the picture |
+| --- | --- | --- | --- |
+| Low-Profile Stubby (`BCM`, 9) | `HPoses_Rifle_VertGrip` | 67 mm | Yes on the M39 EMR, SVK, SVDM and GRT-CPS (most on the GRT-CPS) |
+| Ribbed Stubby (`Tango_Stubby`, 11) | VertGrip | 78 mm | Knuckle (Mk 1 Mod 0) |
+| Folding Stubby (`LWRCI_VFG`, 20) | VertGrip | 85 mm | Knuckle (Mk 1 Mod 0) |
+| Stippled Stubby (`MagpulMVG`, 14) | VertGrip | 91 mm | Tip only (M39 EMR) |
+| Rubberized Vertical (`DDVertical`, 6) | VertGrip | 107 mm | No (Mk 1 Mod 0) |
+| Alloy Vertical (`Zenitco_RK1`, 10) | VertGrip | 108 mm | No (Mk 1 Mod 0) |
+| Folding Vertical (`FAB_TFS`, 12) | VertGrip | 114 mm | No (Mk 1 Mod 0) |
+| Adjustable Angled (`HFGA`, 19) | `HPoses_Rifle_AngledGrip` | | Yes; across the lower half on the Mk 1 Mod 0 |
+| Actuated Module (`ACEModule`, 23) | `HPoses_Rifle_AceModuleGrip` | | No (Mk 1 Mod 0) |
+| No grip (0) | `HPoses_Rifle` | | Knuckle (Mk 1 Mod 0, M87A1); none (M39 EMR) |
+| Bipod (`LT706QDHarrisBipod`; no grip value, `Wep.GripPose.EnumGS` 45) | | | No (Mk 1 Mod 0) |
+
+- Reach sorts whether the thumb shows in the vertical family on every gun checked, not how much (the same Low-Profile Stubby gives four amounts on four guns). Neither pose family nor attach offset (`MD.AttachOffset.Underbarrel.Vec3`) sorts the results. How the hand follows grip length is not in the readable files.
+- At the hip on the Mk 1 Mod 0 the grips that show the thumb leave it up beside the top rail; with the Bipod the hand grips lower. The operator sees the hand hold vertical grips and grip pods. Inferred: a grip long enough to hold takes the hand off the rail. The hip view is a rough guide only (the SVK's thumb is below the rail at the hip yet shows when aiming).
+- The thumb points forward on the M39 EMR, inward on the Mk 1 Mod 0, up on the SVK and SVDM and to the right on the M87A1 (receipt `noteDetail.thumbDirectionByGun`).
+- **Rail items.** A red laser on the GRT-CPS top rail moves the left hand low under the handguard, and no hand shows in the picture (SSDS 6.00x and 8x). Rail items set `Wep.OccupyRail.Bool`, which no game data file reads (receipt `railFlagSearch`), so the rule runs in game code (inferred).
+- **Gun shape** (spot check: Seized Horizon, Low-Profile Stubby, 4x scope; reasons are the operator's):
+
+| Shows the thumb | Does not |
+| --- | --- |
+| L85A3, AK-205, CZ3A1, PW7A2, SCW-10, M433, M4A1, Mk 24, 18.5KS-K, M87A1 (anything loosely AR-shaped); B36A4 just barely (optic sits higher); sniper rifles checked (not named); from earlier checks Mk 1 Mod 0, M39 EMR, SVK, SVDM, GRT-CPS | VCR-2 (no room for the thumb over the rail guard), SL9, USG-90 (built-in grip, optic very high), M1014, DB-12, LMGs checked (no room to wrap the thumb over the rail cover; not named) |
+
+- **Optic: how large the opening looks from the eye** (`optic_geometry.py` → `optic-geometry.tsv`). On the M39 EMR with the Adjustable Angled, sight height and render FOV do not sort five optics; the opening's angular size measured on the stills (opening radius × tan(render FOV / 2) / half the screen height) and the eye distance do. That fits the hand showing when it falls inside the cone the opening covers from the eye.
+
+| Optic | Sight line above mount | Eye behind | Render FOV | Opening | Thumb |
+| --- | --- | --- | --- | --- | --- |
+| SSDS 6.00x | 35.1 mm | 120 mm | 28° | 0.129 | Yes |
+| Mars-F LPVO 1-5x | 44.9 mm | 130 mm | 34° | 0.135 | Yes |
+| LDS 4.50x | 42.0 mm | 160 mm | 32° | 0.118 | No (real thumb tip at the lens edge) |
+| ST Prism 5.00x | 33.2 mm | 160 mm | 38° | 0.107 | No |
+| PVQ-31 4.00x | 33.2 mm | 180 mm | 34° | 0.103 | No (yes on the Mk 1 Mod 0) |
+
+- The Mk 1 Mod 0's thumb with the PVQ-31 is not explained: its hand pose differs (no thumb-table row) and cannot be read, and a per-gun placement offset (`136a6e5c`, meaning not established) moves the optic. On the GRT-CPS most low-zoom optics with a riser sit high enough that the hand does not show (operator).
+- **Every fixed optic is a picture, down to 1.00x.** Each optic part links a picture-in-picture aiming controller (`Aim_XXxYY_PiP`); the controllers differ only in the zoom level they import. The game's controllers without a picture (`Aim_1x50`, `Aim_Normal_1x50`, `Aim_Default_IronSight` and others) are used by none of these:
+
+| Sight | GRT-CPS part | Controller | `SightType` | Render FOV |
+| --- | --- | --- | --- | --- |
+| Osa-7 1.00x | `OPK7` (tall) | `Aim_01x00_PiP` | 4 | 38° |
+| TH-RDS 1.00x | `HolosunDRSTH` | `Aim_01x00_PiP` | 4 | 32° |
+| SU-123 1.50x | `EotechXPS3` | `Aim_01x50_PiP` | 4 | 32° |
+| 1p87 1.50x | `PG350` | `Aim_01x50_PiP` | 4 | 32° |
+| GRIM 1.50x | `TrijiconREAPIR` | `Aim_01x50_PiP` | 5 | 32° |
+| A-P2 1.75x | `AcroP2` (riser) | `Aim_01x75_PiP` | 4 | 40° |
+| RO-M 1.75x | `MRO` (tall) | `Aim_01x75_PiP` | 4 | 34° |
+| CCO 2.00x | `CompM5B` | `Aim_02x00_PiP` | 4 | 30° |
+
+- **`SightType` sorts gun parts** (`scope_split.py` → `scope-split.txt`; receipt `soldierSide.scopeSplit`). `Field_e5b5c7db` (`Class_3a930efc`) is the `SightType` enum (4 ShortRange, 5 MediumRange, 6 LongRange): 4 on all 34 fixed optics below 2.50x, 5 or 6 on the 16 from 2.50x, 8 on the 11 variable optics; the GRIM, a 1.50x thermal, stores 5. The game's "Sight" and "Scope" labels split at the same place. In game a red laser on the GRT-CPS top rail is drawn in the picture with the CCO 2.00x and not with the BF-2M 2.50x or SSDS 6.00x, though its beam is; nothing of the gun shows in the GRIM's picture. So gun parts are drawn for ShortRange sights and left out from MediumRange up; that this value switches them is inferred.
+
+**Skins at setting 0 (33 outfits, named from the UI files)**
+
+Predictions for the gun and optic pairs that show it; 0 is not enough on its own (on Seized Horizon the M39 EMR shows the thumb with two of five optics).
+
+- Atlas (`CHA0034PUCK`): Seized Horizon and Trusted Reserve (both seen), `PUCK_CSE0297` (no English name). Standard Issue, Redline Crusher, Pax Patrol and Viral Agent are at 1.
+- Bob (`CHA0056DARK`): Standard Issue, Wingside Shadow, Aviator Bob; Set_002, 004 and 005 have no skin unlock.
+- Torrent: Conspiracy Realist. Brooke: Hero's Edge. Streets: Operational Discipline. Holm: Raving Punk. Brodie: Kick Drum. MacKenzie: Bounce Jockey. Saito: Equalizer (one of two hand blocks).
+- Class soldiers. Assault (`CHA0009ROAR`): Fearsome Wraith, Primed Execution (seen). Support: Shoalshadow Harrower (seen) and `WILT_MarkedSoldier` (`CHA0010WILT`), Night Owl (seen) and Guaranteed Impact (`CHA0014FUEL`), `KNOW_CSE0012` (`CHA0002KNOW`). Engineer (`CHA0020RASP`): Bundled Brigadier, Cool Customer. Recon: `DUST_CSL0010`, `DUST_CSE0106` (`CHA0007DUST`), `MUTE_CSL0002`, `MUTE_MarkedSoldier` (`CHA0011MUTE`). The `CSE`/`CSL` and `MarkedSoldier` names have no skin UI record.
+- No skin unlock: `CHA0015BELT` Set_005, Rooster (`CHA0055FANG`) Set_004. Not multiplayer: `CHA6014JUMP` (campaign), `VTar_Character_Set_01` (test data).
+
+**Checked, does not explain it**
+
+- **The ADS thumb pose table** (receipt `thumbTable`, `method`). While aiming, `Wep.ADS.LeftThumb.SLC` poses the left thumb only, from `Wep.ADS.LeftThumb.CDB`, keyed on sight type, weapon and grip; every matching row uses one pose, `P_1P_HK433_Stand_Idle_ADS_LeftThumb_01`.
+  - Rows (18 on 17 weapons, any optic). Low-Profile, Ribbed Stubby and Adjustable Angled: AK-205, M433, NVO-228E, M39 EMR, M1014, AK4D, SVDM, QBZ-192, PW5A3. Low-Profile and Ribbed: UMG-40, SG 553R, PP-19. Low-Profile: 18.5KS-K, M2010 ESR. Ribbed: SCW-10, PW7A2. Also the Compact Handstop on the PW5A3, and no grip on the M433, QBZ-192 and L85A3, whose iron sights alone are exempt. The site offers no Adjustable Angled on the AK-205, NVO-228E or PW5A3.
+  - It does not decide whether the thumb shows. The Mk 1 Mod 0, SVK, GRT-CPS and DRS-IAR have no row; the first three show the thumb. The SVDM (row) and SVK (no row) show nearly the same thumb with the same Low-Profile Stubby in the files. The M1014 and 18.5KS-K both have a Low-Profile Stubby row; only the 18.5KS-K shows it. Of the ten spot-check guns that show it, only the AK-205, M433 and 18.5KS-K have one.
+  - It may turn the thumb forward (M39 EMR; inferred). A check that separates table from length: M39 EMR, SSDS 6.00x, Ribbed Stubby (row, 78 mm) against Folding Stubby (no row, 85 mm).
+- **Hand geometry and outfit setup** (receipt `soldierSide.skeleton`, `thumbGeometry`, `characterData`, `meshFiles`). Same skeleton (`SKE_Soldier_1P`, 203 bones) with no per-skin bone scale, offset or hand pose; every outfit's thumb surface within 1.1 mm (median) and 5.3 mm (max) of Fall Ranger's; no stray vertices; the same first-person part entries and arm-mesh file settings on every outfit.
+- **Gun and scope materials** (`weapon_flag.py` → `weapon-flag.tsv`, `grtcps-flag.tsv`). None of the 31 blocks of the Mk 1 Mod 0, M2010 ESR body and PVQ-31, or the 24 of the GRT-CPS, has the key; gun parts use a different material with 213 settings, 63 shared with the hand material's 102.
+- **Names.** Hash runs over 2.76 billion and 245,859,880 candidates (controls land) give no real name (receipt `soldierSide.settingName`).
+- **Old reports.** The community posts (M2010 ESR with the Low-Profile Stubby, an MP5 iron sight, an M27-IAR with an LPVO) predate the current build.
+
+**Limits and what would settle it**
+
+- The engine code that draws the scope picture and reads the setting cannot be read, and the ADS pose data is compressed and not decoded. So the files show neither where the thumb ends up in ADS on any skin nor what EA changed for Last Hand, nor what the bound shader programs do, nor why gun and optic matter beyond where the hand falls.
+- **Forward detector.** `scripts/frosty-hand-setting.py table` writes each outfit's setting, hand-block hash, depot and arms-mesh SHA-256 and shadow-UV state; `compare` diffs two tables. Baseline: `hand-setting-baseline.tsv` in the run folder (459 hand blocks, 449 outfits). A changed setting, or a changed file on a setting-0 outfit, after an update is what a fix looks like; the update guide's Stage 8 runs it. The 2.1.3.0 hand depots and arm meshes are kept in the run folder.
+
+### L4135: GRT-CPS rail guards drawn in the scope picture (9 December 2026)
+
+Site bug list entry #36, a separate GRT-CPS fault (own entry by the operator's decision). Receipt fields `grtcpsRailGuards` and `grtcpsRootCause`.
+
+- **The bug.** Two small tan plates, mirror images either side of the centre line, stand at the bottom of the scope picture from 2.50x up, where the gun's other parts are left out: BF-2M 2.50x (tips only), SSDS 6.00x and an unnamed 8x scope. Grip, laser and skin make no difference (Low-Profile Stubby and Alloy Vertical, with and without a top-rail laser, Seized Horizon and Standard Issue).
+- **They are the rail guards (by shape).** `ob_wep_dmr_msbsgrotcps_railguards_1p_mesh` (`U_ATT_MSBSGROTCPS_RailGuards`; bounds x ±29.1, y 35.6 to 84.9, z 307.4 to 426.7 mm), drawn in perspective from an eye on the sight line, gives two curved plates leaning in, each with a round flanged fitting at its inner base: the shape in the 8x stills (`wedge_view.py` → `wedge-view.png`). On the gun model they sit on the handguard sides.
+- **Suspected cause (inferred).** Gun-part materials have a switch, `0576325c7dd2932d` (int, record id 30673, unnamed), that puts a part on the shader path the scope picture uses to leave it out, as the hand setting does for the hand. It was left at 0 on the base rail guards. No binding set reads it, so it probably picks the shader variant when the asset is built.
+
+**Evidence**
+
+- **One setting separates the guards from the body** (`rg_depot.py` → `rg-depot.json`). Same material (`M_WEP_Carbine_GROTMSBS_Base`) and textures; the blocks differ in one of 240 records, this switch: 0 on the guards, 1 on the body and on every other GRT-CPS part that reaches the picture. Of the GRT-CPS parts at 0, only the guards come close to the sight line (method under Other guns):
+
+| GRT-CPS part at 0 | Angle off the sight axis | In game |
+| --- | --- | --- |
+| Rail guards | 5.1° | Seen |
+| Bare muzzle (no muzzle attachment) | 4.0° to 4.9° by barrel | Muzzle in the setups not recorded |
+| Left rail | 6.8° | Not seen |
+| Forward rail, back rail, magazine, charm holder | 8.3°, 10.3°, 10.9°, 13.7° | |
+
+- **Every other gun's rail cover has it on** (`rg_railcovers.py` → `railcover-slot.tsv`). 27 of 80 weapon `MD_` files have `RailCover_Left`; its 32 parts on the 26 other guns (M-LOK and Manta covers, KAC and M4A1 panels, skins included) all store 1.
+- **The bug 35 mesh signature on every gun** (`rg_survey.py` → `rg-survey.json`; 4,612 weapon-part depots, 1,340 weapon meshes). Of 1,476 weapon mesh blocks, at 0 no shadow section carries TexCoord0 (239 of 239), at 1, 688 of 697 do. On the GRT-CPS the guards, rails and standing sights lack shadow UVs and the body and folded irons have them; nothing else in five mesh headers separates them.
+- **The WSE5733 skin** (`bundles-grtcps.tsv`). Its bundle has its own rail-guard mesh (setting 1, shadow UVs) and the base guards as a variation (0), so with it the base guards should still show (not checked in game).
+
+**Checked, does not explain it** (receipt `grtcpsRootCause`)
+
+- **Part records** (`rg_parts.py` → `rg-parts.json`). The guards are a default part of their own in `RailCover_Left`, differing from other slots' parts only where every slot differs; no field reads like a visibility value.
+- **Hole-punch slots.** `SPC_MD_HolePunchableSlots` (`hardware/sp_usepunchhole`, ten slots) leaves out `RailCover_Left`, but also `Weapon_Base`, whose body is left out, and the value is 1 on every GRT-CPS block.
+- **Mesh-variation databases** carry no per-mesh flag, and no binding set binds the switch.
+- **Folded iron sights.** With an optic the gun fits a folded sight part (top 117 mm against 141 mm standing); its front sight would sit just below the aim point, where nothing shows, and stores 1.
+- **Name.** A targeted hash run of 419.3 million candidates gives one off-style hit (`attachment/sp_masked_magnified_view`); the switch stays unnamed.
+
+**Other guns**
+
+- **Every part at 0** (`rg_reach.py` → `rg-reach.tsv`, `rg-reach-by-gun.tsv`). 19,712 first-person part records on 75 guns have a block at 0: 17,980 charms, the other 1,732 mostly magazines, sights and weapon bodies. Blocks are matched to the mesh sections they draw by the upper half of their keys.
+- **Test** (`rg_reach2.py` → `rg-reach2.tsv`; rough). Each part's smallest vertex angle off the sight axis from an eye fitted on the GRT-CPS (25.3 mm above the mount, 140 mm behind), against the guards' 5.1°. Charms, sights and guns whose sights stop below 2.50x are not tested; 122 of 1,086 records match no exported section.
+- **Candidates as close as the guards or closer** (file side only; one checked in game and ruled out):
+
+| Gun | Part | Angle |
+| --- | --- | --- |
+| M357 Trait | Barrel (base and two skins) | 1.7° |
+| TR-7 | WSL0053 skin body; its suppressor `U_ATT_SandmanSMIL_WSE0053` | 3.0°; 3.1° to 3.5° |
+| SCW-10 | WSL0009 skin body; its suppressor `U_ATT_BTSQD10mm_Base_WSL0009` | 3.9°; 3.4° to 3.5° |
+| SCW-10 | Flash Comp (`U_ATT_WyssenMB`) | 4.3° to 4.5°; ruled out in game |
+| GRT-CPS | Bare muzzle | 4.0° to 4.9° |
+| CZ3A1 | Own muzzle; 196 mm and 265 mm barrels (base and skins) | 4.2° to 4.6° |
+| PW5A3 | Flash Comp | 4.2° to 4.4° |
+| UMG-40 | Flash Comp | 4.6° on the 200 mm barrels (5.3° on the others) |
+| M250 | SIG tapered QD skin (WSL0010), at the muzzle socket | 4.6° |
+
+- **Weaker, 5.1° to 8°:** KORD 6P67 WSL0028 skin rail adapter 5.3°, M121 A2 100-round box 7.5°, RPKM 75-round drum 8.0°, and the GRT-CPS left rail 6.8° (not seen).
+- **SCW-10 Flash Comp, ruled out.** With the extended barrel, nothing of the gun shows with the PVQ-31 4.00x or a 5x scope, the largest the SCW-10 offers (5.00x in the files too). The test over-predicts on this part.
+
+**Limits**
+
+- The guards' place in the picture is fitted: with the sight line about 133 mm high they land where the stills show them with a 16° field, not the 8x zoom's 10.86°. Only their shape is evidence.
+- The test's eye rule and muzzle placement are inferred from the GRT-CPS, socket rotations are ignored, and the field differs by optic (the BF-2M 2.50x showed only the guards' tips). The candidate list says which parts could be drawn, not that they are.
+- Not explained: what the switched-on shader variant does, and the switch's name.
