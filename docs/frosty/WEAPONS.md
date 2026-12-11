@@ -2055,6 +2055,18 @@ Keep the current base 16 and Slug 1 site counts; L72 establishes no #00 Buck sit
 count. Reopen only with an independent typed target/operator association or a
 native consumer trace.
 
+## Long-range reach against a creator's records (L4136, 11 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-11-L4136-long-range-reach-creator-records.json). The site's flight model (`dv/dt = g - k|v|v`, k = PD `Drag`) with `TimeToLive` as seconds matches the long-range records of the creator Virtual Projectile once each record is placed on its build:
+
+| Record (creator's description) | Build values | Model reach at 6 s, same-height hit |
+|---|---|---|
+| M2010 ESR 1,935 m headshot, 29 Oct 2025 ("tied world record"; 1,822 m on 26 Oct) | before 1.3.3.0: 800 m/s, Extended x1.25, Match drag 0.001 | 1,943 m |
+| "~1,245m" maximum after the June 2026 update | 2.1.1.0: 760 m/s, Extended, Match 0.002 | 1,255 m |
+| (current) | 2.1.3.0: Match 0.0025 from 2.1.2.0; ELR-40 keeps 0.002 | M2010 1,086 m; ELR-40 1,273 m |
+
+Without the lifetime, the pre-1.3.3.0 model would allow about 2,906 m, so a record ceiling near 1,935 m supports `TimeToLive` as an enforced limit in seconds. The pre-1.3.3.0 values are EA's stated figures and percentages (L3360, L3365), not captured files. Only the Extended barrel with Match drag reaches 1,935 m; the creator does not state his barrel or ammo. His VSSM "303m/s" (26 Jul 2026) equals `VSSM_WB` on 1.4.2.5 (321 from 1.4.3.0). The descriptions were read, not the videos.
+
 ## Projectile lifetime against the damage curve on 2.1.1.0 (L4074, 30 October 2026)
 
 [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4074-projectile-lifetime-reach-2110.json). `TimeToLive` raw-checked on all 94 `PD_*` files (buckshot 0.5 s, slug 2.0 s as L22 read them); 69 projectile keys in `data/ballistics.json`, 68 referenced, `PD_.375EnABELR_API` unused; 25 PD files are not site projectiles. All 353 ammo selections of `data/ammo.json` were integrated with the site's own `sim/ballistics.js` functions for the stored lifetime (level reach; a gravity-vector reach agrees within 7 m): no selection reaches less than its damage curve's last range. The shortest reach is 151.6 m (buckshot and flechette, 0.5 s at 400 m/s) against curves ending at 22 to 34 m, and the smallest reach-to-curve ratio is 3.5 (subsonic 9x19 PDW, 262 m against 75 m). The site has no lifetime bound today (the vector solver stops at 30 s, the distance slider at 300 m), and none is needed: a Range card lifetime note would apply nowhere. Note on the brief's control: the PD `InitialSpeed` (350 on 57 files, 0 on 12) is not the muzzle velocity; the site's 590 m/s for the M4A1 is `M4A1_WB Shot.InitialSpeed.z` (offset 1184), so the worker used the site velocity throughout. Whether the lifetime is enforced at runtime is unread; the PD-to-site join was by file name on 2.1.1.0.

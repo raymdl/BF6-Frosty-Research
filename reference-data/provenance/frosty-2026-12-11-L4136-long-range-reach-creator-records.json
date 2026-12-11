@@ -1,0 +1,117 @@
+{
+ "lead": "L4136",
+ "status": "finding",
+ "build": "mixed",
+ "question": "Does the site's flight model (sim/ballistics.js: dv/dt = g - k|v|v, k = PD Drag, TimeToLive as seconds) agree with a trusted creator's in-game long-range records, once each record is placed on the build it was made on?",
+ "sourceFacts": {
+  "creatorClaims": {
+   "source": "Virtual Projectile (YouTube @virtualprojectile), video descriptions saved in the run folder",
+   "d39o8CQdW3k": "M2010 ESR, 8x scope, Operation Firestorm, 1,935 m from the firing position (kill feed 1,927 m at impact), 29 Oct 2025; 'The bullets will travel for 6 seconds before disappearing'; called the theoretical maximum on that date; after the June 2026 update the maximum is '~1,245m'.",
+   "QKCR0-jfwIg": "M2010 ESR, 6x scope, 1,822 m, 26 Oct 2025.",
+   "oUNkfVGTH-4": "VSSM, 406 m, published 26 Jul 2026; 'subsonic muzzle velocity of 303m/s'; bullet 'falling almost as much vertically as it was traveling horizontally'."
+  },
+  "pre1330Values": "Not captured (earliest capture 1.4.2.5). From EA's 1.3.3.0 notes as read in L3360 and L3365: M2010 ESR 800 -> 760 m/s; drag +40% on all bullets (0.0025 -> 0.0035) and +100% on Match (0.001 -> 0.002). Extended barrel x1.25 (L3361).",
+  "matchDragHistory": "PD_.300WinMag_Match Drag 0.002 on 2.1.1.0, 0.0025 from 2.1.2.0 (all Match files except PD_.375EnABELR_Match, which stays 0.002); already in docs/updates/2.1.2.0-site-checks.json.",
+  "vssmVelocity": "VSSM_WB Shot.InitialSpeed.z 303 on 1.4.2.5, 321 from 1.4.3.0.",
+  "rawChecks": "rawcheck.json: 9 reads, 9 match (TimeToLive 6.0 and Drag on PD_.300WinMag and PD_.300WinMag_Match on 2.1.3.0, M2010ESR_WB 760, VSSM_WB 303 / 321, Match Drag 0.002 / 0.0025)."
+ },
+ "results": {
+  "pre-1.3.3.0 M2010 Extended, Match k 0.001, v 1000": {"levelReachAt6sM": 1945.9, "sameHeightHitAt6sM": 1943.4, "maxRangeWithoutLifetimeM": 2906},
+  "pre-1.3.3.0 M2010 Basic, Match k 0.001, v 800": {"sameHeightHitAt6sM": 1755.0},
+  "pre-1.3.3.0 M2010 Extended, standard k 0.0025": {"sameHeightHitAt6sM": 1105.1},
+  "2.1.1.0 M2010 Extended, Match k 0.002, v 950": {"sameHeightHitAt6sM": 1255.3},
+  "2.1.3.0 M2010 Extended, Match k 0.0025, v 950": {"sameHeightHitAt6sM": 1085.8},
+  "2.1.3.0 ELR-40 Extended, k 0.002, v 986.25": {"sameHeightHitAt6sM": 1272.6},
+  "VSSM 406 m at 303 m/s": "launch 2.3 to 4.1 deg, flight 2.1 to 3.0 s, descending 4 to 10 deg below horizontal (k 0.002 to 0.0035); well inside the 7 s lifetime"
+ },
+ "inference": "With the values of the build each record was made on, the site model's 6 s reach is 1,943 m for the M2010 ESR (Extended barrel, Long-Range Match ammo) against the creator's 1,935 m and his 'tied world record' cap, and 1,255 m on 2.1.1.0 against his '~1,245m'. Without a lifetime the same model allows about 2,906 m, so a record ceiling near 1,935 m supports TimeToLive as an enforced limit in seconds. Only the Extended barrel with Match drag reaches 1,935 m, so the model implies that loadout. His VSSM 303 m/s equals the 1.4.2.5 file value.",
+ "unresolved": [
+  "The creator's loadout beyond weapon and scope (barrel, ammo) is not stated; the model's prediction is Extended barrel and Long-Range ammo.",
+  "Pre-1.3.3.0 velocity and drag are EA's stated figures and the stated percentage changes, not captured files.",
+  "His VSSM description of a steep fall is qualitative; the model gives 4 to 10 degrees at 406 m. Not checked against the video.",
+  "The videos were not watched; claims come from the descriptions."
+ ],
+ "siteImpact": "None. The site's drag form and values agree with the records; the site has no lifetime gate and needs none for its 300 m slider. docs/DAMAGE_BALLISTICS.md in the Analyzer still says Match drag is 0.002 (stale since 2.1.2.0; report only).",
+ "evidence": {
+  "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-11-long-range-reach\\L4136",
+  "files": {
+   "rawcheck.json": "1b06e1300de58b9633d0f5e939ca00c01be6c0044440a2d724e54b23d565670d",
+   "manifest.json": "2f2073a6fff1acc9432103985ce5357ee1ead0d9657210131a7a2d09dcb13b36",
+   "reach-cases.json": "05d0f2d0b6ea8b1348526e61dded5e8f2d328a8f272437cb6529d37a107e8c34",
+   "ttl-2.1.3.0.json": "74c47fb9d9de4bddc9928f9cc99e4f657d83828a78b8410dee250a0772d4124d",
+   "drag-builds.txt": "2378ab75930d37a33fa9599dee45b1a7bc170f136cb2b71937e36dace904e03d",
+   "vssm-arc.txt": "ec2e05517a6bc2d8bab4c1eba1434d5c5622a4f0118cddb8322a887a399df8c2",
+   "desc_d39o8CQdW3k.txt": "ab5d517756af53dddd038f64d06b80f9406a329441fc00d6b3ae16ffeeeaae25",
+   "desc_QKCR0-jfwIg.txt": "2a952de2477ac9de73adf4154c0f8134afaf660cc5f8de29d7b2bb1d3dc33a73",
+   "desc_oUNkfVGTH-4.txt": "719fa9ad4f7b8cbe769d95c9afd8f5526b93473c1b9e6bacf48563338f8f0904"
+  },
+  "helpers": {
+   "reach-cases.mjs": "2eb30c6fd0c2b5bbf50d307835c2a37db9937957b17c44556b4b945e228b23d9",
+   "vssm-arc.mjs": "7ddd44dbae6675f4143169d467e429720fede46a775741e4c5105675609d6911",
+   "drag-builds.py": "4272fb2e1a0f70bcbefe50e138eaa591c9ac63200a5241aa14fc380d522842ce",
+   "locate.py": "ffbcccd09dc9447da291fb79c6d7522396290b46cc72048b3d7709c35a8eb5bc",
+   "locate-builds.py": "5b9887eb34cc8e4d214185fdebd0b9adac00b7aae559e8b08d9be2f019551f09",
+   "wbvel.py": "340ae93a37f1bd1f873e4c1950ae7933a2ce585db61aec215254d431a168804b",
+   "vssm-vel.py": "7ddf5e5f6ef98efcad3d13d25e1d6a3a1ea6fa1892be585b3e2da2c4f741b887",
+   "read_pd_213.py": "42f3fe1c6ee09e4fced253b7766803d10cadeca92560b816f201cad27d8fdf76",
+   "build.mjs": "f0ac3c7cadc6b7eb6c1ee7bc8b0a39967e938737a6c3a9f86202781228cc20ee"
+  }
+ },
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-11",
+  "build": "mixed",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4136",
+    "title": "Long-range reach against a creator's records (TimeToLive and drag form)",
+    "status": "finding",
+    "summary": "On the build of each record, the site's drag model with a 6 s lifetime predicts 1,943 m for the M2010 ESR against the creator's 1,935 m record, and 1,255 m on 2.1.1.0 against his ~1,245 m; without the lifetime it would allow about 2,906 m, so the records support TimeToLive as an enforced limit in seconds.",
+    "reopenWhen": "A loadout-stated in-game shot lands beyond the model's lifetime reach for its build, or a shot-to-hit timing at a known long distance disagrees with the model."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Weapons/_Bullets/PD_.300WinMag_Match",
+    "format": "raw-ebx",
+    "sha256": "c3301087d8624fb8edf8596d5ee9767213542acf994a398b5c3bd8070253cbec",
+    "question": "TimeToLive and Drag on 2.1.3.0",
+    "result": "useful",
+    "conclusion": "TimeToLive 6.0, Drag 0.0025 (0.002 on 2.1.1.0)"
+   },
+   {
+    "path": "Common/Hardware/Weapons/BoltAction/M2010ESR/M2010ESR_WB",
+    "format": "raw-ebx",
+    "sha256": "717cd4bb513ab8905a8e294401352a258503ded0b7b14888967084c4145555b8",
+    "question": "Shot.InitialSpeed.z on 2.1.3.0",
+    "result": "useful",
+    "conclusion": "760 m/s"
+   },
+   {
+    "path": "Common/Hardware/Weapons/DMR/VSSM/VSSM_WB",
+    "format": "raw-ebx",
+    "sha256": "62233defbeec8b53baed648c6a4ef54491d2c9face07293a1bd352d33446decd",
+    "question": "Shot.InitialSpeed.z on 1.4.2.5, against the creator's 303 m/s",
+    "result": "useful",
+    "conclusion": "303 m/s on 1.4.2.5 (321 from 1.4.3.0)"
+   }
+  ],
+  "site": [
+   {
+    "pointer": "data/weapons.json:/[id=m2010esr]/bulletVel",
+    "value": 760,
+    "relation": "supports"
+   },
+   {
+    "pointer": "data/weapons.json:/[id=vssm]/bulletVel",
+    "value": 321,
+    "relation": "context"
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-11-long-range-reach"
+  }
+ }
+}
