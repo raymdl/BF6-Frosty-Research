@@ -341,7 +341,7 @@ is `mode-reviews-2026-10-21/extraction/Operations-maps.txt` (424 GEM instances, 
 So the files hold two operations: Contaminated then Hagental Base (Operation Augur, confirmed by the two
 `T_UI_Operations_<map>_01_LoadingScreen` textures, which exist only for Contaminated and Subsurface) and
 Mirak Valley then Liberation Peak, which has no loading screen, no name string and no challenge strings.
-`Enum_Operations` (the `OperationTypeInt` of the view model) has two values, `Any` = 0 and `Hagental` = 1;
+`Enum_Operations` (the `OperationTypeInt` of the view model) has `Any` = 0 and `Hagental` = 1, and from 2.1.3.0 `Vegas` = 2;
 `Enum_OperationsOutcome` is GameEnd / MapSwitch / BattalionLost. The UI movies are
 `Glacier_S2_Operations_Map_01/02_*` (intro, outro, background; map 2 has separate attacker and defender
 intros): Season 2 naming, one set only.
@@ -366,13 +366,74 @@ Valley drops the fourth Breakthrough sector (at [246, 200, -397]) and why the ca
 few metres is not resolved; the Breakthrough layer may simply have been revised after the Operations copy
 was taken.
 
-**Area 51 and Vegas Strip.** Neither `MP_DryLake` nor `MP_Paradise` has any Operations asset in the
-2.1.1.0 catalog (manifest and loc strings dated 13 Oct 2026, game head 5382784): no
-`_Layers_Gameplay/*Operations*`, no `Operations_NextLevel_*` naming either level, no Operations loading
-screen, no UI movie set beyond the Season 2 one, and no operation name other than Augur in the strings. If
-an Area 51 and Vegas Strip operation is coming, it is not in this build's files; re-check after the next
-update by grepping the new manifest for `operations` on `drylake` / `paradise` and the loc for a new
-"Operation <name>" title.
+### Operation High Roller: Vegas Strip then Area 51 (build 2.1.3.0, 12 Dec 2026)
+
+Update 2.1.3.0 (8 December 2026) added the second live operation. Pax Armata attacks from Vegas Strip
+(`MP_Paradise`) to Area 51 (`MP_DryLake`). EA disabled it on 9 December, stating that sectors were "not
+behaving as intended". A search summary supplied by the operator on 12 December (citing r/Battlefield6,
+threads not read) describes sectors played out of order: sector 1 jumping past sector 2 to the final
+sector, the mode then stepping back to sector 2 and killing players outside the new area, and rounds not
+ending after the battalions are used up. One guide, from one recorded match, gives 3 sectors on Vegas
+Strip and 4 on Area 51.
+
+Captures: `builds\2.1.3.0\reports\high-roller-sectors-2026-12-12` and `-b` to `-f` beside it (each
+folder's `routes.txt` lists its routes). Reader: `scripts/frosty-level-links.py`. Working note, not a
+closed lead.
+
+**Assets.** `Operations_NextLevel_Paradise` holds `MP_DryLake` and is imported by Vegas Strip's
+`_Layers_Gameplay/Gameplay` file. Each map has `MP_Operations`, `MP_Operations_Schematic`, `Operations`,
+`Operations_Cover`, `Operations_Global` and `Operations_Global_Schematic`. The layer file is named
+`MP_Operations`, without the `0` of Augur's `MP_Operations0`; the inclusion rule in both maps' `Gameplay`
+files still uses the mode name `MP_Operations0`. None of the four `MP_Operations*` files is in the 2.1.2.5
+catalog. The `MUT_Operations` per-sector lists are unchanged (Map1 five entries, Map2 four) and its only
+map-named entries are the Contamination and Subsurface briefing intervals. Neither High Roller layer has a
+`GEM_MapBriefingOverride` or any per-instance override data (Contaminated has overrides on 17 objects,
+Hagental Base on 5).
+
+**Sectors come from the Breakthrough layer on all four maps.** The links in each map's `Gameplay` file
+([Data graph](../frosty/DATA_GRAPH.md#level-layers-where-object-links-are-stored-12-december-2026)) show the
+Operations schematic including sector objects of `Breakthrough0` directly, with the operation's own
+objects linked under each sector. Per sector, read from those links:
+
+| Map | Sectors included | Insertion per sector | Reinforcement per sector | Operations objects under no sector |
+|---|---|---|---|---|
+| Contaminated | 5 | 12 each | 2 each | none |
+| Hagental Base | 4 | 12 each | 2 each | none |
+| Vegas Strip | 3 | 12 each | 2 each | none |
+| Area 51 | 4 | 12 each | 3, 2, 2, 2 | one Reinforcement at (73, 1035) with its Reinforcement_Intro and VehicleSpawner |
+
+Positions are (x, z) in metres. Each Reinforcement links to one Reinforcement_Intro, which links to a
+VehicleSpawner and on Area 51 sometimes to a `GEM_ReinforcementIntro_CinematicVehicle`. Objects with no
+link at all also occur on the Augur maps (four Reinforcement_Intro on Hagental Base; HQ, MCOM and
+VehicleSpawner objects on Contaminated), so an unlinked object is not by itself a fault.
+
+**Area 51 is the one map whose reinforcement wiring differs.** Its four sectors, ordered east to west by
+capture-point position (the attackers' first HQ is at x = 1089):
+
+| Sector (layer object) | Capture points | HQs | Reinforcements linked under it |
+|---|---|---|---|
+| 1 (`Breakthrough0` #165) | (540, 980) | (1089, 789), (352, 1024) | (999, 823), (1019, 814), (367, 932) |
+| 2 (#81) | (269, 1018), (364, 1014) | (538, 1011), (149, 1019) | (499, 931), (541, 980) |
+| 3 (#148) | (60, 1025), (179, 1020) | (291, 1030), (-112, 977) | (344, 985), (499, 935) |
+| 4 (#88) | (-66, 924) | (159, 1025), (-261, 970) | (129, 989), (178, 1090) |
+
+- Sector 1 has a third Reinforcement, at (367, 932), about 650 m from its other two and inside the ground
+  of sectors 2 and 3.
+- The Reinforcement at (73, 1035), at the western end where sectors 3 and 4 are, hangs under a schematic
+  node that no sector includes.
+- The Reinforcements at (499, 931) and (499, 935) are 4 m apart and belong to different sectors (2 and 3).
+
+This is the same kind of fault as the reported symptom (an early sector owning late-sector objects), and
+Area 51 is the only one of the four maps with it. It is a candidate, not a demonstrated cause: what a
+Reinforcement object does to sector progression has not been read, the reports do not say which map the
+bug occurs on, and Vegas Strip's wiring is clean. The order in which sectors are played was not found in
+the files; the order above is by position. When EA ships the fix, compare the changed files with these
+captures.
+
+**Other differences from Augur, unexplained.** The `Breakthrough` sub-level loads for the mode names
+`Breakthrough0` and `MP_Operations0` on Contaminated but for `Breakthrough0` only on Hagental Base, Vegas
+Strip and Area 51. Contaminated has three and Hagental Base four property links from a sub-level reference
+into sector objects (target field `-1784437993`); the High Roller maps have none.
 
 ## Per map
 

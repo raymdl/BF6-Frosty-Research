@@ -688,3 +688,43 @@ Evidence: [receipt](../../reference-data/provenance/frosty-2026-10-01-L1007-emit
 
 The final enum method tests exact retained UI choice/value bindings. Current widget-to-zeroing DBD pointers, exported GUIDs and local keys pass the source identity control. The selected enum 536 UI array is empty, and its retained UI text list has zero records. Five selected spotting reset entries store exact INT32 values 0, 0 and 31; they are not established named enum choices. No complete named UI choice/value mapping exists in the inspected selected artifacts. This scoped limit does not establish absence elsewhere. Missing contracts and exact reopen conditions are in the two result rows. No zeroing or spotting enum meaning is promoted. See the [receipt](../../reference-data/provenance/frosty-2026-10-01-L1008-ui-enum-binding-control.json).
 <!-- native-semantics:L1008:end -->
+
+## Level layers: where object links are stored (12 December 2026)
+
+Read on 2.1.3.0 for Contaminated, Hagental Base, Vegas Strip and Area 51 with `scripts/frosty-level-links.py`
+(captures `builds\2.1.3.0\reports\high-roller-sectors-2026-12-12` and `-b` to `-f`). Results are in the
+[Operations section of the game-modes note](../working/GAME_MODES_2026-10-21.md#operation-high-roller-vegas-strip-then-area-51-build-2130-12-dec-2026).
+Class names are from the class-name bridge; field meanings are read from what the endpoints are, and no
+field name is known.
+
+- **Placed objects.** A mode layer (`_Layers_Gameplay/<Mode>/<Mode>0`, `MP_Operations0`) is a `LayerData`
+  (`Class_66dc4419`) holding prefab instances (`Class_2f332f01`: transform `Field_d6351ede`, prefab import
+  `Field_cbd4eb97`, variant key `Field_cd465eb9`, override list `Field_d6c985f8`), spawn points
+  (`Class_4c70f21b`, AlternateSpawnEntityData) and volumes (`Class_78096792`, VolumeVectorShapeData). The
+  instance overrides hold capture-area shapes only; no sector, team or order value.
+- **Links are not in the layer.** They are in the map's `_Layers_Gameplay/Gameplay` file, a `SubWorldData`
+  (`Class_ee525891`) whose first object carries three lists: `Field_f7791e41` (links, 1,111 to 2,459 per
+  map), `Field_c78408a3` (property links, 371 to 875) and `Field_f5dfcfc5`. Each entry has a source
+  `Field_4676ba2c`, a target `Field_645b319c`, a source field hash `Field_c41fb636` and a target field hash
+  `Field_2d7314c9`. An endpoint is an import whose file GUID is the layer file and whose class GUID is the
+  **instance GUID of the object in that layer**, or a reference to an object in the `Gameplay` file itself.
+- **Link kinds seen** (source field hash, target hash 0):
+
+  | Hash | From, to | Reading |
+  |---|---|---|
+  | `-935820998` | sector to HQ, capture point, stationary weapon, resupply station; schematic node to sector, insertion, vehicle spawner, reinforcement; reinforcement to intro to vehicle spawner | parent to child |
+  | `-1148175194` | sector or HQ to a schematic node | the node hangs under that object |
+  | `686047616`, `686047619` | capture point to spawn points | the capture point's spawn sets |
+  | `-587898756` | HQ to spawn points | the HQ's spawn set |
+  | `1017768950`, `-1253718421` | capture point, HQ to a volume | area shape |
+  | `-1784180562`, `-8708194`, `-362759565`, `-1554328187`, `676725843` | sector to volumes | the sector's areas |
+
+- **Mode layouts.** A layer's `_Schematic` file holds nodes (`Class_97b130e3`) that list the layouts they
+  belong to (`Field_545eaee3`, imports of `<Mode>_Layout00`) with a flag `Field_710a682b` of unknown meaning.
+  A mode includes an object by a parent-to-child link from one of its nodes. The Operations nodes link to
+  sector objects of the map's `Breakthrough0` layer, which is how an operation reuses the Breakthrough
+  sectors, and the operation's per-sector objects hang under nodes linked from those sectors and their HQs.
+- **Which sub-levels load.** In the `Gameplay` file each sub-level reference (`Class_b97db218`, path in
+  `Field_095e926d`) points through `Field_7ab13e5e` to a criteria set (`Class_fb21f381`) and a `LayerInclusion`
+  criterion (`Class_b5c7ca77`) whose `Field_36fd38ba` lists mode layer names such as `Breakthrough0` or
+  `MP_Operations0`.

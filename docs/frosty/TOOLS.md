@@ -207,6 +207,7 @@ Build only FrostyCmd, so the existing FrostySdk and FrostyHash builds stay uncha
 | `scripts/frosty-material-grid-inventory.py --descriptors <SharedTypeDescriptors.ebx> --class-guids FrostyPlugin/Sdk/ClassGuids.txt --grid <raw .ebx> --out <json>` | Bounded, safe reader for material grids. Ran on both 1.4.3.0 grids. |
 | `scripts/frosty-hit-zones.py` | Reads raw grids with `SharedTypeDescriptors.ebx`. |
 | `scripts/frosty-ebx-decode.py` | SDK-independent RIFF EBX decoder (below). |
+| `scripts/frosty-level-links.py --catalog <asset-catalog.json> --decoded <json ...> --map <MP_Level ...> [--mode-layer MP_Operations]` | Sector membership on a map (12 December 2026). Reads the links in the map's decoded `_Layers_Gameplay/Gameplay` file and prints each sector the mode includes, the objects linked under it, and the mode-layer objects under no sector or with no link ([Data graph](DATA_GRAPH.md#level-layers-where-object-links-are-stored-12-december-2026)). Needs the `Gameplay` file, the mode layer, `Breakthrough/Breakthrough0` and their schematics decoded with `frosty-ebx-decode.py`. Run on four maps of 2.1.3.0 only. |
 | `scripts/frosty-catalog-files.py <asset-catalog.json> <folder>` | Writes `ebx_manifest.txt`, `ebx_manifest.csv` and `ebx_directories.txt` for a build (`--check` compares). |
 
 ### Single-player packages inside weapon files (8 December 2026)

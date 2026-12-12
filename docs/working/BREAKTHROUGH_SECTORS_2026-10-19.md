@@ -36,12 +36,16 @@ Decoded with `frosty-ebx-decode.py`; extracted with `scripts/frosty-breakthrough
   group of 8 pads is one side's set exactly). Per-phase tables use HQ groups: attackers draw on the HQ
   on their side of the sector, defenders on the HQ on theirs. `Enum_VehicleSpawnerEnabler` (All / None /
   SingleRandom) and `LinkAlternateSpawn` exist, which would explain sets smaller than a group.
-- **Team and sector per spawner/HQ are not stored.** The HQ interface has `Team`/`AltTeam` (defaults 1/2)
-  and the sector interface `SectorValue`, but no instance in any layer overrides them (checked: instance
-  override lists empty, raw slot sizes match the 144-byte layout, companion registries hold nothing). The
-  sector logic (`GameModeControlsHQ`, `InvertedHQ`) assigns HQs at runtime. So sector order and the side a
-  spawner serves are **derived spatially** from sector boxes/polygons and HQ positions. Each per-map
-  section states its confidence.
+- **Sector membership is stored as links; team and order are not.** The HQ interface has `Team`/`AltTeam`
+  (defaults 1/2) and the sector interface `SectorValue`, but no instance in any layer overrides them (checked:
+  instance override lists empty, raw slot sizes match the 144-byte layout, companion registries hold nothing).
+  The sector logic (`GameModeControlsHQ`, `InvertedHQ`) assigns HQs at runtime. Which HQs, capture points,
+  stationary weapons and resupply stations belong to which sector is stored as links in the map's
+  `_Layers_Gameplay/Gameplay` file ([Data graph](../frosty/DATA_GRAPH.md#level-layers-where-object-links-are-stored-12-december-2026);
+  read on 2.1.3.0 for Contaminated, Hagental Base, Vegas Strip and Area 51, 12 Dec 2026). The per-map sections
+  below were written before that reader existed and **derive sector membership, sector order and the side a
+  spawner serves spatially** from sector boxes/polygons and HQ positions; sector order and team are still not
+  found in the files. Each per-map section states its confidence.
 - **Player count.** Not in the client map or mode data. `MI_Sim_GameState.MaxPlayers` exists but no map,
   mode, launch function or tweakable sets it. The only related literal is a constant 32 in
   `GM_Breakthrough_LaunchFunction`, and `MUT_Breakthrough` has `BT_LayoutSelection` = 0 (range 0-3,

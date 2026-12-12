@@ -2322,3 +2322,77 @@ Site bug list entry #36, a separate GRT-CPS fault (own entry by the operator's d
 - The guards' place in the picture is fitted: with the sight line about 133 mm high they land where the stills show them with a 16° field, not the 8x zoom's 10.86°. Only their shape is evidence.
 - The test's eye rule and muzzle placement are inferred from the GRT-CPS, socket rotations are ignored, and the field differs by optic (the BF-2M 2.50x showed only the guards' tips). The candidate list says which parts could be drawn, not that they are.
 - Not explained: what the switched-on shader variant does, and the switch's name.
+
+## Z84M Unstoppable Force package: gun leaves the view when aiming (12 December 2026)
+
+Site bug list entry #37. Visual and aiming fault; no stat. Build 2.1.3.0, compared with 2.1.2.5. Run folder
+`builds\2.1.3.0\reports\z84m-skin-ads-2026-12-12` (raw captures, stills from the operator's video, scripts
+`slot2.py`, `skinrules.py`, `mddiff.py`); package names from `ui-metadata-weapon-packages-2026-12-12`. Not a
+queued lead; no receipt.
+
+- **The bug.** Operator-supplied firing-range video (Polish client, 2.1.3.0): with the Unstoppable Force package
+  (`WSE5230`, internal weapon `PKM`) the gun and arms are normal from the hip; as aiming starts they move forward
+  and down out of view in about three frames at 30 fps, still drawn, and nothing is drawn while aiming. The
+  Warfighter package (`WSR5229`) aims normally in the same video. The operator reports it began with 2.1.3.0.
+- **Suspected cause (inferred).** 2.1.3.0 added a short iron sight for the short barrel: a second record
+  `pkm_ironsight_short` under `U_ATT_PKM_IronSight`, and a new skin part `U_ATT_PKM_IronSight_Short_WSE5230`
+  (absent from the 2.1.2.5 catalog). The two skin rules for the new skin part name the skin tag alone, so the
+  part may be fitted whenever the package is on, also with an optic. Its record carries live iron-sight
+  sockets, which would then stand beside the optic's.
+
+**How skin parts are chosen** (`MD_<W>`, read here for the first time)
+
+- A slot record (`Class_24ea529e`; slot name import `Field_64ef48eb`, e.g. `IronSight`, `Sight`, `Weapon_Base`)
+  lists its part records in `Field_c3819e9c` and two rule lists, `Field_209b5f68` and `Field_cd185ccc`. A rule is
+  `[polarity, weight (u16, signed), k, n, k tags, n record indices]`: it adds the weight to the listed records
+  of the slot. This is the same clause form as a part record's `Field_67c7e5dd`; there the trailing numbers
+  read as record indices too (not checked beyond these files).
+- Tags are one numbered space per file (`Field_94a1b645` gives the count, 79 on the Z84M). Part records own
+  tags in `Field_cfbc2f7b`. Skin slots get theirs from `Field_3b028052` on the file's first object
+  (`Class_e16cbda1`): each entry gives an index into the sorted unlock-id list `Field_16bce662` (the
+  `U_MDV_<W>_<skin>[_<slot>]` id) and the tag number. Numbers move when tags are added (+6 on the Z84M in
+  2.1.3.0), so compare by owner, not by number.
+- `Equipment_<W>` holds the packages (`Field_6780584d`: name, skin id, fitted attachment ids) and a table
+  `Field_0e33a42e` of (package, attachment id) to skin slot.
+- Socket names resolve through the catalog: `MD.Sight.Main.Vec3`, `MD.FrontSight.Main.Vec3`,
+  `DEPRECATED_MD.Ironsight.Equipped.Bool`, `FB.Wep.ZoomMode.EnumGS`, `MD.AttachOffset.Sight.Vec3`.
+
+**Evidence**
+
+- **The rule** (`slot2.py`). `IronSight` slot, 2.1.3.0, four records: +10 to `IronSight_WSE5230` for
+  [base iron-sight tag, skin] and [base iron-sight tag, skin iron-sight slot]; +10 to
+  `IronSight_Short_WSE5230` for [skin] and for [skin iron-sight slot], with no base tag. The base short record
+  owns no tag, so there was none to pair. Then -10 to the two short records with a 603 mm barrel, -10 to the
+  two long records with the short barrel, and -10 to all four for tag 16, which no part or skin slot owns.
+- **Counts** (`skinrules.py`). Z84M 2.1.3.0: 44 skin rules pair a skin tag with a part tag, 2 do not (these
+  two). Z84M 2.1.2.5: 44 of 44 paired. RPKM 2.1.3.0: 184 of 184 paired.
+- **All weapons** (215 `MD_` files, 126 with skins). 2,502 of 13,598 skin rules name a skin tag alone, so the
+  form is not a fault in itself (folded sights, bases, melee and gadget skins use it). Only two of them point
+  at a record with both `MD.Sight.Main` and `Ironsight.Equipped` on a gun: this one and
+  `U_ATT_MP5MLI_Ironsight_WSE0134` (PW5A3, Broadsword package). Broadsword is a candidate, not checked in game.
+- **The record.** `IronSight_Short_WSE5230` carries `Ironsight.Equipped` true, `ZoomMode` 2, `Sight.Main`
+  (0, 129, -232.2) mm and `FrontSight.Main` (0, 129, 676.8) mm. It lacks the base record's
+  `MD.AttachOffset.Sight` (0, 0, -5) mm and its heavy-barrel offset entry.
+- **The package** (`Equipment_PKM`). Unstoppable Force fits `SCP_XPS3`, `LFT_TLMissionLight`, `RGT_Perst4`,
+  `BRL_HeavyBarrel`, `MAG_Fast`, `MZL_FlashHiderM84`, `BTM_M84Bipod`, `AMO_FMJ`; Factory and Warfighter fit
+  `SCP_IronSights` and no rail accessories.
+- **What 2.1.3.0 changed** (`mddiff.py`, catalogs). Seven Z84M files changed and five were added; in `MD_PKM`
+  the only changes to this skin's records are the new short part, the iron-sight rules and tag renumbering.
+
+**Checked, does not explain it**
+
+- **Materials.** Every `WSE5230` part block equals its base block in all value records, including
+  `0576325c7dd2932d` and `sp_usepunchhole`; only the colour and normal textures are the skin's, none missing.
+- **Part records.** Base, barrel, bipod, muzzle, magazine and the two `MLockAdapter_WSE5230` records differ
+  from their base records only in bundle name, tags and the default-part flag, as RPKM skin records do.
+- **Skinned accessories.** `EotechXPS3_WAE0001`, `PERST4_WAE0001` and `TLMissionLight_WAE0001` have the same
+  sockets on the Z84M and the RPKM. `PERST4_WAE0001` owns both the laser tag and the left-light tag, so it
+  calls up both rail adapters.
+- **Models and animations.** The skin has no meshes or animations of its own.
+
+**Not shown**
+
+- How the engine scores and fits records is not readable, so whether the skin-only rule fits the part with an
+  optic is an assumption, and so is the step from two sets of aiming sockets to the gun leaving the view.
+- Only the package as shipped was seen. Expected if the cause is right: any optic on this skin fails and iron
+  sights work.
