@@ -8,13 +8,17 @@ only when every check passes, and prints one line per check.
 
 Checks, in order:
   site-data      node scripts/validate-data.mjs in the site repo (the push and CI check)
-  site-checks    the ten checks of scripts/frosty-check-all.py against the committed site data
+  site-checks    the checks of scripts/frosty-check-all.py against the committed site data
   checklist      scripts/checklist-site-check.py: every applied checklist row holds on the site
   records        scripts/frosty-records.py check: 0 errors in receipts, records and generated files
   cells          no empty result, cost, found or site cell in a ticked checklist row, or in any row of a
                  table with no Done column. An unticked row is not checked: a step not run yet
-  mapping        the newest site-to-game mapping file was written by the generator as it is now and
-                 against the site data as it is now (a mapping older than either is stale)
+  mapping        the newest site-to-game mapping file holds what the generator writes now from the site
+                 data now. When its recorded hashes are current that is settled; when they are not, the
+                 mapping is generated again into a temporary folder and compared choice by choice
+  grids          the material grids behind the hit zones and collateral values are the ones last read
+                 (reference-data/frosty/material-grid-reads.json). Grids are left out of every route
+                 list, so the raw comparison never shows that one changed; this compares the catalogs
 
   --self-test runs a control for each check that has a cheap one: a broken copy that the check
   must fail. A control that passes is itself a failure.
@@ -28,6 +32,7 @@ from pathlib import Path
 RES = Path(__file__).resolve().parent.parent
 MAPPING_GLOB = "frosty-site-attachment-mapping-*.json"
 GENERATOR = "scripts/frosty-attachment-tooltips.py"
+GRID_READS = RES / "reference-data/frosty/material-grid-reads.json"
 SITE_FILES = ("data/weapons.json", "data/attachments.json", "data/ammo.json")
 CELL_COLUMNS = ("Result", "Cost", "Found", "Site")
 
@@ -90,30 +95,69 @@ def check_cells(a, text=None):
     return not bad, (f"{len(bad)} empty cells: " + ", ".join(f"line {n} {c}" for n, c in bad[:8])) if bad else "no empty cells"
 
 
-def check_mapping(a, mapping=None):
+def regenerate_mapping(a):
+    """The mapping the site's generator writes now, from the build and the committed site data."""
+    import buildpaths
+    raw = [x for f in buildpaths.raw_roots(a.build) for x in ("--raw", str(f))]
+    raw += ["--descriptors", str(buildpaths.descriptors(a.build)), "--strings", str(buildpaths.strings(a.build))]
+    raw += [x for f in buildpaths.catalogs(a.build) for x in ("--catalog", str(f))]
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "mapping.json"
+        code, tail = run([sys.executable, "-B", GENERATOR, "Common/Hardware/Weapons", str(Path(tmp) / "tooltips.json"),
+                          *raw, "--mapping-json", str(out)], a.site)
+        if code or not out.exists():
+            raise RuntimeError(f"the mapping generator failed: {tail}")
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
+def mapping_choices(doc):
+    return {(c["weapon"], c["slot"], str(c["mount"]), c["attachment"]): c for c in doc["choices"]}
+
+
+def check_mapping(a, mapping=None, fresh=None):
     files = sorted((RES / "reference-data/provenance").glob(MAPPING_GLOB))
     if not files and mapping is None:
         return False, "no mapping file found"
     path = Path(mapping) if mapping else files[-1]
     doc = json.loads(path.read_text(encoding="utf-8"))
-    problems = []
     current = {canon_sha(root / GENERATOR) for root in (RES, a.site) if (root / GENERATOR).exists()}
-    if doc.get("generatorSha256") is None:
-        problems.append("no generatorSha256 (written before the gate existed: regenerate it)")
-    elif doc["generatorSha256"] not in current:
-        problems.append("the generator has changed since it was written")
-    for rel, old in (doc.get("siteHashes") or {}).items():
-        f = a.site / rel
-        if not f.exists() or hashlib.sha256(f.read_bytes()).hexdigest() != old:
-            problems.append(f"{rel} has changed since it was written")
-    for rel in SITE_FILES:
-        if rel not in (doc.get("siteHashes") or {}):
-            problems.append(f"no site hash for {rel}")
-    return not problems, f"{path.name}: " + ("; ".join(problems) if problems else "current")
+    hashes = doc.get("siteHashes") or {}
+    if doc.get("generatorSha256") in current and all(
+            (a.site / rel).exists() and hashlib.sha256((a.site / rel).read_bytes()).hexdigest() == hashes.get(rel)
+            for rel in {*SITE_FILES, *hashes}):
+        return True, f"{path.name}: current"
+    try:
+        old, new = mapping_choices(doc), mapping_choices(fresh or regenerate_mapping(a))
+    except RuntimeError as error:
+        return False, str(error)
+    changed = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
+    if changed:
+        return False, (f"{path.name}: {len(changed)} choices differ from what the generator writes now, first "
+                       f"{'/'.join(changed[0])}: write a new dated mapping")
+    return True, f"{path.name}: older than the generator or site data, but all {len(new)} choices are the same"
+
+
+def grid_hashes(build):
+    """{path: catalog SHA-1} of every level material grid in the build's main capture."""
+    doc = json.loads((build / "capture/collection/asset-catalog.json").read_text(encoding="utf-8"))
+    return {x["path"].lower(): x["sha1"] for x in doc["assets"] if x["path"].lower().endswith("/materialgrid_win32")}
+
+
+def check_grids(a, reads=None, current=None):
+    reads = reads or json.loads(GRID_READS.read_text(encoding="utf-8"))
+    current = current or grid_hashes(a.build)
+    if not reads["grids"]:
+        return False, f"{GRID_READS.name} lists no grid"
+    changed = [p.split("/")[-2] for p, sha in reads["grids"].items() if current.get(p) != sha]
+    if changed:
+        return False, (f"{', '.join(changed)} changed since the read on {reads['build']}: run "
+                       "scripts/frosty-material-grid-read.py --write (it says what to capture)")
+    return True, f"{len(reads['grids'])} grids as read on {reads['build']}"
 
 
 CHECKS = [("site-data", check_site_data), ("site-checks", check_site_checks), ("checklist", check_checklist),
-          ("records", check_records), ("cells", check_cells), ("mapping", check_mapping)]
+          ("records", check_records), ("cells", check_cells), ("mapping", check_mapping),
+          ("grids", check_grids)]
 
 
 def self_test(a):
@@ -132,18 +176,17 @@ def self_test(a):
                     lines[i], done = "|" + "|".join(cells) + "|", True
         ok, _ = check_cells(a, "\n".join(lines))
         results.append(("cells", done and not ok, "emptied one Result cell"))
-        # mapping: a copy whose attachments hash is wrong, and one with a wrong generator hash
+        # mapping: with stale hashes, a regenerated mapping that is the same must pass and one that differs must fail
         files = sorted((RES / "reference-data/provenance").glob(MAPPING_GLOB))
         if files:
             doc = json.loads(files[-1].read_text(encoding="utf-8"))
-            for label, change, expect in (
-                    ("site hash changed", lambda d: d["siteHashes"].update({"data/weapons.json": "0" * 64}), "data/weapons.json has changed"),
-                    ("generator hash changed", lambda d: d.update({"generatorSha256": "0" * 64}), "the generator has changed")):
-                bad = json.loads(json.dumps(doc))
-                change(bad)
-                (tmp / "mapping.json").write_text(json.dumps(bad), encoding="utf-8")
-                ok, tail = check_mapping(a, tmp / "mapping.json")
-                results.append(("mapping", not ok and expect in tail, label))
+            stale = {**doc, "generatorSha256": "0" * 64}
+            (tmp / "mapping.json").write_text(json.dumps(stale), encoding="utf-8")
+            same, _ = check_mapping(a, tmp / "mapping.json", doc)
+            other = json.loads(json.dumps(doc))
+            other["choices"][0]["descriptionIds"] = ["gate-control-value"]
+            differs, _ = check_mapping(a, tmp / "mapping.json", other)
+            results.append(("mapping", same and not differs, "one regenerated choice changed"))
         else:
             results.append(("mapping", False, "no mapping file to build the control from"))
         # checklist: a checks file whose first check expects a value that is not there
@@ -164,6 +207,12 @@ def self_test(a):
         (tmp / "frosty-2000-01-01-gate-control.json").write_text(json.dumps({"record": {"v": 1, "kind": "lead"}}), encoding="utf-8")
         code, _ = run([sys.executable, "scripts/frosty-records.py", "check-receipt", str(tmp / "frosty-2000-01-01-gate-control.json")], RES)
         results.append(("records", code != 0, "a receipt with an incomplete record"))
+        # grids: the build's own hashes must pass, and one altered hash must fail
+        current = grid_hashes(a.build)
+        path = next(iter(json.loads(GRID_READS.read_text(encoding="utf-8"))["grids"]))
+        same, _ = check_grids(a, {"build": a.build.name, "grids": {path: current.get(path)}}, current)
+        altered, _ = check_grids(a, {"build": a.build.name, "grids": {path: "0" * 40}}, current)
+        results.append(("grids", path in current and same and not altered, "one grid hash altered"))
     for name, caught, what in results:
         print(f"{'caught ' if caught else 'MISSED '} {name:<10} control: {what}")
     print("not controlled here: site-data and site-checks (their failing cases are the update's own work list; "

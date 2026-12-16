@@ -323,6 +323,9 @@ The dated Sym disagreement count does not establish a build change by itself.
   [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4065A-season5-loose-ends-elr40-mk24.json).
 - 1.4.3.0: the Interdictor projectile material moved 781 → 784 and its limb multiplier
   0.67 → 1.0; headshot stays 1.75.
+- 2.1.3.0 (16 December 2026): all 34 multiplayer grids changed by catalog SHA-1. The Abbasid and Badlands
+  grids hold the same soldier multipliers and collateral row as before: all 69 weapons, 366 ammo choices and 364
+  collateral values on the site match ([read record](../../reference-data/frosty/material-grid-reads.json)).
 - Evidence: [frosty-hit-zones-2026-09-15.json](../../reference-data/provenance/frosty-hit-zones-2026-09-15.json)
   and the material-grid inventory
   ([frosty-material-grid-inventory-2026-09-14.json](../../reference-data/provenance/frosty-material-grid-inventory-2026-09-14.json)).

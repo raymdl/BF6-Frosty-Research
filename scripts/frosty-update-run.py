@@ -45,7 +45,8 @@ window (a new build was decided and its folder and BUILD.json exist; the game mu
   Every Frosty job of the update in one go, so the game is closed once: the Stage 1 capture
   (taken with --extend-from, so it is already the full capture) is copied in as
   capture\collection with its route list; toolchain copies; the build's own graph IDs file and
-  graph bodies; strings; multiplayer copies; sight files; attachment icon atlas pages. Then it
+  graph bodies; strings; multiplayer copies; sight files; attachment icon atlas pages; the two
+  material grids the hit zones are read from (raw capture, never an export). Then it
   prints YOU CAN PLAY NOW, and after that writes the catalog files and runs record and verify.
 
 stage3 (no Frosty): writes the run folder's shared inputs (raw-index-old.tsv, raw-index-new.tsv,
@@ -853,6 +854,14 @@ def window(a):
     say("\n== 7. Attachment icon atlas pages ==")
     if not there("atlas pages", bdir / "reports" / f"attachment-icon-atlases-{a.date}"):
         export_atlas_pages(a, bdir, fresh_catalog if fresh_catalog.is_file() else collection / "asset-catalog.json")
+
+    # Level grids are in no route list (an export of one can exhaust memory), so they are captured raw here.
+    say("\n== 7b. Material grids ==")
+    held = sorted((bdir / "reports").glob("material-grids-*/raw-status.jsonl"))
+    if not (held and there("material grids", held[-1].parent)):
+        routes = load_json(RESEARCH / "reference-data" / "frosty" / "material-grid-reads.json")["grids"]
+        run("material grids", py("frosty-capture.py", f"material-grids-{a.date}", *routes, "--build", a.build,
+                                 "--datamining", a.datamining, "--game", a.game))
 
     bad = [s for s in STEPS if s[3].startswith("UNEXPECTED")]
     say("\n" + "=" * 72)

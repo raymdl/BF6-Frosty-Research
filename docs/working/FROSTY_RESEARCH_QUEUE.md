@@ -59,10 +59,9 @@ callers. "Needs a native consumer" is a reason to look for one, not a stopping p
 - Keep 1.4.3.0 (Head 4892017, descriptor `91c9ea7c…`) and 1.4.3.1 (Head 4892087,
   descriptor `99b49cfd…`) evidence separate. Use hashes, not file versions. The
   `builds/1.4.3.0` folder name is the retained identifier for both. New work uses
-  the open build 2.1.1.0 (13 October; Head 5382784, descriptor `c477622c…`,
-  `builds/2.1.1.0`; hotfix clients of 15 and 22 October share its type layouts, see the
-  [update ladder](../updates/README.md)). 1.4.3.5 (Head 4909002, descriptor `4c28ad65…`) is
-  sealed. An earlier receipt carries forward only where the cited raw SHA-256 equals the
+  the open build 2.1.3.0 (8 December; Head 1114766, descriptor `4a5ec8a8…`,
+  `builds/2.1.3.0`; earlier builds are in the [update ladder](../updates/README.md) and are
+  sealed). An earlier receipt carries forward only where the cited raw SHA-256 equals the
   current bytes. On 30 September (1.4.3.5), 1,070 of 1,073 cited raw assets were
   equal; the other 3 citations are `GRX_Vehicles`, which differs only by the
   reviewed string-id renumbering (`builds/1.4.3.5/reports/carry-forward-2026-09-30/carry-forward-result.json`).
@@ -526,7 +525,7 @@ runtime question is not evidence that the source asset is unused.
 | W8 | Grid surface and velocity candidates (L128/L130) | Two bounded leads yielded no site correction or useful comparison proposal; close the grid-inventory line. Six primary-material joins, 132 pair/map cells and nine speed-labeled objects are recorded. Reopen only for an authoritative field association and concrete primary-projectile consumer route; do not repeat numeric-ID or neutral-field scans. |
 | W9 | Jump and landing numeric inventory (L132/L134) | Two bounded leads yielded no correction or useful enhancement proposal. Exact imports and seven named GRX tuples are recorded. Reopen for independent field-role/unit evidence and a validated consumer equation/activation route; do not repeat tuple or channel-name scans. |
 | O1 | Ambiguous PiP layouts; [decoder limits](../frosty/TOOLS.md#sdk-and-decoding) | One pair reproduced; added import targets OptionEnablePiPZoom. Need independent field/consumer evidence. |
-| O2 | Riser fields, inline/shared model precedence, render FOV | M2010 inline 55/59 and shared 34/20 are distinct paths. RMR riser 1.3 versus 1.0 needs consumer/precedence evidence. The former optic-framing recording was removed as unnecessary ([operator removal decision, 28 September 2026](BF6_CAPTURE_PRIORITIES.md#removed-captures-28-september-2026)); no renewed capture request. |
+| O2 | Riser fields, inline/shared model precedence, render FOV | The riser pair is read as visual push and kick multipliers (L4088); precedence and render FOV stay open. M2010 inline 55/59 and shared 34/20 are distinct paths. RMR riser 1.3 versus 1.0 needs consumer/precedence evidence. The former optic-framing recording was removed as unnecessary ([operator removal decision, 28 September 2026](BF6_CAPTURE_PRIORITIES.md#removed-captures-28-september-2026)); no renewed capture request. |
 | O3 | Optic glint and breath control; [discovery](../../reference-data/provenance/frosty-optic-discovery-2026-09-23.json) | Source links documented; visibility and duration need native or controlled evidence. |
 | M1 | Regen/spotting activation and base values | Base 5 s, ammo 4/2 chains verified. All 13 Subsonic packages link both spotting effects. Native composition and reset remain unresolved. Former captures 1-2 were removed as unnecessary ([operator removal decision, 28 September 2026](BF6_CAPTURE_PRIORITIES.md#removed-captures-28-september-2026)); retain the source/application gates. |
 | M2 | Soldier settings, abilities, LowProfile, suppression, movement ([settings](../../reference-data/provenance/frosty-soldier-settings-reviewed-2026-09-23.json), [abilities](../../reference-data/provenance/frosty-multiplayer-ability-candidates-reviewed-2026-09-23.json), [movement](../../reference-data/provenance/frosty-movement-reviewed-2026-09-23.json)) | Equations and perk gates are read from the compiled graphs (L4016 to L4034, L4083, L4091, L4095). Still open: LowProfile (checked by no graph), suppression effects on aim, mode values. |
