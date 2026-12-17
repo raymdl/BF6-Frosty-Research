@@ -423,12 +423,35 @@ capture-point position (the attackers' first HQ is at x = 1089):
   node that no sector includes.
 - The Reinforcements at (499, 931) and (499, 935) are 4 m apart and belong to different sectors (2 and 3).
 
-This is the same kind of fault as the reported symptom (an early sector owning late-sector objects), and
-Area 51 is the only one of the four maps with it. It is a candidate, not a demonstrated cause: what a
-Reinforcement object does to sector progression has not been read, the reports do not say which map the
-bug occurs on, and Vegas Strip's wiring is clean. The order in which sectors are played was not found in
-the files; the order above is by position. When EA ships the fix, compare the changed files with these
-captures.
+The 17 December hotfix left this wiring as it was (below), so it is not what that hotfix fixed. What a
+Reinforcement object does to sector progression has not been read.
+
+**Sector order, and what the 17 December hotfix changed.** The play order is very likely the order of the
+Operations schematic node's links to the `Breakthrough0` sectors in the map's `Gameplay` file (link kind
+`-935820998`; [Data graph](../frosty/DATA_GRAPH.md#level-layers-where-object-links-are-stored-12-december-2026)).
+EA's hotfix of 17 December 2026 (2.1.3.1, our label; same archive Head 1114766) changed
+exactly two gameplay files, Vegas Strip's and Area 51's `Gameplay`, and in each it swapped two entries
+of that list. Every other High Roller file (101 routes: mode logic, `MUT_Operations`, sector prefabs,
+Operations and Breakthrough layers and schematics) is byte-identical to the 12 December captures, and no
+sector, reinforcement or insertion link moved.
+
+| Map | Node | Before (8 Dec) | After (17 Dec) |
+|---|---|---|---|
+| Vegas Strip | `MP_Operations_Schematic` #19 | sector 1 (#26), 3 (#50), 2 (#22) | 1 (#26), 2 (#22), 3 (#50) |
+| Area 51 | `MP_Operations_Schematic` #14 | sector 1 (#165), 3 (#148), 2 (#81), combat area (#22, `GEM_SpecialCombatArea`), 4 (#88) | 1, 2, 3, combat area, 4 |
+
+Sectors are numbered by position from the attackers' first sector (the one with 16 attacker insertions).
+Control: on both Augur maps the Operations node lists its sectors in that front-line order (Contaminated
+#226, #181, #277, #180, #9; Hagental Base #145, #147, #84, #193, each followed by one non-sector entry).
+Second control: the `Breakthrough0` nodes of Vegas Strip and Area 51 listed the same sectors as 1, 2, 3 (, 4)
+before the hotfix too; only the Operations lists were out of order.
+The 1, 3, 2 order matches the reported symptom: sector 1 jumping past sector 2, then the mode stepping
+back to sector 2. Read from the files and the fix, not from the code that walks the list.
+
+**Still open on 17 December.** EA (Battlefield Comms, 17 December) said its investigation was not concluded and
+the mode was not yet re-enabled, so a further fix may follow. Nothing in the hotfix explains the reported rounds
+that did not end after the battalions were used up. Captures:
+`builds\2.1.3.0\reports\high-roller-sectors-2026-12-17`; check: `reports\client-new-check-2026-12-17`.
 
 **Other differences from Augur, unexplained.** The `Breakthrough` sub-level loads for the mode names
 `Breakthrough0` and `MP_Operations0` on Contaminated but for `Breakthrough0` only on Hagental Base, Vegas

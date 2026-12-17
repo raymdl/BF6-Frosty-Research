@@ -1159,6 +1159,11 @@ the review page `iron-all-048-body.html` are in the same folder. For a new weapo
 the 17 November steps 1–4 for its meshes, export its body meshes and pose file, then
 `python all72.py <weapon id>` and copy `all72-pad20\<weapon id>.svg` into `svg\`.
 
+**Current set (2.1.3.0, 17 December 2026).** 73 drawings in `builds\2.1.3.0\reports\iron-redraw-2026-12-17\svg`. The
+Z84M (MD.Sight.Main y 131 to 129 mm, front sight moved) and the PW7A2 CQB Sights (z −230 to −240 mm) were redrawn and the
+Mk 1 Mod 0 (`MRGGS`, y 133.8, z −192.4 mm, FOV 35) was added, by the rules above on fresh mesh and pose exports. All three fit the
+operator's screenshots with no size or placement correction. That folder holds its own inputs; its `README.txt` has the steps.
+
 ### Zoom levels
 
 | Asset | Camera FOV (°) | Zoom | PiP factor |

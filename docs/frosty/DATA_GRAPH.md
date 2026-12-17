@@ -724,6 +724,11 @@ field name is known.
   A mode includes an object by a parent-to-child link from one of its nodes. The Operations nodes link to
   sector objects of the map's `Breakthrough0` layer, which is how an operation reuses the Breakthrough
   sectors, and the operation's per-sector objects hang under nodes linked from those sectors and their HQs.
+- **Sector order (inferred).** The order of one schematic node's parent-to-child links to the sectors is very
+  likely the order the sectors are played: Operation High Roller's 17 December 2026 hotfix changed nothing on
+  Vegas Strip and Area 51 except swapping sectors 2 and 3 in that list, the working Augur maps list theirs in
+  front-line order, and so do the `Breakthrough0` nodes of all four maps, before and after the hotfix. The code
+  that walks the list has not been read ([game-modes note](../working/GAME_MODES_2026-10-21.md#operation-high-roller-vegas-strip-then-area-51-build-2130-12-dec-2026)).
 - **Which sub-levels load.** In the `Gameplay` file each sub-level reference (`Class_b97db218`, path in
   `Field_095e926d`) points through `Field_7ab13e5e` to a criteria set (`Class_fb21f381`) and a `LayerInclusion`
   criterion (`Class_b5c7ca77`) whose `Field_36fd38ba` lists mode layer names such as `Breakthrough0` or

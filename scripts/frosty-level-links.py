@@ -7,7 +7,10 @@ map, the `Gameplay` file and the mode layers of interest (for example `Breakthro
 
 Prints, per map, every sector object that the chosen mode layout includes, the objects
 linked under it (counted by prefab name, split into the mode's own layer and other layers),
-and the mode-layer objects that hang under no sector.
+the mode-layer objects that hang under no sector, and each mode node's sector list in link order.
+The link order is very likely the play order (17 December 2026 High Roller hotfix); a list whose order is not
+the front-line order (from the attackers' first sector, which holds the most insertions, each next sector the
+nearest remaining one by capture-point position) is printed as OUT OF ORDER and the exit code is 1.
 
   python scripts/frosty-level-links.py --catalog <asset-catalog.json> --decoded a.json b.json
       --map MP_DryLake --mode-layer MP_Operations
@@ -15,6 +18,7 @@ and the mode-layer objects that hang under no sector.
 import argparse
 import collections
 import json
+import sys
 
 REFERENCE = 'Class_2f332f01'      # prefab instance placed in a layer
 LINKS = 'Field_f7791e41'          # link list on the sub-level's first object
@@ -41,6 +45,7 @@ def main():
         ref = obj.get('Field_cbd4eb97')
         return name_of.get(ref['$import']['fileGuid'].lower(), '?') if ref and '$import' in ref else '?'
 
+    out_of_order = []
     for level in args.map:
         root = f'/Levels/{level}/_Layers_Gameplay/'.lower()
         index, gameplay = {}, None
@@ -91,7 +96,7 @@ def main():
             return seen
 
         print(f'## {level} (mode layer prefix {args.mode_layer})')
-        under = set()
+        under, where, insertions = set(), {}, {}
         sectors = [n for n in nodes if n[2] == 'GEM_Sector' and any(is_mode(p) for p in parents[n])]
         for sector in sorted(sectors, key=lambda n: n[3]):
             below = descendants(sector)
@@ -99,13 +104,39 @@ def main():
             count = collections.Counter((is_mode(n), n[2]) for n in below)
             cells = ' '.join(f"{k[4:]}:{count[(False, k)]}/{count[(True, k)]}" for k in SHOW)
             spots = sorted(n[3] for n in below if n[2] == 'GEM_CapturePoint')
+            insertions[sector] = sum(n for (_, kind), n in count.items() if kind == 'GEM_Insertion')
+            where[sector] = (sum(x for x, _ in spots) / len(spots), sum(z for _, z in spots) / len(spots)) if spots else sector[3]
             print(f'  sector {sector[0]}#{sector[1]} at {sector[3]}  [other/mode] {cells}  capture points {spots}')
+        # The play order is very likely the order of a mode node's links to its sectors (17 Dec 2026 High Roller hotfix).
+        # Front-line order: from the attackers' first sector (most insertions), each next one is the nearest
+        # remaining by capture points.
+        lists = collections.defaultdict(list)
+        for link in gameplay[0][LINKS]:
+            source, target = end(link.get(LINK_SOURCE)), end(link.get(LINK_TARGET))
+            if source and is_mode(source) and target in where and target not in lists[source]:
+                lists[source].append(target)
+        for node, order in lists.items():
+            first = max(order, key=insertions.get)
+            expected, left = [first], [s for s in order if s != first]
+            while left:
+                last = where[expected[-1]]
+                left.sort(key=lambda s: (where[s][0] - last[0]) ** 2 + (where[s][1] - last[1]) ** 2)
+                expected.append(left.pop(0))
+            names = ', '.join(f'#{s[1]}' for s in order)
+            if order == expected:
+                print(f'  sector order of {node[0]}#{node[1]}: {names} (front-line order)')
+            else:
+                out_of_order.append(level)
+                print(f'  OUT OF ORDER: {node[0]}#{node[1]} lists {names}; front-line order is '
+                      + ', '.join(f'#{s[1]}' for s in expected))
         loose = sorted((n[2], n[3]) for n in nodes
                        if is_mode(n) and 'Schematic' not in n[0] and n not in under and n[2] in SHOW)
         print(f'  mode-layer objects under no sector: {loose or "none"}')
         placed = {v for v in index.values() if is_mode(v) and 'Schematic' not in v[0] and v[2] in SHOW}
         unlinked = sorted((n[2], n[3]) for n in placed - nodes)
         print(f'  mode-layer objects with no link at all: {unlinked or "none"}')
+    if out_of_order:
+        sys.exit(f'sector lists out of front-line order: {", ".join(out_of_order)}')
 
 
 if __name__ == '__main__':

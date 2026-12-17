@@ -12,7 +12,10 @@ raw-status.jsonl, as written by frosty-collect-raw.ps1 -Catalog), this:
   (ii)  diffs the two asset catalogs (added, removed, GUID, size, record SHA-1) restricted to the
         gameplay path shape of the L4059 route list (cosmetic trees excluded), plus, for
         information, the raw SHA-256 of gameplay routes captured successfully on both sides
-        (from raw-status.jsonl; not re-hashed - frosty-capture-compare.py does that);
+        (from raw-status.jsonl; not re-hashed - frosty-capture-compare.py does that). Mode files and
+        level gameplay layers (`Gamemodes/`, `_Layers_Gameplay/`) are the group modes-levels: no route
+        list holds the level layers, so only their catalog record shows a change; explain one by capturing
+        it and comparing with scripts/frosty-level-links.py;
   (iii) prints counts and the changed rows and paths, writes TSVs into --out-dir and exits
         0  nothing gameplay changed and coverage is complete,
         1  something gameplay changed (registry row, watched mutator, or gameplay catalog/raw path),
@@ -75,6 +78,10 @@ def shape_group(path):
         return 'material-grids'
     if under(low, 'globals/materials/materialgrid'):
         return 'material-grid-curves'
+    # Mode logic and level gameplay layers: out of site scope, but a hotfix can change only these
+    # (17 Dec 2026: Operation High Roller's sector order, in two levels' _Layers_Gameplay/Gameplay files).
+    if '/gamemodes/' in '/' + low or '/_layers_gameplay/' in low:
+        return 'modes-levels'
     if under(low, 'common/hardware/weapons'):
         return 'weapons'
     if under(low, 'common/hardware/gadgets') or (under(low, 'common/gameplay') and 'gadget' in low):
@@ -308,8 +315,12 @@ def main():
         incomplete.append('MutatorDatabase_CH1 raw (with a catalog beside it) missing on one side; watched mutators not read')
         print('     Watched mutators: not read (MutatorDatabase_CH1 raw missing on one side)')
     else:
+        # The old collection's loaded-cache catalog, read first, decides the file GUIDs a rebuilt-cache catalog
+        # lists twice (MUT_CHIITest, MUT_PVE), as the Stage 1 watched-values step does; without it the read
+        # failed on every run (26 Nov, 8 Dec, 17 Dec 2026).
         proc = run([sys.executable, str(Path(a.repo) / 'scripts' / 'frosty-mutator-values.py'), osrc, nsrc,
-                    '--descriptors', a.old_descriptors, a.new_descriptors], log)
+                    '--descriptors', a.old_descriptors, a.new_descriptors,
+                    '--catalog', str(Path(a.old) / 'asset-catalog.json')], log)
         (out / 'watched-mutators.md').write_text(proc.stdout, encoding='utf-8')
         if proc.returncode != 0:
             incomplete.append(f'frosty-mutator-values.py failed (exit {proc.returncode})')
