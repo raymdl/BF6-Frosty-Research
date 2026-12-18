@@ -868,3 +868,43 @@ Read from 284 expressions in 5,086 captured 2.1.1.0 UI assets. This is the in-EB
 | 68 | return | |
 
 Opcodes 9, 19, 23, 26, 27, 31, 32, 36, 44 and 46 were seen but not named.
+
+## Weapon package choice not saved on equip (18 December 2026)
+
+Site bug list entry #39. Loadout menu fault; no stat. Current client 2.1.3.1 (head 1114766), compared with
+1.4.3.0 copies. Run folder `builds\2.1.3.0\reports\package-screen-logic-2026-12-18` (105 raw captures,
+`decoded\`, `scripts\cmp.py` and `dump.py`, contact sheets of the operator's video in `stills\`). Not a queued
+lead; no receipt.
+
+- **The bug.** Operator video and menu tests (2.1.3.1): a package chosen for weapon A shows on A while A stays
+  equipped. Equipping weapon B in the slot returns A's tile to an earlier package, and equipping A again gives
+  that package. UMG-40: Unstoppable Force, then No Exit, each back to Warfighter. PW7A2: Factory, then Second
+  Skin, each back to Unstoppable Force.
+- **What moves the kept package.** Editing an attachment on a package in Customize: after an edit on the
+  UMG-40's Unstoppable Force, the weapon keeps that package across weapon changes. Attachment choices are kept
+  per package throughout. Deploying, the firing range, the Favorite button, a restart and a repair do not move
+  it, so the kept value is stored with the account.
+- **What changed in the files.** Old side: `builds\1.4.3.0\capture\weapon-related-audit-2026-09-23` (56 files
+  under `Common/UI/Weapons`). In every grid handler of the weapon and package screens
+  (`MenuWeapon_GridItem*`, `MenuQuickFlowWeapon_GridItem*`, `MenuWeaponPackage_GridItem*`,
+  `MC_WeaponPackage_PrimaryActivation`) the input `EquippedLoadout`, bound to
+  `Common/UI/Loadout/Shared/Assets/Databindings/LoadoutItemDBD`, is replaced by `LoadoutId`.
+  `MenuWeaponPackage_ViewModel` loses `EquippedLoadout` and `EquippedPackageId` and gains `LoadoutId`;
+  `MenuWeapon_ViewModel` goes from three sets of `MC_*` handlers to two;
+  `UIViewModel/MenuWeapon/MC_EquipmentPackage_SetData` is gone from the catalog.
+- **Dating (inferred).** No 2.1.2.5 copies of these files exist. The 2.1.2.5 to 2.1.3.0 catalog comparison
+  lists `MC_EquipmentPackage_SetData` as removed and all of these files as changed, and
+  `update-extras-2026-12-08.md` shows the three Equip handlers 242 bytes smaller (236 for
+  `MenuWeapon_PromptPrimaryActivationCommandHandler`) and `GetEquippedPackageId` 124 smaller, which fits the
+  `LoadoutItemDBD` binding leaving in 2.1.3.0. Sizes rose between 1.4.3.0 and 2.1.2.5 (3,788 to 3,996 on the
+  package Equip handler), so other edits lie between the two compared copies.
+- **Suspected cause (inferred).** The Equip handlers no longer hold the loadout item, and the step that stored
+  the chosen package as the weapon's active package was lost in the rewiring, while the attachment-edit path
+  still stores it.
+
+Not established:
+
+- The handler bodies are compiled resources (`266bed9b810603ad` for the package Equip handler) and were not
+  captured or read, so the lost step is not seen. A fault on the service side is not excluded.
+- `Common/UI/Loadout` files (44 changed in 2.1.3.0) were captured but have no older copy to compare.
+- Seen on two SMGs in the primary slot; other slots and the deploy-screen loadout were not tried.
