@@ -1277,9 +1277,68 @@ It is the motion that continues while recoil is compensated (L4087). The site do
   equal in every object. `WPM_Procedural_GlobalScaling_Primary` stores 0.88 (selector -1) and 0.6
   (selector 0); Tango6T 0.6; Recoil Buffer 0.725; active bipod 0.4; and, from the trace only, mounted 0.525,
   risers 1.2 to 1.4, sniper scopes 0.37 to 0.8.
-- **SU-230.** `WPM_SCP_ElcanDR` stored 1.0005 on 1.4.3.5 and 0.55 from 2.1.1.0, the update whose notes
-  say the scope "no longer incorrectly reduces visual recoil" (see also the camera-recoil override under
-  L4071 below).
+- **SU-230.** `WPM_SCP_ElcanDR` stored 0.3 at both zoom levels on 1.4.2.5, 1.0005 on 1.4.3.0 and
+  1.4.3.5, and 0.55 from 2.1.1.0 (decoded on all six builds, 19 December 2026). 0.3 is the value the
+  1P86 LPVO stores on every build, and 0.55 is the PVQ-31 and SDO value. The reduction EA's 2.1.1.0
+  notes call incorrect ("no longer incorrectly reduces visual recoil") is the 0.3: 1.4.3.0 removed it,
+  together with the stale camera-recoil 10 (L4071 below), and 2.1.1.0 set the scope to its peers'
+  value. Lower therefore means less visual recoil, the same direction as the Buffer. The notes name
+  six weapons (M433, GRT-BC, M123K, M250, M121 A2, M417 A2); all 56 blueprints that link the part
+  link it the same way on 1.4.3.5 and 2.1.1.0, and no blueprint change is specific to those six.
+- **Buffer measured in game (creator test, December 2026).** Dr. Smiley Henry's video
+  (https://www.youtube.com/watch?v=_RuUNLV6iRY, 04:30 to 06:10) measures RMS screen shake in full-auto
+  with and without the Recoil Buffer on six guns: 34% less on the AK4D (514 RPM) falling to 24% on the
+  M4A1 and VCR-2 (900 RPM). The stored 0.725 is a 27.5% reduction, inside that range, which supports
+  reading the pair as a visual push/kick multiplier. The fall with fire rate is not in the stored
+  value (one scalar, selector -1); whole-screen shake also contains motion the pair does not scale.
+- **Baker 3.00x and QMK 3.00x store the same values (19 December 2026).** `WPM_SCP_Bravo3` and
+  `WPM_SCP_QMK171A` hold the pair at 0.62 (selector 1) and render FOV 34, every decoded number in the two
+  files is equal, and both files have one raw hash on 1.4.2.5, 1.4.3.5, 2.1.1.0, 2.1.2.0 and 2.1.3.0. The
+  `VE_` and `U_WPM_` files differ only in ids. The same video measures 26% less screen shake with the
+  QMK than the Baker on the M417 A2 (one clip each); no stored optic value explains a difference.
+  Not read: the 1P meshes and the weapon blueprint's per-optic placement.
+- **Per-optic table (2.1.3.0, 19 December 2026).** All 398 `WPM_*` files under
+  `Common/Hardware/Weapons` decoded with `scripts/frosty-ebx-decode.py`; 84 hold a `Class_bfd4f199`
+  object. Push and kick are equal in every one. Lower means less visual push and kick while aimed
+  through that optic; the stacking with the global 0.88 is open (above), so read the values against
+  each other. Multi-level optics store one value at every zoom level unless noted.
+
+  | Multiplier | Optics (in-game name) |
+  |---:|---|
+  | 0.30 | 1P86 LPVO |
+  | 0.37 | LERT 8.00x |
+  | 0.40 | SF-G2 5.00x |
+  | 0.45 | ST Prism 5.00x, NFX 8.00x, SSDS 6.00x |
+  | 0.46 | 1p88 Variable |
+  | 0.48 | R-VPS 10.00x |
+  | 0.50 | S-VPS 6.00x, TS-HD 6.00x |
+  | 0.55 | SU-230 LPVO, PVQ-31 4.00x, SDO 3.50x |
+  | 0.60 | DVO LPVO |
+  | 0.62 | Baker 3.00x, QMK 3.00x, MGO 3.50x, BF-2M 2.50x, PA-SL 2.50x |
+  | 0.63 | Mars-F LPVO |
+  | 0.64 | LDS 4.50x |
+  | 0.68 | NGFC LPVO |
+  | 0.77 | MC-CO LPVO |
+  | 0.80 | PAS-35 3.00x |
+  | 0.83 | 1p87 1.50x |
+  | 0.95 | GRIM 1.50x |
+  | 1.00 | CCO 2.00x, R4T 2.00x, RO-M 1.75x |
+  | 1.05 | 3VZR 1.75x |
+  | 1.07 | SU-123 1.50x, TH-RDS 1.00x, `FML19` thermal (in-game name not mapped) |
+  | 1.10 | 2Pro 1.25x |
+  | 1.20 | A-P2 1.75x (riser and low-riser parts; base part 1.00) |
+  | 1.25 | Osa-7 1.00x; Mini Flex 1.00x (riser parts; base 1.00) |
+  | 1.30 | R-MR 1.00x, ROX 1.50x, RO-S 1.25x (riser parts; base 1.00) |
+  | 1.40 | CQ RDS 1.25x (riser parts; base 1.00) |
+
+  SM Rifle Variable: `WPM_SCP_M7Xi` stores 0.97, 1.12, 1.06 and 0.88 at levels 1 to 4 and
+  `WPM_SCP_M7Xi20x50` 0.80 at every level; which file the live scope uses is not established. Long guns
+  link the riser parts of the six small red dots; the RPK-74M, L115 and four pistols link the base parts
+  ([render FOV](ATTACHMENTS.md#render-fov)). Accessories, applied at their own level (selector 2):
+  Piggyback Reflex 1.12; canted reflex and canted irons 1.00; G43 magnifier 0.80; the variable-zoom
+  toggles repeat their scope's value (LERT 0.37, NFX and SSDS 0.45, R-VPS 0.48, S-VPS 0.50). The
+  `TrijiconSCO_UNUSED` file (0.44 to 0.65 by level) is not the live MC-CO part by its name. Checked in
+  game only through the Buffer measurement above and EA's SU-230 note.
 - **Zoom levels.** The selector `Field_c4814c93` is the zoom-level index
   ([receipt](../../reference-data/provenance/frosty-2026-11-24-L4088-visual-animation-zoom-levels.json)):
   0 is not aimed, 1 to N are the levels of the fitted optic's aiming controller (SU-230: 4x, 1x; Tango6T:
