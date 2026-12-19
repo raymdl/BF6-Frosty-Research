@@ -1297,6 +1297,14 @@ It is the motion that continues while recoil is compensated (L4087). The site do
   `VE_` and `U_WPM_` files differ only in ids. The same video measures 26% less screen shake with the
   QMK than the Baker on the M417 A2 (one clip each); no stored optic value explains a difference.
   Not read: the 1P meshes and the weapon blueprint's per-optic placement.
+- **Baker 3.00x and QMK 3.00x measured in game (operator clips, 19 December 2026, 2.1.3.0).** Firing
+  range, 2560x1440 at 120 fps, no mouse input, the scope's lens ring tracked by circle fit each frame and
+  the background by phase correlation. B36A4 full magazine and M417 A2 bursts, one clip per scope. The
+  background rose the same distance with either scope (B36A4 315 against 312 px; M417 A2 192 against
+  190 px). Ring shake about its 13-frame median, Baker then QMK, in px: B36A4 vertical 12.9 and 14.7,
+  horizontal 8.2 and 6.9; M417 A2 vertical 14.9 and 16.8, horizontal 6.5 and 7.3. The QMK housing does
+  not shake less than the Baker's, which agrees with the equal stored values. On both scopes the ring
+  is drawn 17 to 24% larger while firing than at rest.
 - **Per-optic table (2.1.3.0, 19 December 2026).** All 398 `WPM_*` files under
   `Common/Hardware/Weapons` decoded with `scripts/frosty-ebx-decode.py`; 84 hold a `Class_bfd4f199`
   object. Push and kick are equal in every one. Lower means less visual push and kick while aimed
