@@ -1778,8 +1778,12 @@ roots: each trait reaches exactly the site weapons of its class, with no
 exceptions. With the four Season 5 weapons (Mk 24, ELR-40, Z84M, RSPR)
 the site has 12 assault rifles, 11 LMGs, 11 SMGs and 7 sniper rifles; L4070 (30 October, 2.1.1.0) confirms their membership by import-table GUID (Mk 24 `WM_AssaultTrait`, ELR-40 `WM_ReconTrait` and `WPM_SwayPenalty`, Z84M `WPM_SupportTrait`, RSPR the Engineer GS key) and re-reads all 11 trait operands unchanged (`WME_WSway_M10` 2.25, `WME_WSway_P10` 0.4444444). With the site's default loadout applied the Assault figures are deploy 533.3 off-class / 466.7 on-class ms and sprint recovery 166.7 / 133.3; Support one ADS step (L110 433 to 367 ms); Engineer hip 1.804 / 2.255 to 1.352 / 1.690 degrees; the site shows the off-class value for those three classes and the on-class value (sway 1.0) for Recon. The 19 audit-screen AR and LMG values equal the off-class numbers, and the audit does not record the soldier class, so the proposed chip's validation is one stat-screen glance (M433 Sprint Recovery on an Assault against a Support soldier: 133 against 167 ms if the screen applies the trait). [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4070-class-trait-chip-proposal.json). The official class guide (EA Help, "How do classes work in
 Battlefield 6?") says the bonus applies when that class equips its signature
-weapon; most modes use open weapons. Native activation is not decoded, and the
-site does not model traits.
+weapon; most modes use open weapons. Native activation is not decoded. The site
+applies the trait when a class is selected; `frosty-attachment-effects.py` reads the
+numbers, the sniper sway penalty and Steady Aim's recoil tiers through each class
+selector (the first object of `U_Ability_<Class>Trait` and `U_Ability_MountedPlus`)
+and stops when one weapon differs from its class. On 2.1.3.0 the traits sit on all 12
+assault rifles, 11 SMGs, 11 LMGs and 7 sniper rifles and on no other weapon.
 
 | Trait | Site weapons | Source operands | Conditional site values (bare) | Official description |
 |---|---|---|---|---|

@@ -1,0 +1,193 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-21",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4138",
+    "title": "Which stored value says whether other players see a laser",
+    "status": "finding",
+    "summary": "The third-person beam effect. Each laser effect object names its own beam in Field_3ebc21d9 (..._1P) and the beam others see in Field_b2ec59f7 (..._3P). The second is empty on 5 mW Red, 50 mW Violet and the red light and laser combination and filled on the other five, which is the site laserVisible value on all eight and agrees with the in-game descriptions that state it. A combination device holds a second effect for its flashlight, which others do see.",
+    "reopenWhen": "A laser is seen in game against its stored value."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_TopRail/Laser/WPM_TOP_5mWRed_W10",
+    "format": "raw-ebx",
+    "sha256": "087785266de32f0f3cc9c83459bb95d786b9e8dead883869d99cf12812cb5d0c",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Red_1P, other players none."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_TopRail/Laser/WPM_TOP_5mWGreen_W10",
+    "format": "raw-ebx",
+    "sha256": "98c51e00d5409ce44d30fbfd07ad2d4173548739ccc9819e5bbca9ca96d99cd6",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Green_1P, other players FX_Weapon_Attachment_LaserSight_Green_3P."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_TopRail/Laser/WPM_TOP_50mWViolet_W10",
+    "format": "raw-ebx",
+    "sha256": "8e3a889b612916abd09d6ed46221932f7dc7bc8b4e027de8326621d550a3b8f1",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Violet_1P, other players none."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_TopRail/Laser/WPM_TOP_50mWGreen_W20",
+    "format": "raw-ebx",
+    "sha256": "435812e8fe7cd74b657f823f46f7586ff478d334ab5e235230d87ade17371043",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Green_1P, other players FX_Weapon_Attachment_LaserSight_Green_3P."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_TopRail/Laser/WPM_TOP_50mWBlue_W20",
+    "format": "raw-ebx",
+    "sha256": "3a4ca731b3e6115efd601ebfa997391042ae1a888b02ee3a35bcaae560105d8f",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Blue_1P, other players FX_Weapon_Attachment_LaserSight_Blue_3P."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_TopRail/Laser/WPM_TOP_120mWBlue_W30",
+    "format": "raw-ebx",
+    "sha256": "cc2304e4a7b9f76b73520e290c7a47cd8ea1974f6c6aeeafe5c2b69edf77f56e",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Blue_1P, other players FX_Weapon_Attachment_LaserSight_Blue_3P."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_RightRail/LaserLight/WPM_RGT_LightLaser01_W20",
+    "format": "raw-ebx",
+    "sha256": "18575f60f656db1644ad2c5cde520fdcf1c325499af198f3e85dbd3ae4b59ecd",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Red_1P, other players none."
+   },
+   {
+    "path": "Common/Hardware/Weapons/_WeaponModifiers/_RightRail/LaserLight/WPM_RGT_LightLaser02_W30",
+    "format": "raw-ebx",
+    "sha256": "43a6415b97de4be70ae5193c4f92c98a3cc61dbf2fd6baa5a97abc1f540a7d3e",
+    "question": "Does the laser store a beam effect for other players",
+    "result": "useful",
+    "conclusion": "Laser effect: own FX_Weapon_Attachment_LaserSight_Green_1P, other players FX_Weapon_Attachment_LaserSight_Green_3P."
+   }
+  ],
+  "site": []
+ },
+ "lead": "L4138",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "The site laserVisible values came from the in-game descriptions. Is the difference between visible and hidden lasers stored?",
+ "method": "The eight shared laser modifier files were compared leaf by leaf; the only field that splits visible from hidden lasers is Field_b2ec59f7 of the object at Class_98c02a2b.Field_5c15b40c (Class_ce8b79f5).",
+ "lasers": {
+  "5mw_red": {
+   "file": "WPM_TOP_5mWRed_W10",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Red_1P",
+     "Field_b2ec59f7": null
+    }
+   ],
+   "othersSeeBeam": false,
+   "siteLaserVisible": false
+  },
+  "5mw_green": {
+   "file": "WPM_TOP_5mWGreen_W10",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Green_1P",
+     "Field_b2ec59f7": "FX_Weapon_Attachment_LaserSight_Green_3P"
+    }
+   ],
+   "othersSeeBeam": true,
+   "siteLaserVisible": true
+  },
+  "50mw_violet": {
+   "file": "WPM_TOP_50mWViolet_W10",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Violet_1P",
+     "Field_b2ec59f7": null
+    }
+   ],
+   "othersSeeBeam": false,
+   "siteLaserVisible": false
+  },
+  "50mw_green": {
+   "file": "WPM_TOP_50mWGreen_W20",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Green_1P",
+     "Field_b2ec59f7": "FX_Weapon_Attachment_LaserSight_Green_3P"
+    }
+   ],
+   "othersSeeBeam": true,
+   "siteLaserVisible": true
+  },
+  "50mw_blue": {
+   "file": "WPM_TOP_50mWBlue_W20",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Blue_1P",
+     "Field_b2ec59f7": "FX_Weapon_Attachment_LaserSight_Blue_3P"
+    }
+   ],
+   "othersSeeBeam": true,
+   "siteLaserVisible": true
+  },
+  "120mw_blue": {
+   "file": "WPM_TOP_120mWBlue_W30",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Blue_1P",
+     "Field_b2ec59f7": "FX_Weapon_Attachment_LaserSight_Blue_3P"
+    }
+   ],
+   "othersSeeBeam": true,
+   "siteLaserVisible": true
+  },
+  "combo_red": {
+   "file": "WPM_RGT_LightLaser01_W20",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Red_1P",
+     "Field_b2ec59f7": null
+    },
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_Flashlight_1P",
+     "Field_b2ec59f7": "FX_Weapon_Attachment_Flashlight_3P"
+    }
+   ],
+   "othersSeeBeam": false,
+   "siteLaserVisible": false
+  },
+  "combo_green": {
+   "file": "WPM_RGT_LightLaser02_W30",
+   "effects": [
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_Flashlight_1P",
+     "Field_b2ec59f7": "FX_Weapon_Attachment_Flashlight_3P"
+    },
+    {
+     "Field_3ebc21d9": "FX_Weapon_Attachment_LaserSight_Green_1P",
+     "Field_b2ec59f7": "FX_Weapon_Attachment_LaserSight_Green_3P"
+    }
+   ],
+   "othersSeeBeam": true,
+   "siteLaserVisible": true
+  }
+ },
+ "limits": [
+  "The names of the two fields are inferred from the _1P and _3P effect names; the code that spawns the effect is not decoded.",
+  "The in-game description of the red combination device does not state its visibility, so its value rests on the file alone.",
+  "The SP_ and MPDarkness_ variants (single-player and one game mode) were not used."
+ ]
+}

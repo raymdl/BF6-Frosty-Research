@@ -495,17 +495,23 @@ modifier, set the shared header boolean `Field_897a3f2c` ([L4038](../../referenc
 engine dump's `OnlyOnWeaponLightEnabled`. The factors apply while the light is switched
 on; the native consumer is still not decoded.
 
-### Laser visibility remains a semantic blocker
+### Laser visibility to other players (L4138)
 
-The [visibility review](../../reference-data/provenance/frosty-site-laser-visible-2026-09-23.json)
-traces the site's `laserVisible` flag to its enemy-visibility tooltip. The inspected
-candidate `Class_bc0062dc/Field_32cf19f5` is true for every laser type, including
-5 mW Red, 50 mW Violet and the Red combination device, whose site flags are false.
-This rules out a direct use of that flag as the site's classification; it does
-not prove that those site values are wrong. The candidate's meaning and native
-visibility consumer are unknown. Keep source alternatives and their scope limits
-in the receipt. The rank-11 paired beam/dot test checks the displayed claim without
-expanding FX or material graphs.
+Each laser's effect object (`Class_98c02a2b`, reached through its `Field_5c15b40c` to a
+`Class_ce8b79f5`) names up to two beam effects: `Field_3ebc21d9`, the user's own
+(`FX_Weapon_Attachment_LaserSight_<colour>_1P`), and `Field_b2ec59f7`, the one other players
+see (`..._3P`). The second is empty on 5 mW Red, 50 mW Violet and the red combination device
+(`WPM_RGT_LightLaser01_W20`) and filled on 5 mW Green, 50 mW Green, 50 mW Blue, 120 mW Blue
+and the green combination device (`WPM_RGT_LightLaser02_W30`)
+([receipt](../../reference-data/provenance/frosty-2026-12-21-L4138-laser-visibility.json), 2.1.3.0). That is the site's `laserVisible` on all eight lasers and every
+weapon that offers them, and it agrees with the in-game descriptions, which state the
+visibility of every laser except the red combination device. Both combination devices hold a
+second effect object for the flashlight, which others do see. `Class_bc0062dc/Field_32cf19f5`
+is true on every laser and says nothing about visibility.
+
+The field meaning rests on the `_1P` / `_3P` effect names and the full match; the code that
+spawns the effect is not decoded. The site reads the field with
+`frosty-attachment-effects.py`.
 
 ## Sway
 
