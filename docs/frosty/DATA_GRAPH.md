@@ -576,6 +576,11 @@ The resolved graph for every site choice is in
   effects (see [Attachments](ATTACHMENTS.md#optic-render-fov-and-zoom)).
 - **A branch is not availability.** Check the kill-switch default, the equipment rules
   and in-game menus. Exported defaults do not include live server overrides.
+- **A weapon in the files is not a released weapon.** It is released when an open slot list
+  (`Common/Gameplay/Loadouts/EquipmentSlot_Primary_*` or `EquipmentSlot_Secondary`) imports its
+  `Equipment_<weapon>`. The `_ClassLock` lists are no signal: they named the Mk 1 Mod 0 three
+  builds early. No kill switch covers a whole weapon
+  ([evidence](../../reference-data/provenance/frosty-2026-12-21-L4137-weapon-release-lists.json)).
 - **`_W##` suffixes are not costs.** 334 of 3,016 suffixed actions have a different
   `Field_6ee865a5`.
 - **Selectors with no binding.** Some selectors have no GUID occurrence in their

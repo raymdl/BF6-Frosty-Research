@@ -1,0 +1,288 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-21",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4137",
+    "title": "Which stored value separates a released weapon from one that is only in the files",
+    "status": "finding",
+    "summary": "The loadout menu lists do. A weapon is offered when the open slot lists (EquipmentSlot_Primary_Assault_Loadout1, _Engineer, _Recon, _Support, or EquipmentSlot_Secondary) import its Equipment_<weapon>. The Mk 1 Mod 0 is absent on 2.1.1.0, 2.1.2.0 and 2.1.2.5 and present on 2.1.3.0, its release; the NSW4 is absent on 2.1.1.0 and present on 2.1.2.0, its release. On 2.1.3.0 the five lists hold exactly the 69 site weapons. No kill-switch row names a whole weapon. The _ClassLock lists named the Mk 1 Mod 0 from 2.1.1.0 on and are no signal.",
+    "reopenWhen": "A weapon is in the open lists but not playable, or is playable while absent from them."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Gameplay/Loadouts/EquipmentSlot_Primary_Assault_Loadout1",
+    "format": "raw-ebx",
+    "sha256": "c396a92655ba349cfbe805568538633d6c89dca9f68e208b7170f282658f8a1d",
+    "question": "Does the list change when a weapon is released",
+    "result": "useful",
+    "conclusion": "Imports 62 Equipment_<weapon> files on 2.1.3.0 (60 on 2.1.1.0, 61 on 2.1.2.0 and 2.1.2.5); the additions are Devgru on 2.1.2.0 and MRGGS on 2.1.3.0. The Engineer, Recon and Support lists hold the same weapons."
+   },
+   {
+    "path": "Common/Gameplay/Loadouts/EquipmentSlot_Secondary",
+    "format": "raw-ebx",
+    "sha256": "26f8f0cb5124d8c63384135131466e863bbc8f8c6285a2df19a6139b8171d9a6",
+    "question": "Sidearm counterpart",
+    "result": "useful",
+    "conclusion": "Seven sidearms on all four builds."
+   },
+   {
+    "path": "Common/Gameplay/Loadouts/EquipmentSlot_Primary_Assault_ClassLock",
+    "format": "raw-ebx",
+    "sha256": "47876cdcc221089db586ab4b000cf687ed73fc589ee2e505c92feeefedeffccc",
+    "question": "Is the class-locked list a release signal",
+    "result": "useful",
+    "conclusion": "No: it names MRGGS on every build from 2.1.1.0, three builds before release, and never Devgru."
+   }
+  ],
+  "site": []
+ },
+ "lead": "L4137",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "The Mk 1 Mod 0 was in the files from 2.1.1.0 and released with 2.1.3.0. Is there a stored switch for a whole weapon?",
+ "method": "Every captured asset outside the weapon folders that names or imports MRGGS or Devgru was compared across 2.1.1.0, 2.1.2.0, 2.1.2.5 and 2.1.3.0, with the Mk 24 (MRGGA) and ELR-40 (CDX40), live on all four, as controls. Membership is an import of the Equipment_<weapon> GUID (byte search for the catalog GUID).",
+ "lists": {
+  "2.1.1.0": {
+   "EquipmentSlot_Primary_Assault_Loadout1": {
+    "sha256": "da3f26d1512de91517d27d438208b0cb760860a666ae3170a7c2039b92e863af",
+    "weapons": 60,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Engineer": {
+    "sha256": "f8af1155cace1238cea890edfdeef2bf368802893b5ab5a6a40855c02f563549",
+    "weapons": 60,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Recon": {
+    "sha256": "496280ccbbc2a62afdc1aac86585bd3be610cd8f3a7a904794e7d3203b7bf34c",
+    "weapons": 60,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Support": {
+    "sha256": "b2823a7073b64b130c4af69285828deb3b5aaab06e75989be9dea411786f9560",
+    "weapons": 60,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Secondary": {
+    "sha256": "ef8d8c9e6015ca6375c188777bcf0e6385ce066722544c42a8d0504e5b18f601",
+    "weapons": 7,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Assault_ClassLock": {
+    "sha256": "0ef3055e86422a82cacaa1183f67562ff05665b7a33f0088b0b0c66ba24416d2",
+    "weapons": 32,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Engineer_ClassLock": {
+    "sha256": "d8e59d4a79c62733f7bf6fbccd7423d6b73b322842dc4bc308e297fb845a65d9",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Recon_ClassLock": {
+    "sha256": "cda12ab4249c931006f0568c4845db888518c8075970347d09daa768df045bee",
+    "weapons": 27,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Support_ClassLock": {
+    "sha256": "fbd041398e67411680a352f663ab8ccf0b1683270523dc3979fa7c47023f1918",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   }
+  },
+  "2.1.2.0": {
+   "EquipmentSlot_Primary_Assault_Loadout1": {
+    "sha256": "44ba5bbf185e61a2a6bfc164729267f0cf6ec897b5f3cfec06f1e441459d63b5",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Engineer": {
+    "sha256": "82ae494cef2b12cb6f73523e06f5a476101b11ac92cbc1a4cacfc11e1be61838",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Recon": {
+    "sha256": "5242ac736bba877846afc402894928fd7c20f53f6f73237f6b2b061db689bddf",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Support": {
+    "sha256": "55c0b6e99fb2e1db96d8640b13b36aed8c599fec79df6ec60022ed6d5f4177dc",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Secondary": {
+    "sha256": "26f8f0cb5124d8c63384135131466e863bbc8f8c6285a2df19a6139b8171d9a6",
+    "weapons": 7,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Assault_ClassLock": {
+    "sha256": "47876cdcc221089db586ab4b000cf687ed73fc589ee2e505c92feeefedeffccc",
+    "weapons": 32,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Engineer_ClassLock": {
+    "sha256": "539c8e2f416e502933a3e2067858ab24597aecfbb75947deb78e57b5d061e6a6",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Recon_ClassLock": {
+    "sha256": "44cf20883ca39b4f54ed218711517725c2778a2f0f1e675ef33a22bb0cac5e88",
+    "weapons": 27,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Support_ClassLock": {
+    "sha256": "cc6d42853380c51fe61a58ab3ffa31bc5c27418fdb5ff1ca7ce982b679ad999c",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   }
+  },
+  "2.1.2.5": {
+   "EquipmentSlot_Primary_Assault_Loadout1": {
+    "sha256": "44ba5bbf185e61a2a6bfc164729267f0cf6ec897b5f3cfec06f1e441459d63b5",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Engineer": {
+    "sha256": "82ae494cef2b12cb6f73523e06f5a476101b11ac92cbc1a4cacfc11e1be61838",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Recon": {
+    "sha256": "5242ac736bba877846afc402894928fd7c20f53f6f73237f6b2b061db689bddf",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Support": {
+    "sha256": "55c0b6e99fb2e1db96d8640b13b36aed8c599fec79df6ec60022ed6d5f4177dc",
+    "weapons": 61,
+    "MRGGS": false,
+    "Devgru": true
+   },
+   "EquipmentSlot_Secondary": {
+    "sha256": "26f8f0cb5124d8c63384135131466e863bbc8f8c6285a2df19a6139b8171d9a6",
+    "weapons": 7,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Assault_ClassLock": {
+    "sha256": "47876cdcc221089db586ab4b000cf687ed73fc589ee2e505c92feeefedeffccc",
+    "weapons": 32,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Engineer_ClassLock": {
+    "sha256": "539c8e2f416e502933a3e2067858ab24597aecfbb75947deb78e57b5d061e6a6",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Recon_ClassLock": {
+    "sha256": "44cf20883ca39b4f54ed218711517725c2778a2f0f1e675ef33a22bb0cac5e88",
+    "weapons": 27,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Support_ClassLock": {
+    "sha256": "cc6d42853380c51fe61a58ab3ffa31bc5c27418fdb5ff1ca7ce982b679ad999c",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   }
+  },
+  "2.1.3.0": {
+   "EquipmentSlot_Primary_Assault_Loadout1": {
+    "sha256": "c396a92655ba349cfbe805568538633d6c89dca9f68e208b7170f282658f8a1d",
+    "weapons": 62,
+    "MRGGS": true,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Engineer": {
+    "sha256": "6cd9a97a7ac8023df6d8a187bec8c5de142898bdbcb27cb5b9d44e175f90b07e",
+    "weapons": 62,
+    "MRGGS": true,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Recon": {
+    "sha256": "3bdd5059d22acbc0aa0640fbfa96bcb6b3bba961cfe9e8f4fea80647d03eb3fb",
+    "weapons": 62,
+    "MRGGS": true,
+    "Devgru": true
+   },
+   "EquipmentSlot_Primary_Support": {
+    "sha256": "a8435bcdb61aabf225e4259cdc275f12146132903b8a747b577f2ea1f3d80f51",
+    "weapons": 62,
+    "MRGGS": true,
+    "Devgru": true
+   },
+   "EquipmentSlot_Secondary": {
+    "sha256": "26f8f0cb5124d8c63384135131466e863bbc8f8c6285a2df19a6139b8171d9a6",
+    "weapons": 7,
+    "MRGGS": false,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Assault_ClassLock": {
+    "sha256": "47876cdcc221089db586ab4b000cf687ed73fc589ee2e505c92feeefedeffccc",
+    "weapons": 32,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Engineer_ClassLock": {
+    "sha256": "539c8e2f416e502933a3e2067858ab24597aecfbb75947deb78e57b5d061e6a6",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Recon_ClassLock": {
+    "sha256": "44cf20883ca39b4f54ed218711517725c2778a2f0f1e675ef33a22bb0cac5e88",
+    "weapons": 27,
+    "MRGGS": true,
+    "Devgru": false
+   },
+   "EquipmentSlot_Primary_Support_ClassLock": {
+    "sha256": "cc6d42853380c51fe61a58ab3ffa31bc5c27418fdb5ff1ca7ce982b679ad999c",
+    "weapons": 31,
+    "MRGGS": true,
+    "Devgru": false
+   }
+  }
+ },
+ "otherRowsThatFollowRelease": [
+  "GRX_Weapons rows",
+  "loot rows (LootItemList, MutatorDatabase_Loot); 14 released weapons have no loot row, so absence of loot rows proves nothing"
+ ],
+ "rowsThatDoNot": [
+  "KST_CH2_S1_Weapons and CT_GLA_CH2_S1_WeaponUnlocks: 112 or more Mk 1 Mod 0 rows on 2.1.2.0, stored false, while unreleased",
+  "Category_Hardware stat id: present on 2.1.1.0"
+ ],
+ "limits": [
+  "Two weapons went from unreleased to released in captured builds, and both changed with the client update that released them. A weapon added to the lists by an update and opened later by the server would look released here.",
+  "Live server overrides are not in the files."
+ ]
+}
