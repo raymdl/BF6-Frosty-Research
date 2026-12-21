@@ -744,7 +744,7 @@ All 14 actual EBX pointers resolve to exact current exported objects. Five nonze
 
 ### Current optic field atlas (L819)
 
-[L819](../../reference-data/provenance/frosty-2026-10-01-L819-current-weapon-field-atlas.json) includes optic, attachment/modifier and linked presentation owners in the [current field atlas](../../reference-data/frosty/weapon-frontier/field-atlas.json). The declared optic group has 749 distinct identities in 1,574 source contexts. Mixed modifier, camera, shader, UI and FX owners retain their own qualified graph contexts. Group counts overlap; registry reachability does not select an optic effect.
+[L819](../../reference-data/provenance/frosty-2026-10-01-L819-current-weapon-field-atlas.json) includes optic, attachment/modifier and linked presentation owners in the [current field atlas](../../reference-data/frosty/weapon-frontier/README.md). The declared optic group has 749 distinct identities in 1,574 source contexts. Mixed modifier, camera, shader, UI and FX owners retain their own qualified graph contexts. Group counts overlap; registry reachability does not select an optic effect.
 
 The source passes cover zoom, PiP, FOV, glint, zeroing, aiming input, sway, reticle/lens composition and exact linked resource edges. Sixteen current zoom bodies reproduce the existing three-field source relationship. Thirty-one optic options resolve 75 localized records. Exact zeroing HUD and public-channel bindings are traced. Anti-Glare text supports the existing qualitative glint wording. Field names and array positions supply no native units or numeric effect.
 

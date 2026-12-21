@@ -3,6 +3,11 @@
 Scripts that read a build's raw EBX captures directly and derive site-shaped data for new
 weapons. Written for the 2.1.1.0 (Season 5) update; the build and working folder are settings.
 
+The site's own commands (`site-scripts/frosty-*.py`, raw mode) are the maintained route for site data. These
+readers run once more, as a second opinion on the next new weapon. If they find nothing the commands
+missed, delete them, except what `scripts/frosty-bug-rules.py` imports: `C/rawlib.py`, `C/graph.py`,
+`C/ui.py`, `settings.py` and `settings.json`.
+
 ## Settings
 
 `settings.json` holds the build label, the working folder and the update's new weapons
@@ -40,13 +45,10 @@ A weapon that is already on the site is validated, not proposed.
   values as the original run, apart from counts that follow the site now holding 67 weapons.
   Part C's main scripts were not re-run after the change.
 - The main scripts take the new weapons from `settings.json`. Still season-specific: the
-  `UIWeaponAbilityMetaData_S5B1` route in `A/build.py`, some report wording, and the one-off
-  look scripts.
+  `UIWeaponAbilityMetaData_S5B1` route in `A/build.py` and some report wording.
 - 2.1.2.0 moved the `Equipment_*` preset id list (`Field_6bf3cb97` to
   `Field_3538f6ad[].Field_5bed6412`); `B/derive.py` reads both. Without it, "default ammo"
   matched 0 of 67 weapons.
-- The remaining files are one-off looks kept for reference. Some read earlier trace outputs
-  from the 2.1.1.0 run folder (`uncaptured\attgraph.json`, `raw-index-old.tsv`).
 - `regnames.py` reads registries under `Tweakables` only; that covers the weapon names.
 - Part C's identity truth is the reviewed mapping `frosty-site-attachment-mapping-2026-10-24.json`
   (67 weapons, the site after 2.1.1.0; switched from the 2026-09-15 file on 10 Nov 2026). On
@@ -63,6 +65,3 @@ A weapon that is already on the site is validated, not proposed.
   2.1.2.0 the SV-98 Flash Compensator and Suppressor (checklist T6 and T7) resolve to
   `flash_hider` and `std_supp`, while the site rightly keeps the in-game names. These were
   the two "cause not found" rows of the post-integration run.
-
-The generator scripts in `scripts/` (`frosty-*.py`, raw mode) are the maintained route for
-regenerating site data.

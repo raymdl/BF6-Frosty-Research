@@ -131,6 +131,10 @@ def write_mapping(a):
 
 
 def mapping_choices(doc):
+    """{choice: its row}, without the name of the file that says which record it is: that is not content."""
+    for choice in doc["choices"]:
+        for source in choice.get("sources") or []:
+            source.pop("identityReviews", None)
     return {(c["weapon"], c["slot"], str(c["mount"]), c["attachment"]): c for c in doc["choices"]}
 
 

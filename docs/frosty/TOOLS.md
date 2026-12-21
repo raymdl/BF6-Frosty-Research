@@ -31,23 +31,22 @@ empty container and each nonblank simulation code line to external research
 files. It pins current site hashes and exact weapon identities. Its pending rows
 are review work, not proof of source coverage.
 
-`scripts/frosty-site-spread-audit.py` compares all stationary and moving spread
-dynamics against captured GS fields. `scripts/frosty-site-precision-audit.py`
-compares the current Precision table base keys and rows with exact captured
-settings objects. Both resolve raw field offsets and preserve the source/site
-boundary. They read `coverage-decoder-v5.sqlite` without changing it.
+For the inventory, use `--out-dir` for large outputs and `--summary` for its compact
+receipt. Existing outputs are not overwritten. It does not write production data or
+access the game process.
 
-`scripts/frosty-site-draw-audit.py` checks the current DTA table fields at raw
-offsets. `scripts/frosty-site-magazine-audit.py` traces the selected magazine
-effect graphs, checks capacity and reload scalars, and retains nominal-capacity
-and animation-replacement differences. Both use `--report-dir` and `--out`.
-`scripts/frosty-site-input-review.py` joins topic evidence by exact site file and
-JSON pointer; pending work must remain visible until reviewed.
+### Retired audit scripts
 
-Pass the external audit directory with `--report-dir` and a new compact receipt
-path with `--out` for those two checks. For the inventory, use `--out-dir` for
-large outputs and `--summary` for its compact receipt. Existing outputs are not
-overwritten. These tools do not write production data or access the game process.
+The September 2026 one-off audits (`frosty-site-*-audit.py`, `frosty-site-*-review.py`,
+other `frosty-site-*` traces and `frosty-audit-*.py`) are not in the working tree.
+`frosty-check-all.py` in the site repo now compares the site's values with the build.
+Receipts still name these scripts; read one at the last commit that had it:
+
+```bash
+git show 28a2b44:scripts/<name>.py
+```
+
+### Sym regression
 
 `scripts/frosty-sym-regression.py` compares a local dated Sym snapshot with the
 existing field JSONL and exact roster. Pass `--sym`, `--fields`, `--field-receipt`
@@ -203,7 +202,7 @@ Build only FrostyCmd, so the existing FrostySdk and FrostyHash builds stay uncha
 | `scripts/frosty-hotfix-check.py <old collection> <new collection> --out-dir <dir> --old-descriptors --new-descriptors [--old-extra] [--new-extra] [--old-catalog] [--new-catalog] [--route-list]` | Update guide Stage 1 addition (L4059, 30 October): runs `frosty-registry-diff.py` over every `GRX_*`, `KST_*`, `MUT_*` and `Tweakables` file and `frosty-mutator-values.py`, then diffs the two catalogs filtered to the gameplay path shape; exits non-zero when anything gameplay changed. Run it on every `guard` failure before deciding hotfix or new build. Mode files and level gameplay layers (`Gamemodes/`, `_Layers_Gameplay/`) are their own group, `modes-levels` (17 December 2026), and the watched-mutator read takes the old collection's loaded-cache catalog. On the 15 and 22 October hotfixes it flags only `SimEx_BR_ApplyProgressionWeapon` (REDSEC); on 2.1.3.1 only the Vegas Strip and Area 51 `Gameplay` layers; on 1.4.3.5 to 2.1.1.0 it flags the six XP-cap mutators and 6,651 registry rows, byte-identical to the 14 October `registry-diff.tsv`. Compare against a rebuilt-cache catalog: a loaded-cache old catalog shows 243 false "added" gameplay paths. The gameplay-shape route list for 2.1.1.0 (41,196 routes: all of `Common/Gameplay` and `Common/Hardware` except cosmetics, `GameSetup/Tweakables`, UI metadata, affectors, 36 material grids listed for `frosty-material-grid-inventory.py` only, the 315 expression-graph sources; holds all 283 changed-not-captured 2.1.1.0 assets) is `builds/2.1.1.0/capture/raw-routes-gameplay-shape-2026-10-30.txt` (beside it, `expression-graph-resource-ids.txt` lists the 304 compiled-body resource IDs of the 315 expression-graph sources for `--resource-ids-file`, L4057); 18 registries in it (`GRX_WeaponsTemp`, `TweakableRefsData`, 15 `MUT_*`) have never been captured. |
 | `scripts/frosty-mutator-values.py <collection ...> --descriptors <file ...>` | Update guide Stage 1 step 5: default / min / max of the watched `MutatorDatabase_CH1` settings (the `WATCHED` list; the 2.1.1.0 XP caps), one column per collection. |
 | `scripts/frosty-ui-text.py <raw .ebx ...> [--build] [--strings] [--descriptors] [--catalog] [--out]` | One row per UI metadata object with its text resolved against `fs_us_loc` and imports resolved to catalog paths ([UI text](UI_TEXT.md)). Strings, descriptors and catalogs come from the open build unless `--build` names another. |
-| `scripts/frosty-collect-raw.ps1` (site repo) | Optional routes-file raw set, without object decoding, plus a small `capture-identity.json` (Head, SDK version). The full catalog (about 110 MB) is written only with `-Catalog`: use it for build and hotfix captures, and for captures read by `frosty-audit-coverage --collection-dir` or `frosty-audit-capture-review`. Use a new output directory per capture. |
+| `scripts/frosty-collect-raw.ps1` (site repo) | Optional routes-file raw set, without object decoding, plus a small `capture-identity.json` (Head, SDK version). The full catalog (about 110 MB) is written only with `-Catalog`: use it for build and hotfix captures. Use a new output directory per capture. |
 | `scripts/frosty-raw-assets.ps1` | Raw dump of specific routes (routes in its header; has a size limit). |
 | `scripts/frosty-material-grid-inventory.py --descriptors <SharedTypeDescriptors.ebx> --class-guids FrostyPlugin/Sdk/ClassGuids.txt --grid <raw .ebx> --out <json>` | Bounded, safe reader for material grids. Ran on both 1.4.3.0 grids. |
 | `site-scripts/frosty-hit-zones.py` | Reads raw grids with `SharedTypeDescriptors.ebx`. |
@@ -232,67 +231,39 @@ A modifier reached only through such a package does not act in multiplayer. Exam
 
 ### Separate cache-variant index
 
-`scripts/frosty-audit-cache-variants.py` reads the effective-catalog ledger in read-only
-mode and indexes selected/alternate capture requests into a separate SQLite database.
-It checks raw identities and selected controls, preserves provisional decode warnings,
-and records objects, complete EBX import tables and references. It refuses existing
-output files. The [335-pair receipt](../../reference-data/provenance/frosty-audit-cache-variants-index-2026-09-23.json)
-pins the helper, decoder, database and summary hashes. Native cache-record selection
+The external index of selected and alternate cache captures records raw identities,
+objects, complete EBX import tables and references. The [335-pair receipt](../../reference-data/provenance/frosty-audit-cache-variants-index-2026-09-23.json)
+pins its decoder, database and summary hashes. Native cache-record selection
 and alternate dependency semantics remain unresolved. Use this index for a specific
 Analyzer question; capture coverage alone is not a reason to expand the graph.
 
 ### Exhaustive audit coverage ledger
 
-`scripts/frosty-audit-coverage.py` maintains the external 1.4.3.0 audit ledger under
-`reports/exhaustive-audit-2026-09-23/coverage.sqlite`. It records every catalog row,
-captured source variant, raw/descriptor hash, header import, decoded object body and
-reference location. Source capture, structural decoding, semantic review and active
-gameplay behavior are separate states. No automatic cosmetic or mode exclusions
-are applied. Prior findings count only as field-specific evidence.
-
-Run `init` with a new database, then `scan`, `decode` and `summary`, with `--build`
-and `--db`. Explicit `--hotfix-dir` arguments register the earlier raw-assets batches;
-`--collection-dir` reads a collector's catalog Head and raw-status manifest. Namespace
-seeds widen through captured import edges. Uncatalogued GUIDs remain in the import
-table and are reported separately; reachability is not resolved dependency closure.
-Dependency membership is rebuilt from namespace seeds. A reviewed `excluded-*`
-disposition stops traversal through that asset; an independent candidate can still
-reach a shared target. Excluded records do not count as pending candidate decodes.
-Large bodies stay pending a bounded read unless an explicit route and justified
-limits are supplied. Keep the shared decoder pinned per ledger version.
+The external 1.4.3.0 audit ledger is under `reports/exhaustive-audit-2026-09-23/` of that
+build. It records every catalog row, captured source variant, raw/descriptor hash, header
+import, decoded object body and reference location. Source capture, structural decoding,
+semantic review and active gameplay behavior are separate states. Prior findings count
+only as field-specific evidence. Uncatalogued GUIDs stay in the import table;
+reachability is not resolved dependency closure.
 
 The active continuation is `coverage-decoder-v5.sqlite`; the original, working, v2,
 v3 and v4 databases preserve earlier states. V3 adds two validated empty boxed arrays;
 v4 adds 34 more from the next capture layer. V5 refreshes one capture with two
 validated count-one boxed structures. The ledger records `decoder_sha256` per
 capture because unchanged bodies retain their original reader while 919 affected
-captures use the reviewed delegate/boxed reader. The helper records each mutating
-run's code hash and arguments; a changed helper requires `--tool-change-note`.
-Do not reuse the initialization hash as proof of a later helper run.
+captures use the reviewed delegate/boxed reader.
 
-The `scope` action accepts `--scope-validation` with a parent validation receipt.
-It checks report/detail hashes, source identities and disposition counts before
-writing cosmetic exclusions and row-specific evidence links. Unresolved-role rows
-stay candidates. `frosty-audit-cosmetic-review.py` independently decodes the raw
-three-family census, its assignment source and four slot definitions. Its first
-receipt checks 3,765 assets and 923 assignment roots; source layout warnings remain.
-
-`frosty-audit-skin-review.py` checks the separate skin census against fresh raw
-bodies, including exact DefinitionMesh wrapper and visual collection imports.
 The [accepted skin receipt](../../reference-data/provenance/frosty-audit-skin-validation-2026-09-23.json)
 checks 19,334 catalog assets and four unknown GUID targets. It supports 16,103
-cosmetic exclusions; 3,231 known unresolved roles remain candidates. The 34 draft
-functional-retain labels were corrected through the named `Camo_SPO` slot. Nested
-layout warnings remain. The scope writer streams rows to bound memory.
+cosmetic exclusions; 3,231 known unresolved roles remain candidates. The 34
+functional-retain labels follow the named `Camo_SPO` slot. The cosmetic census checks
+3,765 assets and 923 assignment roots. Nested layout warnings remain in both.
 
 The raw collector's `-BundleRoutesFile` accepts exact EBX routes and writes
 `bundle-status.jsonl`. It records bundle IDs, SDK types, blueprint routes and super
 bundles without exporting object bodies. Run it with Windows PowerShell
 (`powershell.exe`), as required by Frosty's .NET Framework assemblies.
-`frosty-audit-cache-bundles.py` reads the cache EBX section with SDK duplicate-GUID
-precedence, verifies every effective entry against the SDK catalog and cross-checks
-selected SDK bundle exports. It does not decode RES/chunk sections or prove runtime
-availability. The [weapon package receipt](../../reference-data/provenance/frosty-audit-weapon-bundle-context-2026-09-23.json)
+The [weapon package receipt](../../reference-data/provenance/frosty-audit-weapon-bundle-context-2026-09-23.json)
 pins the cache, reader and nine SDK comparison rows.
 
 `-CacheVariantRequestsFile` uses `frosty-capture-cache-variants.ps1` to reconstruct
@@ -382,24 +353,12 @@ layout evidence; native field meaning and multi-element stride remain unverified
 ordinary-array reader still lacks a complete EBXD span check for nested members;
 this current-corpus validation is not a malformed-input bounds guarantee.
 
-`frosty-audit-underbarrels.py` follows all 135 underbarrel actions through secondary
-selectors into parent WB parts and their exact external targets. A single-selector
-match does not establish full part activation. `frosty-audit-mode-membership.py`
-counts all current candidate package assignments, checks captured incoming references
-for SP-only-named weapon candidates and exposes skipped duplicate GUID records.
-Its package labels do not change scope dispositions.
+A single-selector match between an underbarrel action and a parent WB part does not
+establish full part activation, and package labels do not change scope dispositions.
 
-`frosty-audit-capture-review.py` verifies a dependency collection before ingestion:
-exact requested route coverage, every raw size/hash, expected archive/SDK identity
-and unchanged catalog entries against the preceding collection. It writes a new
-receipt and refuses to replace an existing receipt.
-
-`frosty-audit-fields.py` inventories every GS/WB field for the 64 candidate root
-pairs. `frosty-audit-registry-bindings.py` then checks exact current raw registry
-anchors, named children, field hashes and values. The [binding report](../../reference-data/provenance/frosty-audit-registry-bindings-2026-09-23.json)
-records 16,889 equal scalar pairs and all other outcomes. This names serialized
-fields without assuming runtime formulas. The field inventory is review input;
-its pending entries do not count as completed semantic review.
+The [registry binding report](../../reference-data/provenance/frosty-audit-registry-bindings-2026-09-23.json)
+records 16,889 equal scalar pairs and all other outcomes for the GS/WB fields of the 64
+candidate roots. It names serialized fields without assuming runtime formulas.
 
 The raw collector also accepts `-ResourceIdsFile <list>` for exact 16-digit
 resource IDs. It uses the existing read-only SDK path, enforces the byte limit,
@@ -547,13 +506,12 @@ see [raw mode](https://github.com/raymdl/BF6-Weapon-Analyzer/blob/main/MAINTENAN
 |---|---|---|
 | Precision tables | `python scripts/frosty-precision-tables.py --root "<xml root>" --out reference-data/provenance/frosty-precision-tables-<date>.json`, then `node scripts/frosty-precision-check.mjs` | `frosty-precision-tables-2026-09-14.json` |
 | Hit zones | `scripts/frosty-raw-assets.ps1`, then `site-scripts/frosty-hit-zones.py` | `frosty-hit-zones-2026-09-15.json` |
-| Tooltips and optics | `site-scripts/frosty-attachment-tooltips.py` with a new dated `--optic-mapping-json` (see [UI text](UI_TEXT.md)), then `node --test scripts/optic-costs.test.mjs` | `frosty-optic-category-mapping-2026-09-15.json` |
+| Tooltips and optics | `site-scripts/frosty-attachment-tooltips.py` with a new dated `--optic-mapping-json` (see [UI text](UI_TEXT.md)) | `frosty-optic-category-mapping-2026-09-15.json` |
 | Optic render FOV and iron-sight zoom | Method in [Attachments](ATTACHMENTS.md#optic-render-fov-and-zoom) | `frosty-optic-render-fov-2026-09-16.json` |
 | Weapon display names | [UI text](UI_TEXT.md) | `frosty-weapon-display-names-2026-09-13.json` |
 | Handling, barrel ADS | `site-scripts/frosty-attachment-handling.py`, `site-scripts/frosty-barrel-ads.py` | The matching `*-generated.json` reports |
 | Slots and prerequisites | `site-scripts/frosty-attachment-compatibility.py` ([maintenance command](https://github.com/raymdl/BF6-Weapon-Analyzer/blob/main/MAINTENANCE.md#regenerate-attachment-modifiers)) | `frosty-attachment-compatibility.json` |
 | Arrays, damage, draw time, spread | `node --test scripts/source-arrays.test.mjs scripts/damage.test.mjs scripts/draw-time.test.mjs scripts/spread-distribution.test.mjs` | `frosty-array-review-2026-09-09.json`, `frosty-damage-curve-review-2026-09-13.json`, `frosty-draw-time-2026-09-09.json` |
-| Site ammo effect audit | `python scripts/frosty-site-ammo-tier-audit.py --report-dir "<external audit directory>" --out "<new receipt path>"` | `frosty-site-ammo-effects-2026-09-23.json`; research outputs only |
 | New or recategorized vehicles | Capture the four `Persistence/StatCategories` routes named in `scripts/frosty-vehicle-archetypes.py` with `frosty-capture.py`, then `python scripts/frosty-vehicle-archetypes.py --capture-dir "<capture folder>" --descriptors "<current SharedTypeDescriptors.ebx>" --out "<new json>" --compare reference-data/frosty/vehicle-archetypes.json`. Exit 1 lists added, removed or changed ids; replace the baseline and pass the new file to the KDM rankings bot ([Vehicles](VEHICLES.md), L3306). | `reference-data/frosty/vehicle-archetypes.json` |
 | Visual recoil values (not modelled on the site) | `python scripts/frosty-visual-recoil-census.py --raw "<capture>/collection/raw" --raw "<capture>/collection-fresh-cache/raw" --descriptors "<current SharedTypeDescriptors.ebx>" --out "<new json>" --compare reference-data/frosty/visual-recoil-census.json`. Records every kick-animation modifier object (`Class_bfd4f199`, `Class_daaa7328`), each weapon's three camera recoil fields and every `GCR_*` object under `Common/Hardware/Weapons`. Exit 1 lists objects added or removed and fields changed; record them in the update checklist and replace the baseline. The base firing animation per weapon is not covered. Checked on 10 November 2026: 2.1.1.0 against 2.1.2.0 gives the 28 Aftermarket Buffer field changes (checklist T1). | `reference-data/frosty/visual-recoil-census.json` |
 | Stored values for every vehicle, gadget and vehicle equipment stat entry (L3307) | `python scripts/frosty-roster-values.py --build-dir "<builds\X>" --descriptors "<SharedTypeDescriptors.ebx>" --name-joins reference-data/frosty/roster-registry-name-joins.json --names reference-data/frosty/roster-display-names.json --out-dir "<new folder>"`, then `python scripts/frosty-raw-check.py --manifest "<new folder>\raw-check-manifest.json" --out "<new folder>\raw-checks.json"`. See `docs/working/ROSTER_VALUES.md` (L3307). | `reference-data/frosty/roster-values.json` (copy of `roster-compact.json`) |

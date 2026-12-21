@@ -399,7 +399,7 @@ The tables run is closed. L700-L704 are complete; L705-L739 are unused. Three wo
 
 ## Prior weapon source frontier run (1 October 2026)
 
-Build 1.4.3.5, Head 4909002, descriptor `4c28ad656c175d9a8540245a3e6b57284c2e54d76cbd41b4ab480be1024816a1`. Leads L780-L839. The source-route pass is complete. [L829](../../reference-data/provenance/frosty-2026-10-01-L829-late-context-actual-joins.json) has completed actual site, prior-receipt and September 30 census joins for all 481 added contexts. The full requirement audit passed. The run is closed: the available source frontier is exhausted, with native behavior limits retained. L828 audited all 133 ranked identities and their 347 exact source contexts; every remaining source route has a stated control, consumer or native-meaning gap. All 63 site weapons and all seven requested owner groups are covered. [L819](../../reference-data/provenance/frosty-2026-10-01-L819-current-weapon-field-atlas.json) publishes the [current atlas](../../reference-data/frosty/weapon-frontier/field-atlas.json): 5,351 field identities, 12,168 contexts and 458 declaring class hashes. This includes 5,212 real fields and 139 structural markers. The baseline and lossless source archive are preserved.
+Build 1.4.3.5, Head 4909002, descriptor `4c28ad656c175d9a8540245a3e6b57284c2e54d76cbd41b4ab480be1024816a1`. Leads L780-L839. The source-route pass is complete. [L829](../../reference-data/provenance/frosty-2026-10-01-L829-late-context-actual-joins.json) has completed actual site, prior-receipt and September 30 census joins for all 481 added contexts. The full requirement audit passed. The run is closed: the available source frontier is exhausted, with native behavior limits retained. L828 audited all 133 ranked identities and their 347 exact source contexts; every remaining source route has a stated control, consumer or native-meaning gap. All 63 site weapons and all seven requested owner groups are covered. [L819](../../reference-data/provenance/frosty-2026-10-01-L819-current-weapon-field-atlas.json) publishes the [current atlas](../../reference-data/frosty/weapon-frontier/README.md): 5,351 field identities, 12,168 contexts and 458 declaring class hashes. This includes 5,212 real fields and 139 structural markers. The baseline and lossless source archive are preserved.
 
 | Requested owner group | Distinct families | Source contexts |
 |---|---:|---:|
@@ -556,8 +556,8 @@ runtime question is not evidence that the source asset is unused.
   spotting results are in [weapons](../frosty/WEAPONS.md) and
   [attachments](../frosty/ATTACHMENTS.md). Receipts are in
   `reference-data/provenance/`; the lead index above links each lead to its receipts.
-- **Catalog audit ledger.** `../BF6 Datamining/builds/1.4.3.0/reports/exhaustive-audit-2026-09-23/coverage-decoder-v5.sqlite`,
-  used by `scripts/frosty-audit-coverage.py`. See [tools](../frosty/TOOLS.md#exhaustive-audit-coverage-ledger).
+- **Catalog audit ledger.** `../BF6 Datamining/builds/1.4.3.0/reports/exhaustive-audit-2026-09-23/coverage-decoder-v5.sqlite`.
+  See [tools](../frosty/TOOLS.md#exhaustive-audit-coverage-ledger).
   Capture and decode coverage are not semantic review.
 - **Capture work.** The [ranked capture plan](BF6_CAPTURE_PRIORITIES.md).
 
