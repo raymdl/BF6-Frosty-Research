@@ -55,8 +55,8 @@ stage3 (no Frosty): writes the run folder's shared inputs (raw-index-old.tsv, ra
   bug rules, check-all, then the visual recoil census, vehicle archetypes and update extras.
   Writes stage3-summary.md.
 lists (no Frosty): the four change lists (weapon diff, equipment lists, registry diff, sight list)
-  with their controls on the saved 2.1.1.0 to 2.1.2.0 pair, lists-counts.json and
-  lists-summary.md. --selftest replays 2.1.2.5 to 2.1.3.0 into a temporary folder and compares
+  with their controls on the saved 2.1.1.0 to 2.1.2.0 pair, then every row sorted (assign-start.tsv) and the
+  lines left to judge (to-read.md), lists-counts.json and lists-summary.md. --selftest replays 2.1.2.5 to 2.1.3.0 into a temporary folder and compares
   with scripts\update-expected-2.1.2.5-2.1.3.0.json: run it after changing any list script.
 
 Baseline (stage0 and stage1): the open build's newest capture\pre-update-*\collection, else
@@ -986,8 +986,9 @@ def stage3(a):
         name = build.replace(".", "")
         jobs.append((f"multi-package scan {tag}", py("frosty-multi-package-scan.py", "--build", build, "--out",
                                                      run_dir / f"multi-package-{name}.json", isolated=True), (0,)))
+        # The bug list describes the old build until the update is read, so there every rule must agree with it.
         jobs.append((f"bug rules {tag}", py("frosty-bug-rules.py", "--build", build, "--out", run_dir / f"bug-rules-{name}.json",
-                                            isolated=True), (0,)))
+                                            *(["--expect-match"] if build == a.old_build else []), isolated=True), (0,)))
     jobs.append(("visual recoil census", py("frosty-visual-recoil-census.py", "--build", a.new_build, "--out",
                                             run_dir / f"visual-recoil-census-{label}.json", "--compare",
                                             RESEARCH / "reference-data/frosty/visual-recoil-census.json", isolated=True), (0, 1)))
@@ -1074,14 +1075,6 @@ def lists(a):
 
     finish("weapon diff")
     finish("weapon diff control")
-    # First assignment of the weapon diff rows: noise settled, the rest grouped (frosty-update-assign.py).
-    assign = py("frosty-update-assign.py", run_dir / "sem-changes.tsv", "--out", run_dir / "assign-start.tsv")
-    build_rules = RESEARCH / "docs" / "updates" / f"{a.new_build}-assign-rules.json"
-    if build_rules.is_file():
-        assign += ["--build-rules", str(build_rules)]
-    code, text = run("weapon diff first assignment", assign)
-    if code == 0:
-        counts["weaponDiffFirstAssignment"] = json.loads([l for l in text.splitlines() if l.startswith("{")][-1])
     finish("equipment lists")
     code, text = finish("equipment lists control")
     if code == 0 and not re.search(r"M27IAR\tremoved\t\S*BallisticTip", text):
@@ -1094,6 +1087,14 @@ def lists(a):
         STEPS.append(("sight list", None, "", "UNEXPECTED: no sight-files folder"))
     finish("sight list control")
     finish("other gameplay diff")
+    # The four lists sorted: new content one line per item, explained rows settled, the rest grouped in to-read.md.
+    assign = py("frosty-update-assign.py", "--run", run_dir, *pair, "--datamining", a.datamining)
+    build_rules = RESEARCH / "docs" / "updates" / f"{a.new_build}-assign-rules.json"
+    if build_rules.is_file():
+        assign += ["--build-rules", str(build_rules)]
+    code, text = run("change lists sorted", assign)
+    if code == 0 and not DRY:
+        counts["changeListsSorted"] = json.loads([l for l in text.splitlines() if l.startswith("{")][-1])
     ledger = py("frosty-update-ledger.py", "--run", run_dir)
     acks = RESEARCH / "docs" / "updates" / f"{a.new_build}-route-acks.json"
     if acks.is_file():

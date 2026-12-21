@@ -6,15 +6,18 @@ r"""Re-run the rules behind the game bug list on one build's raw capture, for ev
 Each entry of the Analyzer's docs/ATTACHMENT_BUGS.md rests on a rule that can be read from the
 game files (for example "the selector binds effect X on other weapons and not on this one").
 This script applies the rule to ALL weapons of the capture and reports, per entry, the weapons
-where the bug condition holds now, set against the weapons the entry lists today (LISTED below):
-newly affected and no longer affected. Entries that cannot be decided from files are reported as
-"manual" with the reason. The in-game half of an entry (panel display, firing, cycle order) is
+where the bug condition holds now, set against the weapons the entry lists today: newly affected
+and no longer affected. Open entries and their weapons are read from the document's status table,
+so there is no second list to keep. A rule whose entry is no longer open runs as a regression check
+that expects no weapon. Entries that cannot be decided from files are reported as "manual" with the
+reason; an open entry with neither a rule nor a reason is an error. The in-game half of an entry (panel display, firing, cycle order) is
 never decided here; the "manual" field of a scripted entry says what is left.
 
 It reuses scripts/update-readers (attachment graph, descriptors, raw loader) and
 site-scripts/frosty-ebx-decode.py; the raw folder must be <data>\builds\<build>\capture\collection\raw
 so that the readers find the build's other raw folders (multiplayer copies) and descriptors.
-When the bug list changes, update LISTED, ALSO_IN_TEXT and BY_DESIGN here to match it.
+--expect-match exits 1 when an open entry's weapons differ from the build, or a resolved one is back:
+run on the build the bug list describes, it proves the list is current before the new build is read.
 
 Rules of evidence: values come from the game files only; a file or field the rule needs and the
 capture lacks is reported as an error on that entry, never guessed. Registry (GRX_Weapons)
@@ -36,38 +39,38 @@ HERE = pathlib.Path(__file__).resolve().parent
 READERS = HERE / "update-readers"
 
 # ---------------------------------------------------------------- baseline: what the bug list says today
-# Weapon names are the site names. Pair entries use "Weapon / in-game name".
-LISTED = {
-    2: ["M45A1"],
-    4: ["PP-19"],
-    6: ["PP-19"],
-    10: ["KTS100 MK8"],
-    11: ["RPK-74M", "L115"],
-    13: ["Mini Scout"],
-    14: ["GRT-BC", "SL9", "KORD 6P67", "SG 553R", "PW5A3", "KV9", "CZ3A1", "UMG-40"],
-    15: ["SOR-300SC", "GRT-CPS"],
-    16: ["BROD 3", "NSW4"],
-    17: ["M433", "SGX", "L110", "P18"],
-    18: ["Mk 24"],
-    20: ["ELR-40"],
-    21: ["Mk 24 / Adjustable Angled", "Z84M / Adjustable Angled", "Mk 24 / Full Angled", "Z84M / Full Angled"]
-        + ["%s / QD Grip Pod" % w for w in ("Mk 24", "Z84M", "EF88", "M16A4", "NSW4", "BROD 3", "RPK-74M", "VSSM")],
-    22: ["Interdictor"],
-    23: ["Interdictor / MGO 3.50x", "M16A4 / QMK 3.00x"],
-    24: ["ELR-40"],
-    25: ["%s / bipod" % w for w in ("Mk 24", "EF88", "VSSM", "Z84M")]
-        + ["%s / grip pods" % w for w in ("Mk 24", "EF88", "Z84M", "VSSM", "BROD 3", "NSW4")],
-    26: ["EF88", "BROD 3", "Mk 24", "NSW4"],
-    27: ["ELR-40"],
-    28: ["KORD 6P67", "SG 553R", "PW5A3", "UMG-40", "KV9", "CZ3A1"],
-    29: ["M433"],
-}
-# Weapons the entry's own text already names as meeting the condition but not as listed weapons.
-ALSO_IN_TEXT = {
-    11: ["P18", "ES 5.7", "GGH-22", "M45A1"],   # "four semi-automatic pistols also use the base parts" (source finding)
-}
-# Folders whose weapons the entry text excludes as intended design.
+def segments(entry_attachment, cell):
+    """[(attachment label, weapon text)] of a Weapons cell: "A: w1, w2. B: w3", or the row's attachment and the whole cell."""
+    parts = [p.split(": ", 1) for p in re.split(r"\.\s+", cell)]
+    return [(p[0], p[1]) for p in parts] if all(len(p) == 2 for p in parts) else [(entry_attachment, cell)]
+
+
+PAIRS = {21, 23, 25, 40}   # entries whose items are "Weapon / attachment"; the others are listed by weapon
+
+
+def open_entries(doc, weapon_names):
+    """{entry: [(weapon, attachment label)]} from the status table of ATTACHMENT_BUGS.md (site weapon names)."""
+    out = {}
+    by_length = sorted(weapon_names, key=len, reverse=True)
+    for line in open(doc, encoding="utf-8"):
+        m = re.match(r"\|\s*(\d+)\s*\|([^|]*)\|([^|]*)\|", line)
+        if not m:
+            continue
+        items = out.setdefault(int(m.group(1)), [])
+        attachment, cell = m.group(2).strip(), m.group(3).strip()
+        for label, text in segments(attachment, cell) if int(m.group(1)) in PAIRS else [(attachment, cell)]:
+            for name in by_length:
+                text, n = re.subn(r"(?<![\w-])%s(?![\w-])" % re.escape(name), " ", text)
+                if n:
+                    items.append((name, label))
+    return out
+
+
+# Weapons that meet an entry's condition and that the entry text excludes as intended design: a folder, or names.
 BY_DESIGN = {
+    11: (("P18", "ES 5.7", "GGH-22", "M45A1"), "Operator: pistols are held further from the eye, so 55 is intended (entry 11)."),
+    23: (["M16A4 / %s" % s for s in ("A-P2 1.75x", "CQ RDS 1.25x", "Mini Flex 1.00x", "R-MR 1.00x", "RO-S 1.25x", "ROX 1.50x")],
+         "Operator: a second reflex sight on top of a small red dot would add nothing on the M16A4 (entry 23)."),
     16: ("BoltAction", "Operator: bolt-action rifles lack the iron-sight sway package by design (entry 16, 25 September)."),
 }
 
@@ -413,7 +416,9 @@ def r11(c):
                 if fov != mode:
                     w = next(x for x in c.W if x.stem == stem)
                     now.setdefault(c.disp(w), []).append("%s: %s (%s) uses package %s, render FOV Field_7768ebf2 = %g; %d of %d weapons use %g" % (w.files()["wb"], att, u, asset, fov, n, len(d), mode))
-    return {"now": now, "manual": "The visual effect (stretched arm, small optic) is in game only."}
+    design = {k: now.pop(k) for k in BY_DESIGN[11][0] if k in now}
+    return {"now": now, "byDesign": design, "byDesignReason": BY_DESIGN[11][1],
+            "manual": "The visual effect (stretched arm, small optic) is in game only."}
 
 
 def r13(c):
@@ -555,7 +560,7 @@ def r21(c):
                 w = next(x for x in c.W if x.stem == stem)
                 nm = c.ui(w, a)["name"] or a["stem"]
                 now.setdefault("%s / %s" % (c.disp(w), nm), []).append("GS_%s.ebx binds %s to selector %s (%s); %d of %d weapons bind %s" % (w.stem, list(g), u, a["attachment"], n, len(d), list(mode)))
-    return {"now": now, "pairs": True}
+    return {"now": now}
 
 
 def r22(c):
@@ -591,9 +596,11 @@ def r23(c):
     listed_by = collections.defaultdict(lambda: [0, 0])
     per = {}
     for w in c.W:
-        ids = set()
+        ids = set()   # only the accessories that are switched on: a dormant one gives no slot
+        live = {a["attachment"] for a, b in w.branches({"OpticAccessory"})}
         for e in w.graph["equipment"]:
-            ids |= set(e["requires"])
+            if e["source"] in live:
+                ids |= set(e["requires"])
         per[w.stem] = {}
         for a, b in w.branches({"Sight"}):
             if a["stem"].startswith("SCP_") and "Iron" not in a["stem"]:
@@ -610,7 +617,8 @@ def r23(c):
                 nm = c.ui(w, a)["name"] or s
                 now.setdefault("%s / %s" % (c.disp(w), nm), []).append("Equipment_%s.ebx: no optic-accessory entry (Field_f4142987) lists %s (id %d); listed on %d of %d weapons"
                                                                         % (w.stem, a["attachment"], a["idHash"] & 0xFFFFFFFF, listed_by[s][0], sum(listed_by[s])))
-    return {"now": now, "pairs": True, "manual": "The missing slot in the menu is in game only."}
+    design = {k: now.pop(k) for k in BY_DESIGN[23][0] if k in now}
+    return {"now": now, "byDesign": design, "byDesignReason": BY_DESIGN[23][1], "manual": "The missing slot in the menu is in game only."}
 
 
 def curve(c, asset):
@@ -690,21 +698,33 @@ def r25(c):
                     now.setdefault("%s / bipod" % c.disp(w), []).append("GS_%s.ebx under selector %s (%s) binds %s only: no GDM_Array_HipDispersion_BTM_* and no GBM_Increase_ADS_*_BTM_Bipod" % (w.stem, s["unlock"], a["attachment"], sorted(x for x in n if x.startswith("GRM"))))
                 if re.match(r"U_WPM_BTM_GripPod0\d_", s["unlock"]) and has_hip and not has_ads and auto:
                     now.setdefault("%s / grip pods" % c.disp(w), []).append("GS_%s.ebx under selector %s (%s) binds the hip array and recoil package but no GBM_Increase_ADS_*_BTM_Bipod (weapon reaches automatic fire)" % (w.stem, s["unlock"], a["attachment"]))
-    return {"now": now, "pairs": True, "manual": "The deployed-spread recordings and the Z84M in-game check are manual."}
+    return {"now": now, "manual": "The deployed-spread recordings and the Z84M in-game check are manual."}
 
 
 def r26(c):
-    """Weapons offering single plus auto or burst whose GS file binds no GBM_NoIncrease_Semi_P00."""
+    """Weapons offering single plus auto or burst whose GS file binds no GBM_NoIncrease_Semi_P00, or whose WB file does not
+    import CMU_SemiAuto, the file that defines the condition the binding is keyed on."""
     now, ctrl = {}, 0
     for w in c.W:
         pm, alt = base_modes(w)
         modes = [pm] + alt
         if 0 in modes and (2 in modes or 3 in modes):
             if any(n == "GBM_NoIncrease_Semi_P00" for k, n in w.gs_bindings()):
-                ctrl += 1
+                if "cmu_semiauto" in imported(w.wb):
+                    ctrl += 1
+                else:
+                    now[c.disp(w)] = ["%s binds GBM_NoIncrease_Semi_P00, but %s does not import CMU_SemiAuto, which defines its condition" % (w.files()["gs"], w.files()["wb"])]
             else:
                 now[c.disp(w)] = ["%s: no binding (Field_2f0e5b83) to GBM_NoIncrease_Semi_P00; %s Field_16e6fa59/Field_9b956c3d modes %s" % (w.files()["gs"], w.files()["wb"], [MODE[m] for m in modes])]
     return {"now": now, "notes": ["%d weapons offering single and auto/burst bind it." % ctrl], "manual": "The per-shot bloom in semi is an in-game recording."}
+
+
+def imported(x):
+    """Asset names (lower case) of every import under a decoded value."""
+    if isinstance(x, dict):
+        i = rawlib.imp(x) if "$import" in x else None
+        return {(i[0] or "").lower().rsplit("/", 1)[-1]} if i else {n for v in x.values() for n in imported(v)}
+    return {n for v in x for n in imported(v)} if isinstance(x, list) else set()
 
 
 def _modes_of(c, asset):
@@ -762,6 +782,70 @@ def r27(c):
                 w = next(x for x in c.W if x.stem == stem)
                 now.setdefault(c.disp(w), []).append("%s is named \"%s\" but selects %s; %d of %d weapons with that name select %s" % (a["attachment"], nm, list(sel), n, len(d), list(mode)))
     return {"now": now, "manual": "That the in-game name and text are the CQB Suppressor's is a UI fact; the recoil package effect is in game only."}
+
+
+def r30(c):
+    """A weapon that offers the G43 magnifier while none of its sights selects a U_WPM_SCP_<n>_MagnifierCompatible key."""
+    now, ok = {}, 0
+    for w in c.W:
+        if not any(s["unlock"] == "U_WPM_SCA_EOTechG43" for a, b in w.branches({"OpticAccessory"}) for s in b["selectors"]):
+            continue
+        keyed = sum(any(s["unlock"].endswith("_MagnifierCompatible") for s in b["selectors"]) for a, b in w.branches({"Sight"}))
+        if keyed:
+            ok += 1
+        else:
+            now[c.disp(w)] = ["%s: the G43 magnifier is offered and no sight branch lists a *_MagnifierCompatible key, so WPM_G43Magnifier (3.00x) applies on every sight" % w.files()["ability"]]
+    return {"now": now, "notes": ["%d weapons offer the magnifier with the keys." % ok]}
+
+
+def r33(c):
+    """A magazine described as having increased capacity that holds no more rounds than the weapon's default (Std) magazine."""
+    now, unread = {}, []
+    rounds = lambda t: int(m.group(1)) if (m := re.match(r"(\d+)\s*rnd", t["name"] or "", re.I)) else None
+    for w in c.W:
+        mags = [(a, b, c.ui(w, a)) for a, b in w.branches({"Magazine"})]
+        default = next((rounds(t) for a, b, t in mags if any(s["unlock"].startswith("U_WPM_MAG_Std") for s in b["selectors"])), None)
+        for a, b, t in mags:
+            if not re.search(r"increase[sd] capacity", t["desc"] or "", re.I):
+                continue
+            if default is None or rounds(t) is None:
+                unread.append("%s %s" % (c.disp(w), a["attachment"]))
+            elif rounds(t) <= default:
+                now.setdefault(c.disp(w), []).append("%s (%s): description \"%s\"; the default magazine holds %d" % (a["attachment"], t["name"], t["desc"], default))
+    return {"now": now, "notes": ["Not decided, no round count in the name: %s" % unread] if unread else []}
+
+
+def r34(c):
+    """A DMR or bolt-action rifle that stores one zero distance (WB Field_410f6aa8), so the zeroing key does nothing."""
+    now, sets = {}, collections.Counter()
+    for w in c.W:
+        if w.cls in ("DMR", "BoltAction"):
+            found = zero_lists(w.wb)
+            sets[str(found)] += 1
+            if not found or any(len(z) < 2 for z in found):
+                now[c.disp(w)] = ["%s: zero distances Field_410f6aa8 = %s" % (w.files()["wb"], found)]
+    return {"now": now, "notes": ["Zero distances by weapon count: %s" % dict(sets)]}
+
+
+def zero_lists(x):
+    if isinstance(x, dict):
+        return [v for k, v in x.items() if k == "Field_410f6aa8"] + [z for v in x.values() for z in zero_lists(v)]
+    return [z for v in x for z in zero_lists(v)] if isinstance(x, list) else []
+
+
+def r40(c):
+    """A bolt-action bipod or grip-pod selector that does not bind the bolt-action package GRM_BipodDeployed_Bolt_BTM_*."""
+    now = {}
+    for w in c.W:
+        if w.cls != "BoltAction":
+            continue
+        for a, b in w.branches({"BottomRail"}):
+            for s in b["selectors"]:
+                m = re.match(r"U_WPM_BTM_(Bipod|GripPod)", s["unlock"])
+                if m and not any(n.startswith("GRM_BipodDeployed_Bolt") for n in names(s)):
+                    now.setdefault("%s / %s" % (c.disp(w), {"Bipod": "bipod", "GripPod": "grip pods"}[m.group(1)]), []).append(
+                        "GS_%s.ebx under selector %s (%s) binds %s only" % (w.stem, s["unlock"], a["attachment"], sorted(n for n in names(s) if n.startswith("GRM"))))
+    return {"now": now}
 
 
 # ---------------------------------------------------------------- offer checks (not a bug entry)
@@ -900,30 +984,41 @@ def offer_checks(c, mapping_path, optics_path):
 
 
 RULES = {
-    1: ("resolved", r1, "Regression check of a resolved entry: a bolt-action bottom-rail action selects more than one package."),
-    2: ("scripted", r2, "An ammunition attachment's ability branch selects U_WPM_AMO_FMJ* in addition to its own ammo package."),
-    4: ("scripted", r4, "A live magazine whose description says 'faster reloads' has no reload-speed effect (Class_9705264b) or reload-phase package (Class_7d916d6b) behind its selector."),
-    6: ("scripted", r6, "For a muzzle selector that at least 80% of weapons bind to GRM_SmoothRecoil*, the weapon's GS file has no such binding."),
-    10: ("scripted", r10, "A live magazine described as 'improved handling' gains none of draw, sprint recovery, ADS time or ADS move speed against the weapon's default (Std) magazine, from the WME_*_P/M tier in the effect names."),
-    11: ("scripted", r11, "An optic's WB package has a render FOV (Field_7768ebf2) different from the one most weapons use for the same optic selector."),
-    13: ("scripted", r13, "On a bolt-action weapon the Tungsten Core selector does not bind exactly one GRM_Recoil_AMO_Bolt_M10."),
-    14: ("scripted", r14, "A weapon with a Burst Mode/Training selector has GRM_* recoil effects bound in its GS file under the U_WPM_ERG_BurstFireActive key, which the attachment selector lacks."),
-    15: ("scripted", r15, "A base ReloadInfoArray entry has ReloadTime (Field_85ff24a0) different from ReloadTimeBulletsLeft (Field_fc66e75e) while that value and the end of the phase list (Field_dc244b57) agree."),
-    16: ("scripted", r16, "The iron-sight selector (U_WPM_IronSights) lists no WME_WSway_P05; bolt-action rifles are reported separately as by design (entry text)."),
-    17: ("scripted", r17, "The in-world spot-on-fire base in the WB root (Field_5ebda408/Field_9918e670) is 75 (the usual value is 54)."),
-    18: ("scripted", r18, "The Hollow Point attachment costs no more than the weapon's FMJ ammunition."),
-    20: ("scripted", r20, "For a live ammunition x magazine pair, base penetration index + ammo steps + magazine steps passes the 10-row collateral table."),
-    21: ("scripted", r21, "A grip selector's GRM_Recoil_BTM_* step differs from the one that at least 60% of weapons bind to the same selector."),
-    22: ("scripted", r22, "A bolt-action weapon's Precision table (settings, matched by velocity, tactical reload and magazine) has a fallback row other than 100."),
-    23: ("scripted", r23, "A scope that most weapons list in an optic accessory's compatible list (Equipment_*, Field_f4142987) is listed in none on this weapon, which otherwise lists most scopes."),
-    24: ("scripted", r24, "A magazine/ammo description 'between Xm and Ym' differs from the span where the swapped-in bullet's damage curve is at least 100 (registry curve applied)."),
-    25: ("scripted", r25, "Bipod: the selector binds neither GDM_Array_HipDispersion_BTM_* nor GBM_Increase_ADS_*_BTM_Bipod. Grip pods: an automatic-capable weapon binds no GBM_Increase_ADS_*_BTM_Bipod under the pod selector."),
-    26: ("scripted", r26, "A weapon offering single and auto/burst has no GS binding to GBM_NoIncrease_Semi_P00."),
-    27: ("scripted", r27, "Suppressors with the same in-game name use different U_WPM_MZL_* selectors across weapons; the weapon differs from the majority."),
-    28: ("scripted", r28, "A fire-mode replacement attachment keeps the base weapon's mode set but changes the cycle order (Field_7313f5d3/Field_2a5a28ee)."),
-    29: ("scripted", r29, "A weapon's Match Trigger selector U_WPM_ERG_MatchTrigger_W15 resolves to no effect."),
+    1: (r1, "A bolt-action bottom-rail action selects more than one package."),
+    2: (r2, "An ammunition attachment's ability branch selects U_WPM_AMO_FMJ* in addition to its own ammo package."),
+    4: (r4, "A live magazine whose description says 'faster reloads' has no reload-speed effect (Class_9705264b) or reload-phase package (Class_7d916d6b) behind its selector."),
+    6: (r6, "For a muzzle selector that at least 80% of weapons bind to GRM_SmoothRecoil*, the weapon's GS file has no such binding."),
+    10: (r10, "A live magazine described as 'improved handling' gains none of draw, sprint recovery, ADS time or ADS move speed against the weapon's default (Std) magazine, from the WME_*_P/M tier in the effect names."),
+    11: (r11, "An optic's WB package has a render FOV (Field_7768ebf2) different from the one most weapons use for the same optic selector."),
+    13: (r13, "On a bolt-action weapon the Tungsten Core selector does not bind exactly one GRM_Recoil_AMO_Bolt_M10."),
+    14: (r14, "A weapon with a Burst Mode/Training selector has GRM_* recoil effects bound in its GS file under the U_WPM_ERG_BurstFireActive key, which the attachment selector lacks."),
+    15: (r15, "A base ReloadInfoArray entry has ReloadTime (Field_85ff24a0) different from ReloadTimeBulletsLeft (Field_fc66e75e) while that value and the end of the phase list (Field_dc244b57) agree."),
+    16: (r16, "The iron-sight selector (U_WPM_IronSights) lists no WME_WSway_P05; bolt-action rifles are reported separately as by design (entry text)."),
+    17: (r17, "The in-world spot-on-fire base in the WB root (Field_5ebda408/Field_9918e670) is 75 (the usual value is 54)."),
+    18: (r18, "The Hollow Point attachment costs no more than the weapon's FMJ ammunition."),
+    20: (r20, "For a live ammunition x magazine pair, base penetration index + ammo steps + magazine steps passes the 10-row collateral table."),
+    21: (r21, "A grip selector's GRM_Recoil_BTM_* step differs from the one that at least 60% of weapons bind to the same selector."),
+    22: (r22, "A bolt-action weapon's Precision table (settings, matched by velocity, tactical reload and magazine) has a fallback row other than 100."),
+    23: (r23, "A scope that most weapons list in the compatible list of a live optic accessory (Equipment_*, Field_f4142987) is listed in none on this weapon, which otherwise lists most scopes."),
+    24: (r24, "A magazine/ammo description 'between Xm and Ym' differs from the span where the swapped-in bullet's damage curve is at least 100 (registry curve applied)."),
+    25: (r25, "Bipod: the selector binds neither GDM_Array_HipDispersion_BTM_* nor GBM_Increase_ADS_*_BTM_Bipod. Grip pods: an automatic-capable weapon binds no GBM_Increase_ADS_*_BTM_Bipod under the pod selector."),
+    26: (r26, "A weapon offering single and auto/burst has no GS binding to GBM_NoIncrease_Semi_P00, or its WB file does not import the condition (CMU_SemiAuto)."),
+    27: (r27, "Suppressors with the same in-game name use different U_WPM_MZL_* selectors across weapons; the weapon differs from the majority."),
+    28: (r28, "A fire-mode replacement attachment keeps the base weapon's mode set but changes the cycle order (Field_7313f5d3/Field_2a5a28ee)."),
+    29: (r29, "A weapon's Match Trigger selector U_WPM_ERG_MatchTrigger_W15 resolves to no effect."),
+    30: (r30, "A weapon offers the G43 magnifier and none of its sights selects a *_MagnifierCompatible key."),
+    33: (r33, "A magazine described as 'increased capacity' holds no more rounds than the weapon's default (Std) magazine."),
+    34: (r34, "A DMR or bolt-action rifle stores a single zero distance (WB Field_410f6aa8)."),
+    40: (r40, "A bolt-action bipod or grip-pod selector binds no GRM_BipodDeployed_Bolt_BTM_* package."),
 }
-MANUAL = {
+MANUAL = {   # open entries that only the game can decide
+    35: "visual error; the game, not the files, shows it.",
+    36: "visual error on the GRT-CPS; the cause in the files is not known.",
+    37: "visual error of a weapon package; the game, not the files, shows it.",
+    38: "visual error of two parts together; the game, not the files, shows it.",
+    39: "loadout menu behaviour; the game, not the files, shows it.",
+}
+NOT_RERUN = {   # resolved entries without a rule
     3: "resolved (description corrected, 10 Nov 2026); description-only entry, not re-run.",
     5: "removed 14 Oct 2026 (not a bug); nothing to run.",
     7: "resolved (belt-box text corrected, 10 Nov 2026); description-only entry, not re-run.",
@@ -939,36 +1034,48 @@ TITLES = {1: "Slim Angled unstated moving-ADS penalty", 2: "Special ammo keeps t
           20: "Collateral row passes the table", 21: "Grips reduce recoil one step more", 22: "Bolt-action Precision fallback row",
           23: "Scope removes the Optic Accessory slot", 24: "Single Shot sweet spot wider than text", 25: "Deployed bipod/pods without spread binding",
           26: "No semi-auto bloom removal", 27: "Suppressor bound to another selector", 28: "Burst Training reverses the fire-mode cycle",
-          29: "Match Trigger has no effect"}
+          29: "Match Trigger has no effect", 30: "Magnifier zoom fixed at 3.00x", 33: "Compact magazine with the Extended text",
+          34: "One fixed zero distance", 40: "Bolt-action bipod/pods with the automatic-weapon reduction"}
 
 
-def run(c, only):
+def compare(n, now, listed):
+    """(newly affected, no longer affected) of one entry. An item "Weapon / attachment" matches a listed weapon whose
+    attachment label names it; a plain weapon item matches on the weapon."""
+    def hit(item, pair):
+        weapon, _, att = item.replace(" (not on site)", "").partition(" / ")
+        return weapon == pair[0] and (not att or att.lower() in pair[1].lower() or pair[1].lower() in att.lower())
+    return (sorted(i for i in now if not any(hit(i, p) for p in listed)),
+            sorted("%s / %s" % p if n in PAIRS else p[0] for p in listed if not any(hit(i, p) for i in now)))
+
+
+def run(c, only, entries):
     result = {}
-    for n in sorted(set(RULES) | set(MANUAL)):
+    for n in sorted(set(RULES) | set(MANUAL) | set(NOT_RERUN) | set(entries)):
         if only and n not in only:
             continue
-        if n in MANUAL:
-            result[n] = {"entry": n, "status": "manual", "why": MANUAL[n]}
+        if n not in RULES:
+            why = MANUAL.get(n) if n in entries else NOT_RERUN.get(n) or "no longer open; nothing to run."
+            result[n] = {"entry": n, "status": "manual", "why": why} if why else {
+                "entry": n, "status": "error", "error": "open entry without a rule (RULES) or a reason for having none (MANUAL)"}
             continue
-        kind, fn, rule = RULES[n]
+        fn, rule = RULES[n]
+        head = {"entry": n, "title": TITLES[n], "rule": rule}
         try:
             r = fn(c)
         except Exception as e:   # a missing file or field: report it, never guess
             import traceback
-            result[n] = {"entry": n, "title": TITLES[n], "status": "error", "rule": rule, "error": repr(e), "trace": traceback.format_exc()[-600:]}
+            result[n] = {**head, "status": "error", "error": repr(e), "trace": traceback.format_exc()[-600:]}
             continue
         if "error" in r:
-            result[n] = {"entry": n, "title": TITLES[n], "status": "error", "rule": rule, "error": r["error"]}
+            result[n] = {**head, "status": "error", "error": r["error"]}
             continue
-        now = r["now"]
-        listed = LISTED.get(n, [])
-        text = ALSO_IN_TEXT.get(n, [])
-        newly = sorted(k for k in now if k not in listed and k.split(" (not on site)")[0] not in listed and k.split(" (not on site)")[0] not in text)
-        in_text = sorted(k for k in now if k not in listed and k.split(" (not on site)")[0] in text)
-        gone = sorted(k for k in listed if k not in now and k + " (not on site)" not in now)
-        result[n] = {"entry": n, "title": TITLES[n], "status": "resolved-regression" if kind == "resolved" else "scripted", "rule": rule,
-                     "listed": listed, "now": sorted(now), "newlyAffected": newly, "noLongerAffected": gone,
-                     "alsoNamedInEntryText": in_text, "evidence": {k: now[k] for k in sorted(now)}}
+        now, listed = r["now"], entries.get(n, [])
+        if n in entries and not listed:
+            result[n] = {**head, "status": "error", "error": "no weapon name found in the entry's Weapons cell"}
+            continue
+        newly, gone = compare(n, now, listed)
+        result[n] = {**head, "status": "open" if n in entries else "resolved", "listed": ["%s / %s" % p if n in PAIRS else p[0] for p in listed], "now": sorted(now),
+                     "newlyAffected": newly, "noLongerAffected": gone, "evidence": {k: now[k] for k in sorted(now)}}
         for k in ("notes", "manual", "byDesign", "byDesignReason", "alsoDiffers"):
             if r.get(k):
                 result[n][k] = r[k]
@@ -983,6 +1090,8 @@ def main():
     ap.add_argument("raw", help=r"<data>\builds\<build>\capture\collection\raw")
     ap.add_argument("--out", default="bug-rules.json")
     ap.add_argument("--only", help="comma-separated entry numbers")
+    ap.add_argument("--bugs", help="the bug list (default: docs/ATTACHMENT_BUGS.md of the Analyzer checkout)")
+    ap.add_argument("--expect-match", action="store_true", help="exit 1 when the bug list does not describe this build")
     ap.add_argument("--mapping", help="site-to-game mapping for the offer checks (default: newest frosty-site-attachment-mapping-*.json)")
     ap.add_argument("--optics", help="individual-optics file for the sight offer checks (default: newest in the Analyzer reference-data/provenance)")
     a = ap.parse_args()
@@ -990,7 +1099,11 @@ def main():
     load_readers()
     c = Ctx()
     only = {int(x) for x in a.only.split(",")} if a.only else None
-    res = run(c, only)
+    bugs = pathlib.Path(a.bugs) if a.bugs else rawlib.SITE / "docs/ATTACHMENT_BUGS.md"
+    entries = open_entries(bugs, {w.name for w in c.W})
+    if not entries:
+        sys.exit("no entry rows found in %s" % bugs)
+    res = run(c, only, entries)
     out = {"date": datetime.date.today().isoformat(), "build": build.name, "rawFolder": str(pathlib.Path(a.raw).resolve()),
            "weaponsRead": len(c.W), "weapons": [w.name for w in c.W], "entries": {str(k): v for k, v in res.items()}}
     mapping = a.mapping or newest(rawlib.REPO / "reference-data/provenance", "frosty-site-attachment-mapping-*.json")
@@ -1007,10 +1120,15 @@ def main():
         elif v["status"] == "error":
             print("%2d  ERROR      %s" % (n, v["error"]))
         else:
-            print("%2d  %-10s now %-2d new %s | gone %s | in text %s" % (n, v["status"][:10], len(v["now"]), v["newlyAffected"], v["noLongerAffected"], v["alsoNamedInEntryText"]))
+            print("%2d  %-10s now %-2d new %s | gone %s" % (n, v["status"], len(v["now"]), v["newlyAffected"], v["noLongerAffected"]))
     shutil.rmtree(work, ignore_errors=True)
     print("wrote", a.out)
+    errors = [n for n, v in res.items() if v["status"] == "error"]
+    differs = [n for n, v in res.items() if v.get("newlyAffected") or v.get("noLongerAffected")]
+    if a.expect_match:
+        print("BUG LIST %s" % ("does not describe this build: entries %s" % differs if differs else "describes this build"))
+    return 1 if errors or (a.expect_match and differs) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

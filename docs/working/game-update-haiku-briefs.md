@@ -183,7 +183,7 @@ asset-changed and note-only rows.
 ```text
 TASK - read the patch notes against the change rows. Inputs: <RUN>/watchlist.tsv (task A),
 <previous run>/W*/result.json (field paths located the day before), and the J assignment
-files (<RUN>/assign-*.tsv: list, row key, checklist row). For every watchlist line, find the
+files (<RUN>/assign-groups.tsv and assign-start.tsv: list, group, row). For every watchlist line, find the
 checklist rows whose change-list rows sit at its field path or asset home, and write
 watchlist-result.tsv: watchlist line, checklist rows, field path, old value, new value, EA
 from, EA to, match (yes / no / nothing stored). In summary.txt list every "no" and every
@@ -230,46 +230,45 @@ In summary.txt: the validation table, every mismatch, every "not found", and val
 look like game data errors. Do not write to the site repo.
 ```
 
-### J. Assign the change rows (Stage 7; Opus, or two independent Sonnet workers compared; one worker per list)
+### J. Judge the change lines (Stage 7; Opus, or two independent Sonnet workers compared)
 
-The main session first runs the three scripts: `scripts/frosty-weapon-semdiff.py` (with
-`--controls 2.1.2.0` on the reference pair once per toolchain change), the equipment-list diff
-and the registry diff. Each worker takes one list and only assigns; it does not diff.
+The main session first runs `scripts/frosty-update-run.py lists`, which diffs both builds, runs the
+controls and sorts every row (`assign-start.tsv`, `to-read.md`). The worker judges lines; it does
+not diff.
 
 ```text
-TASK - assign every row of <list>. Input: <RUN>/<list file> (for the semantic diff: route,
-class, match, keypath, kind, old, new), <RUN>/watchlist.tsv (task A, for labels only), and the
-raw index for reading a field on other weapons. Group rows that are one change (the same field
-on several files, a package with its bindings). Write assign-<list>.tsv: row key, group,
-assignment, reason. Assignments: change (a proposed checklist row: the change in in-game
-names, file and field, from, to, and the watchlist line it carries or blank), noise with its
-category (offset, index shift, string-id re-pairing, graph re-bake, layout field at its
-default), or out of scope (REDSEC, vehicle, gadget, record only). For every change group no
-watchlist line carries, read the same field on every other weapon and say how many hold the
-new value.
-In summary.txt: the row total read (it must equal the file's row count), the count per
-assignment, the unassigned count (it must be 0), and every change group with its reach.
-CONTROLS (required, in controls.txt): the nine PD_*_Match drag rows (0.002 to 0.0025) must be
-one change group carried by the Match Grade watchlist line (semantic-diff worker); the
-equipment-list worker must assign `M27IAR AMO_BallisticTip` (removed) to a change; the
-semantic-diff worker must assign WPM_MAG_045Cpt1_Ultimax_W05's removed reload import to a
-change, not noise.
+TASK - judge every line of <RUN>/to-read.md. Inputs: <RUN>/assign-start.tsv (list, row, group,
+assignment, reason), the four lists it names (sem-changes.tsv, registry-diff.tsv,
+equipment-list-diff.tsv, sight-changes.tsv; open their rows only where a line needs it),
+<RUN>/watchlist.tsv (task A, for labels only), and the raw indexes for reading a field on other
+weapons. Write assign-groups.tsv: list, group (as in assign-start.tsv), assignment, reason; one row
+per line of to-read.md. Assignments: change (a proposed checklist row: the change in in-game names,
+file and field, from, to, and the watchlist line it carries or blank; lines that are one change
+share it), noise with its category, or out of scope (REDSEC, vehicle, gadget, record only). For
+every change no watchlist line carries, read the same field on every other weapon and say how many
+hold the new value. New content: check each item of the table once against its stored kill switches
+and say live, switched off or not released.
+In summary.txt: the line total read (it must equal the counts in the section headings), the count
+per assignment, the unassigned count (it must be 0), and every change with its reach.
+CONTROL (required, in controls.txt): read 20 rows of each noise group and of each new-content item
+in assign-start.tsv, and report any that is a real change to something players already had.
+```
 
 ### K. Independent review (Stage 10; one fresh Fable worker, after Stage 9)
 
 The worker must not have seen the run's reasoning: give it files, not conclusions. The main
-session first copies the Analyzer `data/` folder and the three `assign-*.tsv` files into the
+session first copies the Analyzer `data/` folder, `assign-start.tsv` and `assign-groups.tsv` into the
 worker's folder and plants two controls in the copies: one wrong site value on an applied
 row, and one real change row re-filed as noise. The worker reads the copies.
 
 ```text
 TASK - review the finished <version> update. You have: <RES>/docs/updates/<version>-checklist.md,
-<version>-site-checks.json, the three change lists and <RUN>/K-review/assign-*.tsv, the site
+the four change lists and <RUN>/K-review/assign-*.tsv, the site
 data copy <RUN>/K-review/site-data, the site diff <RUN>/K-review/site.diff (git diff from the
 commit before the update), and the raw indexes. Edit nothing outside <RUN>/K-review.
 1. Applied rows: for every checklist row marked applied, read the value from the new build's
-   raw file yourself and compare it with the site data copy. Do not take the Result column or
-   the site checks as the expected value.
+   raw file yourself and compare it with the site data copy. Do not take the Result column as
+   the expected value.
 2. Rows not applied, held or not applicable: say whether the stated reason holds in the files.
 2a. Removals: for every value site.diff removes (a description, choice, override or tooltip
    link), read the record on the new build and say whether the game still stores or links it.

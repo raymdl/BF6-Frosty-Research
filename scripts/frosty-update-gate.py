@@ -11,7 +11,6 @@ Checks, in order:
   site-data      node scripts/validate-data.mjs in the site repo (the push and CI check)
   site-checks    the checks of scripts/frosty-check-all.py against the committed site data, the material grids
                  behind the hit zones included, and no data section without a check or a written reason
-  checklist      scripts/checklist-site-check.py: every applied checklist row holds on the site
   records        scripts/frosty-records.py check: 0 errors in receipts, records and generated files
   cells          no empty result, cost, found or site cell in a ticked checklist row, or in any row of a
                  table with no Done column. An unticked row is not checked: a step not run yet
@@ -52,12 +51,6 @@ def check_site_data(a):
 
 def check_site_checks(a):
     code, tail = run([sys.executable, "scripts/frosty-check-all.py", "--build", str(a.build), "--research", str(RES)], a.site)
-    return code == 0, tail
-
-
-def check_checklist(a, checks=None):
-    cmd = [sys.executable, "-I", "scripts/checklist-site-check.py", str(a.checklist), "--site", str(a.site)]
-    code, tail = run(cmd + (["--checks", str(checks)] if checks else []), RES)
     return code == 0, tail
 
 
@@ -163,8 +156,8 @@ def check_mapping(a, mapping=None, fresh=None):
     return True, f"{path.name}: older than the generator or site data, but all {len(new)} choices are the same"
 
 
-CHECKS = [("site-data", check_site_data), ("site-checks", check_site_checks), ("checklist", check_checklist),
-          ("records", check_records), ("cells", check_cells), ("mapping", check_mapping)]
+CHECKS = [("site-data", check_site_data), ("site-checks", check_site_checks), ("records", check_records),
+          ("cells", check_cells), ("mapping", check_mapping)]
 
 
 def self_test(a):
@@ -196,20 +189,6 @@ def self_test(a):
             results.append(("mapping", same and not differs, "one regenerated choice changed"))
         else:
             results.append(("mapping", False, "no mapping file to build the control from"))
-        # checklist: a checks file whose first check expects a value that is not there
-        checks_path = Path(str(a.checklist).replace("-checklist.md", "-site-checks.json"))
-        if checks_path.exists():
-            checks = json.loads(checks_path.read_text(encoding="utf-8"))
-            row = next((k for k, v in checks.items() if any("eq" in c for c in v)), None)
-            if row:
-                next(c for c in checks[row] if "eq" in c)["eq"] = "gate-control-value"
-                (tmp / "checks.json").write_text(json.dumps(checks), encoding="utf-8")
-                ok, _ = check_checklist(a, tmp / "checks.json")
-                results.append(("checklist", not ok, f"row {row} given a wrong expected value"))
-            else:
-                results.append(("checklist", False, "no check with an expected value to build the control from"))
-        else:
-            results.append(("checklist", False, f"{checks_path.name} is missing, so there is no control"))
         # records: a receipt with a record that names no build
         (tmp / "frosty-2000-01-01-gate-control.json").write_text(json.dumps({"record": {"v": 1, "kind": "lead"}}), encoding="utf-8")
         code, _ = run([sys.executable, "scripts/frosty-records.py", "check-receipt", str(tmp / "frosty-2000-01-01-gate-control.json")], RES)

@@ -4,8 +4,9 @@ One patch-specific checklist per game update, named `<version>-checklist.md`. Ea
 is particular to that update: identity and baseline paths, decisions, a run-order row for
 every stage, one row per change found in the files (patch-note lines attached as labels), the
 "announced, nothing stored" lines, the decisions taken during the run, the items held for the
-operator, and the outcome. Beside it, `<version>-site-checks.json`
-holds the machine checks of its Site column (`scripts/checklist-site-check.py`). Method is in the Analyzer
+operator, and the outcome. The site values themselves are compared with the files by the
+Analyzer's `frosty-check-all.py`; the `<version>-site-checks.json` files of 2.1.2.0 to 2.1.3.0 are
+records of those runs. Method is in the Analyzer
 [game update guide](https://github.com/raymdl/BF6-Weapon-Analyzer/blob/main/docs/GAME_UPDATE_GUIDE.md);
 working files stay in the update's run folders under
 `BF6 Datamining\reports\weapon-analyzer-research\`.
