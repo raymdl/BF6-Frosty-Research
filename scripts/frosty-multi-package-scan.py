@@ -19,7 +19,7 @@ def main():
     buildpaths = importlib.util.module_from_spec(_bp); _bp.loader.exec_module(buildpaths)
     sys.argv[1:] = buildpaths.expand(sys.argv[1:], "raws+catalogs")
     parser = argparse.ArgumentParser(description=__doc__)
-    spec = importlib.util.spec_from_file_location('raw_tree', ROOT / 'scripts/frosty-raw-tree.py')
+    spec = importlib.util.spec_from_file_location('raw_tree', ROOT / 'site-scripts/frosty-raw-tree.py')
     raw_tree = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(raw_tree)
     parser.add_argument('--root', type=Path)
@@ -30,7 +30,7 @@ def main():
     # In raw mode the recorded root is the list of raw folders.
     root_label = '; '.join(map(str, args.raw)) if args.raw else str(args.root)
     args.root = export.root
-    spec = importlib.util.spec_from_file_location('configuration', ROOT / 'scripts/frosty-configuration.py')
+    spec = importlib.util.spec_from_file_location('configuration', ROOT / 'site-scripts/frosty-configuration.py')
     cfg = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cfg)
     cache = {}

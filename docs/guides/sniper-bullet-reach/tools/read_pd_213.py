@@ -5,7 +5,7 @@ import importlib.machinery, json, pathlib, struct, sys
 REPO=pathlib.Path(__file__).resolve().parents[4]
 B=pathlib.Path(sys.argv[1])
 OLD=pathlib.Path(sys.argv[2])
-dec=importlib.machinery.SourceFileLoader('d',str(REPO/'scripts/frosty-ebx-decode.py')).load_module()
+dec=importlib.machinery.SourceFileLoader('d',str(REPO/'site-scripts/frosty-ebx-decode.py')).load_module()
 types=dec.type_descriptors(B/'capture/toolchain/SharedTypeDescriptors.ebx')
 def fields(ebx,cls):
     for f in cls['fields']:

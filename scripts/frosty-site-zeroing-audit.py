@@ -16,9 +16,9 @@ identity_by_internal = {r['internalId']: r for r in roster['roots']}
 identity_by_site = {r['siteIdentity']: r for r in roster['roots'] if r.get('siteIdentity')}
 source_by_internal = {Path(r['route']).stem.removesuffix('_WB'): r for r in params['weapons']}
 
-reader = runpy.run_path(str(ROOT / 'scripts/frosty-ebx-decode.py'))
+reader = runpy.run_path(str(ROOT / 'site-scripts/frosty-ebx-decode.py'))
 types = reader['type_descriptors'](DM / 'capture/toolchain/SharedTypeDescriptors.ebx')
-decoder_path = ROOT / 'scripts/frosty-ebx-decode.py'
+decoder_path = ROOT / 'site-scripts/frosty-ebx-decode.py'
 
 
 def verify_field_pointer(rec):

@@ -12,7 +12,7 @@ BALL=ROOT/'data/ballistics.json'; WEAP=ROOT/'data/weapons.json'; AMMO=ROOT/'data
 ROSTER=ROOT/'reference-data/provenance/frosty-audit-roster-2026-09-23.json'
 TRACE=ROOT/'reference-data/provenance/frosty-hit-zones-2026-09-15.json'
 SHOTGUN=ROOT/'reference-data/provenance/frosty-shotgun-ammo.json'
-reader=runpy.run_path(str(ROOT/'scripts/frosty-ebx-decode.py'))
+reader=runpy.run_path(str(ROOT/'site-scripts/frosty-ebx-decode.py'))
 ball=json.loads(BALL.read_text(encoding='utf-8')); weapons=json.loads(WEAP.read_text(encoding='utf-8'))
 ammo=json.loads(AMMO.read_text(encoding='utf-8'))['WEAPON_AMMO']; roster=json.loads(ROSTER.read_text(encoding='utf-8'))
 trace=json.loads(TRACE.read_text(encoding='utf-8')); shotgun=json.loads(SHOTGUN.read_text(encoding='utf-8'))
@@ -280,8 +280,8 @@ metadata=[
  ('/source/attachmentTrace',ball['source']['attachmentTrace'],'trace file label','Names the reviewed site-side weapon attachment trace.'),
  ('/source/attachmentTraceSha256',ball['source']['attachmentTraceSha256'],'trace hash','Verified SHA-256 of the exact local attachment trace.')]
 for pointer,value,label,limit in metadata:
-    src={'sourceAsset':str(TRACE) if 'attachmentTrace' in pointer else str(ROOT/'scripts/frosty-ballistics.py') if 'generatedBy' in pointer else 'site-authored JSON metadata',
-        'sourceRawSha256':trace_sha if 'attachmentTrace' in pointer else sha(ROOT/'scripts/frosty-ballistics.py') if 'generatedBy' in pointer and (ROOT/'scripts/frosty-ballistics.py').exists() else None,
+    src={'sourceAsset':str(TRACE) if 'attachmentTrace' in pointer else str(ROOT/'site-scripts/frosty-ballistics.py') if 'generatedBy' in pointer else 'site-authored JSON metadata',
+        'sourceRawSha256':trace_sha if 'attachmentTrace' in pointer else sha(ROOT/'site-scripts/frosty-ballistics.py') if 'generatedBy' in pointer and (ROOT/'site-scripts/frosty-ballistics.py').exists() else None,
         'sourceHead':4892017 if pointer.endswith('/build') else None,'sourceFieldPath':pointer,'sourceValue':value,'rawWords':[],
         'expectedSiteValue':value,'sourceSiteAgreement':True,'remainingUncertainty':limit}
     emit('data/ballistics.json',pointer,'metadata',value,'software metadata',[src])
@@ -357,7 +357,7 @@ with OUT.open('w',encoding='utf-8') as fp:
     for row in records: fp.write(json.dumps(row,ensure_ascii=True,separators=(',',':'))+'\n')
 site_hashes={str(p.relative_to(ROOT)).replace('\\','/'):sha(p) for p in (BALL,WEAP,AMMO,TRACE,ROSTER)}
 counts['uniqueAmmoAttachments']=len({r['sourceRecords'][0].get('sourceAsset') for r in records if r['valueKind']=='ammo projectile selector' and r['sourceRecords'][0].get('sourceAsset')})
-receipt={'schemaVersion':1,'build':{'head':4892017,'decoderScriptSha256':sha(ROOT/'scripts/frosty-ebx-decode.py'),'fieldWalkerSha256':sha(ROOT/'scripts/frosty-audit-fields.py')},
+receipt={'schemaVersion':1,'build':{'head':4892017,'decoderScriptSha256':sha(ROOT/'site-scripts/frosty-ebx-decode.py'),'fieldWalkerSha256':sha(ROOT/'scripts/frosty-audit-fields.py')},
  'siteFiles':site_hashes,'recordCount':len(records),'counts':counts,'exactWbBaseProjectileGuidRefs':counts['exactWbBaseGuidRefs'],'baseProjectileGuidRefMisses':base_ref_misses,
  'bulletVelocityMismatches':velocity_mismatches,'all328AmmoAttachmentXmlCaptures':counts['currentAmmoAttachmentCaptures'],
  'detail':{'path':str(OUT),'sha256':sha(OUT)},

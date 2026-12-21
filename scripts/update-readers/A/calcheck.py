@@ -1,7 +1,7 @@
 """Site `cal` labels by base bullet asset (existing 63), and the bullet assets of the four new weapons."""
 import json, collections
 import lib, extract
-ids = json.load(open(lib.REPO / "reference-data/provenance/frosty-weapon-identities.json", encoding="utf-8"))["weapons"]
+ids = lib.settings.identities()
 site = {w["id"]: w for w in json.load(open(lib.SITE / "data/weapons.json", encoding="utf-8"))}
 m = collections.defaultdict(lambda: collections.defaultdict(list))
 for e in ids:

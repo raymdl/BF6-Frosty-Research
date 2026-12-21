@@ -59,7 +59,7 @@ def records():
 
 if __name__ == "__main__":
     recs = records()
-    ids = json.load(open(lib.REPO / "reference-data/provenance/frosty-weapon-identities.json", encoding="utf-8"))["weapons"]
+    ids = lib.settings.identities()
     site = {w["id"]: w for w in json.load(open(lib.SITE / "data/weapons.json", encoding="utf-8"))}
     roles = json.load(open(lib.SITE / "data/weapon-role-tags.json", encoding="utf-8"))["weapons"]
     norm = lambda s: re.sub(r"[^a-z0-9]", "", (s or "").lower())

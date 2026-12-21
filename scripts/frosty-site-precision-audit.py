@@ -26,7 +26,7 @@ def main():
     evidence = json.loads(evidence_path.read_text())
     site_path = repo / 'data/weapon_attributes.json'
     site = json.loads(site_path.read_text())
-    reader_path = repo / 'scripts/frosty-ebx-decode.py'
+    reader_path = repo / 'site-scripts/frosty-ebx-decode.py'
     reader = runpy.run_path(str(reader_path))
     db = sqlite3.connect(f'{(args.report_dir / "coverage-decoder-v5.sqlite").resolve().as_uri()}?mode=ro', uri=True)
     db.row_factory = sqlite3.Row

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Capture the multiplayer copy of every captured asset whose capture holds the campaign copy.
 
-  python scripts/frosty-mp-copies.py <name> [--build 2.1.2.0]
+  python scripts/frosty-mp-copies.py <name> [--build <build>]
 
 Why: the install holds two copies of many assets under one name, one in the campaign
 superbundles (win32/sp/...) and one in the multiplayer ones. Frosty keeps the first it meets per
@@ -41,6 +41,8 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+
+import buildpaths
 
 RESEARCH = Path(__file__).resolve().parents[1]
 TOC_START = 0x22C
@@ -206,11 +208,12 @@ class Install:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("name", help="reports folder name, <topic>-<yyyy-mm-dd>")
-    ap.add_argument("--build", default="2.1.2.0")
+    ap.add_argument("--build", help="default: the open build")
     ap.add_argument("--datamining", default=r"C:\Users\royal\Documents\BF6 Datamining")
     ap.add_argument("--game", default=r"C:\Program Files\EA Games\Battlefield 6")
     ap.add_argument("--catalog-only", action="store_true", help="write only asset-catalog.json (renamed assets), no raw files")
     a = ap.parse_args()
+    a.build = a.build or buildpaths.open_build(a.datamining)
     bdir = Path(a.datamining) / "builds" / a.build
     out = bdir / "reports" / a.name
     if out.exists():

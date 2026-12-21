@@ -18,8 +18,8 @@ Common arguments (before or after the subcommand):
   --dry-run          print every command, copy, rename and written file in order, with full
                      paths, and change nothing (the read-only checks still run)
 
-The procedure is docs/GAME_UPDATE_GUIDE.md in the Analyzer repo (Stage 0, Stage 1, and Stage 2
-step 3 for the multiplayer copies). This script only chains the scripts that guide names.
+The procedure is docs/GAME_UPDATE_GUIDE.md in the Analyzer repo; the steps this script chains are
+described under the same stages in docs/GAME_UPDATE_REFERENCE.md ("the reference" below). This script only chains the scripts that guide names.
 
 stage0 (while the old build is still installed):
   Need check: guard passes, the baseline exists and no game file (other than EAAntiCheat*,
@@ -67,6 +67,7 @@ Nothing is ever deleted or overwritten: a target that exists stops the step.
 """
 import argparse
 import collections
+import concurrent.futures
 import datetime
 import hashlib
 import importlib.util
@@ -95,6 +96,7 @@ INSTALLER_LOG = "installlog.txt"
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2})([a-z]?)")
 
 DRY = False
+POOL = concurrent.futures.ThreadPoolExecutor(max_workers=5)   # each step is its own process holding a build in memory
 STEPS = []  # (step, exit code or None, output file or "", note)
 
 
@@ -112,8 +114,17 @@ def build_tool(a, *args):
     return py("frosty-build.py", "--datamining", a.datamining, *args)
 
 
-def run(step, cmd, save=None, expected=(0,), marker=None, cwd=RESEARCH):
-    """Run one command. Returns (exit code, output); (None, "") under --dry-run.
+def execute(cmd, cwd=RESEARCH):
+    return subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, errors="replace")
+
+
+def start(cmd):
+    """Start a command that no other running step writes to or reads from; give the result to run(started=)."""
+    return None if DRY else POOL.submit(execute, cmd)
+
+
+def run(step, cmd, save=None, expected=(0,), marker=None, cwd=RESEARCH, started=None):
+    """Run one command, or report one begun with start(). Returns (exit code, output); (None, "") under --dry-run.
 
     The output is printed and, with save, written to that file (stdout then stderr).
     A code in expected with marker in the output is a result; anything else is noted UNEXPECTED.
@@ -125,7 +136,7 @@ def run(step, cmd, save=None, expected=(0,), marker=None, cwd=RESEARCH):
     if DRY:
         STEPS.append((step, None, str(save or ""), "dry run"))
         return None, ""
-    done = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, errors="replace")
+    done = started.result() if started else execute(cmd, cwd)
     text = done.stdout + (("\n" + done.stderr) if done.stderr.strip() else "")
     say(text.rstrip())
     say(f"exit code {done.returncode}")
@@ -288,7 +299,7 @@ def need_check(a, bdir, collection):
 
 
 def sights_condition(bdir, info):
-    """(run it, reason, mesh list or None) for the guide's Stage 0 step 3 condition."""
+    """(run it, reason, mesh list or None) for the reference's Stage 0 step 3 condition."""
     def key(path):
         found = DATE.search(path.name)
         return found.group(1) if found else ""
@@ -440,7 +451,7 @@ def stage0(a):
             fresh_routes.write_text("\n".join(row["path"] for row in absent) + "\n", encoding="ascii")
             say(f"WROTE: {fresh_routes} ({len(absent)} routes)")
     if DRY or absent:
-        say("Follow-up for the 'not in current catalog' routes (guide, Stage 0 step 1; NOT done by this script):")
+        say("Follow-up for the 'not in current catalog' routes (reference, Stage 0 step 1; NOT done by this script):")
         say("  a loaded cache does not list them. Routes also absent from a rebuilt cache are simply not in the game;")
         say("  compare with the last capture's failures. With the game and Frosty closed:")
         say(f"  1. rename {cache} to {cache_aside}")
@@ -454,12 +465,12 @@ def stage0(a):
                                f"{rel}/graph-bodies", "--resource-ids-file", ids, "--datamining", a.datamining,
                                "--game", a.game))
     else:
-        say(f"NOT RUN: {ids} is missing; derive it from the build's graph sources (guide, Stage 0 step 2).")
+        say(f"NOT RUN: {ids} is missing; derive it from the build's graph sources (reference, Stage 0 step 2).")
         STEPS.append(("graph bodies", None, "", "UNEXPECTED: IDs file missing"))
 
     say("\n== 3. Sight files ==")
     wanted, reason, meshes = sights_condition(bdir, info)
-    say("Condition (guide, Stage 0 step 3): run when the open build has no sight-files folder, or a hotfix client")
+    say("Condition (reference, Stage 0 step 3): run when the open build has no sight-files folder, or a hotfix client")
     say("was added or sights were drawn since the newest one; otherwise the existing folder is the baseline.")
     say(f"  {'RUN' if wanted else 'SKIP'}: {reason}" + ("; --sights forces it" if a.sights and not wanted else ""))
     if wanted or a.sights:
@@ -479,7 +490,7 @@ def stage0(a):
                   "dry run" if DRY else ("" if all(copied) else "UNEXPECTED: a file was not copied")))
     export_strings(a, folder / "fs_us_loc.strings.tsv")
 
-    say("\n== 5. Multiplayer copies (guide, Stage 2 step 3: run again in Stage 0) ==")
+    say("\n== 5. Multiplayer copies (reference, Stage 2 step 3: run again in Stage 0) ==")
     code, text = run("multiplayer copies", py("frosty-mp-copies.py", f"mp-copies-{a.date}", "--build", a.build,
                                               "--datamining", a.datamining, "--game", a.game))
     if code and "Nothing to write" in text:
@@ -500,8 +511,8 @@ def stage0(a):
     say("  - Gate: failures are only routes absent from the catalog (compare with the last capture's); re-hash a")
     say("    sample of raw files against raw-status.jsonl; verify is clean.")
     say("  - If sights were drawn since the newest sight-files folder: extend the mesh list and run with --sights.")
-    say(f"  - Checklist: docs/updates/<version>-checklist.md in {RESEARCH} and its README index (guide, step 6).")
-    say("  - Read KNOWN_SITE_DIFFERENCES.md and list the differences the patch notes touch (guide, step 7).")
+    say(f"  - Checklist: docs/updates/<version>-checklist.md in {RESEARCH} and its README index (runbook, Stage 0).")
+    say("  - Read KNOWN_SITE_DIFFERENCES.md and list the differences the patch notes touch (runbook, Stage 0).")
     bad = [s for s in STEPS if s[3].startswith("UNEXPECTED")]
     if bad:
         say(f"\n{len(bad)} step(s) did not finish as expected: " + ", ".join(s[0] for s in bad))
@@ -511,8 +522,8 @@ def stage0(a):
 # ---------- stage 1 ----------
 
 def decision_inputs(check, identity, cache_note):
-    """Lines for the guide's step 6 inputs, read from the files the steps wrote."""
-    lines = ["## Decision inputs (guide, Stage 1 step 6)", "", f"- Executable: {identity}", f"- Cache: {cache_note}"]
+    """Lines for the decision's inputs, read from the files the steps wrote."""
+    lines = ["## Decision inputs (reference, 'Hotfix or new build')", "", f"- Executable: {identity}", f"- Cache: {cache_note}"]
     codes = {step: code for step, code, _, _ in STEPS}
     layout = {0: "identical (exit 0)", 1: "DIFFER (exit 1): a new build is needed"}.get(codes.get("client-check"), "not known")
     lines.append(f"- Type layouts (client-check): {layout}")
@@ -544,7 +555,7 @@ def decision_inputs(check, identity, cache_note):
     if watched.is_file():
         lines += ["- Watched mutator values (default / min / max):", ""]
         lines += [l for l in watched.read_text(encoding="utf-8-sig").splitlines() if l.startswith("|")]
-    lines += ["", "The decision (hotfix, new build, or held) is not made by this script: guide, Stage 1 step 6.",
+    lines += ["", "The decision (hotfix, new build, or held) is not made by this script: reference, 'Hotfix or new build'.",
               "Explain every comparison exit 1 (missing routes, new failures) before deciding, and record",
               "catalogCheck, rawCheck and hotfixCheck in the client entry."]
     return lines
@@ -675,7 +686,7 @@ def stage1(a):
              "Exit codes that are results, not failures: client-check 1 (layouts differ), compare 1 (coverage",
              "incomplete), hotfix-check 1 (gameplay changed) or 2 (coverage incomplete).", ""]
     if DRY:
-        lines += ["## Decision inputs (guide, Stage 1 step 6)", "",
+        lines += ["## Decision inputs (reference, 'Hotfix or new build')", "",
                   "(dry run: read after the run from client-check.txt, comparison.json, comparison-fresh-cache.json,",
                   "watched-values.md and hotfix-check\\summary.json)"]
     else:
@@ -686,7 +697,7 @@ def stage1(a):
     say(("\nWOULD WRITE: " if DRY else "\nWRITTEN: ") + str(target))
     if not DRY:
         target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    say("\nStopped before the decision. Next: guide Stage 1 step 6 (hotfix, new build, or held); record comes after it.")
+    say("\nStopped before the decision. Next: reference, 'Hotfix or new build' (hotfix, new build, or held); record comes after it.")
     say("For a new build: keep the game closed, create the build folder (guide), then run")
     say(f"  python scripts/frosty-update-run.py window --build <new build> --check \"{check}\"")
     say("which copies this capture in (no second capture) and runs the other Frosty jobs.")
@@ -739,7 +750,7 @@ def window(a):
     say(f"Capture window for new build {a.build} ({bdir}), date {a.date}" + (" [DRY RUN: nothing is changed]" if DRY else ""))
     if not guard(a) and not DRY:
         sys.exit(f"STOP: guard fails: the installed bf6.exe is not a recorded client of {a.build}. "
-                 "Create the build folder and its BUILD.json first (guide, Stage 1 step 6).")
+                 "Create the build folder and its BUILD.json first (reference, 'Hotfix or new build').")
     busy = running("bf6", "FrostyCmd")
     if (busy is None or busy) and not DRY:
         sys.exit(f"STOP: {'the process check failed' if busy is None else 'running: ' + ', '.join(busy)}. "
@@ -760,7 +771,7 @@ def window(a):
         routes = source / "routes-extended.txt"
         for path in (source / "raw-status.jsonl", source / "asset-catalog.json", source / "capture-identity.json", routes):
             if not path.is_file():
-                sys.exit(f"STOP: {path} is missing; the check capture was not an extended one. Capture again (guide, Stage 2).")
+                sys.exit(f"STOP: {path} is missing; the check capture was not an extended one. Capture again (reference, Stage 2).")
         head = load_json(bdir / "BUILD.json")["clients"][-1].get("frostyArchiveHead")
         taken = load_json(source / "capture-identity.json").get("gameHead")
         if head != taken:
@@ -859,7 +870,7 @@ def window(a):
     say("\n== 7b. Material grids ==")
     held = sorted((bdir / "reports").glob("material-grids-*/raw-status.jsonl"))
     if not (held and there("material grids", held[-1].parent)):
-        routes = load_json(RESEARCH / "reference-data" / "frosty" / "material-grid-reads.json")["grids"]
+        routes = (RESEARCH / "scripts" / "update-material-grids.txt").read_text(encoding="utf-8").split()
         run("material grids", py("frosty-capture.py", f"material-grids-{a.date}", *routes, "--build", a.build,
                                  "--datamining", a.datamining, "--game", a.game))
 
@@ -879,8 +890,8 @@ def window(a):
     say("\n== Summary ==")
     for row in summary_table():
         say(row)
-    say("\nNot done here: the multiplayer atlas pages and the atlas decode (guide, new content), the missing")
-    say("descriptor check (guide, Stage 2 step 1), and compressing and verifying the sealed build.")
+    say("\nNot done here: the multiplayer atlas pages and the atlas decode (docs/GAME_UPDATE_NEW_CONTENT.md), the missing")
+    say("descriptor check (reference, Stage 2 step 1), and compressing and verifying the sealed build.")
     return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
 
 
@@ -969,23 +980,29 @@ def stage3(a):
         counts = write_inputs(a, run_dir)
         extra = ["Inputs: " + ", ".join(f"{k} {v}" for k, v in counts.items())]
     builds = Path(a.datamining) / "builds"
-    for build, tag in ((a.new_build, "new"), (a.old_build, "old (control)")):
-        label = build.replace(".", "")
-        run(f"multi-package scan {tag}", py("frosty-multi-package-scan.py", "--build", build, "--out",
-                                             run_dir / f"multi-package-{label}.json", isolated=True))
-        run(f"bug rules {tag}", py("frosty-bug-rules.py", "--build", build, "--out", run_dir / f"bug-rules-{label}.json",
-                                    isolated=True))
-        run(f"check-all {tag}", [sys.executable, "-I", SITE / "scripts" / "frosty-check-all.py", "--build", builds / build,
-                                 "--research", RESEARCH, "--out", run_dir / f"check-all-{label}"], expected=(0, 1))
     label = a.new_build.replace(".", "")
-    run("visual recoil census", py("frosty-visual-recoil-census.py", "--build", a.new_build, "--out",
-                                   run_dir / f"visual-recoil-census-{label}.json", "--compare",
-                                   RESEARCH / "reference-data/frosty/visual-recoil-census.json", isolated=True), expected=(0, 1))
-    run("vehicle archetypes", py("frosty-vehicle-archetypes.py", "--build", a.new_build, "--out",
-                                 run_dir / f"vehicle-archetypes-{label}.json", "--compare",
-                                 RESEARCH / "reference-data/frosty/vehicle-archetypes.json", isolated=True), expected=(0, 1))
-    run("update extras", py("frosty-update-extras.py", "--old", builds / a.old_build, "--new", builds / a.new_build,
-                            "--out", run_dir / f"update-extras-{label}.md"))
+    jobs = []
+    for build, tag in ((a.new_build, "new"), (a.old_build, "old (control)")):
+        name = build.replace(".", "")
+        jobs.append((f"multi-package scan {tag}", py("frosty-multi-package-scan.py", "--build", build, "--out",
+                                                     run_dir / f"multi-package-{name}.json", isolated=True), (0,)))
+        jobs.append((f"bug rules {tag}", py("frosty-bug-rules.py", "--build", build, "--out", run_dir / f"bug-rules-{name}.json",
+                                            isolated=True), (0,)))
+    jobs.append(("visual recoil census", py("frosty-visual-recoil-census.py", "--build", a.new_build, "--out",
+                                            run_dir / f"visual-recoil-census-{label}.json", "--compare",
+                                            RESEARCH / "reference-data/frosty/visual-recoil-census.json", isolated=True), (0, 1)))
+    jobs.append(("vehicle archetypes", py("frosty-vehicle-archetypes.py", "--build", a.new_build, "--out",
+                                          run_dir / f"vehicle-archetypes-{label}.json", "--compare",
+                                          RESEARCH / "reference-data/frosty/vehicle-archetypes.json", isolated=True), (0, 1)))
+    jobs.append(("update extras", py("frosty-update-extras.py", "--old", builds / a.old_build, "--new", builds / a.new_build,
+                                     "--out", run_dir / f"update-extras-{label}.md"), (0,)))
+    # Each writes its own file, so they run side by side; check-all starts its own processes and runs alone.
+    begun = [start(cmd) for _, cmd, _ in jobs]
+    for (step, cmd, expected), started in zip(jobs, begun):
+        run(step, cmd, expected=expected, started=started)
+    for build, tag in ((a.new_build, "new"), (a.old_build, "old (control)")):
+        run(f"check-all {tag}", [sys.executable, SITE / "scripts" / "frosty-check-all.py", "--build", builds / build,
+                                 "--research", RESEARCH, "--out", run_dir / f"check-all-{build.replace('.', '')}"], expected=(0, 1))
     write_summary(run_dir, "stage3-summary.md", f"Stage 3 inputs and always-run scripts: {a.old_build} to {a.new_build}",
                   [*extra, "", "Exit 1 from check-all or a --compare script is a result to read, not a failure."])
     return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
@@ -1008,6 +1025,7 @@ def lists(a):
     bp = paths()
     if a.selftest:
         a.old_build, a.new_build = EXPECTED_PAIR
+        os.environ["BF6_CAPTURES_UNTIL"] = EXPECTED_UNTIL
         a.run = tempfile.mkdtemp(prefix="update-lists-selftest-")
         a.expect = str(SCRIPTS / f"update-expected-{a.old_build}-{a.new_build}.json")
     run_dir = run_folder(a)
@@ -1026,46 +1044,56 @@ def lists(a):
                                     "--new-descriptors", bp.descriptors(new, a.datamining)]
 
     read = lambda name: ["--routes-read", run_dir / f"routes-read-{name}.tsv"]
-    run("weapon diff", py("frosty-weapon-semdiff.py", *pair, "--out", run_dir / "sem-changes.tsv", *read("weapon-diff"),
-                          isolated=True))
     control_inputs = ["--old-index", controls / "raw-index-old.tsv", "--new-index", controls / "raw-index-new.tsv",
                       *descriptors(*CONTROL_PAIR)]
-    run("weapon diff control", py("frosty-weapon-semdiff.py", "--controls", "2.1.2.0", *control_inputs,
-                                  "--out", controls / "sem-control.tsv", isolated=True))
+    old_sights, new_sights = newest_sights(a, a.old_build), newest_sights(a, a.new_build)
+    sights = Path(a.datamining) / "builds" / CONTROL_PAIR[1] / "reports"
+    # Each command writes its own files and reads only the inputs above, so they run side by side.
+    commands = {
+        "weapon diff": py("frosty-weapon-semdiff.py", *pair, "--out", run_dir / "sem-changes.tsv", *read("weapon-diff"), isolated=True),
+        "weapon diff control": py("frosty-weapon-semdiff.py", "--controls", "2.1.2.0", *control_inputs,
+                                  "--out", controls / "sem-control.tsv", isolated=True),
+        "equipment lists": py("frosty-equipment-list-diff.py", *pair, "--out", run_dir / "equipment-list-diff.tsv",
+                              *read("equipment-lists"), isolated=True),
+        "equipment lists control": py("frosty-equipment-list-diff.py", *control, "--out", controls / "equip-control.tsv", isolated=True),
+        "registry diff": py("frosty-registry-diff.py", *pair, "--out", run_dir / "registry-diff.tsv", *read("registry-diff")),
+        "sight list control": py("frosty-sight-diff.py", "compare", sights / "sight-files-2026-11-18", sights / "sight-files-check-2026-11-18",
+                                 *control_inputs, "--out", controls / "sight-control.tsv", isolated=True),
+        # Every other changed, added or removed gameplay file gets the same reader, so the ledger can count it
+        # as decoded: vehicles, gadgets, soldier and the new weapon files. Its rows are read only when in scope.
+        "other gameplay diff": py("frosty-weapon-semdiff.py", *pair, "--prefix", "common/hardware/", "--prefix", "common/gameplay/",
+                                  "--include-added", "--out", run_dir / "sem-changes-other.tsv", *read("other-gameplay-diff"), isolated=True),
+    }
+    if old_sights and new_sights:
+        commands["sight list"] = py("frosty-sight-diff.py", "compare", old_sights, new_sights,
+                                    "--old-index", run_dir / "raw-index-old.tsv", "--new-index", run_dir / "raw-index-new.tsv",
+                                    *descriptors(a.old_build, a.new_build), "--out", run_dir / "sight-changes.tsv",
+                                    *read("sight-list"), isolated=True)
+    begun = {step: start(commands[step]) for step in sorted(commands, key=lambda s: s != "other gameplay diff")}   # the longest first
+    finish = lambda step: run(step, commands[step], started=begun[step])
+
+    finish("weapon diff")
+    finish("weapon diff control")
     # First assignment of the weapon diff rows: noise settled, the rest grouped (frosty-update-assign.py).
-    start = py("frosty-update-assign.py", run_dir / "sem-changes.tsv", "--out", run_dir / "assign-start.tsv")
+    assign = py("frosty-update-assign.py", run_dir / "sem-changes.tsv", "--out", run_dir / "assign-start.tsv")
     build_rules = RESEARCH / "docs" / "updates" / f"{a.new_build}-assign-rules.json"
     if build_rules.is_file():
-        start += ["--build-rules", str(build_rules)]
-    code, text = run("weapon diff first assignment", start)
+        assign += ["--build-rules", str(build_rules)]
+    code, text = run("weapon diff first assignment", assign)
     if code == 0:
         counts["weaponDiffFirstAssignment"] = json.loads([l for l in text.splitlines() if l.startswith("{")][-1])
-    run("equipment lists", py("frosty-equipment-list-diff.py", *pair, "--out", run_dir / "equipment-list-diff.tsv",
-                              *read("equipment-lists"), isolated=True))
-    code, text = run("equipment lists control", py("frosty-equipment-list-diff.py", *control,
-                                                   "--out", controls / "equip-control.tsv", isolated=True))
+    finish("equipment lists")
+    code, text = finish("equipment lists control")
     if code == 0 and not re.search(r"M27IAR\tremoved\t\S*BallisticTip", text):
         STEPS[-1] = (*STEPS[-1][:3], "UNEXPECTED: the control's removed M27IAR Ballistic Tip row is missing")
-    run("registry diff", py("frosty-registry-diff.py", *pair, "--out", run_dir / "registry-diff.tsv", *read("registry-diff")))
-    old_sights, new_sights = newest_sights(a, a.old_build), newest_sights(a, a.new_build)
-    if old_sights and new_sights:
-        run("sight list", py("frosty-sight-diff.py", "compare", old_sights, new_sights,
-                             "--old-index", run_dir / "raw-index-old.tsv", "--new-index", run_dir / "raw-index-new.tsv",
-                             *descriptors(a.old_build, a.new_build), "--out", run_dir / "sight-changes.tsv",
-                             *read("sight-list"), isolated=True))
+    finish("registry diff")
+    if "sight list" in commands:
+        finish("sight list")
     else:
         say("\n[sight list]\nNOT RUN: a build has no reports\\sight-files-<date> folder")
         STEPS.append(("sight list", None, "", "UNEXPECTED: no sight-files folder"))
-    sights = Path(a.datamining) / "builds" / CONTROL_PAIR[1] / "reports"
-    run("sight list control", py("frosty-sight-diff.py", "compare", sights / "sight-files-2026-11-18",
-                                 sights / "sight-files-check-2026-11-18",
-                                 *control_inputs, "--out", controls / "sight-control.tsv", isolated=True))
-
-    # Every other changed, added or removed gameplay file gets the same reader, so the ledger can count it
-    # as decoded: vehicles, gadgets, soldier and the new weapon files. Its rows are read only when in scope.
-    run("other gameplay diff", py("frosty-weapon-semdiff.py", *pair, "--prefix", "common/hardware/", "--prefix",
-                                  "common/gameplay/", "--include-added", "--out", run_dir / "sem-changes-other.tsv",
-                                  *read("other-gameplay-diff"), isolated=True))
+    finish("sight list control")
+    finish("other gameplay diff")
     ledger = py("frosty-update-ledger.py", "--run", run_dir)
     acks = RESEARCH / "docs" / "updates" / f"{a.new_build}-route-acks.json"
     if acks.is_file():
@@ -1107,6 +1135,7 @@ def lists(a):
 
 
 EXPECTED_PAIR = ("2.1.2.5", "2.1.3.0")
+EXPECTED_UNTIL = "2026-12-08"   # the day the expected counts were taken; later captures of 2.1.3.0 are left out
 
 
 def main():

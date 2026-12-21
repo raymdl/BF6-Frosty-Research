@@ -18,7 +18,7 @@ removals.
 import argparse, importlib.util, os, sys
 from pathlib import Path
 
-_spec = importlib.util.spec_from_file_location("frosty_ebx_decode", Path(__file__).with_name("frosty-ebx-decode.py"))
+_spec = importlib.util.spec_from_file_location("frosty_ebx_decode", (Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py"))
 decode = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(decode)
 

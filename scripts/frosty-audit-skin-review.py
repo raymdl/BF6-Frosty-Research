@@ -52,7 +52,7 @@ def main():
         assets = {r['file_guid']: dict(r) for r in db.execute('select * from assets')}
     db.close()
     by_capture = {(r['route'].casefold(), r['raw_sha256']): r for r in captures}
-    decoder_path = Path(__file__).with_name('frosty-ebx-decode.py')
+    decoder_path = (Path(__file__).resolve().parents[1] / "site-scripts" / 'frosty-ebx-decode.py')
     decoder = runpy.run_path(str(decoder_path))
     descriptors, checked, warnings = {}, set(), Counter()
 

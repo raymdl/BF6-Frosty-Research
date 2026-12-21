@@ -11,7 +11,7 @@ MAPPING = ROOT / 'reference-data/provenance/frosty-site-attachment-mapping-2026-
 ATTACH = ROOT / 'data/attachments.json'
 OUT = ROOT / 'reference-data/provenance/frosty-site-muzzle-sway-2026-09-23.json'
 DETAIL = REP / 'frosty-site-muzzle-sway-2026-09-23-leaves.jsonl'
-DEC = runpy.run_path(str(ROOT / 'scripts/frosty-ebx-decode.py'))
+DEC = runpy.run_path(str(ROOT / 'site-scripts/frosty-ebx-decode.py'))
 SITE = json.loads(ATTACH.read_text(encoding='utf-8'))
 GRAPH = json.loads(SPOTTING.read_text(encoding='utf-8'))
 MAPPING_DATA = json.loads(MAPPING.read_text(encoding='utf-8'))

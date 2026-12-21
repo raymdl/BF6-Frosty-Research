@@ -33,7 +33,7 @@ def main():
     db_path = args.report_dir / 'coverage-decoder-v5.sqlite'
     db = sqlite3.connect(f'{db_path.resolve().as_uri()}?mode=ro', uri=True)
     db.row_factory = sqlite3.Row
-    reader = runpy.run_path(str(repo / 'scripts/frosty-ebx-decode.py'))
+    reader = runpy.run_path(str(repo / 'site-scripts/frosty-ebx-decode.py'))
     balance_path = repo / 'data/balance_tables.json'
     weapons_path = repo / 'data/weapons.json'
     attachments_path = repo / 'data/attachments.json'

@@ -27,7 +27,7 @@ NEW_CLS = {w["siteId"]: w["class"] for w in settings.NEW_WEAPONS}
 SHOT = ".WeaponEntityData.WeaponFiring.PrimaryFire.Shot."
 BULLETS = "/_bullets/"
 
-spec = importlib.util.spec_from_file_location("hz", c.REPO / "scripts/frosty-hit-zones.py")
+spec = importlib.util.spec_from_file_location("hz", c.REPO / "site-scripts/frosty-hit-zones.py")
 hz = importlib.util.module_from_spec(spec); spec.loader.exec_module(hz)
 
 
@@ -268,7 +268,7 @@ def graph(w):
 
 
 def main():
-    ids = json.load(open(c.REPO / "reference-data/provenance/frosty-weapon-identities.json", encoding="utf-8"))["weapons"]
+    ids = settings.identities()
     weapons = [(r["siteId"], r["internalId"], False) for r in ids] + [(k, v, True) for k, v in NEW.items()]
     grids = []
     for level in ("mp_abbasid", "mp_badlands"):

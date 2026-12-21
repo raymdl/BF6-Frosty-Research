@@ -16,12 +16,20 @@ client (BUILD.json): the build is read as it last was. That leaves out the folde
 hotfix client and the Stage 1 check capture, which is taken on the next build's client. mp-copies folders
 have no identity file: in a build with an earlier client, one dated before the newest client's first
 capture is left out. A newest client with no frostyArchiveHead is an error, not an empty build.
+BF6_CAPTURES_UNTIL=<yyyy-mm-dd> in the environment leaves out reports folders dated later: a replay of a
+saved build pair then reads the captures it read the first time, whatever was captured since.
 """
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 
 DATAMINING = Path(r"C:\Users\royal\Documents\BF6 Datamining")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}[a-z]?")
+
+
+def _until(path):
+    """False for a reports folder dated after BF6_CAPTURES_UNTIL."""
+    until, date = os.environ.get("BF6_CAPTURES_UNTIL"), _DATE.search(path.name)
+    return not until or not date or date[0][:10] <= until
 
 
 def _json(path):
@@ -32,6 +40,14 @@ def build_dir(build, datamining=DATAMINING):
     """Accepts a build label or the path of a build folder."""
     path = Path(build)
     return path if (path / "BUILD.json").is_file() else Path(datamining) / "builds" / str(build)
+
+
+def open_build(datamining=DATAMINING):
+    """The label of the one open build: the default for anything that captures or reads "the current build"."""
+    opened = [p.parent.name for p in sorted((Path(datamining) / "builds").glob("*/BUILD.json")) if _json(p).get("state") == "open"]
+    if len(opened) != 1:
+        sys.exit(f"STOP: {len(opened)} open builds {opened}; name the build.")
+    return opened[0]
 
 
 def folders(build, datamining=DATAMINING):
@@ -49,6 +65,8 @@ def folders(build, datamining=DATAMINING):
                                           (3, "reports/*", False, 0), (3, "reports/*/collection", True, 0)):
         for folder in bdir.glob(pattern):
             if not (folder / "raw-status.jsonl").is_file():
+                continue
+            if group == 3 and not _until(folder.parent if nested else folder):
                 continue
             name = folder.parent.name if nested else folder.name
             if group == 3 and name.startswith("mp-copies-"):
@@ -82,7 +100,7 @@ def catalogs(build, datamining=DATAMINING):
     """Catalog files in the order frosty-check-all.py reads them: the renamed-asset catalogs of the
     multiplayer copies first (they decide the GUIDs they list), then the capture's."""
     bdir = build_dir(build, datamining)
-    return [*sorted((bdir / "reports").glob("mp-*/asset-catalog.json")),
+    return [*[p for p in sorted((bdir / "reports").glob("mp-*/asset-catalog.json")) if _until(p.parent)],
             *[p for p in (bdir / "capture/collection/asset-catalog.json",
                           bdir / "capture/collection-fresh-cache/asset-catalog.json") if p.is_file()]]
 

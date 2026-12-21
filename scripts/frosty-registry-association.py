@@ -34,7 +34,7 @@ def main():
     a=ap.parse_args()
     if a.out.exists(): raise SystemExit(f'refusing existing output: {a.out}')
     manifest=json.loads(a.manifest.read_text(encoding='utf-8'))
-    decoder=runpy.run_path(str(ROOT/'scripts/frosty-ebx-decode.py'))
+    decoder=runpy.run_path(str(ROOT/'site-scripts/frosty-ebx-decode.py'))
     con=sqlite3.connect(a.db.resolve().as_uri()+'?mode=ro',uri=True); con.row_factory=sqlite3.Row
     cache={}; decoded={}
     def load(cid, expected):
@@ -155,7 +155,7 @@ def main():
             nix=row['object_index']; nb,ncl,nstart=body(re,nix)
             namedRefs.append({'label':spec['label'],'referencePath':spec['referencePath'],'reference':imp,'objectIndex':nix,'objectName':nb.get('Field_0c59fa06'),'rawSha256':regCap['raw_sha256']})
         results.append({'lead':case['lead'],'siteId':case.get('siteId'),'siteRpm':site_by_id.get(case.get('siteId'),{}).get('rpm'),'siteMag':site_by_id.get(case.get('siteId'),{}).get('mag'),'owner':{'captureId':ownerCap['id'],'route':ownerCap['route'],'head':ownerCap['head'],'rawSha256':ownerCap['raw_sha256'],'descriptorSha256':ownerCap['descriptor_sha256'],'objectIndex':case['objectIndex']},'registry':{'captureId':regCap['id'],'route':regCap['route'],'head':regCap['head'],'rawSha256':regCap['raw_sha256'],'descriptorSha256':regCap['descriptor_sha256']},'anchors':links,'namedReferences':namedRefs,'rawFieldChecks':rawChecks,'limits':['Registry array association and child naming are serialized source facts only.','Raw offsets are decoded descriptor offsets; provisional layout ambiguity remains visible in the linked capture ledger.']})
-    report={'schemaVersion':1,'method':'selected registry anchor child/hash associations; raw captures and descriptors SHA-256 checked before decode','scriptSha256':sha(__file__),'decoderSha256':sha(ROOT/'scripts/frosty-ebx-decode.py'),'manifestSha256':sha(a.manifest),'siteWeaponsSha256':sha(ROOT/'data/weapons.json'),'cases':results}
+    report={'schemaVersion':1,'method':'selected registry anchor child/hash associations; raw captures and descriptors SHA-256 checked before decode','scriptSha256':sha(__file__),'decoderSha256':sha(ROOT/'site-scripts/frosty-ebx-decode.py'),'manifestSha256':sha(a.manifest),'siteWeaponsSha256':sha(ROOT/'data/weapons.json'),'cases':results}
     a.out.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({'out':str(a.out.resolve()),'cases':len(results),'anchors':sum(len(x['anchors']) for x in results),'targetPairs':sum(len(y['pairs']) for x in results for y in x['anchors'])}))
 if __name__=='__main__': main()

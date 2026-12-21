@@ -24,7 +24,7 @@ def main():
         ap.error('Use new output paths.')
     db = sqlite3.connect(f'{(args.report_dir / "coverage-decoder-v5.sqlite").resolve().as_uri()}?mode=ro', uri=True)
     db.row_factory = sqlite3.Row
-    reader_path = repo / 'scripts/frosty-ebx-decode.py'
+    reader_path = repo / 'site-scripts/frosty-ebx-decode.py'
     reader = runpy.run_path(str(reader_path))
     roster_path = repo / 'reference-data/provenance/frosty-audit-roster-2026-09-23.json'
     roster = json.loads(roster_path.read_text())['roots']

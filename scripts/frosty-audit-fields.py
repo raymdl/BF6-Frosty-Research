@@ -40,7 +40,7 @@ def main():
     ap.add_argument('--details', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
-    reader_path = Path(__file__).with_name('frosty-ebx-decode.py')
+    reader_path = (Path(__file__).resolve().parents[1] / "site-scripts" / 'frosty-ebx-decode.py')
     reader = runpy.run_path(str(reader_path))
     roster = json.loads(args.roster.read_text(encoding='utf-8-sig'))
     db = sqlite3.connect(f'{args.db.resolve().as_uri()}?mode=ro', uri=True)

@@ -3,7 +3,7 @@
 Reproduces, from raw EBX, what these site generators write from XML:
   frosty-attachment-handling.py   grip/laser frostyModifiers, magazine handling fields
   frosty-barrel-ads.py            BARRELS[].adsTimeTierModByWeapon
-  frosty-sniper-brakes.py         muzzle recoil-amount overrides
+  frosty-attachment-effects.py    muzzle recoil-amount overrides
   frosty-assumption-review.py     recoil amount/variation steps
   frosty-attachment-compatibility.py   slots, dependencies, WEAPON_ACCESSORY
   frosty-attachment-tooltips.py   byWeapon description ids, optic categories

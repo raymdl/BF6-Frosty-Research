@@ -20,7 +20,7 @@ def main():
         parser.error("Use a new evidence output path.")
     repo = Path(__file__).resolve().parent.parent
     build = args.datamining / "builds/1.4.3.0"
-    reader = runpy.run_path(str(repo / "scripts/frosty-ebx-decode.py"))
+    reader = runpy.run_path(str(repo / "site-scripts/frosty-ebx-decode.py"))
     descriptor = build / "capture/toolchain/SharedTypeDescriptors.ebx"
     types = reader["type_descriptors"](descriptor)
     prefix = "Common/Hardware/Weapons/_WeaponModifiers/"
@@ -68,7 +68,7 @@ def main():
                        "unresolvedTypes": decoded["unresolvedTypes"], "selectedObjects": selected, "bindings": bindings})
     result = {
         "date": "2026-09-23", "build": "1.4.3.0 release capture", "archiveHead": 4892017,
-        "descriptorSha256": digest(descriptor), "decoderSha256": digest(repo / "scripts/frosty-ebx-decode.py"),
+        "descriptorSha256": digest(descriptor), "decoderSha256": digest(repo / "site-scripts/frosty-ebx-decode.py"),
         "scriptSha256": digest(Path(__file__)), "assets": assets,
         "reproduce": "python scripts/frosty-deployed-review.py --datamining \"../BF6 Datamining\" --out <new-report.json>",
         "review": {

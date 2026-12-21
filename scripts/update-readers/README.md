@@ -55,7 +55,7 @@ A weapon that is already on the site is validated, not proposed.
   Vertical, `BTM_DDVertical`, on 52 weapons, rail covers, Synthetic Tip, new magazines) or for
   the NSW4, so those show as "record not on site" (116 rows) and "site only" availability
   (73 rows), and the NSW4's attachments are not validated. Closing it takes a 2.1.2.0 mapping:
-  `scripts/frosty-attachment-tooltips.py` reads the XML export, so it needs a raw mode (or
+  `site-scripts/frosty-attachment-tooltips.py` reads the XML export, so it needs a raw mode (or
   the integration's reviewed identity decisions written out as mapping rows), then a re-run of
   part C to show the remaining rows are the known stale ones.
 - Part C identifies a record by its selector set when the stem is new to the mapping. Where a

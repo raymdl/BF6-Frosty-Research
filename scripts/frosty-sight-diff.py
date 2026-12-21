@@ -247,7 +247,7 @@ def compare(a):
     diff("lens", read_tsv(Path(a.old) / "sight-values.tsv", 2), read_tsv(Path(a.new) / "sight-values.tsv", 2), rows)
     md = 0
     if a.old_index:
-        spec = importlib.util.spec_from_file_location("frosty_ebx_decode", Path(__file__).resolve().parent / "frosty-ebx-decode.py")
+        spec = importlib.util.spec_from_file_location("frosty_ebx_decode", Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py")
         dec = importlib.util.module_from_spec(spec); spec.loader.exec_module(dec)
         to, tn = dec.type_descriptors(Path(a.old_descriptors)), dec.type_descriptors(Path(a.new_descriptors))
         idx = []

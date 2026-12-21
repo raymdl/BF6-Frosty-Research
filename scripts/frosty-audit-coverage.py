@@ -71,7 +71,7 @@ def main():
     build = args.build.resolve()
     repo = pathlib.Path(__file__).resolve().parent.parent
     catalog_path = build / "capture/collection/asset-catalog.json"
-    decoder_path = (args.decoder or repo / "scripts/frosty-ebx-decode.py").resolve()
+    decoder_path = (args.decoder or repo / "site-scripts/frosty-ebx-decode.py").resolve()
     if args.action == "init":
         if args.db.exists():
             ap.error("Refusing to replace an existing ledger")

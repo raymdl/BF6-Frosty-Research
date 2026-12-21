@@ -21,7 +21,7 @@ def main():
     repo = Path(__file__).resolve().parent.parent
     build = args.datamining / "builds/1.4.3.0"
     raw = build / "capture/collection/raw"
-    decoder_path = repo / "scripts/frosty-ebx-decode.py"
+    decoder_path = repo / "site-scripts/frosty-ebx-decode.py"
     reader = runpy.run_path(str(decoder_path))
     desc = build / "capture/toolchain/SharedTypeDescriptors.ebx"
     types = reader["type_descriptors"](desc)

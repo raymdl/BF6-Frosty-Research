@@ -31,7 +31,7 @@ def main():
     rows = [json.loads(line) for line in details.read_text(encoding='utf-8').splitlines()]
     by_route = {r['route'].casefold(): r for r in rows}
     assert len(rows) == len(by_route) == report['rowCount']
-    decoder_path = Path(__file__).with_name('frosty-ebx-decode.py')
+    decoder_path = (Path(__file__).resolve().parents[1] / "site-scripts" / 'frosty-ebx-decode.py')
     decoder = runpy.run_path(str(decoder_path))
     context = Path(source['slotDefinitionContextLedger']).parents[2]
     descriptors = {}

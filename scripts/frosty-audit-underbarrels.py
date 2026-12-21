@@ -52,7 +52,7 @@ def main():
     for cap in captures:
         if cap['route'].casefold() not in newest or cap['head'] > newest[cap['route'].casefold()]['head']:
             newest[cap['route'].casefold()] = cap
-    decoder_path = Path(__file__).with_name('frosty-ebx-decode.py')
+    decoder_path = (Path(__file__).resolve().parents[1] / "site-scripts" / 'frosty-ebx-decode.py')
     decoder = runpy.run_path(str(decoder_path))
     decoded, descriptors = {}, {}
 

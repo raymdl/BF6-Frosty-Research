@@ -59,7 +59,7 @@ def decode(build, pattern):
     with tempfile.TemporaryDirectory() as tmp:
         lst, out = Path(tmp) / "list.txt", Path(tmp) / "decoded.json"
         lst.write_text("\n".join(str(f) for f in files.values()), encoding="utf-8")
-        subprocess.run([sys.executable, "-I", str(HERE / "frosty-ebx-decode.py"), "--descriptors",
+        subprocess.run([sys.executable, "-I", str(HERE.parent / "site-scripts" / "frosty-ebx-decode.py"), "--descriptors",
                         str(buildpaths.descriptors(build)), "--ebx-list", str(lst), "--out", str(out)],
                        check=True, capture_output=True)
         return json.load(open(out, encoding="utf-8"))["assets"]

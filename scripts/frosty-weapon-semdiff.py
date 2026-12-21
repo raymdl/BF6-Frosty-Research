@@ -36,7 +36,7 @@ reload import) and exits 1 if either is missing.
 import argparse, collections, importlib.util, json, re, sys
 from pathlib import Path
 
-DEC = Path(__file__).resolve().parent / "frosty-ebx-decode.py"
+DEC = Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py"
 spec = importlib.util.spec_from_file_location("frosty_ebx_decode", DEC)
 dec = importlib.util.module_from_spec(spec); spec.loader.exec_module(dec)
 

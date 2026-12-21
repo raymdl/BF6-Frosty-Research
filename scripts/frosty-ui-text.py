@@ -1,41 +1,46 @@
 """Turn a raw UI metadata EBX into a table of its records and their resolved text.
 
-  python scripts/frosty-ui-text.py <raw .ebx> [<raw .ebx> ...] [--strings <tsv>] [--descriptors <ebx>] [--catalog <json>] [--out <json>]
+  python scripts/frosty-ui-text.py <raw .ebx> [<raw .ebx> ...] [--build <label>] [--strings <tsv>] [--descriptors <ebx>] [--catalog <json>] [--out <json>]
 
 For each object in the asset, every field that points (directly or through a list) to a
 text object (one holding a string id in Field_3d34898a) is resolved against the strings
 table; plain string fields (internal names) are kept too. Objects with no text are skipped.
 Output: one row per object with its class, GUID, plain strings, resolved text per field
-and imports (with catalog paths when resolvable). Defaults are the 1.4.3.1 baseline; pass
---strings, --descriptors and --catalog together for another build.
+and imports (with catalog paths when resolvable). Strings, descriptors and catalogs come
+from the open build, or from --build; --strings, --descriptors and --catalog override one.
 """
 import argparse, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
-CAPTURE = r"C:\Users\royal\Documents\BF6 Datamining\builds\1.4.3.0\capture"
-STRINGS = CAPTURE + r"\pre-update-1.4.3.1-2026-09-29\fs_us_loc.strings.tsv"
-DESCRIPTORS = CAPTURE + r"\toolchain\SharedTypeDescriptors-hotfix-2026-09-16.ebx"
-CATALOG = CAPTURE + r"\pre-update-1.4.3.1-2026-09-29\collection\asset-catalog.json"
-DECODER = Path(__file__).resolve().parent / "frosty-ebx-decode.py"
+import buildpaths
+
+DECODER = Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py"
 TEXT_FIELD = "Field_3d34898a"
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("ebx", nargs="+")
-ap.add_argument("--strings", default=STRINGS)
-ap.add_argument("--descriptors", default=DESCRIPTORS)
-ap.add_argument("--catalog", default=CATALOG, help="asset-catalog.json used to name imports")
+ap.add_argument("--build", help="build label (default: the open build)")
+ap.add_argument("--strings")
+ap.add_argument("--descriptors")
+ap.add_argument("--catalog", help="asset-catalog.json used to name imports")
 ap.add_argument("--out")
 a = ap.parse_args()
+build = a.build or buildpaths.open_build()
+a.strings = a.strings or str(buildpaths.strings(build))
+a.descriptors = a.descriptors or str(buildpaths.descriptors(build))
+catalogs = [a.catalog] if a.catalog else buildpaths.catalogs(build)
 
 strings = {}
 for line in open(a.strings, encoding="utf-8"):
     k, _, v = line.rstrip("\n").partition("\t")
     strings[k.upper()] = v
 guid_path = {}
-if os.path.exists(a.catalog):
-    guid_path = {x["guid"].lower(): x["path"] for x in json.load(open(a.catalog, encoding="utf-8-sig"))["assets"]}
-else:
-    print(f"Catalog not found, imports stay as GUIDs: {a.catalog}", file=sys.stderr)
+for catalog in catalogs:   # buildpaths order: the first catalog that lists a GUID names it
+    if os.path.exists(catalog):
+        for x in json.load(open(catalog, encoding="utf-8-sig"))["assets"]:
+            guid_path.setdefault(x["guid"].lower(), x["path"])
+    else:
+        print(f"Catalog not found, its imports stay as GUIDs: {catalog}", file=sys.stderr)
 
 def text_of(obj):
     v = obj.get(TEXT_FIELD) if isinstance(obj, dict) else None

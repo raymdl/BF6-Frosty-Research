@@ -5,7 +5,7 @@ D = settings.D
 RUN = settings.RUN
 REPO = settings.REPO
 SITE = settings.SITE
-spec = importlib.util.spec_from_file_location("dec", REPO / "scripts/frosty-ebx-decode.py")
+spec = importlib.util.spec_from_file_location("dec", REPO / "site-scripts/frosty-ebx-decode.py")
 dec = importlib.util.module_from_spec(spec); spec.loader.exec_module(dec)
 types = dec.type_descriptors(settings.DESCRIPTORS)
 byguid = settings.byguid()
@@ -77,5 +77,4 @@ def registry():
 
 
 def identities():
-    j = json.load(open(REPO / "reference-data/provenance/frosty-weapon-identities.json", encoding="utf-8"))["weapons"]
-    return j
+    return settings.identities()

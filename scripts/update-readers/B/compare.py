@@ -1,7 +1,7 @@
 """Validate derived.json (2.1.1.0 raw) against the site's current data for the 63 existing weapons, then build
 proposed.json for the four new weapons with the same functions. Writes validation.json and proposed.json.
 
-Site rules reproduced (sources: site scripts frosty-hit-zones.py / frosty-ballistics.py / frosty-collateral.py, docs):
+Site rules reproduced (sources: site scripts frosty-hit-zones.py / frosty-ammo.py and frosty-material-grid-read.py here, docs):
   ammo id        Frosty attachment suffix after _AMO_ (AMMO_BY_SUFFIX of frosty-hit-zones.py; PolymerLinks added here)
   cost           attachment Field_6ee865a5
   default        ammunition attachment id listed in the Equipment preset flagged Field_b656da95

@@ -13,7 +13,7 @@ def key(route,raw):return (route.lower(),raw.lower())
 def main():
  p=argparse.ArgumentParser();p.add_argument('--manifest',required=True,type=pathlib.Path);p.add_argument('--db',required=True,type=pathlib.Path);p.add_argument('--out',required=True,type=pathlib.Path);a=p.parse_args()
  if a.out.exists():raise SystemExit(f'refusing to overwrite {a.out}')
- m=json.loads(a.manifest.read_text(encoding='utf-8'));root=pathlib.Path(m['repoRoot']);d=runpy.run_path(str(root/'scripts'/'frosty-ebx-decode.py'))
+ m=json.loads(a.manifest.read_text(encoding='utf-8'));root=pathlib.Path(m['repoRoot']);d=runpy.run_path(str(root/'site-scripts'/'frosty-ebx-decode.py'))
  c=sqlite3.connect(a.db.resolve().as_uri()+'?mode=ro',uri=True);c.row_factory=sqlite3.Row
  expdesc=m['build']['descriptorSha256'];head=m['build']['head'];tc={};loaded={};caps={};fail=[];results=[]
  def load(route,raw):
@@ -87,7 +87,7 @@ def main():
   if not r['verified']:fail.append(r)
  if a.out.exists():raise SystemExit(f'refusing to overwrite {a.out}')
  a.out.mkdir(parents=True)
- report={'schemaVersion':1,'readOnly':True,'manifest':str(a.manifest),'database':str(a.db),'decoder':str(root/'scripts'/'frosty-ebx-decode.py'),'artifactSha256':{'manifest':sha(a.manifest),'decoder':sha(root/'scripts'/'frosty-ebx-decode.py')},'build':m['build'],'captureCount':len(caps),'captures':list(caps.values()),'assertionCount':len(results),'failureCount':len(fail),'assertions':results,'failures':fail,'limits':m.get('limits',[])}
+ report={'schemaVersion':1,'readOnly':True,'manifest':str(a.manifest),'database':str(a.db),'decoder':str(root/'site-scripts'/'frosty-ebx-decode.py'),'artifactSha256':{'manifest':sha(a.manifest),'decoder':sha(root/'site-scripts'/'frosty-ebx-decode.py')},'build':m['build'],'captureCount':len(caps),'captures':list(caps.values()),'assertionCount':len(results),'failureCount':len(fail),'assertions':results,'failures':fail,'limits':m.get('limits',[])}
  (a.out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(json.dumps({'captures':len(caps),'assertions':len(results),'failures':len(fail),'out':str(a.out)}));return 1 if fail else 0
 if __name__=='__main__':raise SystemExit(main())

@@ -6,7 +6,7 @@ Columns: hash, leaf name, count, other names, sample owners. Run once per build 
 import collections, importlib.util, pathlib
 import settings
 
-spec = importlib.util.spec_from_file_location("dec", settings.REPO / "scripts/frosty-ebx-decode.py")
+spec = importlib.util.spec_from_file_location("dec", settings.REPO / "site-scripts/frosty-ebx-decode.py")
 dec = importlib.util.module_from_spec(spec); spec.loader.exec_module(dec)
 types = dec.type_descriptors(settings.DESCRIPTORS)
 pairs = collections.defaultdict(collections.Counter)

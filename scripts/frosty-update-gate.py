@@ -5,10 +5,12 @@ only when every check passes, and prints one line per check.
 
   python scripts/frosty-update-gate.py --build "<datamining>/builds/<build>" --site "<Analyzer repo>"
       [--checklist docs/updates/<build>-checklist.md] [--skip site-checks]
+  python scripts/frosty-update-gate.py --build ... --site ... --write-mapping     (writes the file the mapping check wants)
 
 Checks, in order:
   site-data      node scripts/validate-data.mjs in the site repo (the push and CI check)
-  site-checks    the checks of scripts/frosty-check-all.py against the committed site data
+  site-checks    the checks of scripts/frosty-check-all.py against the committed site data, the material grids
+                 behind the hit zones included, and no data section without a check or a written reason
   checklist      scripts/checklist-site-check.py: every applied checklist row holds on the site
   records        scripts/frosty-records.py check: 0 errors in receipts, records and generated files
   cells          no empty result, cost, found or site cell in a ticked checklist row, or in any row of a
@@ -16,9 +18,6 @@ Checks, in order:
   mapping        the newest site-to-game mapping file holds what the generator writes now from the site
                  data now. When its recorded hashes are current that is settled; when they are not, the
                  mapping is generated again into a temporary folder and compared choice by choice
-  grids          the material grids behind the hit zones and collateral values are the ones last read
-                 (reference-data/frosty/material-grid-reads.json). Grids are left out of every route
-                 list, so the raw comparison never shows that one changed; this compares the catalogs
 
   --self-test runs a control for each check that has a cheap one: a broken copy that the check
   must fail. A control that passes is itself a failure.
@@ -26,13 +25,12 @@ Checks, in order:
 A new lesson that can be checked by a script goes here, as one more check with a control, before
 it goes anywhere as prose (Analyzer docs/working/UPDATE_PROCESS_PLAN_2026-12-08.md).
 """
-import argparse, hashlib, json, re, subprocess, sys, tempfile
+import argparse, datetime, hashlib, json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 RES = Path(__file__).resolve().parent.parent
 MAPPING_GLOB = "frosty-site-attachment-mapping-*.json"
 GENERATOR = "scripts/frosty-attachment-tooltips.py"
-GRID_READS = RES / "reference-data/frosty/material-grid-reads.json"
 SITE_FILES = ("data/weapons.json", "data/attachments.json", "data/ammo.json")
 CELL_COLUMNS = ("Result", "Cost", "Found", "Site")
 
@@ -95,19 +93,48 @@ def check_cells(a, text=None):
     return not bad, (f"{len(bad)} empty cells: " + ", ".join(f"line {n} {c}" for n, c in bad[:8])) if bad else "no empty cells"
 
 
-def regenerate_mapping(a):
-    """The mapping the site's generator writes now, from the build and the committed site data."""
+def raw_arguments(a):
     import buildpaths
     raw = [x for f in buildpaths.raw_roots(a.build) for x in ("--raw", str(f))]
-    raw += ["--descriptors", str(buildpaths.descriptors(a.build)), "--strings", str(buildpaths.strings(a.build))]
-    raw += [x for f in buildpaths.catalogs(a.build) for x in ("--catalog", str(f))]
+    raw += ["--descriptors", str(buildpaths.descriptors(a.build))]
+    return raw + [x for f in buildpaths.catalogs(a.build) for x in ("--catalog", str(f))], str(buildpaths.strings(a.build))
+
+
+def regenerate_mapping(a):
+    """The bytes of the mapping the site's generator writes now, from the build and the committed site data."""
+    raw, strings = raw_arguments(a)
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "mapping.json"
         code, tail = run([sys.executable, "-B", GENERATOR, "Common/Hardware/Weapons", str(Path(tmp) / "tooltips.json"),
-                          *raw, "--mapping-json", str(out)], a.site)
+                          *raw, "--strings", strings, "--mapping-json", str(out)], a.site)
         if code or not out.exists():
             raise RuntimeError(f"the mapping generator failed: {tail}")
-        return json.loads(out.read_text(encoding="utf-8"))
+        return out.read_bytes()
+
+
+def write_mapping(a):
+    """--write-mapping: new dated mapping and descriptions files, each only when its content changed."""
+    folder, today = RES / "reference-data/provenance", datetime.date.today().isoformat()
+    raw, strings = raw_arguments(a)
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "descriptions.json"
+        code, tail = run([sys.executable, "-B", "scripts/frosty-descriptions.py", "Common", strings, str(out), *raw], RES)
+        if code or not out.exists():
+            sys.exit(f"the descriptions script failed: {tail}")
+        texts = out.read_bytes()
+    try:
+        mapping = regenerate_mapping(a)
+    except RuntimeError as error:
+        sys.exit(str(error))
+    for stem, new, content in (("frosty-attachment-descriptions", texts, lambda d: d["attachments"]),
+                               ("frosty-site-attachment-mapping", mapping, mapping_choices)):
+        newest = sorted(folder.glob(stem + "-*.json"))[-1]
+        if content(json.loads(newest.read_text(encoding="utf-8"))) == content(json.loads(new)):
+            print(f"{newest.name}: unchanged")
+            continue
+        target = folder / f"{stem}-{today}.json"
+        target.write_bytes(new)
+        print(f"WROTE {target.name}: run frosty-check-all.py --write again (the screenshot importer reads it)")
 
 
 def mapping_choices(doc):
@@ -120,44 +147,24 @@ def check_mapping(a, mapping=None, fresh=None):
         return False, "no mapping file found"
     path = Path(mapping) if mapping else files[-1]
     doc = json.loads(path.read_text(encoding="utf-8"))
-    current = {canon_sha(root / GENERATOR) for root in (RES, a.site) if (root / GENERATOR).exists()}
     hashes = doc.get("siteHashes") or {}
-    if doc.get("generatorSha256") in current and all(
+    if doc.get("generatorSha256") == canon_sha(a.site / GENERATOR) and all(
             (a.site / rel).exists() and hashlib.sha256((a.site / rel).read_bytes()).hexdigest() == hashes.get(rel)
             for rel in {*SITE_FILES, *hashes}):
         return True, f"{path.name}: current"
     try:
-        old, new = mapping_choices(doc), mapping_choices(fresh or regenerate_mapping(a))
+        old, new = mapping_choices(doc), mapping_choices(fresh or json.loads(regenerate_mapping(a)))
     except RuntimeError as error:
         return False, str(error)
     changed = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
     if changed:
         return False, (f"{path.name}: {len(changed)} choices differ from what the generator writes now, first "
-                       f"{'/'.join(changed[0])}: write a new dated mapping")
+                       f"{'/'.join(changed[0])}: run this script with --write-mapping")
     return True, f"{path.name}: older than the generator or site data, but all {len(new)} choices are the same"
 
 
-def grid_hashes(build):
-    """{path: catalog SHA-1} of every level material grid in the build's main capture."""
-    doc = json.loads((build / "capture/collection/asset-catalog.json").read_text(encoding="utf-8"))
-    return {x["path"].lower(): x["sha1"] for x in doc["assets"] if x["path"].lower().endswith("/materialgrid_win32")}
-
-
-def check_grids(a, reads=None, current=None):
-    reads = reads or json.loads(GRID_READS.read_text(encoding="utf-8"))
-    current = current or grid_hashes(a.build)
-    if not reads["grids"]:
-        return False, f"{GRID_READS.name} lists no grid"
-    changed = [p.split("/")[-2] for p, sha in reads["grids"].items() if current.get(p) != sha]
-    if changed:
-        return False, (f"{', '.join(changed)} changed since the read on {reads['build']}: run "
-                       "scripts/frosty-material-grid-read.py --write (it says what to capture)")
-    return True, f"{len(reads['grids'])} grids as read on {reads['build']}"
-
-
 CHECKS = [("site-data", check_site_data), ("site-checks", check_site_checks), ("checklist", check_checklist),
-          ("records", check_records), ("cells", check_cells), ("mapping", check_mapping),
-          ("grids", check_grids)]
+          ("records", check_records), ("cells", check_cells), ("mapping", check_mapping)]
 
 
 def self_test(a):
@@ -207,12 +214,6 @@ def self_test(a):
         (tmp / "frosty-2000-01-01-gate-control.json").write_text(json.dumps({"record": {"v": 1, "kind": "lead"}}), encoding="utf-8")
         code, _ = run([sys.executable, "scripts/frosty-records.py", "check-receipt", str(tmp / "frosty-2000-01-01-gate-control.json")], RES)
         results.append(("records", code != 0, "a receipt with an incomplete record"))
-        # grids: the build's own hashes must pass, and one altered hash must fail
-        current = grid_hashes(a.build)
-        path = next(iter(json.loads(GRID_READS.read_text(encoding="utf-8"))["grids"]))
-        same, _ = check_grids(a, {"build": a.build.name, "grids": {path: current.get(path)}}, current)
-        altered, _ = check_grids(a, {"build": a.build.name, "grids": {path: "0" * 40}}, current)
-        results.append(("grids", path in current and same and not altered, "one grid hash altered"))
     for name, caught, what in results:
         print(f"{'caught ' if caught else 'MISSED '} {name:<10} control: {what}")
     print("not controlled here: site-data and site-checks (their failing cases are the update's own work list; "
@@ -226,8 +227,12 @@ def main():
     ap.add_argument("--site", type=Path, required=True, help="Analyzer repository root")
     ap.add_argument("--checklist", type=Path, help="default: docs/updates/<build>-checklist.md in this repo")
     ap.add_argument("--skip", action="append", default=[], choices=[n for n, _ in CHECKS], help="leave a check out (say why in the checklist)")
+    ap.add_argument("--write-mapping", action="store_true",
+                    help="write new dated site-to-game mapping and descriptions files when their content changed, and stop")
     ap.add_argument("--self-test", action="store_true", help="run the controls instead of the checks")
     a = ap.parse_args()
+    if a.write_mapping:
+        return write_mapping(a)
     a.checklist = a.checklist or RES / "docs/updates" / f"{a.build.name}-checklist.md"
     if not a.checklist.exists():
         sys.exit(f"no checklist at {a.checklist}")

@@ -28,7 +28,7 @@ EVIDENCE = {
         "Site attachment choices linked to Frosty attachments, abilities, selectors and UI text", "scripts/frosty-attachment-tooltips.py"),
     "optic-categories": (P + "frosty-optic-category-mapping-2026-09-13.json",
         "Per-weapon Frosty optics, labels and point costs behind the site's optic categories", "scripts/optic-costs.test.mjs"),
-    "tooltip-generator": ("scripts/frosty-attachment-tooltips.py",
+    "tooltip-generator": ("site-scripts/frosty-attachment-tooltips.py",
         "Assets read directly by the tooltip and optic generator", "scripts/frosty-attachment-tooltips.py"),
     "source-arrays": (P + "frosty-array-review-2026-09-09.json",
         "Shared ADS, hipfire, moving and zoom arrays", "scripts/source-arrays.test.mjs"),

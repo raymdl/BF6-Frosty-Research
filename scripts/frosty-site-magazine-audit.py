@@ -30,7 +30,7 @@ def main():
     catalog = read(repo / 'data/attachments.json')
     handling = read(repo / 'reference-data/provenance/frosty-attachment-handling-generated.json')
     followup = read(repo / 'reference-data/provenance/frosty-handling-mapping-followup.json')
-    spec = importlib.util.spec_from_file_location('cfg', repo / 'scripts/frosty-configuration.py')
+    spec = importlib.util.spec_from_file_location('cfg', repo / 'site-scripts/frosty-configuration.py')
     cfg = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cfg)
     xml_cache, xml_hashes = {}, {}
@@ -53,7 +53,7 @@ def main():
     graph, issues = cfg.attachment_graph(root, weapons, xml, ability_progressions=extras)
     graph = {r.get('sourceKey') or r['attachmentXml']: r for r in graph}
     identities = {(r['weapon'], r['attachment']): r for r in handling['rows'] if r['slot'] == 'mag'}
-    reader = runpy.run_path(str(repo / 'scripts/frosty-ebx-decode.py'))
+    reader = runpy.run_path(str(repo / 'site-scripts/frosty-ebx-decode.py'))
     db = sqlite3.connect((args.report_dir / 'coverage-decoder-v5.sqlite').resolve().as_uri() + '?mode=ro', uri=True)
     db.row_factory = sqlite3.Row
     td_cache, ebx_cache = {}, {}

@@ -20,7 +20,7 @@ def main():
     ap.add_argument('--details', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
-    new_path = Path(__file__).with_name('frosty-ebx-decode.py')
+    new_path = (Path(__file__).resolve().parents[1] / "site-scripts" / 'frosty-ebx-decode.py')
     old, new = runpy.run_path(str(args.old_reader)), runpy.run_path(str(new_path))
     db = sqlite3.connect(f'{args.db.resolve().as_uri()}?mode=ro', uri=True)
     db.row_factory = sqlite3.Row

@@ -155,7 +155,7 @@ image links and a pointer to an object that holds one 32-bit id.
 ### Apply and check
 
 1. Update `name` in `data/weapons.json` and `siteName` in the identity map together;
-   `scripts/frosty-configuration.py` requires them to be equal.
+   `site-scripts/frosty-configuration.py` requires them to be equal.
 2. Do not rename screenshot folders. The audit scripts compare names without case and
    punctuation.
 3. Run `node scripts/validate-data.mjs` and the tests.
@@ -373,7 +373,7 @@ record (below).
 
 To repeat after an update: refresh the manifest and strings, batch-export
 `Common/UI/Static/Metadata/Attachments/**/AD_*`, run the resolver and inspect its error
-count. In 1.4.3.0 Frosty could not read these assets; use `scripts/frosty-ebx-decode.py`
+count. In 1.4.3.0 Frosty could not read these assets; use `site-scripts/frosty-ebx-decode.py`
 ([Tools](TOOLS.md#sdk-and-decoding)).
 
 ## Attachment and optic names (AAM records)
@@ -535,8 +535,8 @@ gave `--raw capture/collection/raw` first and then one `--raw` for each of
 `reports/season5-generator-gaps-2026-10-13/raw` (no file appears in more than one).
 
 ```powershell
-python scripts/frosty-attachment-tooltips.py '<Frosty export root>/Common/Hardware/Weapons' data/attachment-tooltips.json --frosty-root '<Frosty export root>' --mapping-json reference-data/provenance/frosty-site-attachment-mapping-<date>.json --optic-mapping-json reference-data/provenance/frosty-optic-category-mapping-<date>.json
-python scripts/frosty-attachment-tooltips.test.py
+python site-scripts/frosty-attachment-tooltips.py '<Frosty export root>/Common/Hardware/Weapons' data/attachment-tooltips.json --frosty-root '<Frosty export root>' --mapping-json reference-data/provenance/frosty-site-attachment-mapping-<date>.json --optic-mapping-json reference-data/provenance/frosty-optic-category-mapping-<date>.json
+python site-scripts/frosty-attachment-tooltips.test.py
 node --test scripts/attachment-effects.test.mjs scripts/optic-costs.test.mjs
 node scripts/validate-data.mjs
 node scripts/validate-ship-surface.mjs

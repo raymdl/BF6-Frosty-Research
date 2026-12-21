@@ -1,13 +1,13 @@
 # Game update: Haiku worker briefs
 
 Ready briefs for the worker plan in the
-[game update guide](https://github.com/raymdl/BF6-Weapon-Analyzer/blob/main/docs/GAME_UPDATE_GUIDE.md#workers).
+[game update reference](https://github.com/raymdl/BF6-Weapon-Analyzer/blob/main/docs/GAME_UPDATE_REFERENCE.md#workers).
 First used on 12 October 2026 for the 2.1.1.0 patch-note pre-trace
 (`BF6 Datamining/reports/weapon-analyzer-research/2026-10-12-update-2110-pretrace/`).
 
 ## How to launch
 
-- Pick the model per task type (guide, "Workers"): Haiku 5.5 for a fixed script on fixed
+- Pick the model per task type (reference, "Workers"): Haiku 5.5 for a fixed script on fixed
   inputs with a mechanical output; Sonnet 5.5 to decode and compare with a known method, and
   for the availability census; Opus 5.5, or two independent Sonnet 5.5 workers compared, when
   the worker designs its own method or its answer can be "nothing else changed". Each brief
@@ -39,7 +39,7 @@ First used on 12 October 2026 for the 2.1.1.0 patch-note pre-trace
   does not stand in for it.
 - Before any summary to the operator, list where worker reports disagree (counts, verdicts,
   row sets) and resolve or flag each one. Mark each summary line as confirmed by two routes
-  or resting on one worker (guide, "Workers").
+  or resting on one worker (reference, "Workers").
 - Workers do not edit either repo, `BUILD.json`, or anything under `builds\`. The hotfix or
   new-build decision, sealing, decoder changes and site changes stay in the main session.
 
@@ -69,7 +69,7 @@ Inputs (all read-only):
   DOCS/*.md           Earlier findings. grep only; do not read whole files.
 
 Decoder (turns raw .ebx into JSON). Put the .ebx paths, one per line, in a list file:
-  python "C:/Users/royal/Documents/BF6 Frosty Research/scripts/frosty-ebx-decode.py" \
+  python "C:/Users/royal/Documents/BF6 Frosty Research/site-scripts/frosty-ebx-decode.py" \
     --descriptors "C:/Users/royal/Documents/BF6 Datamining/builds/<BUILD>/capture/toolchain/SharedTypeDescriptors.ebx" \
     --ebx-list <list file> --out <output json>
 Use the descriptors file of the client the raw files came from. A few hundred files per call is fine.
@@ -130,8 +130,8 @@ three change lists in Stage 7.
 TASK - patch-note watchlist. Input: <RUN>/patch-notes.txt (the notes as plain text).
 Write watchlist.tsv with one row per line of the notes that states or implies a stored value:
 section, item (weapon / vehicle / gadget name as EA writes it), stat, from value, to value,
-unit, and "asset home" taken from the known-homes table in "Stage 7 - Account for every changed row" in
-C:/Users/royal/Documents/BF6 Weapon Analyzer/docs/GAME_UPDATE_GUIDE.md (leave blank if the
+unit, and "asset home" taken from the known-homes table in "Stage 7 - Assigning rows" in
+C:/Users/royal/Documents/BF6 Weapon Analyzer/docs/GAME_UPDATE_REFERENCE.md (leave blank if the
 table has no row for it). Put fixes with no number in a second file fixes.tsv: section, item,
 EA wording. Skip the sections the orchestrator lists here: <sections to skip>.
 Do not interpret or merge lines; one EA line can produce several rows.
@@ -156,7 +156,7 @@ non-default values.
 
 ```text
 TASK - consistency scan "<scan name>". Read the section "<scan heading>" of
-C:/Users/royal/Documents/BF6 Weapon Analyzer/docs/GAME_UPDATE_GUIDE.md and run exactly that
+C:/Users/royal/Documents/BF6 Weapon Analyzer/docs/GAME_UPDATE_REFERENCE.md and run exactly that
 scan over <file set / script named in the section>. Output scan.tsv with one row per item
 checked and a pass/fail column, and in summary.txt every failing row with the stored values.
 Then compare with the previous build's result at <path>: list rows that are new failures,

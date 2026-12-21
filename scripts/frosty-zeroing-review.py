@@ -33,7 +33,7 @@ def main():
     build = args.datamining / "builds/1.4.3.0"
     raw = build / "capture/collection/raw"
     descriptor = build / "capture/toolchain/SharedTypeDescriptors.ebx"
-    decoder = repo / "scripts/frosty-ebx-decode.py"
+    decoder = repo / "site-scripts/frosty-ebx-decode.py"
     reader = runpy.run_path(str(decoder))
     types = reader["type_descriptors"](descriptor)
     grx_path = build / "xml/xml-overlay/Common/GameSetup/Tweakables/GameRemixer/GRX_Weapons.xml"

@@ -59,7 +59,7 @@ def decode(paths, descriptors, tmp, number):
     listing.write_text("\n".join(str(p) for p in paths) + "\n", encoding="utf-8")
     out = Path(tmp) / f"decoded{number}.json"
     subprocess.run(
-        [sys.executable, str(Path(__file__).with_name("frosty-ebx-decode.py")),
+        [sys.executable, str((Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py")),
          "--descriptors", str(descriptors), "--ebx-list", str(listing),
          "--out", str(out), "--exact-floats"],
         check=True, stdout=subprocess.DEVNULL)

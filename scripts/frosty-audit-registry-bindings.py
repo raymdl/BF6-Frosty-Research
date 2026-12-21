@@ -37,7 +37,7 @@ def main():
     for output in (args.details, args.out):
         if output.exists():
             ap.error(f'Output exists: {output}')
-    reader_path = Path(__file__).with_name('frosty-ebx-decode.py')
+    reader_path = (Path(__file__).resolve().parents[1] / "site-scripts" / 'frosty-ebx-decode.py')
     reader = runpy.run_path(str(reader_path))
     inventory = json.loads(args.inventory.read_text(encoding='utf-8'))
     db = sqlite3.connect(f'{args.db.resolve().as_uri()}?mode=ro', uri=True)

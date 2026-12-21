@@ -21,7 +21,7 @@ def main():
     if detail.exists() or args.out.exists():
         ap.error('Use new output paths.')
     repo = Path(__file__).resolve().parents[1]
-    reader_path = repo / 'scripts/frosty-ebx-decode.py'
+    reader_path = repo / 'site-scripts/frosty-ebx-decode.py'
     reader = runpy.run_path(str(reader_path))
     db = sqlite3.connect((args.report_dir / 'coverage-decoder-v5.sqlite').resolve().as_uri() + '?mode=ro', uri=True)
     db.row_factory = sqlite3.Row

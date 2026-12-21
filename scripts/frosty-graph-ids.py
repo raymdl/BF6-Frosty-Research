@@ -45,7 +45,7 @@ def walk(node, ids):
 with tempfile.TemporaryDirectory() as tmp:
     listing, decoded = Path(tmp) / "sources.txt", Path(tmp) / "decoded.json"
     listing.write_text("\n".join(found) + "\n", encoding="utf-8")
-    subprocess.run([sys.executable, "-I", str(SCRIPTS / "frosty-ebx-decode.py"), "--descriptors", a.descriptors,
+    subprocess.run([sys.executable, "-I", str(SCRIPTS.parent / "site-scripts" / "frosty-ebx-decode.py"), "--descriptors", a.descriptors,
                     "--ebx-list", str(listing), "--out", str(decoded)], check=True, capture_output=True)
     ids = set()
     walk(json.load(open(decoded, encoding="utf-8-sig"))["assets"], ids)

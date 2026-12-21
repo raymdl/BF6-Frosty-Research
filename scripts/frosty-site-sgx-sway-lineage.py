@@ -17,7 +17,7 @@ SIM = ROOT / 'sim/applyAttachments.js'
 UI = ROOT / 'ui/app.js'
 DETAIL = REP / 'frosty-site-sgx-sway-lineage-2026-09-23.jsonl'
 OUT = ROOT / 'reference-data/provenance/frosty-site-sgx-sway-lineage-2026-09-23.json'
-DEC = runpy.run_path(str(ROOT / 'scripts/frosty-ebx-decode.py'))
+DEC = runpy.run_path(str(ROOT / 'site-scripts/frosty-ebx-decode.py'))
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()

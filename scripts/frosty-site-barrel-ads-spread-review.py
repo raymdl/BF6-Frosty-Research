@@ -44,7 +44,7 @@ def main():
     repo = Path(__file__).resolve().parents[1]
     if args.out.exists():
         ap.error('Use a new output path.')
-    reader = runpy.run_path(str(repo / 'scripts/frosty-ebx-decode.py'))
+    reader = runpy.run_path(str(repo / 'site-scripts/frosty-ebx-decode.py'))
     locate = runpy.run_path(str(repo / 'scripts/frosty-site-recoil-audit.py'))['locate']
     db = sqlite3.connect(f'{(args.report_dir / "coverage-decoder-v5.sqlite").resolve().as_uri()}?mode=ro', uri=True)
     db.row_factory = sqlite3.Row

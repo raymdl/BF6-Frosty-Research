@@ -54,7 +54,7 @@ MAX_UNNAMED = 80
 
 
 def load_decoder():
-    spec = importlib.util.spec_from_file_location("ebxdecode", Path(__file__).with_name("frosty-ebx-decode.py"))
+    spec = importlib.util.spec_from_file_location("ebxdecode", (Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 

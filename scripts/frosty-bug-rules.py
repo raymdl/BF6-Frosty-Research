@@ -12,7 +12,7 @@ newly affected and no longer affected. Entries that cannot be decided from files
 never decided here; the "manual" field of a scripted entry says what is left.
 
 It reuses scripts/update-readers (attachment graph, descriptors, raw loader) and
-scripts/frosty-ebx-decode.py; the raw folder must be <data>\builds\<build>\capture\collection\raw
+site-scripts/frosty-ebx-decode.py; the raw folder must be <data>\builds\<build>\capture\collection\raw
 so that the readers find the build's other raw folders (multiplayer copies) and descriptors.
 When the bug list changes, update LISTED, ALSO_IN_TEXT and BY_DESIGN here to match it.
 
@@ -36,7 +36,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 READERS = HERE / "update-readers"
 
 # ---------------------------------------------------------------- baseline: what the bug list says today
-# Weapon names are the site names (frosty-weapon-identities.json). Pair entries use "Weapon / in-game name".
+# Weapon names are the site names. Pair entries use "Weapon / in-game name".
 LISTED = {
     2: ["M45A1"],
     4: ["PP-19"],
@@ -187,8 +187,6 @@ class Weapon:
 
 def roster():
     ident = {w["internalId"].lower(): w["siteName"] for w in rawlib.identities()}
-    j = json.load(open(rawlib.REPO / "reference-data/provenance/frosty-weapon-identities.json", encoding="utf-8"))
-    ident.update({w["internalId"].lower(): w["sourceName"] for w in j.get("identifiedOutsideSite", [])})
     site = set()
     wp = rawlib.SITE / "data/weapons.json"
     if wp.is_file():

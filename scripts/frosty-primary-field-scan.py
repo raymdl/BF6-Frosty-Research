@@ -38,7 +38,7 @@ def main():
         parser.error('legacy mode requires --records, --head, --descriptor-sha256, and --field')
     if args.out.exists():
         parser.error('Output already exists; select a new --out')
-    mod = runpy.run_path(str(args.decoder or ROOT / 'scripts/frosty-ebx-decode.py'))
+    mod = runpy.run_path(str(args.decoder or ROOT / 'site-scripts/frosty-ebx-decode.py'))
     fields = [item.split('=', 1) for item in (args.field or [])]
     records = json.loads(args.records.read_text(encoding='utf-8'))['records'] if args.records else []
     plan = json.loads(args.plan.read_text(encoding='utf-8')) if args.plan else None
@@ -126,7 +126,7 @@ def main():
                 objectClass=body['$class'], objectGuid=body.get('$guid'), values=values))
         report = dict(schemaVersion=1, mode='typed-plan', records=typed_results,
             recordCount=len(typed_results), fieldCount=sum(len(x['values']) for x in typed_results),
-            planSha256=sha(args.plan), decoderSha256=sha(args.decoder or ROOT / 'scripts/frosty-ebx-decode.py'),
+            planSha256=sha(args.plan), decoderSha256=sha(args.decoder or ROOT / 'site-scripts/frosty-ebx-decode.py'),
             limits=['Float32, signed Int32, and one-byte Boolean scalar fields only.',
                     'No native consumption, activation, SDK naming, or semantic mapping established.',
                     'Pointer-backed arrays and specialized naming checks are not covered.'])
@@ -172,7 +172,7 @@ def main():
                             objectClass=body['$class'], values=values))
     report = dict(head=args.head, descriptorSha256=args.descriptor_sha256,
                   inputs=[dict(path=str(p.resolve()), sha256=sha(p))
-                          for p in [args.records, (args.decoder or ROOT / 'scripts/frosty-ebx-decode.py')]],
+                          for p in [args.records, (args.decoder or ROOT / 'site-scripts/frosty-ebx-decode.py')]],
                   records=results, count=len(results),
                   limits=['Configured scalar values only; no native consumption or arithmetic established.',
                           'Field labels require independent source naming evidence.'])

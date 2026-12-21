@@ -954,7 +954,7 @@ The EA target arithmetic remains a hypothesis. No repo/site/capture/git/recordin
 
 ### Angle-damage curves (reviewed addendum, 1 October 2026)
 
-Decoded independently with `scripts/frosty-ebx-decode.py` at build 1.4.3.5, Head 4909002, from `builds\1.4.3.5\reports\vehicles-open-layer3-2026-10-01-0132\raw\Common\Hardware\Vehicles\_VehiclesCommon\AngleDamage\` (Class_afbfd124 points: Field_3901db14 angle in degrees, Field_42fc0f5e multiplier). All nine assets decoded, none failed.
+Decoded independently with `site-scripts/frosty-ebx-decode.py` at build 1.4.3.5, Head 4909002, from `builds\1.4.3.5\reports\vehicles-open-layer3-2026-10-01-0132\raw\Common\Hardware\Vehicles\_VehiclesCommon\AngleDamage\` (Class_afbfd124 points: Field_3901db14 angle in degrees, Field_42fc0f5e multiplier). All nine assets decoded, none failed.
 
 | Curve | Points (angle, multiplier) |
 |---|---|

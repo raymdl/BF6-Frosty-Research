@@ -276,13 +276,13 @@ this review; conservative descriptor-layout warnings remain.
 
 | Area | Generator | Result |
 |---|---|---|
-| Barrel ADS | `scripts/frosty-barrel-ads.py` | 233 unique weapon/barrel selections (234 records). Basic, Short, Light, Cryogenic, Extended Light, Short Light +1; Extended, Heavy, Heavy Extended and both VSSM barrels 0. M4A1 Basic 200 ms; both VSSM barrels 250 ms. |
-| Grip, laser, magazine handling | `scripts/frosty-attachment-handling.py` | 1,487 selections, 5,489 fields. Grips and lasers store per-weapon `frostyModifiers`; magazines use their existing per-weapon fields. |
-| Sniper brakes | `scripts/frosty-sniper-brakes.py` | 16 weapon/brake pairs, +6 amount tiers (`GRM_Recoil_MZL_Bolt_P10`). |
-| Linear Comp and burst | `scripts/frosty-assumption-review.py` | 45 Linear Comp and 8 burst selections (below). |
-| Slots and prerequisites | `scripts/frosty-attachment-compatibility.py` | See [data graph](DATA_GRAPH.md#slots-and-prerequisites). |
-| Collateral, ballistics | `scripts/frosty-collateral.py`, `scripts/frosty-ballistics.py` | See [Weapons](WEAPONS.md). |
-| Tooltips, optic categories | `scripts/frosty-attachment-tooltips.py` | See [UI text](UI_TEXT.md#current-site-mapping). |
+| Barrel ADS | `site-scripts/frosty-barrel-ads.py` | 233 unique weapon/barrel selections (234 records). Basic, Short, Light, Cryogenic, Extended Light, Short Light +1; Extended, Heavy, Heavy Extended and both VSSM barrels 0. M4A1 Basic 200 ms; both VSSM barrels 250 ms. |
+| Grip, laser, magazine handling | `site-scripts/frosty-attachment-handling.py` | 1,487 selections, 5,489 fields. Grips and lasers store per-weapon `frostyModifiers`; magazines use their existing per-weapon fields. |
+| Sniper brakes | `site-scripts/frosty-attachment-effects.py` | 16 weapon/brake pairs, +6 amount tiers (`GRM_Recoil_MZL_Bolt_P10`). |
+| Linear Comp and burst | `site-scripts/frosty-assumption-review.py` | 45 Linear Comp and 8 burst selections (below). |
+| Slots and prerequisites | `site-scripts/frosty-attachment-compatibility.py` | See [data graph](DATA_GRAPH.md#slots-and-prerequisites). |
+| Collateral, ballistics | `scripts/frosty-material-grid-read.py`, `site-scripts/frosty-ammo.py` | See [Weapons](WEAPONS.md). |
+| Tooltips, optic categories | `site-scripts/frosty-attachment-tooltips.py` | See [UI text](UI_TEXT.md#current-site-mapping). |
 
 All generators accept `--root <Frosty export root>`; most accept `--check` for a
 read-only comparison. They stop when a generated field loses its source mapping or the
@@ -612,7 +612,7 @@ These checks resolve exact associations; activation and priority remain open.
   Low (20), Variable High (25), Thermal (25), Thermal Hybrid (35).
   `WEAPON_ATTS[id].sight` restricts categories; `sightPoints` overrides cost (iron 15 on
   six bolt-actions, including the Interdictor since 1.4.3.0).
-- `optic_category` in `scripts/frosty-attachment-tooltips.py` classifies each Frosty
+- `optic_category` in `site-scripts/frosty-attachment-tooltips.py` classifies each Frosty
   optic by its UI label only ("Basic Sight" = iron; variable ranges listed explicitly).
   It stops on an unknown label or two costs for one category on one weapon.
 - `scripts/optic-costs.test.mjs` compares the newest

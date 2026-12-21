@@ -35,6 +35,14 @@ STRINGS = pathlib.Path(os.environ.get("BF6_STRINGS") or BUILD / "capture/fs_us_l
 NEW_WEAPONS = _cfg.get("newWeapons", [])
 
 
+def identities():
+    """The weapons the site holds: siteId, internalId, siteName. The rows are the site's reviewed identity file."""
+    file = sorted((SITE / "reference-data/provenance").glob("frosty-weapon-identities-*.json"))[-1]
+    names = {w["id"]: w["name"] for w in json.loads((SITE / "data/weapons.json").read_text(encoding="utf-8"))}
+    return [{**r, "siteName": names[r["siteId"]]} for r in json.loads(file.read_text(encoding="utf-8"))["weapons"]
+            if r["siteId"] in names]
+
+
 def part(name):
     folder = WORK / name
     folder.mkdir(parents=True, exist_ok=True)

@@ -28,7 +28,7 @@ def main():
     parser.add_argument('--grid', type=Path, action='append', default=[])
     parser.add_argument('--descriptors', type=Path)
     args = parser.parse_args()
-    spec = importlib.util.spec_from_file_location('configuration', ROOT / 'scripts/frosty-configuration.py')
+    spec = importlib.util.spec_from_file_location('configuration', ROOT / 'site-scripts/frosty-configuration.py')
     cfg = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cfg)
     cache, hashes = {}, {}
@@ -117,7 +117,7 @@ def main():
     if args.grid:
         if not args.descriptors:
             parser.error('--descriptors is required with --grid')
-        spec = importlib.util.spec_from_file_location('hit_zones', ROOT / 'scripts/frosty-hit-zones.py')
+        spec = importlib.util.spec_from_file_location('hit_zones', ROOT / 'site-scripts/frosty-hit-zones.py')
         hit = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(hit)
         types, descriptor_hash = hit.type_descriptors(args.descriptors)

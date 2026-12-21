@@ -37,7 +37,7 @@ def main():
     catalog_path = build / "capture/collection/asset-catalog.json"
     catalog = json.loads(catalog_path.read_text())
     desc = build / "capture/toolchain/SharedTypeDescriptors.ebx"
-    spec = importlib.util.spec_from_file_location("decoder", repo / "scripts/frosty-ebx-decode.py")
+    spec = importlib.util.spec_from_file_location("decoder", repo / "site-scripts/frosty-ebx-decode.py")
     decoder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(decoder)
     types = decoder.type_descriptors(desc)
@@ -96,7 +96,7 @@ def main():
         "source": {"buildRecord": json.loads((build / "BUILD.json").read_text()),
                    "catalogFile": str(catalog_path.resolve()), "catalogSha256": sha(catalog_path),
                    "archiveHead": catalog["gameHead"], "sdkVersion": catalog["sdkVersion"],
-                   "descriptorSha256": sha(desc), "decoderSha256": sha(repo / "scripts/frosty-ebx-decode.py"),
+                   "descriptorSha256": sha(desc), "decoderSha256": sha(repo / "site-scripts/frosty-ebx-decode.py"),
                    "scriptSha256": sha(Path(__file__)), "findingsSha256": sha(findings_path)},
         "inventory": {"catalogCount": len(catalog["assets"]), "capturedRawRouteCount": len(raw),
                       "findingStatusesAtStart": dict(statuses), "mechanicCandidateCount": len(candidates),

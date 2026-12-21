@@ -18,7 +18,7 @@ OUT = ROOT / 'reference-data/provenance/frosty-site-ergos-2026-09-23.json'
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 def main():
-    config_spec = importlib.util.spec_from_file_location('cfg', ROOT / 'scripts/frosty-configuration.py')
+    config_spec = importlib.util.spec_from_file_location('cfg', ROOT / 'site-scripts/frosty-configuration.py')
     cfg = importlib.util.module_from_spec(config_spec); config_spec.loader.exec_module(cfg)
     roster = json.loads(ROSTER.read_text(encoding='utf-8'))
     weapons = [{'internalId':r['internalId'],'siteId':r['siteIdentity'],
@@ -39,7 +39,7 @@ def main():
     leaves = [x for x in leaves if x['pointer']!='/ERGOS/0/pts']
     assert len(leaves)==51, len(leaves)
     db=sqlite3.connect(f'{DB.resolve().as_uri()}?mode=ro',uri=True); db.row_factory=sqlite3.Row
-    reader=runpy.run_path(str(ROOT/'scripts/frosty-ebx-decode.py'))
+    reader=runpy.run_path(str(ROOT/'site-scripts/frosty-ebx-decode.py'))
     td_cache={}; decoded={}
     class Located(reader['Ebx']):
         def _read_class(self, cls, offset):
@@ -378,7 +378,7 @@ def main():
     output={'sourceBuild':'1.4.3.0, archive Head 4892017','scope':'Current 51 ERGOS leaves in integrated pending inventory; synthetic /ERGOS/0/pts excluded for spotting receipt.',
       'inventorySource':str(PENDING),'inventorySha256':sha(PENDING),'mappingSha256':sha(MAP),'rosterSha256':sha(ROSTER),
       'siteFileSha256':sha(SITE),'simFileSha256':sha(ROOT/'sim/applyAttachments.js'),'scriptSha256':sha(Path(__file__)),
-      'decoderSha256':sha(ROOT/'scripts/frosty-ebx-decode.py'),'graphMethod':'frosty-configuration.attachment_graph over cached 1.4.3.0 XML overlay; exact attachment GUID → Ability branch/action selector → WB modifier object/effects and GS binding refs.',
+      'decoderSha256':sha(ROOT/'site-scripts/frosty-ebx-decode.py'),'graphMethod':'frosty-configuration.attachment_graph over cached 1.4.3.0 XML overlay; exact attachment GUID → Ability branch/action selector → WB modifier object/effects and GS binding refs.',
       'ergosGraphIssueCount':len(ergo_issues),'unrelatedGlobalGraphIssueCount':len(issues)-len(ergo_issues),'leafCount':len(details),'detailPath':str(DETAIL),'detailSha256':sha(DETAIL),
       'perLeafSourcePathAndRawBytes':True,'activationLimit':'Graph and byte matches establish current-build serialized source and exact per-weapon binding paths; they do not establish runtime activation or the native consumer formula.',
       'detailSchema':'Each detail row is a site leaf; sourceSelections contains every exact matching current site weapon, source weapon, attachment asset/GUID, selector GUID, WB WPM effects, GS binding paths, effect scalar field paths, object indexes, raw byte offsets/hex, raw SHA and descriptor SHA. Local zero-GUID references are aligned through exact XML GUID and verified class-table order.',

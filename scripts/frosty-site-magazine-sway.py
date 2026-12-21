@@ -11,7 +11,7 @@ OUT = ROOT / 'reference-data/provenance/frosty-site-magazine-sway-2026-09-23.jso
 DETAIL = REP / 'frosty-site-magazine-sway-2026-09-23-leaves.jsonl'
 ATTACH = ROOT / 'data/attachments.json'
 SITE = json.loads(ATTACH.read_text(encoding='utf-8'))
-DEC = runpy.run_path(str(ROOT / 'scripts/frosty-ebx-decode.py'))
+DEC = runpy.run_path(str(ROOT / 'site-scripts/frosty-ebx-decode.py'))
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()

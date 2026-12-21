@@ -18,8 +18,8 @@ roster = json.loads((ROOT / 'reference-data/provenance/frosty-audit-roster-2026-
 identity_by_site = {row['siteIdentity']: row for row in roster['roots'] if row.get('siteIdentity')}
 
 field_walker = runpy.run_path(str(ROOT / 'scripts/frosty-audit-fields.py'))['walk']
-reader = runpy.run_path(str(ROOT / 'scripts/frosty-ebx-decode.py'))
-reader_path = ROOT / 'scripts/frosty-ebx-decode.py'
+reader = runpy.run_path(str(ROOT / 'site-scripts/frosty-ebx-decode.py'))
+reader_path = ROOT / 'site-scripts/frosty-ebx-decode.py'
 walker_path = ROOT / 'scripts/frosty-audit-fields.py'
 
 

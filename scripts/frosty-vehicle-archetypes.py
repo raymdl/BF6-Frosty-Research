@@ -47,7 +47,7 @@ def decode(capture_dir, descriptors):
         listing.write_text("\n".join(str(f) for f in files) + "\n", encoding="ascii")
         out = Path(tmp) / "decoded.json"
         subprocess.run(
-            [sys.executable, str(Path(__file__).with_name("frosty-ebx-decode.py")),
+            [sys.executable, str((Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py")),
              "--descriptors", str(descriptors), "--ebx-list", str(listing),
              "--root", str(raw), "--out", str(out)],
             check=True, stdout=subprocess.DEVNULL)

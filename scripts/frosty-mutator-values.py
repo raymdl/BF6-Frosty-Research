@@ -8,7 +8,7 @@ These are shipped defaults; servers can override tweakables at runtime.
 import argparse, importlib.util
 from pathlib import Path
 
-_spec = importlib.util.spec_from_file_location("frosty_raw_tree", Path(__file__).with_name("frosty-raw-tree.py"))
+_spec = importlib.util.spec_from_file_location("frosty_raw_tree", (Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-raw-tree.py"))
 rt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rt)
 

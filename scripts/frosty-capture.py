@@ -1,7 +1,7 @@
 """Capture raw EBX routes from the installed game into the open build, one Frosty process at a time.
 
-  python scripts/frosty-capture.py <name> <route> [<route> ...] [--catalog] [--build 1.4.3.0]
-  python scripts/frosty-capture.py <name> --routes-file <file> [--catalog] [--build 1.4.3.0]
+  python scripts/frosty-capture.py <name> <route> [<route> ...] [--catalog] [--build <build>]
+  python scripts/frosty-capture.py <name> --routes-file <file> [--catalog] [--build <build>]
   python scripts/frosty-capture.py <name> --into capture/pre-update-<client>-<date>/collection --catalog --routes-file <file>
   python scripts/frosty-capture.py <name> --into reports/<client>-check-<date>/collection --catalog --routes-file <file> --update-check
 
@@ -23,6 +23,8 @@ new client, so it is skipped, and record is left to the update procedure after i
 import argparse, json, msvcrt, os, subprocess, sys
 from pathlib import Path
 
+import buildpaths
+
 RESEARCH = Path(__file__).resolve().parent.parent
 DM = r"C:\Users\royal\Documents\BF6 Datamining"
 GAME = r"C:\Program Files\EA Games\Battlefield 6"
@@ -41,7 +43,7 @@ ap.add_argument("--catalog", action="store_true")
 ap.add_argument("--extend-from", help="previous build's asset-catalog.json: also capture new and changed assets that match the route rules")
 ap.add_argument("--route-rules", default=str(RESEARCH / "scripts" / "update-route-rules.json"))
 ap.add_argument("--resource-ids-file", help="file of 16-digit resource IDs whose raw bodies are also captured")
-ap.add_argument("--build", default="1.4.3.0")
+ap.add_argument("--build", help="default: the open build")
 ap.add_argument("--into", help="output folder relative to builds/<build>/ (default reports/<name>)")
 ap.add_argument("--update-check", action="store_true", help="Stage 1 capture: skip guard and record")
 ap.add_argument("--datamining", default=DM)
@@ -57,6 +59,7 @@ if not routes and not a.catalog and not a.resource_ids_file and not a.extend_fro
 if a.update_check and not a.catalog:
     sys.exit("--update-check needs --catalog: the update comparison reads the catalog.")
 
+a.build = a.build or buildpaths.open_build(a.datamining)
 build_dir = Path(a.datamining) / "builds" / a.build
 out = (build_dir / (a.into or Path("reports") / a.name)).resolve()
 if build_dir.resolve() not in out.parents:

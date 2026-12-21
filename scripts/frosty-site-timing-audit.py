@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 DM=Path(r'C:\Users\royal\Documents\BF6 Datamining\builds\1.4.3.0\reports\exhaustive-audit-2026-09-23')
 BUILD=DM.parents[1]
-decoder_path=ROOT/'scripts/frosty-ebx-decode.py'
+decoder_path=ROOT/'site-scripts/frosty-ebx-decode.py'
 decoder_spec=importlib.util.spec_from_file_location('frosty_ebx_decode',decoder_path)
 decoder=importlib.util.module_from_spec(decoder_spec)
 decoder_spec.loader.exec_module(decoder)

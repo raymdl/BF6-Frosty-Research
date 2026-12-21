@@ -20,7 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("hit_zones", ROOT / "scripts/frosty-hit-zones.py")
+_spec = importlib.util.spec_from_file_location("hit_zones", ROOT / "site-scripts/frosty-hit-zones.py")
 hz = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hz)
 
@@ -173,7 +173,7 @@ def main():
     report = {
         "scope": "Research inventory of material-grid record types and projectile-to-soldier/surface records. Not used by the site; semantics of legacy records are unverified.",
         "method": [
-            "Read raw EBX with the bounded MaterialGrid reader from scripts/frosty-hit-zones.py.",
+            "Read raw EBX with the bounded MaterialGrid reader from site-scripts/frosty-hit-zones.py.",
             "Name types by matching descriptor GUIDs with FrostyPlugin/Sdk/ClassGuids.txt (GUID bytes 4-15).",
             "Name MaterialRelationDamageData fields by offset: six Float32 and two Boolean descriptor fields match ClassGuids' names in count, type and order. Offsets 56 and 64 are BF6 fields without names.",
             "Projectile materials come from the hit-zones report (base projectiles and ammo swaps).",

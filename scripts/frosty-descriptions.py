@@ -33,7 +33,7 @@ def resolve(root, reference, strings):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    spec = importlib.util.spec_from_file_location("frosty_raw_tree", Path(__file__).resolve().parent / "frosty-raw-tree.py")
+    spec = importlib.util.spec_from_file_location("frosty_raw_tree", Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-raw-tree.py")
     raw_tree = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(raw_tree)
     parser.add_argument("xml_root", type=Path,

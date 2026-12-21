@@ -43,7 +43,7 @@ def std_magazine(internal):
 
 
 # --- convention checks on the existing 63 -------------------------------------------------------------
-ids = json.load(open(lib.REPO / "reference-data/provenance/frosty-weapon-identities.json", encoding="utf-8"))["weapons"]
+ids = lib.settings.identities()
 site = {w["id"]: w for w in json.load(open(lib.SITE / "data/weapons.json", encoding="utf-8"))}
 checks = {"stdMagazinePackagesOnExisting": [], "animationIndexDiffersFromTransitionIndex": [], "calFromBullet": [0, 0, []]}
 for e in ids:

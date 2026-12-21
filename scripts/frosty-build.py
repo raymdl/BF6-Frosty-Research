@@ -204,7 +204,7 @@ def cmd_guard(root, build, game):
 
 
 def load_decoder():
-    here = Path(__file__).resolve().parent / "frosty-ebx-decode.py"
+    here = Path(__file__).resolve().parents[1] / "site-scripts" / "frosty-ebx-decode.py"
     spec = importlib.util.spec_from_file_location("frosty_ebx_decode", here)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -236,7 +236,7 @@ def cmd_client_check(root, build, game, runtime):
              "checkedUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     if same:
         print("Type layouts are identical. If the asset catalog is also unchanged, this is a client")
-        print("update of the same data build (see docs/GAME_UPDATE_GUIDE.md, Stage 1).")
+        print("update of the same data build (see docs/GAME_UPDATE_REFERENCE.md, \"Hotfix or new build\").")
         print("Copy the runtime SharedTypeDescriptors.ebx into capture/toolchain/ under a new name and")
         print(f"add this entry to {bdir / 'BUILD.json'} clients:")
     else:

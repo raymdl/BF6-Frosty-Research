@@ -10,7 +10,6 @@ run under live in these files, and they win where this page differs:
 - [Worker brief preamble](../working/frosty-worker-brief.txt) and
   [worker conventions](../working/frosty-worker-conventions.txt)
 - The research queue's [working rules](../working/FROSTY_RESEARCH_QUEUE.md#working-rules)
-- The review skill, `.claude/skills/review-frosty-research/SKILL.md`
 - The [capture plan](../working/BF6_CAPTURE_PRIORITIES.md) for the recording rule
 
 Model and usage-budget choices change often and are set in each session prompt, so

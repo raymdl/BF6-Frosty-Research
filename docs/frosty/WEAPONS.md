@@ -311,7 +311,7 @@ The dated Sym disagreement count does not establish a build change by itself.
 - Multipliers are in the level material grids, not in weapon assets. Read the grids as
   raw EBX with the bounded reader ([Tools](TOOLS.md#raw-ebx-scripts)); never export them
   as XML.
-- `scripts/frosty-hit-zones.py` maps each weapon/ammo projectile material to the head,
+- `site-scripts/frosty-hit-zones.py` maps each weapon/ammo projectile material to the head,
   torso and limb arrays. At the 1.4.3.0 run ([receipt](../../reference-data/provenance/frosty-hit-zones-2026-09-15.json)):
   63 weapons and 328 ammo choices; both maps (MP_Abbasid, MP_Badlands) agree. The site
   file now also lists the four Season 5 weapons.
@@ -325,7 +325,7 @@ The dated Sym disagreement count does not establish a build change by itself.
   0.67 → 1.0; headshot stays 1.75.
 - 2.1.3.0 (16 December 2026): all 34 multiplayer grids changed by catalog SHA-1. The Abbasid and Badlands
   grids hold the same soldier multipliers and collateral row as before: all 69 weapons and 366 ammo choices on the site match,
-  collateral included: 364 stored values and the two M357 Trait choices that use the ammunition's class value ([read record](../../reference-data/frosty/material-grid-reads.json)).
+  collateral included: 364 stored values and the two M357 Trait choices that use the ammunition's class value.
 - Evidence: [frosty-hit-zones-2026-09-15.json](../../reference-data/provenance/frosty-hit-zones-2026-09-15.json)
   and the material-grid inventory
   ([frosty-material-grid-inventory-2026-09-14.json](../../reference-data/provenance/frosty-material-grid-inventory-2026-09-14.json)).
@@ -354,7 +354,7 @@ damage-number test. [Receipt](../../reference-data/provenance/frosty-2026-09-27-
   VSSM.
 - 25 projectile-swap branch records: 14 with drag 0.0035, 10 with 0.002, one with 0.0025
   (SV-98 Perst4 → `PD_SP_Enemy_762x54mmR_Bolt`, outside the ammo map).
-- `scripts/frosty-ballistics.py` generates per-weapon/ammo projectile links
+- `site-scripts/frosty-ammo.py` checks and writes per-weapon/ammo projectile links
   (`data/ballistics.json`). It rejects stale XML hashes, missing ammo attachments, roster
   mismatches and SP projectiles. 1.4.3.0 changed only labels and hashes.
 - Two unsupported Lightweight ammo choices (M60, M121 A2) were removed: no Frosty
@@ -465,7 +465,7 @@ this does not establish native zeroing. [Receipt](../../reference-data/provenanc
   `CollateralMultiplierAttributeDelegate` resource `FB59FAF31E5E634B` has the same ten
   values at byte 140.
 - Rule: base plus steps, clamped to 0..9 (operator confirmed). M121 A2 Tungsten:
-  6 + 3 + 1 = 10 → 9 → 1.00. `scripts/frosty-collateral.py` generates all 328 values.
+  6 + 3 + 1 = 10 → 9 → 1.00. `scripts/frosty-material-grid-read.py` checks and writes the site values.
 
 The [L40 prior-evidence review](../../reference-data/provenance/frosty-2026-09-24-L40-collateral-route-review.json)
 found no new link from the named index to native table selection. Keep the
@@ -1004,9 +1004,9 @@ L4038). Three recoil packages carry it, read from the 2.1.1.0 raw capture
 
 | Asset | Amount exponent | Variation exponent | Bound under |
 |---|---:|---:|---|
-| `Bipod/GRM_BipodDeployed_BTM_P50` | +10 | −4 | the bipod part selector `a5578cf4` on automatic weapons and DMRs |
+| `Bipod/GRM_BipodDeployed_BTM_P50` | +10 | −4 | the bipod part selector `a5578cf4` on automatic weapons, DMRs and the L115 (site bug list entry 40) |
 | `Grippod/GRM_GrippodDeployed_BTM_P30` | +8 | −4 | the PTT, QD and Classic grip pod selectors on every grip pod weapon |
-| `Bipod/GRM_BipodDeployed_Bolt_BTM_P50` | +30 | −5 | the bipod on bolt-actions; also the QD and Classic grip pods on PSR, M2010 ESR, SV-98 and Mini Scout (ELR-40 binds both packages; Interdictor and L115 grip pods bind only `_P30`) |
+| `Bipod/GRM_BipodDeployed_Bolt_BTM_P50` | +30 | −5 | the bipod on the six other bolt-actions; also the QD and Classic grip pods on PSR, M2010 ESR, SV-98 and Mini Scout (ELR-40 binds both packages; Interdictor and L115 grip pods bind only `_P30`) |
 
 The `_P30` and `_P50` files differ only in the two amount operands (`Field_4692836a`
 0x08 against 0x0a). Grip pods also bind `GRM_Recoil_BTM_P20` (+2 amount tiers) with no
@@ -1216,7 +1216,7 @@ spread before selecting a different model.
   ([L19](../../reference-data/provenance/frosty-2026-09-24-L19-controller-recovery-operand.json)).
   Their runtime composition remains unverified.
 - Sniper brakes: `GRM_Recoil_MZL_Bolt_P10` adds 6 amount tiers (ADS and hip);
-  `scripts/frosty-sniper-brakes.py` generates 16 weapon/brake pairs.
+  `site-scripts/frosty-attachment-effects.py` checks the weapon/brake pairs.
 
 **No stance-gated recoil (L4081, 30 October 2026, 2.1.1.0).** All 64 GS `Recoil.*` registry suffixes (32 per aim state) are Unzoomed or Zoomed only, and all 67 GS files share one recoil structure with no stance field; stance columns exist only for spread. The 62 `WM_*` / `GRM_*` routes (31 GRM roots, 31 WM bundles) hold every recoil exponent add in the GRM roots, gated by mounted side or up, bipod or grip pod, and fire mode (six ERG and Match Trigger roots); the catalog has exactly four `CMU_*` condition assets (MountedVertical, MountedHorizontal, BipodActive, SemiAuto) and none is a stance. Importers by GUID: BipodDeployed 51, Grippod 53, bolt bipod 6, MountedPlus 67, `CMU_BipodActive` 45. `GRX_Glacier_Soldier` has no recoil row. Controls: `GRM_MountedPlus*` +3 / -2 and `GRM_BipodDeployed_BTM_P50` +10 / -4 re-read at the L108 offsets. Exhausted; reopen only on an in-game stance difference the serialized values do not explain. [Receipt](../../reference-data/provenance/frosty-2026-10-30-L4081-stance-gated-recoil-census.json).
 
@@ -1306,7 +1306,7 @@ It is the motion that continues while recoil is compensated (L4087). The site do
   not shake less than the Baker's, which agrees with the equal stored values. On both scopes the ring
   is drawn 17 to 24% larger while firing than at rest.
 - **Per-optic table (2.1.3.0, 19 December 2026).** All 398 `WPM_*` files under
-  `Common/Hardware/Weapons` decoded with `scripts/frosty-ebx-decode.py`; 84 hold a `Class_bfd4f199`
+  `Common/Hardware/Weapons` decoded with `site-scripts/frosty-ebx-decode.py`; 84 hold a `Class_bfd4f199`
   object. Push and kick are equal in every one. Lower means less visual push and kick while aimed
   through that optic; the stacking with the global 0.88 is open (above), so read the values against
   each other. Multi-level optics store one value at every zoom level unless noted.
@@ -2020,11 +2020,7 @@ damage, timing or live activation.
 - History: [global-candidates audit](../archive/FROSTY_GLOBAL_CANDIDATES_2026-09-13.md) and
   [stat discovery](../archive/FROSTY_STAT_DISCOVERY_2026-09-13.md).
 
-`frosty-ballistics.py` also reads a raw capture instead of `--root`
-([raw mode](https://github.com/raymdl/BF6-Weapon-Analyzer/blob/main/MAINTENANCE.md#raw-mode)).
-
 ```powershell
-python scripts/frosty-ballistics.py --root '<Frosty export root>' --trace reference-data/provenance/frosty-hit-zones-<date>.json
 python scripts/frosty-global-operands.py --root '<Frosty export root>' --out reference-data/provenance/frosty-global-operands-<date>.json --grid <raw grid 1> --grid <raw grid 2> --descriptors '<runtime>/SharedTypeDescriptors.ebx'
 ```
 
@@ -2541,7 +2537,7 @@ Test: L115 with Basic Barrel, velocity on the stat card or time of flight at a k
 | 621 | 556x45mmNATO_Minigun | automatic | 0.84 | 0.84 | 1 / 1 | 0.84 |
 | 784 | .416Barrett, .416Barrett_Match | sniper | 1 | 1 | 1 / 0.8 | 0.67 |
 
-- Not new: that the head, torso and limb multipliers are read from these arrays is already in [Hit zones](#hit-zones) (scripts/frosty-hit-zones.py, 63 weapons). New here: the arrays equal EA's 1.3.3.0 figures, and the scalar in the same cell is a stale value that must not be used for soldier body parts.
+- Not new: that the head, torso and limb multipliers are read from these arrays is already in [Hit zones](#hit-zones) (site-scripts/frosty-hit-zones.py, 63 weapons). New here: the arrays equal EA's 1.3.3.0 figures, and the scalar in the same cell is a stale value that must not be used for soldier body parts.
 - The arrays hold EA's new stomach and limb figures (0.84 automatic, 0.91 DMR, 0.67 sniper, 1.0 sidearms and shotguns). The scalars hold the old ones.
 - Head table, the same for every bullet: `[1, 1.34, 1.5, 1.75, 1.8, 1, 1, 1, 1, 1, 1, 1.4, 1.57, 1.8, 1.8]`. Indexes 1-3 are EA's old headshot values, 11-13 the new automatic ones.
 - Chest (material 115) is 1.0 everywhere. EA's 'against armor' values need the armor target material, not identified.

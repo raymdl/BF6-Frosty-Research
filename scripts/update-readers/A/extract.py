@@ -288,7 +288,7 @@ def same(a, b):
 
 
 if __name__ == "__main__":
-    ids = json.load(open(lib.REPO / "reference-data/provenance/frosty-weapon-identities.json", encoding="utf-8"))["weapons"]
+    ids = lib.settings.identities()
     site = {w["id"]: w for w in json.load(open(lib.SITE / "data/weapons.json", encoding="utf-8"))}
     decay = json.load(open(lib.SITE / "data/recoil_decay.json", encoding="utf-8"))
     balance = json.load(open(lib.SITE / "data/balance_tables.json", encoding="utf-8"))
