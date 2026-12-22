@@ -409,6 +409,27 @@ def there(step, path):
     return False
 
 
+def job(a, step, made, finished, work):
+    """A Frosty job that a second run repeats unless it finished: `finished` is the last file it writes.
+
+    What an interrupted or failed job left of `made` moves to reports\\interrupted, out of the build and its
+    manifest, so that it is neither taken for a result nor in the way of the next try."""
+    if there(step, finished):
+        return
+    def set_aside():
+        if not DRY and made.exists():
+            target = Path(a.datamining) / "reports" / "interrupted" / f"{a.build}-{made.name}-{datetime.datetime.now():%Y-%m-%d-%H%M%S-%f}"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            made.rename(target)
+            say(f"MOVED: the unfinished {made} -> {target}")
+    set_aside()
+    work()
+    if not DRY and (STEPS[-1][3].startswith("UNEXPECTED") or not Path(finished).exists()):
+        if made.exists():
+            STEPS[-1] = (*STEPS[-1][:3], "UNEXPECTED")
+        set_aside()
+
+
 def adopt_check(source, parent):
     """Copy a Stage 1 check's collection to parent\\collection. Its catalog comes from a rebuilt cache and goes to
     parent\\collection-fresh-cache; its extended route list becomes parent\\raw-routes.txt."""
@@ -442,13 +463,12 @@ def loaded_catalog(a, bdir, parent):
     target = parent / "collection" / "asset-catalog.json"
     if there("loaded-cache catalog", target):
         return
-    if not (parent / "loaded-catalog" / "asset-catalog.json").is_file():
-        rel = parent.relative_to(bdir).as_posix()
-        code, _ = run("loaded-cache catalog", py("frosty-capture.py", "loaded-catalog", "--build", a.build, "--into",
-                                                 f"{rel}/loaded-catalog", "--catalog", "--datamining", a.datamining,
-                                                 "--game", a.game))
-        if code != 0:
-            return
+    made, rel = parent / "loaded-catalog", parent.relative_to(bdir).as_posix()
+    job(a, "loaded-cache catalog", made, made / "asset-catalog.json", lambda: run(
+        "loaded-cache catalog", py("frosty-capture.py", "loaded-catalog", "--build", a.build, "--into",
+                                   f"{rel}/loaded-catalog", "--catalog", "--datamining", a.datamining, "--game", a.game)))
+    if DRY or not made.is_dir():
+        return
     shutil.copyfile(parent / "loaded-catalog" / "asset-catalog.json", target)
     run("record", build_tool(a, "record", a.build))
 
@@ -470,10 +490,11 @@ def graph_bodies(a, bdir, parent, name, more_raw=()):
     else:
         run("graph IDs", py("frosty-graph-ids.py", ids, parent / "collection" / "raw", *more_raw, "--descriptors",
                             Path(a.runtime) / "SharedTypeDescriptors.ebx"))
-    if not there("graph bodies", parent / "graph-bodies"):
-        run("graph bodies", py("frosty-capture.py", name, "--build", a.build, "--into",
-                               f"{parent.relative_to(bdir).as_posix()}/graph-bodies",
-                               "--resource-ids-file", ids, "--datamining", a.datamining, "--game", a.game))
+    made = parent / "graph-bodies"
+    job(a, "graph bodies", made, made / "resource-status.jsonl", lambda: run(
+        "graph bodies", py("frosty-capture.py", name, "--build", a.build, "--into",
+                           f"{parent.relative_to(bdir).as_posix()}/graph-bodies",
+                           "--resource-ids-file", ids, "--datamining", a.datamining, "--game", a.game)))
 
 
 def mp_copies(a, bdir, since):
@@ -482,10 +503,20 @@ def mp_copies(a, bdir, since):
             if (DATE.search(p.parent.name) or [""])[0] >= since]
     if held and there("multiplayer copies", held[-1]):
         return
-    code, text = run("multiplayer copies", py("frosty-mp-copies.py", f"mp-copies-{a.date}", "--build", a.build,
-                                              "--datamining", a.datamining, "--game", a.game))
-    if code and "Nothing to write" in text:
-        STEPS[-1] = (STEPS[-1][0], code, "", "result: the capture already holds every multiplayer copy")
+    def work():
+        code, text = run("multiplayer copies", py("frosty-mp-copies.py", f"mp-copies-{a.date}", "--build", a.build,
+                                                  "--datamining", a.datamining, "--game", a.game))
+        if code and "Nothing to write" in text:
+            STEPS[-1] = (STEPS[-1][0], code, "", "result: the capture already holds every multiplayer copy")
+    made = bdir / "reports" / f"mp-copies-{a.date}"
+    job(a, "multiplayer copies", made, made / "raw-status.jsonl", work)
+
+
+def sight_files(a, bdir, meshes):
+    made = bdir / "reports" / f"sight-files-{a.date}"
+    job(a, "sight files", made, made / "sight-values.tsv", lambda: run(
+        "sight files", py("frosty-sight-diff.py", "export", made.name, "--build", a.build, "--meshes", meshes,
+                          "--datamining", a.datamining, "--game", a.game, isolated=True)))
 
 
 def finish_baseline(a, bdir, info, folder, exe_hash, since, note):
@@ -504,13 +535,12 @@ def finish_baseline(a, bdir, info, folder, exe_hash, since, note):
         say("NOT RUN: no mesh-list.txt found in this build or the previous one.")
         STEPS.append(("sight files", None, "", "UNEXPECTED: no mesh list"))
     else:
-        run("sight files", py("frosty-sight-diff.py", "export", f"sight-files-{a.date}", "--build", a.build,
-                              "--meshes", meshes, "--datamining", a.datamining, "--game", a.game, isolated=True))
+        sight_files(a, bdir, meshes)
 
     say("\n== Toolchain and strings ==")
     copy_toolchain(a, folder / "toolchain")
-    if not there("strings export", folder / "fs_us_loc.strings.tsv"):
-        export_strings(a, folder / "fs_us_loc.strings.tsv")
+    strings = folder / "fs_us_loc.strings.tsv"
+    job(a, "strings export", strings, strings, lambda: export_strings(a, strings))
 
     say("\n== Multiplayer copies ==")
     mp_copies(a, bdir, since)
@@ -1027,8 +1057,8 @@ def window(a):
     graph_bodies(a, bdir, capture, "graph-bodies")
 
     say("\n== 4. Strings ==")
-    if not there("strings export", capture / "fs_us_loc.strings.tsv"):
-        export_strings(a, capture / "fs_us_loc.strings.tsv")
+    strings = capture / "fs_us_loc.strings.tsv"
+    job(a, "strings export", strings, strings, lambda: export_strings(a, strings))
 
     say("\n== 5. Multiplayer copies ==")
     mp_copies(a, bdir, "")
@@ -1042,26 +1072,26 @@ def window(a):
         if lists:
             meshes = lists[-1]
             break
-    if there("sight files", bdir / "reports" / f"sight-files-{a.date}"):
-        pass
-    elif meshes is None:
+    if meshes is None:
         say("NOT RUN: no earlier build has a sight-files mesh-list.txt.")
         STEPS.append(("sight files", None, "", "UNEXPECTED: no mesh list"))
     else:
-        run("sight files", py("frosty-sight-diff.py", "export", f"sight-files-{a.date}", "--build", a.build,
-                              "--meshes", meshes, "--datamining", a.datamining, "--game", a.game, isolated=True))
+        sight_files(a, bdir, meshes)
 
     say("\n== 7. Attachment icon atlas pages ==")
-    if not there("atlas pages", bdir / "reports" / f"attachment-icon-atlases-{a.date}"):
-        export_atlas_pages(a, bdir, fresh_catalog if fresh_catalog.is_file() else collection / "asset-catalog.json")
+    pages = bdir / "reports" / f"attachment-icon-atlases-{a.date}"
+    job(a, "atlas pages", pages, pages / "chunks" / "export-status.tsv", lambda: export_atlas_pages(
+        a, bdir, fresh_catalog if fresh_catalog.is_file() else collection / "asset-catalog.json"))
 
     # Level grids are in no route list (an export of one can exhaust memory), so they are captured raw here.
     say("\n== 7b. Material grids ==")
     held = sorted((bdir / "reports").glob("material-grids-*/raw-status.jsonl"))
     if not (held and there("material grids", held[-1].parent)):
         routes = (RESEARCH / "scripts" / "update-material-grids.txt").read_text(encoding="utf-8").split()
-        run("material grids", py("frosty-capture.py", f"material-grids-{a.date}", *routes, "--build", a.build,
-                                 "--datamining", a.datamining, "--game", a.game))
+        made = bdir / "reports" / f"material-grids-{a.date}"
+        job(a, "material grids", made, made / "raw-status.jsonl", lambda: run(
+            "material grids", py("frosty-capture.py", made.name, *routes, "--build", a.build,
+                                 "--datamining", a.datamining, "--game", a.game)))
 
     bad = [s for s in STEPS if s[3].startswith("UNEXPECTED")]
     say("\n" + "=" * 72)
@@ -1072,8 +1102,8 @@ def window(a):
     say("=" * 72)
 
     say("\n== 8. Catalog files, record, verify (no Frosty) ==")
-    if not there("catalog files", capture / "catalog"):
-        run("catalog files", py("frosty-catalog-files.py", collection / "asset-catalog.json", capture / "catalog"))
+    job(a, "catalog files", capture / "catalog", capture / "catalog" / "ebx_directories.txt", lambda: run(
+        "catalog files", py("frosty-catalog-files.py", collection / "asset-catalog.json", capture / "catalog")))
     run("record", build_tool(a, "record", a.build))
     run("verify", build_tool(a, "verify", a.build))
     say("\n== Summary ==")

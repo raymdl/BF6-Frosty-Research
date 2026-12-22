@@ -15,6 +15,7 @@ hand, and `fill` never touches it. `check` fails while
     table, or in more than one, or is called "nothing stored" and is not in announced-not-in-files.md;
   - a waiting line of announced-not-in-files.md has a hit in this update and was not looked at;
   - a line of the run folder's to-read.md has no assignment in assign-groups.tsv;
+  - a changed file is unclaimed in the run folder's route ledger;
   - a script reported a step as failed, or a filled block is older than the files it is read from.
 """
 import argparse
@@ -319,6 +320,10 @@ class Record:
             open_groups = sorted(found[0] - found[1].keys())
             if open_groups:
                 bad.append(f"Change lists: {len(open_groups)} of {len(found[0])} groups not judged, first {' '.join(open_groups[0])}")
+        ledger = self.folder("run") / "route-ledger.tsv"
+        unclaimed = [l for l in ledger.read_text(encoding="utf-8").splitlines()[1:] if l.split("\t")[2] == "unclaimed"] if ledger.is_file() else []
+        if unclaimed:
+            bad.append(f"Change lists: {len(unclaimed)} changed files unclaimed (route-ledger-summary.md): read them, or acknowledge them in docs/updates/{self.build}-route-acks.json and run `lists` again")
         steps = self.steps()
         bad += [f"{stage}: {step}: {note}" for stage, step, _, _, note in steps if note.startswith("UNEXPECTED")]
         bad += [f"{stage}: no steps recorded" for _, _, stage in STAGES if stage not in {s[0] for s in steps}]
@@ -332,6 +337,9 @@ def new(a):
     if record.page.exists():
         sys.exit(f"{record.page} exists already; use fill.")
     root = Path(a.datamining).resolve()
+    for p in (a.check, a.run):
+        if root not in Path(p).resolve().parents:
+            sys.exit(f"STOP: {p} is not in {root}.")
     inside = lambda p: Path(p).resolve().relative_to(root).as_posix()
     folders = {"old": a.old_build, "check": inside(a.check), "run": inside(a.run)}
     record.page.write_text(PAGE.format(build=a.build, folders=json.dumps(folders)), encoding="utf-8", newline="\n")
@@ -404,6 +412,8 @@ def selftest(a=None):
         (root / "announced.md").write_text(waiting, encoding="utf-8")
         (root / "run/assign-groups.tsv").write_text("list\tgroup\tassignment\treason\n", encoding="utf-8")
         results.append(("a group not judged", any("groups not judged" in i for i in record.open_items())))
+        (root / "run/route-ledger.tsv").write_text("route\tchange\tstate\tby\tnote\nA/B\tchanged\tunclaimed\t\t\n", encoding="utf-8")
+        results.append(("a changed file nobody read", any("1 changed files unclaimed" in i for i in record.open_items())))
         (root / "run/stage3-steps.json").write_text(json.dumps([{"step": "x", "exit": 1, "seconds": 5, "note": "UNEXPECTED"}]), encoding="utf-8")
         results.append(("a failed step", any("Stage 3: x" in i for i in record.open_items())))
     for what, ok in results:

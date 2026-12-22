@@ -147,6 +147,9 @@ def export(a):
             sys.exit(f"STOP: {cmd} failed: {r.stdout[-1500:]} {r.stderr[-1500:]}")
         status = (raw / kind / "export-status.tsv").read_text(encoding="utf-8-sig").splitlines()
         (out / f"export-status-{kind}.tsv").write_text("\n".join(status) + "\n", encoding="utf-8")
+        errors = [l for l in status[1:] if "\terror " in l]
+        if errors:
+            sys.exit(f"STOP: {cmd} wrote {len(errors)} of {len(status) - 1} files with an error, first: {errors[0]}")
         ext = {"textures": ".bin"}.get(kind)
         have = {str(f.relative_to(raw / kind))[:-len(ext)].replace("\\", "/").lower() for f in (raw / kind).rglob("*" + ext)} if ext else set()
         missing[kind] = [l for l in lines if l.lower() not in have] if ext else []

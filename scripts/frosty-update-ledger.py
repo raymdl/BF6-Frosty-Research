@@ -20,7 +20,8 @@ Writes route-ledger.tsv (route, change, state, by, note), route-ledger-counts.js
 route-ledger-summary.md (counts, and the unclaimed routes grouped by folder). Exits 1 if any route
 is unclaimed: read it, give it a reader, or acknowledge its group with a reason.
 
-The acknowledgements file is per build (docs/updates/<build>-route-acks.json): a list of
+Acknowledgements that hold on every update are in scripts/update-standing-acks.json. The build's own
+(docs/updates/<build>-route-acks.json) come first; both have the same shape: a list of
 {"pattern": <regular expression, case ignored, searched in the route>, "reason": <text>}, with an
 optional "change" naming the one kind of change the group covers; the first matching group wins. The
 scope file has the same shape with a "class" name. A pattern that matches nothing is reported.
@@ -74,7 +75,7 @@ def main():
                      decoded if verdict.startswith("decoded") else failed if verdict.startswith("decode failed") else other)
             table.setdefault(route.lower(), (reader, verdict))
 
-    scope, acks = rules(a.scope, "out of scope"), rules(a.acks, "acknowledged")
+    scope, acks = rules(a.scope, "out of scope"), rules(a.acks, "acknowledged") + rules(SCRIPTS / "update-standing-acks.json", "acknowledged on every update")
     used = collections.Counter()
     rows = []
     for key in sorted(universe):
