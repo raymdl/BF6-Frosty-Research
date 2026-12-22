@@ -1537,10 +1537,13 @@ do set speed and both fractions; L115 and Interdictor use M2010's 0.75/0.859155.
 | L115 / L115A3 | 46.142 | 0.8 | 55.542 | 50.611 | 366.667 |
 | Interdictor / DesertTechHTI | 31.915 | 0.8 | 38.860 | 35.928 | 433.334 |
 
-The two alternative RPM columns are hypotheses, not replacements for site values.
-The firing-gate candidate is `60 / (T*Fzoom/S + D + 60/R)`. The Recon candidate
-inherits `T` into the selected block's `-1` time and substitutes its speed; native
-inheritance and activation remain unresolved. The zoom fraction may instead mark
+The firing-gate column, `60 / (T*Fzoom/S + D + 60/R)`, is a hypothesis. The Recon column
+inherits `T` into the selected block's `-1` time and substitutes its speed; the site shows
+it when the Recon class is selected. EA's own Precision tables support that reading: their
+fire-rate key is 47.99995 for the M2010 ESR and 41.85073 for the SV-98, the Recon rates
+(47.99997 and 41.86043), not the base ones. The other rifles' keys are neither their base nor their Recon rate
+(PSR and Interdictor hold the M2010's base 43.9024), so only these two are evidence. No
+recording has timed the bolt with and without Recon. The zoom fraction may instead mark
 when ADS can resume, with firing still gated by the full bolt cycle.
 
 **Attachment effects on the cycle (L117, 29 September).** All 282 site choices of the six
@@ -2990,9 +2993,9 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 | Assault | 12 assault rifles | sprint recovery 166.7 to 133.3 ms; deploy 533.3 to 466.7 ms; holster 200.0 to 166.7 ms |
 | Engineer | 11 SMGs | hip spread 1.804 to 1.352 standing, 2.255 to 1.69 moving |
 | Support | 11 LMGs | ADS one tier faster (for example 433.3 to 366.7 ms on seven of them) |
-| Recon | 7 bolt-action rifles | sway x2.25 to x1.0, and a rechamber override |
+| Recon | 7 bolt-action rifles | sway x2.25 to x1.0; fire rate M2010 ESR 43.90 to 48.00, SV-98 38.21 to 41.86, PSR 38.66 to 42.35, Mini Scout 47.09 to 51.43, L115 46.14 to 50.61, Interdictor 31.91 to 35.93, ELR-40 36.26 to 39.13 RPM |
 
-- **Recon rechamber numbers (L4115 found only a flag in `WM_ReconTrait`; the override itself is in each weapon's WB, and agrees with the Recon rechamber block of the September timing receipt, for example Mini Scout 47.1 to 51.4 RPM):** each bolt-action rifle's WB holds an inline override selected only by the Recon key, raising `BoltActionSpeed`: Mini Scout 0.931 to 1.034, ELR-40 0.825 to 0.9, Interdictor 1.0 to 1.143, PSR 0.9 to 1.0, L115 1.03 to 1.15, SV-98 0.9 to 1.0, M2010 ESR 1.029 to 1.143 (ratios 1.09 to 1.14).
+- **Recon rechamber numbers (L4115 found only a flag in `WM_ReconTrait`; the override itself is in each weapon's WB, and agrees with the Recon rechamber block of the September timing receipt, for example Mini Scout 47.1 to 51.4 RPM):** each bolt-action rifle's WB holds an inline override selected only by the Recon key, raising `BoltActionSpeed`: Mini Scout 0.931 to 1.034, ELR-40 0.825 to 0.9, Interdictor 1.0 to 1.143, PSR 0.9 to 1.0, L115 1.03 to 1.15, SV-98 0.9 to 1.0, M2010 ESR 1.029 to 1.143 (ratios 1.09 to 1.14). Every other value of the block is `-1` (keep the rifle's own) except the two completion fractions, which change only on the Interdictor and L115. Re-read on 2.1.3.0, 22 December 2026: unchanged. The site's effects check reads these into `SOLDIER_EFFECTS.recon.rpmByWeapon`.
 - **Training-path perks that select a weapon modifier (4 of 28):**
   - **Steady Aim** (Support, Fire Support) is the MountedPlus modifier (L108): while mounted, recoil amount exponent +3 and direction variation exponent -2, on all 68 weapons.
   - **Confirmed Kill** (Recon, Sniper): a flag on the seven bolt-action rifles; no stat.
