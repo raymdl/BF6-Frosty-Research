@@ -16,7 +16,7 @@ client (BUILD.json): the build is read as it last was. That leaves out the folde
 hotfix client and the Stage 1 check capture, which is taken on the next build's client. mp-copies folders
 have no identity file: in a build with an earlier client, one dated before the newest client's first
 capture is left out. A newest client with no frostyArchiveHead is an error, not an empty build.
-BF6_CAPTURES_UNTIL=<yyyy-mm-dd> in the environment leaves out reports folders dated later: a replay of a
+BF6_CAPTURES_UNTIL=<yyyy-mm-dd> in the environment leaves out pre-update and reports folders dated later: a replay of a
 saved build pair then reads the captures it read the first time, whatever was captured since.
 """
 import json, os, re, sys
@@ -27,7 +27,7 @@ _DATE = re.compile(r"\d{4}-\d{2}-\d{2}[a-z]?")
 
 
 def _until(path):
-    """False for a reports folder dated after BF6_CAPTURES_UNTIL."""
+    """False for a folder dated after BF6_CAPTURES_UNTIL."""
     until, date = os.environ.get("BF6_CAPTURES_UNTIL"), _DATE.search(path.name)
     return not until or not date or date[0][:10] <= until
 
@@ -66,7 +66,7 @@ def folders(build, datamining=DATAMINING):
         for folder in bdir.glob(pattern):
             if not (folder / "raw-status.jsonl").is_file():
                 continue
-            if group == 3 and not _until(folder.parent if nested else folder):
+            if group >= 2 and not _until(folder.parent if nested else folder):
                 continue
             name = folder.parent.name if nested else folder.name
             if group == 3 and name.startswith("mp-copies-"):

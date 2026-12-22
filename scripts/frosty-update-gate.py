@@ -4,7 +4,7 @@ Run it before the independent review (Stage 10) and again before the final repor
 only when every check passes, and prints one line per check.
 
   python scripts/frosty-update-gate.py --build "<datamining>/builds/<build>" --site "<Analyzer repo>"
-      [--checklist docs/updates/<build>-checklist.md] [--skip site-checks]
+      [--skip site-checks]
   python scripts/frosty-update-gate.py --build ... --site ... --write-mapping     (writes the file the mapping check wants)
 
 Checks, in order:
@@ -12,8 +12,8 @@ Checks, in order:
   site-checks    the checks of scripts/frosty-check-all.py against the committed site data, the material grids
                  behind the hit zones included, and no data section without a check or a written reason
   records        scripts/frosty-records.py check: 0 errors in receipts, records and generated files
-  cells          no empty result, cost, found or site cell in a ticked checklist row, or in any row of a
-                 table with no Done column. An unticked row is not checked: a step not run yet
+  record         scripts/frosty-update-record.py check: docs/updates/<build>.md is complete, every patch-note
+                 line and every line of the change lists accounted for, no failed step
   mapping        the newest site-to-game mapping file holds what the generator writes now from the site
                  data now. When its recorded hashes are current that is settled; when they are not, the
                  mapping is generated again into a temporary folder and compared choice by choice
@@ -24,14 +24,13 @@ Checks, in order:
 A new lesson that can be checked by a script goes here, as one more check with a control, before
 it goes anywhere as prose (Analyzer docs/working/UPDATE_PROCESS_PLAN_2026-12-08.md).
 """
-import argparse, datetime, hashlib, json, re, subprocess, sys, tempfile
+import argparse, datetime, hashlib, json, subprocess, sys, tempfile
 from pathlib import Path
 
 RES = Path(__file__).resolve().parent.parent
 MAPPING_GLOB = "frosty-site-attachment-mapping-*.json"
 GENERATOR = "scripts/frosty-attachment-tooltips.py"
 SITE_FILES = ("data/weapons.json", "data/attachments.json", "data/ammo.json")
-CELL_COLUMNS = ("Result", "Cost", "Found", "Site")
 
 
 def canon_sha(path):
@@ -59,31 +58,10 @@ def check_records(a):
     return code == 0, tail
 
 
-def empty_cells(md):
-    """[(line number, column)] for empty Result / Cost / Found / Site cells. A row counts when its table
-    has no Done column, or its Done cell is ticked; an unticked row may be empty (a step not run yet)."""
-    bad, header = [], None
-    for n, line in enumerate(md.splitlines(), 1):
-        if not line.startswith("|"):
-            header = None
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if set("".join(cells)) <= set("-: "):
-            continue
-        if header is None:
-            header = cells
-            continue
-        if "Done" in header and not cells[header.index("Done")]:
-            continue
-        for col in CELL_COLUMNS:
-            if col in header and header.index(col) < len(cells) and not cells[header.index(col)]:
-                bad.append((n, col))
-    return bad
-
-
-def check_cells(a, text=None):
-    bad = empty_cells(text if text is not None else a.checklist.read_text(encoding="utf-8"))
-    return not bad, (f"{len(bad)} empty cells: " + ", ".join(f"line {n} {c}" for n, c in bad[:8])) if bad else "no empty cells"
+def check_record(a):
+    code, text = run([sys.executable, "scripts/frosty-update-record.py", "check", "--build", a.build.name,
+                      "--datamining", str(a.build.resolve().parent.parent)], RES)
+    return code == 0, text
 
 
 def raw_arguments(a):
@@ -161,7 +139,7 @@ def check_mapping(a, mapping=None, fresh=None):
 
 
 CHECKS = [("site-data", check_site_data), ("site-checks", check_site_checks), ("records", check_records),
-          ("cells", check_cells), ("mapping", check_mapping)]
+          ("record", check_record), ("mapping", check_mapping)]
 
 
 def self_test(a):
@@ -169,17 +147,8 @@ def self_test(a):
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        # cells: empty the first filled Result cell of a ticked row
-        md = a.checklist.read_text(encoding="utf-8")
-        lines, done = md.splitlines(), False
-        for i, line in enumerate(lines):
-            if line.startswith("| x |") and not done:
-                cells = line.strip().strip("|").split("|")
-                if len(cells) > 3 and cells[3].strip():
-                    cells[3] = " "
-                    lines[i], done = "|" + "|".join(cells) + "|", True
-        ok, _ = check_cells(a, "\n".join(lines))
-        results.append(("cells", done and not ok, "emptied one Result cell"))
+        code, _ = run([sys.executable, "scripts/frosty-update-record.py", "selftest"], RES)
+        results.append(("record", code == 0, "its own self-test: an unwritten part, an unplaced note line, an unjudged change"))
         # mapping: with stale hashes, a regenerated mapping that is the same must pass and one that differs must fail
         files = sorted((RES / "reference-data/provenance").glob(MAPPING_GLOB))
         if files:
@@ -208,17 +177,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--build", type=Path, required=True, help="<datamining>/builds/<build>")
     ap.add_argument("--site", type=Path, required=True, help="Analyzer repository root")
-    ap.add_argument("--checklist", type=Path, help="default: docs/updates/<build>-checklist.md in this repo")
-    ap.add_argument("--skip", action="append", default=[], choices=[n for n, _ in CHECKS], help="leave a check out (say why in the checklist)")
+    ap.add_argument("--skip", action="append", default=[], choices=[n for n, _ in CHECKS], help="leave a check out (say why in the record)")
     ap.add_argument("--write-mapping", action="store_true",
                     help="write new dated site-to-game mapping and descriptions files when their content changed, and stop")
     ap.add_argument("--self-test", action="store_true", help="run the controls instead of the checks")
     a = ap.parse_args()
     if a.write_mapping:
         return write_mapping(a)
-    a.checklist = a.checklist or RES / "docs/updates" / f"{a.build.name}-checklist.md"
-    if not a.checklist.exists():
-        sys.exit(f"no checklist at {a.checklist}")
     if a.self_test:
         sys.exit(0 if self_test(a) else 1)
     failed = []

@@ -23,6 +23,7 @@ Rules of evidence: values come from the game files only; a file or field the rul
 capture lacks is reported as an error on that entry, never guessed. Registry (GRX_Weapons)
 overrides are applied only where a rule says so (entries 20 and 24).
 """
+import atexit
 import argparse
 import collections
 import datetime
@@ -96,7 +97,8 @@ def setup(raw):
     build = raw.parents[2]
     os.environ["BF6_BUILD"] = build.name
     os.environ["BF6_DATAMINING"] = str(build.parents[1])
-    work = tempfile.mkdtemp(prefix="bugrules-")   # the readers write their caches here; removed at the end
+    work = tempfile.mkdtemp(prefix="bugrules-")   # the readers write their caches here
+    atexit.register(shutil.rmtree, work, ignore_errors=True)
     os.environ["BF6_READER_WORK"] = work
     sys.path.insert(0, str(READERS / "C"))
     return build, work
@@ -983,6 +985,14 @@ def offer_checks(c, mapping_path, optics_path):
     return res
 
 
+def r41(c):
+    """Frangible that costs more than on most weapons."""
+    cost = {w: a["cost"] for w in c.W for a in w.graph["attachments"] if a["stem"] == "AMO_Frangible"}
+    usual = collections.Counter(cost.values()).most_common(1)[0][0]
+    return {"now": {c.disp(w): ["Attachment_%s_AMO_Frangible.ebx: point cost Field_6ee865a5 = %s; %s on most weapons" % (w.stem, v, usual)]
+                    for w, v in cost.items() if v > usual}}
+
+
 RULES = {
     1: (r1, "A bolt-action bottom-rail action selects more than one package."),
     2: (r2, "An ammunition attachment's ability branch selects U_WPM_AMO_FMJ* in addition to its own ammo package."),
@@ -1010,6 +1020,7 @@ RULES = {
     33: (r33, "A magazine described as 'increased capacity' holds no more rounds than the weapon's default (Std) magazine."),
     34: (r34, "A DMR or bolt-action rifle stores a single zero distance (WB Field_410f6aa8)."),
     40: (r40, "A bolt-action bipod or grip-pod selector binds no GRM_BipodDeployed_Bolt_BTM_* package."),
+    41: (r41, "The Frangible attachment costs more than on most weapons."),
 }
 MANUAL = {   # open entries that only the game can decide
     35: "visual error; the game, not the files, shows it.",
@@ -1035,7 +1046,8 @@ TITLES = {1: "Slim Angled unstated moving-ADS penalty", 2: "Special ammo keeps t
           23: "Scope removes the Optic Accessory slot", 24: "Single Shot sweet spot wider than text", 25: "Deployed bipod/pods without spread binding",
           26: "No semi-auto bloom removal", 27: "Suppressor bound to another selector", 28: "Burst Training reverses the fire-mode cycle",
           29: "Match Trigger has no effect", 30: "Magnifier zoom fixed at 3.00x", 33: "Compact magazine with the Extended text",
-          34: "One fixed zero distance", 40: "Bolt-action bipod/pods with the automatic-weapon reduction"}
+          34: "One fixed zero distance", 40: "Bolt-action bipod/pods with the automatic-weapon reduction",
+          41: "Frangible costs more than on other weapons"}
 
 
 def compare(n, now, listed):
@@ -1121,7 +1133,6 @@ def main():
             print("%2d  ERROR      %s" % (n, v["error"]))
         else:
             print("%2d  %-10s now %-2d new %s | gone %s" % (n, v["status"], len(v["now"]), v["newlyAffected"], v["noLongerAffected"]))
-    shutil.rmtree(work, ignore_errors=True)
     print("wrote", a.out)
     errors = [n for n, v in res.items() if v["status"] == "error"]
     differs = [n for n, v in res.items() if v.get("newlyAffected") or v.get("noLongerAffected")]

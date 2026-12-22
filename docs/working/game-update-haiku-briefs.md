@@ -8,8 +8,8 @@ First used on 12 October 2026 for the 2.1.1.0 patch-note pre-trace
 ## How to launch
 
 - Pick the model per task type (reference, "Workers"): Haiku 5.5 for a fixed script on fixed
-  inputs with a mechanical output; Sonnet 5.5 to decode and compare with a known method, and
-  for the availability census; Opus 5.5, or two independent Sonnet 5.5 workers compared, when
+  inputs with a mechanical output; Sonnet 5.5 to decode and compare with a known method;
+  Opus 5.5, or two independent Sonnet 5.5 workers compared, when
   the worker designs its own method or its answer can be "nothing else changed". Each brief
   heading names its model.
 - Haiku runs as `haiku-worker` (shell and scripts) or `haiku-reader` (reading and searching
@@ -22,8 +22,9 @@ First used on 12 October 2026 for the 2.1.1.0 patch-note pre-trace
 - Save the common brief below as `brief-common.txt` in the run folder and start every task
   prompt with "First read `<run>/brief-common.txt` in full and follow it. Your output folder is
   `<run>/<worker>`." This keeps each prompt short.
-- Build the two shared inputs once, in the main session, before launching:
-  - `raw-index.tsv`: asset route, tab, absolute path of every raw `.ebx` held for the build.
+- Two shared inputs, before launching:
+  - `raw-index.tsv`: asset route, tab, absolute path of every raw `.ebx` held for the build
+    (`stage3` writes it).
   - `roster-flat.tsv`: `reference-data/frosty/roster-values.json` flattened to
     source, stat id, owner asset, value name, value.
 - Launch independent workers in one message so they run in parallel. Workers never run Frosty;
@@ -121,95 +122,19 @@ not present the other results as checked.
 
 Each is appended after the "First read ..." line. Fill the angle-bracket parts.
 
-### A. Patch-note watchlist (while the Stage 1 capture runs; Haiku, `haiku-reader`)
-
-The watchlist locates fields; it does not define the checklist rows, which come from the
-three change lists in Stage 7.
-
-```text
-TASK - patch-note watchlist. Input: <RUN>/patch-notes.txt (the notes as plain text).
-Write watchlist.tsv with one row per line of the notes that states or implies a stored value:
-section, item (weapon / vehicle / gadget name as EA writes it), stat, from value, to value,
-unit, and "asset home" taken from the known-homes table in "Stage 7 - Assigning rows" in
-C:/Users/royal/Documents/BF6 Weapon Analyzer/docs/GAME_UPDATE_REFERENCE.md (leave blank if the
-table has no row for it). Put fixes with no number in a second file fixes.tsv: section, item,
-EA wording. Skip the sections the orchestrator lists here: <sections to skip>.
-Do not interpret or merge lines; one EA line can produce several rows.
-```
-
-### B. Pre-update "from" trace (the day before; Sonnet, one per patch-note section)
-
-Locates the fields the notes point at, so the watchlist pass can read them after the update.
-It does not define the checklist rows.
-
-```text
-TASK - locate the pre-update values for <section>.
-Named files: <routes or route fragments to grep in raw-index.tsv>.
-Anchors already known: <named values from roster-flat.tsv for these files>.
-Targets (EA's "from" values): <T1..Tn, each with the item, the value and the unit>.
-EXTENSION (required): once a target field path is located, decode <the wider file set> and
-write extension.tsv with that field's value for every file. In summary.txt list the items with
-non-default values.
-```
-
-### E. Consistency scan (Stage 6; Sonnet, one scan per worker)
-
-```text
-TASK - consistency scan "<scan name>". Read the section "<scan heading>" of
-C:/Users/royal/Documents/BF6 Weapon Analyzer/docs/GAME_UPDATE_REFERENCE.md and run exactly that
-scan over <file set / script named in the section>. Output scan.tsv with one row per item
-checked and a pass/fail column, and in summary.txt every failing row with the stored values.
-Then compare with the previous build's result at <path>: list rows that are new failures,
-rows that no longer fail, and unchanged failures. Do not explain causes.
-```
-
 ### F. Known-issue list recheck (Stage 8; Haiku, `haiku-worker`, one list per worker; judging the asset-changed rows is a separate Sonnet worker)
 
 ```text
-TASK - recheck the list <list file>. Inputs: <RUN>/changed-routes.txt (raw routes whose
-SHA-256 changed), <RUN>/fixes.tsv and <RUN>/watchlist.tsv (from task A).
+TASK - recheck the list <list file>. Inputs: <RUN>/changed-routes.tsv (raw routes whose
+SHA-256 changed) and <NOTES> (the saved patch notes, every line numbered).
 For each entry of the list write a row in recheck.tsv: entry id or heading, the asset routes
-the entry cites, which of them are in changed-routes.txt, and any patch-note line whose item
+the entry cites, which of them are in changed-routes.tsv, and any patch-note line whose item
 name matches the entry (quote the line). Then the mechanical status only:
   asset-changed        at least one cited route changed
   note-only            a patch-note line matches but no cited route changed
   untouched            neither
 Do not mark anything resolved: that decision is made in the main session from the
 asset-changed and note-only rows.
-```
-
-### G. Watchlist pass (Stage 7, after brief J; Sonnet)
-
-```text
-TASK - read the patch notes against the change rows. Inputs: <RUN>/watchlist.tsv (task A),
-<previous run>/W*/result.json (field paths located the day before), and the J assignment
-files (<RUN>/assign-groups.tsv and assign-start.tsv: list, group, row). For every watchlist line, find the
-checklist rows whose change-list rows sit at its field path or asset home, and write
-watchlist-result.tsv: watchlist line, checklist rows, field path, old value, new value, EA
-from, EA to, match (yes / no / nothing stored). In summary.txt list every "no" and every
-"nothing stored" line: those are "announced, nothing stored" and go to the second-method rule.
-```
-
-### H. Availability census (Stage 7, new content; Sonnet, not Haiku: it must notice when its own rule is wrong)
-
-```text
-TASK - availability census. Input: <RUN>/new-assets.tsv (catalog-added routes) and the new
-build's raw files. For every added Attachment_* record, ammunition record, weapon and gadget
-write census.tsv: item (file name), weapon, has_attachment_record, has_ability_branch
-(<weapon>_ability branch list Field_d7605aab binds it), in_modifier_list (<weapon>_WB
-Field_0cd9f20f holds its package), kill_switch_value (the stored value of its KST_* row, or
-"no row"), in_equipment_list (<RUN>/equipment-list-diff.tsv or the new Equipment_<weapon>
-file imports the record's file GUID), in_weapon_aam (the weapon's AAM_* map lists it),
-in_game_name (from the AAM record or name metadata, or "not found").
-Also copy every "removed" row of <RUN>/equipment-list-diff.tsv into summary.txt: those
-attachments are gone even if their record, branch and kill-switch row remain.
-CONTROLS (required, in controls.txt): removal - <RUN>/equipment-list-diff-2120-control.tsv
-(the same diff on the 2.1.1.0 to 2.1.2.0 pair) must list M27IAR AMO_BallisticTip as removed,
-and your census method applied to it must report in_equipment_list = no; addition - <a
-known added item the orchestrator names> must show every column present.
-Report the stored kill-switch value as it is: true or false. Do not translate it to
-"enabled" or "disabled", and do not classify items as live or not live; the main session
-does that. In summary.txt list every item that lacks one of the columns.
 ```
 
 ### I. New-weapon part (Stage 9; one Sonnet worker per part)
@@ -240,14 +165,14 @@ not diff.
 TASK - judge every line of <RUN>/to-read.md. Inputs: <RUN>/assign-start.tsv (list, row, group,
 assignment, reason), the four lists it names (sem-changes.tsv, registry-diff.tsv,
 equipment-list-diff.tsv, sight-changes.tsv; open their rows only where a line needs it),
-<RUN>/watchlist.tsv (task A, for labels only), and the raw indexes for reading a field on other
+and the raw indexes for reading a field on other
 weapons. Write assign-groups.tsv: list, group (as in assign-start.tsv), assignment, reason; one row
-per line of to-read.md. Assignments: change (a proposed checklist row: the change in in-game names,
-file and field, from, to, and the watchlist line it carries or blank; lines that are one change
+per line of to-read.md. Assignments: change (a proposed change row: the change in in-game names,
+file and field, from, to; lines that are one change
 share it), noise with its category, or out of scope (REDSEC, vehicle, gadget, record only). For
-every change no watchlist line carries, read the same field on every other weapon and say how many
+every change, read the same field on every other weapon and say how many
 hold the new value. New content: check each item of the table once against its stored kill switches
-and say live, switched off or not released.
+and say live, switched off or not released; give each of its groups in assign-start.tsv a row too.
 In summary.txt: the line total read (it must equal the counts in the section headings), the count
 per assignment, the unassigned count (it must be 0), and every change with its reach.
 CONTROL (required, in controls.txt): read 20 rows of each noise group and of each new-content item
@@ -262,11 +187,11 @@ worker's folder and plants two controls in the copies: one wrong site value on a
 row, and one real change row re-filed as noise. The worker reads the copies.
 
 ```text
-TASK - review the finished <version> update. You have: <RES>/docs/updates/<version>-checklist.md,
+TASK - review the finished <version> update. You have: <RES>/docs/updates/<version>.md (the update record),
 the four change lists and <RUN>/K-review/assign-*.tsv, the site
 data copy <RUN>/K-review/site-data, the site diff <RUN>/K-review/site.diff (git diff from the
 commit before the update), and the raw indexes. Edit nothing outside <RUN>/K-review.
-1. Applied rows: for every checklist row marked applied, read the value from the new build's
+1. Applied rows: for every change row marked applied, read the value from the new build's
    raw file yourself and compare it with the site data copy. Do not take the Result column as
    the expected value.
 2. Rows not applied, held or not applicable: say whether the stated reason holds in the files.
@@ -283,13 +208,13 @@ commit before the update), and the raw indexes. Edit nothing outside <RUN>/K-rev
    the sim/ and ui/ code for another copy or override of the same fact.
 6. Contradictions: every row where the files and the notes disagree must record a second
    method, and the site must follow the files.
-7. Tests and labels: compare the checklist's list of tests removed, updated or skipped with
+7. Tests and labels: compare the record's list of tests removed, updated or skipped with
    the test files in site.diff; check the header date and the build labels.
-Write findings.tsv: check number, row or file, what you read, what the site or checklist
+Write findings.tsv: check number, row or file, what you read, what the site or record
 says, severity (wrong on the site / wrong in the records / unverifiable). Write summary.txt
 with the count checked and the count found per check. "Nothing found" is valid only with the
 count checked beside it.
 ```
 
 The main session then confirms both planted controls are in `findings.tsv` (a review that
-misses either is rerun), and fixes or answers each finding in the checklist.
+misses either is rerun), and fixes or answers each finding in the record.
