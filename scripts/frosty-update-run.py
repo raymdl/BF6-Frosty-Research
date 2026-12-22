@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-r"""Run Stage 0, Stage 1, the end of a hotfix check, or a new build's capture window as one command each.
+r"""Run Stage 0, Stage 1, the end of a hotfix check, the opening of a new build, or its capture window as one command each.
 
   python scripts/frosty-update-run.py stage0 [--dry-run] [--force] [--sights] [--client <id>]
   python scripts/frosty-update-run.py stage1 [--dry-run] [--name client-new] [--previous-label <label>]
       [--old-extra <capture folder>]... [--new-extra <capture folder>]...
   python scripts/frosty-update-run.py hotfix --check <Stage 1 check folder> --label <label> --label-source <text>
       --why <text> [--patch-notes <text>] [--dry-run]
+  python scripts/frosty-update-run.py newbuild --check <Stage 1 check folder> --label <new build> --label-source <text>
+      --why <text> [--patch-notes <text>] [--run <run folder>] [--dry-run]
   python scripts/frosty-update-run.py window --build <new build> --check <Stage 1 check folder> [--dry-run]
   python scripts/frosty-update-run.py stage3 --old-build <old> --new-build <new> --run <run folder>
   python scripts/frosty-update-run.py lists --old-build <old> --new-build <new> --run <run folder> [--expect <json>]
@@ -52,13 +54,20 @@ hotfix (a hotfix was decided; the game must be closed):
   layouts differ, or when the installed game is not the one the check read. A second run does only
   what is missing; for a client already in BUILD.json, --label, --label-source and --why are not used.
 
-window (a new build was decided and its folder and BUILD.json exist; the game must be closed):
+newbuild (a new build was decided; the game must be closed; takes seconds):
+  Creates builds\<label> with the descriptors the check read and a BUILD.json whose client entry is written
+  from the check folder's files (--why is the decision), then the run folder and the update record. It stops when
+  builds\<label> exists for another client, or when the installed game is not the one the check read. The old
+  build stays open until `window` has printed that the game can start.
+
+window (newbuild has run; the game must be closed):
   Every Frosty job of the update in one go, so the game is closed once: the Stage 1 capture
   (taken with --extend-from, so it is already the full capture) is copied in as
   capture\collection with its route list; toolchain copies; the build's own graph IDs file and
   graph bodies; strings; multiplayer copies; sight files; attachment icon atlas pages; the two
   material grids the hit zones are read from (raw capture, never an export). Then it
-  prints YOU CAN PLAY NOW, and after that writes the catalog files and runs record and verify.
+  prints YOU CAN PLAY NOW, and after that writes the catalog files, runs record and verify, and records and
+  seals the previous build.
 
 stage3 (no Frosty): writes the run folder's shared inputs (raw-index-old.tsv, raw-index-new.tsv,
   changed-routes.tsv, changed-not-held.tsv, new-assets.tsv, removed-assets.txt, all read through buildpaths.py) and runs
@@ -854,9 +863,10 @@ def stage1(a):
     say("For a hotfix: keep the game closed and run")
     say(f"  python scripts/frosty-update-run.py hotfix --check \"{check}\" --label <label> --label-source <text> --why <text>")
     say("which records the client and makes this capture the baseline of the next update.")
-    say("For a new build: keep the game closed, create the build folder (guide), then run")
+    say("For a new build: keep the game closed and run")
+    say(f"  python scripts/frosty-update-run.py newbuild --check \"{check}\" --label <new build> --label-source <text> --why <text>")
     say(f"  python scripts/frosty-update-run.py window --build <new build> --check \"{check}\"")
-    say("which copies this capture in (no second capture) and runs the other Frosty jobs.")
+    say("which create the build, copy this capture in (no second capture) and run the other Frosty jobs.")
     return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
 
 
@@ -868,9 +878,40 @@ def check_is_whole(source):
             sys.exit(f"STOP: {source / name} is missing; the check capture was not an extended one. Capture again (reference, Stage 2).")
 
 
-def client_entry(a, bdir, check, printed, identity):
-    """The BUILD.json entry of a hotfix client, its check results read from the check folder's files."""
-    rel = check.relative_to(bdir).as_posix()
+def check_covers_game(a, bdir, check):
+    """(what client-check printed, bf6.exe hash); stops unless the check read the game as it is installed now."""
+    say("\n== The check covers the installed game ==")
+    text = (check / "client-check.txt").read_text(encoding="utf-8")
+    if "{" not in text:
+        sys.exit(f"STOP: {check / 'client-check.txt'} holds no client entry.")
+    printed = json.JSONDecoder().raw_decode(text[text.index("{"):])[0]
+    exe_hash = sha256(Path(a.game) / "bf6.exe")
+    if exe_hash != printed["exeSha256"]:
+        sys.exit(f"STOP: the installed bf6.exe is {exe_hash}, the check read {printed['exeSha256']}. Run stage1 again.")
+    newer, facts = need_check(a, bdir, check / "collection")
+    for line in facts:
+        say("  " + line)
+    if newer:
+        sys.exit("STOP: the game files changed after the check capture. Run stage1 again.")
+    busy = running("bf6", "FrostyCmd")
+    if busy is None or busy:
+        message = "the process check failed" if busy is None else "running: " + ", ".join(busy)
+        if not DRY:
+            sys.exit(f"STOP: {message}. Close the game and any FrostyCmd, then run this again.")
+        say("WOULD STOP HERE: " + message)
+    return printed, exe_hash
+
+
+def runtime_descriptors(a, printed):
+    source = Path(a.runtime) / "SharedTypeDescriptors.ebx"
+    if sha256(source) != printed["descriptorsSha256"]:
+        sys.exit(f"STOP: {source} is not the file client-check read. Run stage1 again.")
+    return source
+
+
+def client_entry(a, bdir, check, printed, identity, new_build=False):
+    """The BUILD.json entry of a new client, its check results read from the check folder's files."""
+    rel = check.relative_to(bdir if not new_build else bdir.parent.parent).as_posix()
     by_area = lambda counts: ", ".join(f"{k} {v}" for k, v in counts.items()) or "none"
     data = load_json(check / "comparison.json")
     cat, raw = data["catalog"], data["raw"]
@@ -884,7 +925,8 @@ def client_entry(a, bdir, check, printed, identity):
              "descriptorsSha256": printed["descriptorsSha256"], "layoutEquivalentTo": printed["layoutEquivalentTo"],
              "frostyArchiveHead": identity["gameHead"], "sdkVersion": identity.get("sdkVersion"),
              "checkedUtc": printed["checkedUtc"],
-             "layoutCheck": f"client-check exits 0: type layouts identical. See {rel}/client-check.txt.",
+             "layoutCheck": f"client-check against {bdir.name}: type layouts {'identical' if printed['layoutEquivalentTo'] else 'differ'}. "
+                            f"See {rel}/client-check.txt.",
              "catalogCheck": f"Archive Head {was['gameHead']} to {now['gameHead']}. {was['assets']} to {now['assets']} assets; "
                              f"{len(cat['added'])} added, {len(cat['removed'])} removed, {len(moved)} changed{names(moved)}. "
                              f"See {rel}/comparison.json.",
@@ -893,8 +935,11 @@ def client_entry(a, bdir, check, printed, identity):
                          f"{len(raw['missingInNew'])} missing in the new capture; disk mismatches "
                          f"{len(raw['diskHashMismatch']['baseline'])} / {len(raw['diskHashMismatch']['new'])}.",
              "hotfixCheck": f"Changed: {hot.get('changed') or 'nothing'}; incomplete: {hot.get('incomplete') or 'nothing'}. "
-                            f"Explained: {a.why}"}
-    if a.patch_notes:
+                            f"{'New build' if new_build else 'Explained'}: {a.why}"}
+    if new_build:
+        entry["descriptorsFile"] = "capture/toolchain/SharedTypeDescriptors.ebx"
+        del entry["labelSource"], entry["layoutEquivalentTo"]   # the build holds the first; there is no older layout here
+    elif a.patch_notes:
         entry["patchNotes"] = a.patch_notes
     return entry
 
@@ -916,27 +961,9 @@ def hotfix(a):
         sys.exit(f"STOP: {check} is not in {bdir}.")
     check_is_whole(source)
 
-    say("\n== The check covers the installed game ==")
-    text = (check / "client-check.txt").read_text(encoding="utf-8")
-    if "{" not in text:
-        sys.exit(f"STOP: {check / 'client-check.txt'} holds no client entry.")
-    printed = json.JSONDecoder().raw_decode(text[text.index("{"):])[0]
+    printed, exe_hash = check_covers_game(a, bdir, check)
     if not printed.get("layoutEquivalentTo"):
         sys.exit("STOP: client-check found different type layouts, so this is a new build, not a hotfix (reference).")
-    exe_hash = sha256(Path(a.game) / "bf6.exe")
-    if exe_hash != printed["exeSha256"]:
-        sys.exit(f"STOP: the installed bf6.exe is {exe_hash}, the check read {printed['exeSha256']}. Run stage1 again.")
-    newer, facts = need_check(a, bdir, source)
-    for line in facts:
-        say("  " + line)
-    if newer:
-        sys.exit("STOP: the game files changed after the check capture. Run stage1 again.")
-    busy = running("bf6", "FrostyCmd")
-    if busy is None or busy:
-        message = "the process check failed" if busy is None else "running: " + ", ".join(busy)
-        if not DRY:
-            sys.exit(f"STOP: {message}. Close the game and any FrostyCmd, then run hotfix again.")
-        say("WOULD STOP HERE: " + message)
 
     say("\n== The client's entry ==")
     info = load_json(bdir / "BUILD.json")
@@ -949,10 +976,7 @@ def hotfix(a):
             sys.exit("Give --label, --label-source and --why: the client is not in BUILD.json yet.")
         client = client_entry(a, bdir, check, printed, identity)
         say(json.dumps(client, indent=2, ensure_ascii=False))
-        runtime_descriptors = Path(a.runtime) / "SharedTypeDescriptors.ebx"
-        if sha256(runtime_descriptors) != client["descriptorsSha256"]:
-            sys.exit(f"STOP: {runtime_descriptors} is not the file client-check read. Run stage1 again.")
-        copy_file(runtime_descriptors, bdir / client["descriptorsFile"])
+        copy_file(runtime_descriptors(a, printed), bdir / client["descriptorsFile"])
         info["clients"].append(client)
         say(("WOULD WRITE: " if DRY else "WRITTEN: ") + str(bdir / "BUILD.json"))
         if not DRY:
@@ -975,6 +999,63 @@ def hotfix(a):
     for row in summary_table():
         say(row)
     return 1 if bad else 0
+
+
+# ---------- a new build ----------
+
+def newbuild(a):
+    """Open a decided new build: its folder and BUILD.json, the run folder and the update record."""
+    old, check, root = Path(a.datamining) / "builds" / a.build, Path(a.check).resolve(), Path(a.datamining).resolve()
+    bdir = root / "builds" / a.label
+    say(f"New build {a.label} after {a.build}, from {check}" + (" [DRY RUN: nothing is changed]" if DRY else ""))
+    check_is_whole(check / "collection")
+    printed, exe_hash = check_covers_game(a, old, check)
+
+    say("\n== The build ==")
+    if bdir.exists():
+        file = bdir / "BUILD.json"
+        if not (file.is_file() and installed_client(load_json(file), exe_hash)):
+            sys.exit(f"STOP: {bdir} exists and is not a build of the installed game.")
+        say(f"{bdir} is already there for this client.")
+    else:
+        info = load_json(old / "BUILD.json")
+        identity = load_json(check / "collection" / "capture-identity.json")
+        client = client_entry(a, old.resolve(), check, printed, identity, new_build=True)
+        build = {"build": a.label, "label": f"Update {a.label}", "state": "open", "labelSource": a.label_source,
+                 "previousBuild": a.build, "previousClient": info["clients"][-1]["label"],
+                 "decisionEvidence": f"{check.relative_to(root).as_posix()}/comparison.json",
+                 **({"patchNotes": a.patch_notes} if a.patch_notes else {}), "clients": [client]}
+        say(json.dumps(build, indent=2, ensure_ascii=False))
+        copy_file(runtime_descriptors(a, printed), bdir / client["descriptorsFile"])
+        say(("WOULD WRITE: " if DRY else "WRITTEN: ") + str(bdir / "BUILD.json"))
+        if not DRY:
+            save_build(bdir, build)
+    run("record", build_tool(a, "record", a.label))
+
+    say("\n== The run folder and the update record ==")
+    run_dir = Path(a.run) if a.run else root / "reports" / "weapon-analyzer-research" / f"{a.date}-update-{a.label.replace('.', '')}"
+    if not DRY:
+        run_dir.mkdir(parents=True, exist_ok=True)
+    if not there("update record", RESEARCH / "docs" / "updates" / f"{a.label}.md"):
+        run("update record", py("frosty-update-record.py", "new", "--build", a.label, "--old-build", a.build, "--check", check,
+                                "--run", run_dir, "--datamining", a.datamining))
+    say("")
+    for row in summary_table():
+        say(row)
+    say(f"\nRun folder: {run_dir}\nKeep the game closed and run")
+    say(f"  python scripts/frosty-update-run.py window --build {a.label} --check \"{check}\"")
+    return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
+
+
+def close_previous(a, info):
+    """Record and seal the build before this one. Last, because the check folder in it gets the window's steps."""
+    previous = info.get("previousBuild")
+    file = Path(a.datamining) / "builds" / str(previous) / "BUILD.json"
+    if not file.is_file() or load_json(file)["state"] != "open":
+        return
+    say(f"\n== 9. Record and seal {previous} (no Frosty) ==")
+    if run("record previous build", build_tool(a, "record", previous))[0] == 0:
+        run("seal previous build", build_tool(a, "seal", previous))
 
 
 # ---------- capture window of a new build ----------
@@ -1023,7 +1104,7 @@ def window(a):
     say(f"Capture window for new build {a.build} ({bdir}), date {a.date}" + (" [DRY RUN: nothing is changed]" if DRY else ""))
     if not guard(a) and not DRY:
         sys.exit(f"STOP: guard fails: the installed bf6.exe is not a recorded client of {a.build}. "
-                 "Create the build folder and its BUILD.json first (reference, 'Hotfix or new build').")
+                 "Run newbuild first (reference, 'Hotfix or new build').")
     busy = running("bf6", "FrostyCmd")
     if (busy is None or busy) and not DRY:
         sys.exit(f"STOP: {'the process check failed' if busy is None else 'running: ' + ', '.join(busy)}. "
@@ -1106,13 +1187,14 @@ def window(a):
         "catalog files", py("frosty-catalog-files.py", collection / "asset-catalog.json", capture / "catalog")))
     run("record", build_tool(a, "record", a.build))
     run("verify", build_tool(a, "verify", a.build))
+    if a.check:
+        save_steps(a.check, "window")
+    close_previous(a, load_json(bdir / "BUILD.json"))
     say("\n== Summary ==")
     for row in summary_table():
         say(row)
-    if a.check:
-        save_steps(a.check, "window")
     say("\nNot done here: the multiplayer atlas pages and the atlas decode (docs/GAME_UPDATE_NEW_CONTENT.md), the missing")
-    say("descriptor check (reference, Stage 2 step 1), and compressing and verifying the sealed build.")
+    say("descriptor check (reference, Stage 2 step 1), and compressing the sealed build and verifying it.")
     return 1 if any(s[3].startswith("UNEXPECTED") for s in STEPS) else 0
 
 
@@ -1391,6 +1473,13 @@ def main():
     h.add_argument("--label-source", help="where the label comes from")
     h.add_argument("--why", help="what the changed files are, and why this is a hotfix")
     h.add_argument("--patch-notes", help="what EA said about it, or that nothing was said")
+    n = sub.add_parser("newbuild", parents=[common])
+    n.add_argument("--check", required=True, help="the Stage 1 check folder")
+    n.add_argument("--label", required=True, help="the new build, e.g. 2.2.1.0")
+    n.add_argument("--label-source", required=True, help="where the label comes from, and the release date")
+    n.add_argument("--why", required=True, help="why this is a new build")
+    n.add_argument("--patch-notes", help="address of the patch notes")
+    n.add_argument("--run", help="run folder (default reports\\weapon-analyzer-research\\<date>-update-<label>)")
     w = sub.add_parser("window", parents=[common])
     w.add_argument("--check", help="the Stage 1 check folder whose collection becomes capture/collection")
     for name in ("stage3", "lists"):
@@ -1413,10 +1502,15 @@ def main():
         if not getattr(a, "selftest", False) and not (a.old_build and a.new_build):
             sys.exit("Give --old-build and --new-build.")
         sys.exit({"stage3": stage3, "lists": lists}[a.command](a))
+    if a.command == "newbuild":
+        builds, check = (Path(a.datamining) / "builds").resolve(), Path(a.check).resolve()
+        if builds not in check.parents or not re.fullmatch(r"\d+(\.\d+){3}", a.label):
+            sys.exit(f"STOP: --check must be a folder in a build under {builds}, and --label a version such as 2.2.1.0.")
+        a.build = check.relative_to(builds).parts[0]   # a second run finds two open builds
     a.build = getattr(a, "build", None) or open_build(a)
     if not (Path(a.datamining) / "builds" / a.build / "BUILD.json").is_file():
         sys.exit(f"STOP: no BUILD.json for build {a.build} under {a.datamining}")
-    sys.exit({"stage0": stage0, "stage1": stage1, "hotfix": hotfix, "window": window}[a.command](a))
+    sys.exit({"stage0": stage0, "stage1": stage1, "hotfix": hotfix, "newbuild": newbuild, "window": window}[a.command](a))
 
 
 if __name__ == "__main__":
