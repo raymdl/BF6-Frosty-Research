@@ -1272,7 +1272,7 @@ Serialized seat candidate indices are not usable seats, the operator gunner role
 
 ## Selected declarations and ability chains (L3305, 4 October 2026)
 
-Eleven selected declaration bodies have retained source evidence ([L3305](../../reference-data/provenance/frosty-2026-10-04-L3305-vehicle-declaration-tuples.json)): six Medbay/Combat Awareness declarations and five MBT/IFV regeneration and IFV/AA antispotting declarations. Exact selected-parent imports, exported identities, owning `Field_0c59fa06` name pointers and same-schema three-field FLOAT32 tuples are verified. The physical fields at +64, +68 and +72 are `Field_3ff76ddb`, `Field_42c8b257` and `Field_c06d0cbb`; their roles, units, active/default selection and consuming operations are unknown. The IFV and MBT delay affectors import the same MBT-named export `1ef528cb-2cdb-4644-8f60-c0cdf8f7eff5`. This is source association and declaration evidence, not runtime behaviour. Original Head 4909002 is retained; the cited raw hashes match the current saved files.
+Eleven selected declaration bodies have retained source evidence ([L3305](../../reference-data/provenance/frosty-2026-10-04-L3305-vehicle-declaration-tuples.json)): six Medbay/Combat Awareness declarations and five MBT/IFV regeneration and IFV/AA antispotting declarations. Exact selected-parent imports, exported identities, owning `Field_0c59fa06` name pointers and same-schema three-field FLOAT32 tuples are verified. The physical fields at +64, +68 and +72 are UpperBound (`Field_3ff76ddb`), DefaultValue (`Field_42c8b257`) and LowerBound (`Field_c06d0cbb`) ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)); their units, active selection and consuming operations are unknown. The IFV and MBT delay affectors import the same MBT-named export `1ef528cb-2cdb-4644-8f60-c0cdf8f7eff5`. This is source association and declaration evidence, not runtime behaviour. Original Head 4909002 is retained; the cited raw hashes match the current saved files.
 
 Two ability chains ([mapping receipt](../../reference-data/provenance/frosty-2026-10-04-vehicle-passive-and-edc-chain-mappings.json)): the MBT Enhanced Loading ability's list entry [1] and the conditional-passive getter's binding 1 import the same DefaultCategorizationTags pair (file `b7212109-58ca-a203-bb87-d6d32dcc1cd0`, export `73625636-233e-4ba6-a83e-b6e3696c1212`, the tag named "Vehicle Conditional Passive Ability"), byte for byte. Getter binding 2 targets a different tag, "Vehicle Switchable Passive", which the ability does not list. The Car EmergencyDamageControl ability reaches a Helicopter-named DiceFeature, SimEx and ExtraHeal affector with file and export GUIDs matching at each join; the affector holds unlabelled scalars 70.0 and 2.0. The TRV150 movement owner's `Field_8ca2d991` is an unnamed hash-labelled PointerRef in the SDK, which gives no direction or provider. These are authored identities and ownership only. What the getter computes, its polarity, activation, the Enhanced Loading effect, the heal amount or health predicate and Car-versus-Helicopter applicability are unknown, and the MBT-versus-AA Enhanced Loading UI discrepancy is unchanged.
 
@@ -1660,7 +1660,7 @@ Still open, with the test that would settle each:
 | Armour piercing | `PD_Vehicles_AA_PrimaryWeapon_AAAP` | 577 | 20 (2.1.1.0: 50) | 5 (all six targets) | 100 | 200 (aircraft) | 2 |
 | General purpose | `PD_Vehicles_AA_PrimaryWeapon_AAGP` | 577 | 13 (2.1.1.0: 34) | 5 (all six targets) | 65 | 130 (aircraft) | 2 |
 
-The grid reproduces the helicopter to jet ratio and the single aircraft number, and EA's figures are exactly twice the product every time. That last factor 2 is not traced. Each cell also stores `Field_7fa53094` = 2, but the mine cells of L3321 store the same 2 and need no extra factor. Which targets are helicopters and which are jets is inferred from EA's numbers only. Values are equal in the Abbasid and Badlands grids. Official names are joined to owners by name only.
+The grid reproduces the helicopter to jet ratio and the single aircraft number, and EA's figures are exactly twice the product every time. That last factor 2 is not traced. Each cell also stores 2 in `Field_7fa53094`, but that is `DamageProtectionThreshold`, not a multiplier. Which targets are helicopters and which are jets is inferred from EA's numbers only. Values are equal in the Abbasid and Badlands grids. Official names are joined to owners by name only.
 
 The mine explosion material (96) reads 11 against the same six targets.
 
@@ -1674,9 +1674,9 @@ Still open, with the test that would settle each:
 
 [Receipt](../../reference-data/provenance/frosty-2026-10-09-L3323-vehicle-damage-material-grid-rule.json). Dataset: `reference-data/frosty/vehicle-damage-material-grid-rule.json`. This builds on L3205, L3207, L3321 and L3322 and gives the first rule that reproduces EA's [1.3.1.0](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-3-1-0) figures from stored numbers.
 
-The rule, with `Field_674633de` of the level material grid as the grid value:
+The rule, with `DamageProtectionMultiplier` (`Field_674633de`) of the level material grid as the grid value:
 
-- Tanks (target 119): registry direct damage x grid value x a hit-quality factor from 0.75 to 2. EA's low figure is the product x 0.75 rounded up; the high figure is the product x 2. Every cell read also stores `Field_7fa53094` = 2; that this is the top factor is an inference.
+- Tanks (target 119): registry direct damage x grid value x a hit-quality factor from 0.75 to 2. EA's low figure is the product x 0.75 rounded up; the high figure is the product x 2. Which stored value supplies that factor is not known (L3325).
 - Helicopters (target 121) and jets (target 120): registry direct damage x grid value, plus registry blast damage x the blast material's grid value. No hit-quality factor. EA caps jets at 1000.
 - Mines (L3321): blast damage x grid value only.
 
@@ -1712,25 +1712,20 @@ Still open, with the test that would settle each:
 
 ## L3325 - Dead end: which stored fields carry the hit-quality factor and the anti-air factor 2 (9 October 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3325-vehicle-damage-factor-candidates.json). Dataset: `reference-data/frosty/vehicle-damage-factor-candidates.json`. Recorded as a dead end for source-only research. It follows the two factors left untraced by L3322 and L3323.
+Receipts: [search](../../reference-data/provenance/frosty-2026-10-09-L3325-vehicle-damage-factor-candidates.json), [names](../../reference-data/provenance/frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates.json). Dataset: `reference-data/frosty/vehicle-damage-factor-candidates.json`. A dead end for source-only research: the two factors left untraced by L3322 and L3323 are not stored in the projectile, the damage cell or the registry rows.
 
-Candidates found:
+Four stored values look like the factors and are not:
 
-| Stored value | Where | Equals |
+| Stored value | Where | What the field is |
 |---|---|---|
-| `Field_58d24a64` = 0.75 | projectile object of all 24 weapon and mine files read | low end of EA's tank ranges |
-| `Field_7fa53094` = 2 | every material-grid cell read with a non-zero damage value | high end of EA's tank ranges |
-| `Field_84b71f89` = 1 | the three mobile anti-air rounds only (2 in every other round of that class) | the group whose figures are twice the rule |
+| `Field_7fa53094` = 2 | material-grid cells with a non-zero damage value | `DamageProtectionThreshold` |
+| `Field_be8c8762` = 2, 5 or 6 | projectile objects | `HitReactionWeaponType` |
+| `Field_84b71f89` = 1 on the three mobile anti-air rounds, 2 on others | bullet class | Fits `StopTrailEffectOnUnspawnFrameDelay`, the only whole-number field of that class in older games |
+| `Field_58d24a64` = 0.75 | the mesh part of every projectile | Fits `MaxAttachableInclination` |
 
-What was searched:
-
-- Every numeric field of the projectile object of 24 weapon and mine files was listed and compared between the weapons that fit the L3323 rule and the three mobile anti-air rounds that are twice the rule.
-- Field_58d24a64 is 0.75 in all 24 projectile objects, equal to the low end of EA's tank ranges. It never varies, so no weapon can show whether changing it changes the low figure.
-- Field_7fa53094 is 2 in every material-grid cell read with a non-zero damage value (tank, helicopter and jet targets, both grids where read), equal to the high end of EA's tank ranges. It never varies either, and aircraft cells hold the same 2 although aircraft figures show no range.
-- Field_84b71f89 is 1 in the three mobile anti-air rounds and 2 in every other projectile of the same class. It is the only stored difference found that lines up with the anti-air figures being twice the rule. No registry row names it.
-- Field_be8c8762 (2, 5 or 6) and Field_c30df0ef (35 to 5000) vary but do not line up with either factor.
 - The registry rows of the anti-air rounds (damage, falloff, speed, gravity, drag, lifetime, DamageMultiplier 1) hold no 2.
 - The stored angle curves of L3201 (side 1 to 1.9, front up to 1.1, rear 3.2) do not give 0.75 to 2.
+- Each damage zone also points at `HitTypeAngles` (`MinHitAngleForCriticalHit`, `MaxHitAngleForGlancingHit`), so the game does class hits as glancing, regular or critical. No damage value is stored beside the angles.
 - Game code is not in the saved data, so which field the game reads cannot be seen.
 
 The damage rule of L3323 does not depend on which field carries the factors.
@@ -2136,7 +2131,7 @@ Still open, with the test that would settle each:
 
 ## L3345 - Per-part multipliers in the damage-zone files are flat (9 October 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3345-damage-zone-multipliers-flat.json). After L3341 found the tank steps in a shared schematic, the 38 saved `*_DamageZones` files were checked for per-part multipliers of their own. Each zone object (`Class_6f785351`) has five multiplier-like fields; their meaning is not decoded.
+[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3345-damage-zone-multipliers-flat.json). After L3341 found the tank steps in a shared schematic, the 38 saved `*_DamageZones` files were checked for per-part multipliers of their own. Each zone object (`Class_6f785351`, `DamageZoneEntityData`) has five multiplier-like fields. Two are named ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)): `Field_52bf99dc` DamageModifier and `Field_4ee6e3a6` DamageModifierVehicle. The other three fit, in order, VerticalFactor, ExplosionDamageModifierParts and ExplosionDamageModifierVehicle.
 
 | Field | Values across all zone objects |
 |---|---|
@@ -2245,13 +2240,14 @@ Still open, with the test that would settle each:
 | `VB_VEH_Tank_Gepard` | 1000 | 200 | 300 | 20% / 30% |
 | `VB_VEH_Tank_Leopard` | 1200 | 200 | 400 | 16.67% / 33.33% |
 
-- Which field is which is not stored: both are 400 on the CB90. `Field_1a7c18f1` is the smaller or equal value on most vehicles but the larger on the MQ-9 and the CROWS turret, so the order cannot be read from the values.
-- Which number is the critical threshold is settled by the registry defaults in the next section: a single threshold, 400 for tanks.
+- **`Field_6497ebc7` is `LowHealthThreshold`, a separate setting inherited from the parent class** ([L4141](../../reference-data/provenance/frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates.json)). The disabled pair is `Field_fcca922b` (DisabledDamageThreshold) and `Field_1a7c18f1` (ClearDisabledDamageThreshold). They hold the same number on 51 of 52 vehicle roots; the TRV150 drone stores 100 and 0.
+- So the Abrams and Leopard store disabled at 200 and low health at 400; other tanks, helicopters and jets mostly 200 and 300.
+- The registry defaults in the next section hold 400 for the disabled pair on tanks. Which of the two the game uses is not known.
 - That the row name "disabled" is EA's "critical health" is a join by meaning.
 
 114 raw-offset checks matched.
 
-Test that would settle the order: damage a tank in steps and note the health at which the critical state starts (200 or 400) and, while it regenerates, where it ends.
+Test that would settle the value: damage a tank in steps and note the health at which the critical state starts (200 or 400) and, while it regenerates, where it ends.
 
 ## L3348 - Registry rows give one critical-health threshold per vehicle (9 October 2026)
 

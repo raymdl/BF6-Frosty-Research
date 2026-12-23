@@ -560,7 +560,7 @@ def main():
         if name == "weapon" and texts:
             lines += ["", f"### Attachment names in the menu: {len(texts)} lines", ""]
             lines += [f"- {t} [{len(w)}: {some(sorted(w))}]" for t, w in sorted(texts.items())]
-    (out / "to-read.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "to-read.md").write_text(module("frosty_names", HERE / "frosty-names.py").annotate("\n".join(lines)) + "\n", encoding="utf-8")
     print(json.dumps({"rows": {n: len(r) for n, r in lists.items()}, "assignments": counts,
                       "newContent": {i: sum(r[0] == i for d in done.values() for r in d) for i in
                                      ["weapon " + w for w in items.weapons] + ["attachment " + s for s in items.attachments]},

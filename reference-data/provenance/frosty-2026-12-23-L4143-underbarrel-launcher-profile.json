@@ -1,0 +1,129 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-23",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4143",
+    "title": "Underbarrel launchers in play: M320 HE, Smoke, Thermobaric and M26 Dragon's Breath",
+    "status": "finding",
+    "summary": "The M320 fires at 63 m/s with no drag and almost no drop for the first quarter second, arms after 0.02 s, reloads in 2.28 s and stores 1 loaded and 2 magazines with a 30 s refill delay and 0 passive refill. The M26 option fires 12 Dragon's Breath pellets of 5 to 2.5 damage, 5 in the magazine and 10 spare.",
+    "reopenWhen": "A range or drop reading for the M320, or the burn damage of the M26 is decoded."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Gadgets/Launchers/M320HE/PrimaryFire_M320",
+    "format": "raw-ebx",
+    "sha256": "631745f647810e931c34a57d65c482dfaad3d00f156eb9e5b2e9eb8b9e61f2a8",
+    "question": "How does the M320 fire",
+    "result": "useful",
+    "conclusion": "InitialSpeed z 63, ReloadTime 2.28, capacity 1, NumberOfMagazines 2, AutoReplenishDelay 30."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/Launchers/M320HE/PB_NS_M320HE",
+    "format": "raw-ebx",
+    "sha256": "947b99346e39140b72b2dd592369819c9bda7d6b16b1b13ff7a78234fb60bb7d",
+    "question": "How does the HE grenade fly",
+    "result": "useful",
+    "conclusion": "Gravity -9.81, Drag 0, GravityCurve (0, 0) (0.238, 0) (0.397, -9.82), TimeToLive 15."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/Underbarrels/M26MassDragonbreath/PD_M26MassDragonbreath",
+    "format": "raw-ebx",
+    "sha256": "4b68bfaf5a51b15d098569ea7c3dbd64d975edf318425733219182d5a95eb0d3",
+    "question": "What does the M26 option fire",
+    "result": "useful",
+    "conclusion": "StartDamage 5, EndDamage 2.5, falloff 5 to 15, TimeToLive 0.1."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\"
+  }
+ },
+ "lead": "L4143",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "What does a player need to know about the underbarrel launchers?",
+ "m320": {
+  "launchSpeed": 63,
+  "drag": 0,
+  "gravityCurve": [
+   [
+    0,
+    0
+   ],
+   [
+    0.238095,
+    0
+   ],
+   [
+    0.396826,
+    -9.82
+   ]
+  ],
+  "timeToArm_registry": 0.02,
+  "reload": 2.28,
+  "reloadWithUnrelentingReload": "2.28 / 1.1 = 2.07",
+  "fromInflightModel": {
+   "levelShotDropM": {
+    "25": 0.04,
+    "50": 1.13,
+    "75": 3.75,
+    "100": 7.93
+   },
+   "aimUpDegSameHeight": {
+    "50": 1.3,
+    "100": 4.6,
+    "150": 8.1,
+    "200": 11.9,
+    "300": 20.4
+   },
+   "flightSeconds": {
+    "50": 0.79,
+    "100": 1.59,
+    "150": 2.41,
+    "200": 3.24,
+    "300": 5.08
+   },
+   "maxRangeM": 432
+  }
+ },
+ "m26": {
+  "package": "WPM_UBL_M26DB replaces the buckshot projectile with PD_M26MassDragonbreath",
+  "pellets": 12,
+  "launchSpeed": 400,
+  "lifetime": 0.1,
+  "pelletDamage": [
+   5,
+   2.5
+  ],
+  "falloffM": [
+   5,
+   15
+  ],
+  "magazine": 5,
+  "spare": 10,
+  "reload": 3.0,
+  "reloadEmpty": 3.53,
+  "cycleRpm": 88.078,
+  "burnSteps": "damage affector entry 0: 3 ticks at 5, 2 at 2, 4 at 1, every 0.1 s; entry 1: 3 at 2, 2 at 1. Whether the amount is per tick is not known."
+ },
+ "m320AT": "Its package exists and points at the HE projectile; its kill-switch rows are all off, so it is not in the game.",
+ "limits": [
+  "The flight numbers read the GravityCurve x values as seconds after launch and were not measured in game.",
+  "The projectile file also stores InitialSpeed 250; the firing data's 63 is used, as on every weapon.",
+  "Whether NumberOfMagazines 2 includes the loaded grenade is not known.",
+  "M26 burn damage per hit is not established."
+ ],
+ "refill": {
+  "field": "AutoReplenishMagazinesForPassiveReplenish",
+  "m320": 0,
+  "m26": 0,
+  "refillsAlonePattern": "-1 on defibrillator, adrenaline shot, supply crate and pouch, ladder, deployable cover, T-UGS, EOD bot; 0 on grenades, launchers, mines, C-4, M320 and M26; 1 on the Panzerfaust 3",
+  "reading": "The pattern suggests -1 refills by itself and 0 needs a resupply. Not confirmed."
+ }
+}

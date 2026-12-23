@@ -9,7 +9,9 @@ meaning. Check it before you investigate a hash, and add every new result here.
 **The hash algorithm is not known.** FNV-1 and FNV-1a (32 and 64 bit), djb2 (both
 forms, and the variant Frosty uses for string ids), SDBM, one-at-a-time, CRC32 and
 Murmur3 do not reproduce known names (checked 13 and 16 September 2026). Do not try to
-hash candidate names. Names come from value matching, structure and in-game tests.
+hash candidate names. Names come from value matching, structure, in-game tests and older
+Frostbite games: look a hash up in [`field-names.tsv`](../../reference-data/frosty/field-names.tsv)
+first ([how far to trust it](#names-from-older-frostbite-games-l4139-23-december-2026)).
 
 **Confidence**
 
@@ -559,6 +561,43 @@ Proposals value-checked against all 90 `GS_*` files of 2.1.2.5 (180 recoil block
 
 - **`IndirectFireDispersionData` (`Class_a7682317`), checked on the 6 files that carry it** (DrillGL_WB, VB_VEH_DeployableMortar, VB_VEH_SP_Drone_Payload, VB_VEH_SP_DeployableMortar_Drone_Switchblade, VB_VEH_Boat_CB90, VB_VEH_SixWheeler_HIMARS; found by the class GUID of the containing `Class_b9594bad`). `Field_18f6a79f` as DecreasePerSecond fits: it is MaxAngle / 30 on both mortars (0.043333 for 1.3, 0.008667 for 0.26). The same hash is a field of `FiringDispersionData` (`Class_8e53cf47`), where L4117 gave it the same name by a different method; it is not in the ground-truth set, so the two results are independent. The other four (`Field_068500a5` DispersionAimMove, `Field_9be845a6` DispersionAimMoveThreshold, `Field_54babdeb` DispersionFiring, `Field_ae500a37` DispersionDeployment) are neither supported nor refuted: all are floats, `068500a5` is 9999 on the mortars and `9be845a6` is 999 on DrillGL (either could be the threshold), and `54babdeb` is negative on three files (-0.155, -0.052, -0.1).
 - **Not used by any model:** neither recoil cap is in the site's recoil model.
+
+## Names from older Frostbite games (L4139, 23 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-23-L4139-cross-game-field-names.json). List: [`field-names.tsv`](../../reference-data/frosty/field-names.tsv), 33,674 hashes: 13,847 of the 36,647 field hashes, the rest types and enum members. Every name is a hypothesis about what the field is called, not about what the game does with it.
+
+- **Why it works.** A type keeps its GUID between Frostbite games, a name hash depends only on the name, and fields keep their table order. Twelve older SDKs are used; Veilguard, Battlefield 2042 and Dead Space add the most.
+- **The `basis` column says how far to trust a name:**
+
+| Basis | Rule | Held-out check | Names |
+|---|---|---|---|
+| `known` | The pairs of L4117 | | 259 |
+| `aligned` | Type by GUID, enum member by value, field in a class with equal count and type order. `support` is the number of types that agree | 46 of 46 | 30,977 |
+| `gap` | Equal, type-matching run between two named fields | 48 of 48 | 1,589 |
+| `moved` | The same, in a class whose GUID changed | 492 of 493 | 354 |
+| `unique` | A type that occurs once on both sides between two named fields. Weakest | 15 of 16 | 495 |
+
+- **Limits.** Most recoil-model names are new in BF6 and cannot be found this way. `UpperBound` 0 means no bound was set.
+- **Next source.** The game skate. (2025) stores each name beside its hash in its own EBX. Its hashes use another seed, but its types share GUIDs, so an installed copy would add names.
+
+Names checked against raw 2.1.3.0 values:
+
+| Field | Name | Check |
+|---|---|---|
+| `Field_42c8b257`, `Field_c06d0cbb`, `Field_3ff76ddb` | DefaultValue, LowerBound, UpperBound | Lower <= default <= upper in 3,097 of 3,115 registry records with an upper bound |
+| `Field_c124c7d8` | NameHash | Equals the djb2-xor hash of the name beside it in 13,604 of 13,667 objects |
+| `Field_5d05d9dc` | WeaponClass | Enum labels fit: 17 wcShotgun, 18 wcSmg, 20 wcSniper, 7 wc545x45mmWP on the 6P67 and AK-205 |
+| `Field_668292c7` | AnimBaseSet | Typed WeaponAnimBaseSetEnum |
+| `Field_c7584f55.Field_48288193` | MaterialPair.Packed | Holds the packed bullet material already read there |
+| `Field_731e0047` | Bone | Imports bone-definition assets (`WeaponGameplayBones`, `BD_*`) |
+| `Field_f7791e41`, `Field_c78408a3`, `Field_f5dfcfc5` | LinkConnections, PropertyConnections, EventConnections | Arrays of exactly those connection types |
+| `Field_059e9a54`, `Field_d47aa24e`, `Field_bc1b3e30`, `Field_0b50d1d9`, `Field_793003f0` | BoneNames, BoneNameHashes, Hierarchy, LocalPose, ModelPose | Fit the skeleton roles read earlier |
+| `Field_b7b33071`, `Field_53b7932a` | GameStateVec, GameStateQuat | Position and rotation gamestates |
+| `Field_0bd67ec6`, `Field_66a77748` | PropertyOverrides, FieldFlagOverride0 | The name list and mask of L4134 |
+| `Field_d3605883`, `Field_890a772b`, `Field_85b318a1`, `Field_808dd66c` | DamageModifierCurve, SvgIcon, AttachmentData, ProjectileData | Import angle-damage curves, SVG images, `AD_*` files and projectile files |
+| `Field_65ad1346`, `Field_edfc6df6`, `Field_043d7a08`, `Field_fd698f51`, `Field_490f0dd0` | FieldOfView, Points, FallbackValue, NameSid, DescriptionSid | Match the meanings read earlier |
+
+Names that fit but were not tested by value: `Field_33d6811e` RemoveOnDamage, `Field_85c11a9b` ActivationTime, `Field_f41246df` RayLength, `Field_1636b8bd` ItemIds, `Field_55aded8d` TelemetryId, `Field_32cf19f5` DefaultUnlocked, `Field_825a1c00` and `Field_33ebe359` Client and ServerRuntimeComponentCount, `Field_c30df0ef` ImpactImpulse, `Field_242ccf78` ScaleMultiplier, `Field_d160f72c` ModifierValidBelowSpeed, `Field_79600a6a` Magnitude.
 
 ## Shader parameter names read from the game files (8 December 2026)
 

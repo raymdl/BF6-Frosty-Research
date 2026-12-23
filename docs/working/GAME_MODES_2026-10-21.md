@@ -33,7 +33,8 @@ summariser, wording as returned).
   are never stored, so "15.0" round times are read as minutes and small timers as seconds, inferred).
   Round-logic graphs (`GME_Sim_<Mode>_Round`) expose variable names only; their constants are unnamed.
   No mode's XP table is named except Breakthrough's and Operations'. Points-per-tick values of the
-  score modes (Domination, KOTH) are not named anywhere.
+  score modes (Domination, KOTH) are not named; they are read from the round graphs in
+  [Score rules](#score-rules-from-the-round-graphs-l4144-23-december-2026).
 - **Layouts** come from per-map layer instances (GEM modules with positions). Team, side, objective
   letter and order are never stored; they are inferred spatially and marked as such.
 - **Caution on layer quality.** Several small-mode layers look like templates or stubs rather than the
@@ -89,18 +90,31 @@ Cairo Bazaar sets NATO as team 1 explicitly in Domination). The per-map section 
 
 | Mode | Win condition | Score / tickets | Round time | Capture / objective timing | Respawn | OOB return | Vehicles |
 |---|---|---|---|---|---|---|---|
-| Conquest | deplete enemy lives, or more lives at time-out; full-majority countdown ends it early | 1200 lives per team (default and every per-map `*_CQ_iInitialScore`); death ratio 2.0; bleed tick 5 s dynamic by lead, 1 life per capture | 45 (10-180) | capture 30 s, neutralise 30 s, player multipliers 0/1/1.333/1.666/2.0 | 12 s | 10 s | pads per map; no cooldown tweakable (unlike Breakthrough) |
-| Rush | attackers destroy every M-COM in every sector before their lives run out; defenders stop them | attackers 75 lives (`R_iInitialTickets`), warnings at 50 and 25, urgency at 10; 1 life per death; per-sector reinforcement amount not named | win-XP spans 25 / 15 min; sector time 15 (10-180, unit unstated) | arm 2.0 s (fast 1.6), defuse 5.0 s (fast 4.0), fuse 30 s; sector taken 6 s, clean-up 15-45 s (early end threshold 10), advance 40 s, reinforcements 5 s | 12 s both teams every sector (global fallback 10) | not in `MUT_Rush` | pads per map; no cooldown fallback |
+| Conquest | deplete enemy lives, or more lives at time-out; full-majority countdown ends it early | 1200 lives per team (default and every per-map `*_CQ_iInitialScore`); death ratio 2.0; bleed tick 5 s, moved 2-8 s by flag losses against deaths, costs the leader's flag count (L4144); 1 life per capture | 45 (10-180) | capture 30 s, neutralise 30 s, player multipliers 0/1/1.333/1.666/2.0 | 12 s | 10 s | pads per map; no cooldown tweakable (unlike Breakthrough) |
+| Rush | attackers destroy every M-COM in every sector before their lives run out; defenders stop them | attackers 75 lives (`R_iInitialTickets`), warnings at 50 and 25, urgency at 10; 1 life per death; per-sector reinforcement amount not named | win-XP spans 25 / 15 min; sector time 15 minutes (10-180, L4146) | arm 2.0 s (fast 1.6), defuse 5.0 s (fast 4.0), fuse 30 s; sector taken 6 s, clean-up 15-45 s (early end threshold 10), advance 40 s, reinforcements 5 s | 12 s both teams every sector (global fallback 10) | not in `MUT_Rush` | pads per map; no cooldown fallback |
 | Escalation | first to take three territories (hold the majority of flags to fill progress; taker loses the flag nearest its own HQ) | 5 phases, phase lengths 90/162/252/3600 (4 values for 5 phases) | 120 base timer | capture 20 s, neutralise 20 s, multipliers 0/1/1.333/1.666/2.0; stalemate pre-delays 180/120/60 s | 12 s | 10 s | pads per map; spawn value interval 90 |
-| Domination | first to 200 points, or most at time-out | score tick 4.0 s base; tick delays by flags held 0/3.5/2.5/1.5 s; points per tick unnamed | 15 | capture 10 s, neutralise 10 s, multipliers 0/1/1.25/1.5/2.0; max objective distance 40 | 0 | 5 s | none (infantry) |
+| Domination | first to 200 points, or most at time-out | every 4.0 s, 1 point per flag held (inferred, L4144); the 0/3.5/2.5/1.5 s delays are not read by the round graph | 15 | capture 10 s, neutralise 10 s, multipliers 0/1/1.25/1.5/2.0; max objective distance 40 | 0 | 5 s | none (infantry) |
 | Team Deathmatch | first to 100 kills, or most at time-out | overtime 1.0; big lead 20 | 15 | spawn scoring: enemy near -20 (0-20 m), far -2 (20-40 m), previous death -20, friendly +1, primary +3; area swap at -10 | 0 | 5 s | none |
 | Squad Deathmatch | four squads, first to 50 kills, or most at time-out | shoot-out set 50/30/20 in 7/5/3 is present but `SDM_isSquadShootOut` = false | 15 | spawn scoring enemy -20, friendly +5/+1, death -10; killstreaks from 5 every 5 | 0 | 5 s | allowed: IFV pads on 6 maps, cooldown 120-480 s, reveal 60 s |
-| King of the Hill | first to 250 points, or most at time-out | score tick 1.0 s, points per tick unnamed; big lead 50 | 15 | one hill at a time: first unlock 20 s, hill active 90 s, next revealed 10 s ahead; capture and neutralise 0 (instant), capture on neutralised | 0 | 5 s | disabled (`KOTH_bAllowVehicles` false) |
+| King of the Hill | first to 250 points, or most at time-out | 1 point per second while held and uncontested (L4144); big lead 50 | 15 | one hill at a time: first unlock 20 s, hill active 90 s, next revealed 10 s ahead; capture and neutralise 0 (instant), capture on neutralised | 0 | 5 s | disabled (`KOTH_bAllowVehicles` false) |
 | Strikepoint | first to 6 rounds (min 3); win a round by securing the objective, holding it longer at round end, or eliminating the enemy | capture progress target 25 (0-90), capture lock 30 | 3 per round, overtime 60 | objective unlock delay not named (per-map `Strikepoint_Tweaks` instance or unnamed constants) | none (one life; downed not counted alive) | 5 s | none |
 | Payload | two rounds, teams swap; round 1 reach the final checkpoint fastest or travel furthest, round 2 beat that | base speed 1.75; attacker speed multipliers 0/1/1.33/1.66/2.1 (by attackers near); defenders 0/0.5; retreat after 10 s | not named; time multiplier 3.0 first sector, 1.4 later | checkpoint pause 2+2 s, open 20 / close 3 / unlock 15; checkpoint mines 350 blast damage; smoke cooldown 45 s | 8 s both teams | 5 s | payload armour x1000 |
 | Sabotage | two turns, one attack each; most equipment destroyed, time as tiebreak | 1 point per piece regardless of size (Small/Medium/Large health 100/250/500, health modifier 5.0) | 6.0 initial, overtime 15.4 | layout selection 1 (0-2) | 12 s | 5 s | none |
 
 Numbers the UI text confirms: none. The UI text confirms only the concepts (kill target, points target, time limit, three territories, six rounds, two Payload rounds, Sabotage turns). Lobby timers: Conquest and Escalation start at 32 and speed up at 64, Domination, TDM, SDM, KOTH, Payload and Sabotage at 16, Strikepoint at 8.
+
+## Score rules from the round graphs (L4144, 23 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-23-L4144-mode-score-rules.json), build 2.1.3.0. Client defaults, not checked in a match.
+
+- **Conquest bleed size:** the team with fewer flags loses as many tickets as the leading team holds flags, on every tick. 4 flags to 3 costs 4, not 1. Level flags cost nobody anything.
+- **Conquest bleed speed:** 5 s, adjusted for the team that has lost more tickets. If its flag losses exceed twice its deaths the tick slows, to 8 s at most; if they fall short it speeds up, to 2 s at least. The full change needs a gap of 100.
+- **Conquest losses:** each death costs 1 ticket (`ScorePerKillMultiplier`), each flag the enemy captures costs 1. Holding every flag for 60 s ends the round.
+- **King of the Hill:** 1 point per second to the team holding the hill, none while contested (inferred). 250 points is at least 250 s of holding.
+- **Domination:** every 4 s each team gains a count read as its flags held. Two flags reach 200 points in 400 s, three in 267 s.
+- **Clocks ([L4146](../../reference-data/provenance/frosty-2026-12-23-L4146-round-clocks-stalemate.json)):** Rush 15 minutes per sector, Sabotage 6 minutes per round with 15.4 s of overtime, Strikepoint 3 minutes per round (inferred) with 60 s of overtime.
+- **Escalation stalemate timer (L4146):** 180 s in the first phase, 120 s at the start of later phases, then 60 s. Each time it runs out the next is 10 s shorter, down to 30 s. What running out does is not read.
+- **Match XP:** 250 per minute played and 250 per minute as a win bonus, the same in every multiplayer mode; the per-mode rows are all 0.
 
 ## Conquest
 
@@ -501,8 +515,8 @@ The files cannot settle these; each is one match or one deploy screen.
 4. **Sides**: which team attacks first in Rush, Payload and Sabotage per map, and which HQ is team 1 in
    Conquest and Escalation (mirrored pad sets make this matter less for vehicles).
 5. **Strikepoint objective unlock delay** and round time (3), not named in the files.
-6. **Sabotage round length** (6.0, unit unstated) and whether all 73 Blackwell Fields targets count.
-7. **KOTH hill order** (fixed sequence or random), and the points per tick in KOTH and Domination.
+6. **Sabotage**: whether all 73 Blackwell Fields targets count.
+7. **KOTH hill order** (fixed sequence or random).
 
 ## Open questions in the files
 
@@ -513,7 +527,7 @@ The files cannot settle these; each is one match or one deploy screen.
   data that the extractor does not decode (it reads position, key and interface overrides only).
 - The `Flag` layer folders (Strikepoint-named shells) and `Winter_Domination` on Empire State were not
   decoded beyond asset names.
-- Points per tick (Domination, KOTH), the Strikepoint unlock delay, Payload round time and push radii,
+- The Strikepoint unlock delay, Payload round time and push radii,
   and the Sabotage round count live in unnamed round-graph constants, as the Breakthrough ticket count
   does.
 - No mode but Breakthrough and Operations names its XP values; the shared progression data was not

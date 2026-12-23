@@ -473,7 +473,21 @@ operator-confirmed clamp separate from that unresolved source route.
 
 ### Ricochet and cover penetration census (L4078, 30 October 2026, 2.1.1.0)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-30-L4078-ricochet-penetration-census.json). "ricochet" has 0 hits in both string tables; "penetrat" has 18 (2.1.1.0) and 17 (1.4.3.5), all in ten `AD_Ammo_*` descriptors that describe damage to soldiers behind the target, which the site already models as collateral. The WB `DamagePenetrationMultiplierIndex` is 6 on 46 weapons, 4 on 14, 3 on 4 and 5 on 3 (all 67 raw-checked); the site collateral recomputes 327 of 327 values. Control: grid cell 276 to 25, `Class_6aa794ef.Field_c52d90b8` element 7 (M4A1 base 6 plus `WME_Penetration_P05` step 1) reads 0.750001 in both grids, the site's `COLLATERAL_MULT_OVERRIDE.m4a1.standard`. Grid populations: `Class_6aa794ef` 25 objects in 1,629 cells; `Class_7d765f18` 150 objects, Boolean true on 99; `Class_d4177d69` 1,655 / 1,621 objects with nine distinct `Field_4782a5a1` values. No registry row or descriptor names these fields and no expression-graph listing has a ricochet or penetration input. Exhausted: no narrow lead qualifies; reopen on an authoritative field name, a named target material or a traced consumer. Out of scope: `GRX_Characters` rows `DeflectedBullets` (true) and `DeflectedBulletsProjectileIndex` (3).
+[Receipt](../../reference-data/provenance/frosty-2026-10-30-L4078-ricochet-penetration-census.json). "ricochet" has 0 hits in both string tables; "penetrat" has 18 (2.1.1.0) and 17 (1.4.3.5), all in ten `AD_Ammo_*` descriptors that describe damage to soldiers behind the target, which the site already models as collateral. The WB `DamagePenetrationMultiplierIndex` is 6 on 46 weapons, 4 on 14, 3 on 4 and 5 on 3 (all 67 raw-checked); the site collateral recomputes 327 of 327 values. Control: grid cell 276 to 25, `Class_6aa794ef.Field_c52d90b8` element 7 (M4A1 base 6 plus `WME_Penetration_P05` step 1) reads 0.750001 in both grids, the site's `COLLATERAL_MULT_OVERRIDE.m4a1.standard`. Grid populations: `Class_6aa794ef` 25 objects in 1,629 cells; `Class_7d765f18` 150 objects, Boolean true on 99; `Class_d4177d69` 1,655 / 1,621 objects with nine distinct `Field_4782a5a1` values. `Class_7d765f18` is `MaterialRelationPenetrationData` and `Class_d4177d69` is `MaterialRelationDamageData` ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)); the flag is read per surface in L4140 below. No expression-graph listing has a ricochet or penetration input. Out of scope: `GRX_Characters` rows `DeflectedBullets` (true) and `DeflectedBulletsProjectileIndex` (3).
+
+### Surfaces flagged as never penetrated (L4140, 23 December 2026, 2.1.3.0)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-23-L4140-surface-penetration-flags.json). The grid stores one flag, `NeverPenetrate`, per bullet material and surface material. Surfaces were identified from 331 world physics files.
+
+| Flag | Surface material ids and what uses them |
+|---|---|
+| Never | 188 rock, asphalt, brick and concrete rubble; 360 sandbags, gypsum stacks; 416 cinder block; 297 drywall, plaster and roof-tile pieces; 354 sofas, bamboo fence, drywall pile; 298 container, barn blocker, curtain rod; 519 explosive barrels; 34 materials in all |
+| None stored | 463 cardboard boxes; 376 tarp fence; 296 curtains, bushes, hanging tarps; 266 and 285 bottles, monitors, paper; 424 corrugated sheet; 267 oil barrels, wooden doorways, camo netting, a brick row |
+| Stored as false | 20 broken-off debris, 107 water, 477 vehicle glass or plating, and 108, 189, 350, 478 (not identified) |
+
+- **The weapon makes no difference on world surfaces.** Fifteen infantry bullet materials, from pistols to machine guns, slugs and flechette, share the same 34. Bolt-action, 5.56 bolt and Interdictor rounds add one (238, not identified).
+- **No stored flag does not mean blocked:** rifle bullets have none against soldier materials, and those collateral hits are operator confirmed. It does not prove a bullet passes either; thickness and other rules are not in this table.
+- Test: shoot a target through a cardboard stack or tarp fence, then through sandbags. The first may hit; the second should never.
 
 ### Material-pair candidates (L128, 29 September 2026)
 
@@ -486,14 +500,12 @@ and 36 have the candidate damage record; absent records remain unresolved.
 
 `Class_7d765f18.Field_b162a322` at +24 is a descriptor Boolean, false in all 100
 present map occurrences. The old helper calls it `NeverPenetrate` and inverts it
-to generate `CanPenetrateTargets`; that name/inversion is inferred. False does
-not establish denial of penetration. Its separate inherited +0 block is 24 opaque
+to generate `CanPenetrateTargets`. The name is supported by [L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026); the inversion is inferred. Its separate inherited +0 block is 24 opaque
 bytes, with no declared permission enum in the inspected descriptor chain.
 
 The candidate damage record's `Field_4782a5a1` at +40 is f32. For target IDs
 24/25/26/115, DB-12 buck stores 0; M2010 ESR and Interdictor store 1; the other
-three store 0.9 or 1. The legacy label `DamagePenetrationMultiplier` is an inferred
-offset/type/order assignment. These are source differences, not wall damage or
+three store 0.9 or 1. It is `DamagePenetrationMultiplier` ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)). These are source differences, not wall damage or
 pass-through results. Target-material names and the consuming equation remain
 unresolved. An opaque numeric-ID table is not yet a useful Analyzer comparison,
 so no feature is proposed. Do not combine these candidates with the site's
@@ -739,8 +751,8 @@ raw-verified; values below are shown rounded.
 | `Jump_StrafeSpeed` | 10 | 0.125 | 0 |
 | `CombatDiveDuration` | 2 | 0.1 | 0 |
 
-The middle-slot value and other-slot bounds interpretation remains inferred, as
-in L106. Units, compiled equations, activation and composition are unresolved.
+The slots are UpperBound, DefaultValue and LowerBound ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)).
+Units, compiled equations, activation and composition are unresolved.
 The named imports do not establish a weapon-ready delay or a loadout-specific
 movement calculation. The site's ADS movement ratios and sprint recovery times
 provide no mapping for these slots. [Reviewed receipt](../../reference-data/provenance/frosty-2026-09-29-L132-maneuver-source-context.json).
@@ -2932,15 +2944,15 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 | Field | Values | Candidate reading |
 |---|---|---|
 | `Field_8ff6f90f` (WB config head) | about 1.0 on most; sidearms 1.5 to 2.3, SMGs 2.2 to 2.25 | handling scale for light weapons |
-| `Field_79600a6a` | 0.2 sidearm, 0.3 SMG, 0.4 rifle and carbine, 0.5 shotgun, 0.8 LMG, DMR and sniper (frame-exact) | a weight-class time; not the ADS time |
+| `Field_79600a6a` | 0.2 sidearm, 0.3 SMG, 0.4 rifle and carbine, 0.5 shotgun, 0.8 LMG, DMR and sniper | `Magnitude` ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)): the strength of a firing effect, not a time; which effect is not known |
 | `Field_bfc7eccf` (beside the firing logic) | 0.1 to 1.0 in whole frames; snipers 0.2 to 0.25, LMGs 0.3, shotguns 1.0 | a post-action delay |
-| `Field_5d05d9dc`, `Field_668292c7` | integers 7 to 20; 0 / 1 / 4 / 5 / 7 | weapon category and type ids (moderate) |
+| `Field_5d05d9dc`, `Field_668292c7` | integers 7 to 20; 0 to 10 | `WeaponClass` and `AnimBaseSet` ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)): the enum labels fit the weapons |
 | `Field_832e839f` (projectile) | buckshot 1 to 2, SMG 3.5 to 6, pistol 8, rifle 10, MG 15, sniper 20, .416 and .375 50, railgun 100 | projectile energy class (moderate); no consumer |
-| `Field_c30df0ef` (projectile) | 5 buckshot, 35 standard, 100 .416 and .375, 3500 APFSDS | penetration or destruction power |
+| `Field_c30df0ef` (projectile) | 5 buckshot, 35 standard, 100 .416 and .375, 3500 APFSDS | `ImpactImpulse` ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)) |
 | `Field_18f6a79f`, `Field_987d381c`, `Field_38941f45` | selectors beside MinAngle and MaxAngle | track the ADS spread-increase model the site already has |
 
 - **Single-weapon outliers:** the VSSM has seven gun-sway values zeroed that every other weapon sets (unexplained; unchanged since 1.4.3.5); the Interdictor stores -0.0254 and -0.0762 (one and three inches in metres) in two recoil-struct fields beside its known 20 / 6 pair (position offsets, below). Forty-two outliers are listed in the run folder; 21 follow from the projectile choice.
-- **Timing comparisons that would test the ladders:** sprint-exit to first shot on a P18, PW5A3, M4A1 and M60 (0.2 / 0.3 / 0.4 / 0.8 s if `Field_79600a6a` is that delay); ADS-exit to first shot on an L110, M2010 ESR and AK-205.
+- **Timing comparison that would test the remaining ladder:** ADS-exit to first shot on an L110, M2010 ESR and AK-205.
 
 ## L4111 - Suppression penalties in the gun-sway data, recoil position offsets and projectile suppression and impulse (29 November 2026)
 
@@ -2951,7 +2963,7 @@ ControlAttributeDelegate (older, one input) = 77 / (RecoilAmount + 0.67) ^ 1.75
 - **Suppression is separate from sway.** L4099 found suppression sway stored switched off; this is a spread penalty in the weapon's own data, read natively.
 - **Interdictor recoil position offsets:** in the `RecoilData` struct (`Field_c5d1c8fe`) the Interdictor alone stores -0.0254 and -0.0762 m (one and three inches): a rearward weapon or view displacement range. The 20 / 6 pair is another member of the same struct, angle-like.
 - **Projectile scalars:** `Field_832e839f` sits in a five-float struct that fits `WeaponSuppressionData`: a per-projectile suppression amount in tiers (buckshot 1 to 2, SMG 3.5 to 6, pistol 8, rifle 10, MG 15, sniper 20, .416 and .375 50), with distance-like siblings (12, and 100 / 70 / 50 / 35 / 25). `Field_c30df0ef` reads as `ImpactImpulse` (shotgun 5, standard 35, tank APFSDS 3500; repair tools 15, so it is not suppression). Moderate confidence for both.
-- **Firing-profile ladder undecided:** `Field_79600a6a` (0.2 sidearm to 0.8 LMG, DMR and sniper; the VSSM 0.7) sits in an object referenced from the weapon-firing container and has the same form on vehicle weapons and underbarrel packages: a per-firing-mode handling time, role not chosen.
+- **Firing-profile ladder:** `Field_79600a6a` (0.2 sidearm to 0.8 LMG, DMR and sniper; the VSSM 0.7) is `Magnitude` ([L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)). It sits in an object referenced from the weapon-firing container, beside a sibling class that adds `EndPosition`, and has the same form on vehicle weapons and underbarrel packages. It is not a handling time.
 - **Checks:** under suppressing fire compare the group size of an SVDM or M39 EMR with a VSSM (the VSSM should not widen); compare suppression build-up from an LMG and an SMG passing a stationary observer.
 
 ## L4116 - Suppression data in full: per-bullet amount, penalty set per weapon, model as stored (29 November 2026)

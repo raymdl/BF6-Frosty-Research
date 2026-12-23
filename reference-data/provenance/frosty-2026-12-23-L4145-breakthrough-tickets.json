@@ -1,0 +1,170 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-23",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4145",
+    "title": "Breakthrough attacker tickets per map and sector, and the sector clock",
+    "status": "finding",
+    "summary": "Attackers start with the first sector's SectorValue (200 to 275 by map). Taking a sector adds a stored value (50 to 250), never above the starting count. Each map's Gameplay file stores the values. The sector clock is 20 minutes in Breakthrough.",
+    "reopenWhen": "A match shows a different start or a gain that does not fit, or a map's Gameplay file changes."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Game/GlacierMP/Gamemodes/Breakthrough/Round/GME_Sim_Breakthrough_Round",
+    "format": "raw-ebx",
+    "sha256": "5f915316a7becd3c284f40a1545a643318fccb889c62c62c39431e1e30246cdc",
+    "question": "How are the attackers' tickets set and refilled",
+    "result": "useful",
+    "conclusion": "Start is the first sector's SectorValue; a captured sector adds a SectorValue, capped at the start."
+   },
+   {
+    "path": "Game/GlacierMP/Levels/MP_Capstone/_Layers_Gameplay/Gameplay",
+    "format": "raw-ebx",
+    "sha256": "9a93e58cca8591835d4f7be96d3593c0337f0cc00ffc9fb18fa0ef1b170f43a7",
+    "question": "SectorValue per Breakthrough sector",
+    "result": "useful",
+    "conclusion": "In link order: 200, 50, 100, 75, 50."
+   },
+   {
+    "path": "Game/GlacierMP/Levels/MP_Contaminated/_Layers_Gameplay/Gameplay",
+    "format": "raw-ebx",
+    "sha256": "20fddd0c97637b341d73f9bcb4f52f33117e80cefd009b9d0331a4685f6ebcf4",
+    "question": "SectorValue per Breakthrough sector",
+    "result": "useful",
+    "conclusion": "In link order: 250, 75, 100, 75, 75."
+   },
+   {
+    "path": "Game/GlacierMP/Levels/mp_atoll/_Layers_Gameplay/Gameplay",
+    "format": "raw-ebx",
+    "sha256": "01ea409536581c3ce18b76c2fb2147693bedb9a7d06fbf72fee24bf1daba5966",
+    "question": "SectorValue per Breakthrough sector",
+    "result": "useful",
+    "conclusion": "In link order: 200, 50, 100, 75, 50."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\"
+  }
+ },
+ "lead": "L4145",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "How many reinforcements do Breakthrough attackers get on each map?",
+ "method": "The Breakthrough round graph was listed with the L4019 reader. SectorValue (name hash 4a1fbdb2) is the target of property connections in each map's _Layers_Gameplay/Gameplay file; the source is an interface field of the same file that holds the integer. Sectors are in the link order of the mode node.",
+ "control": "The number of sectors with a value equals the live sector count on all 17 maps that have Breakthrough.",
+ "graph": {
+  "start": "21dd8 to 223c0, 23378: first sector's SectorValue x ScoreMultiplier 1.0",
+  "gain": "3bcf4 to 3be50: SectorValue x BT_fSectorRewardMultiplier 1.0 is added to the tickets left; the sum is limited to the starting count",
+  "clock": "6b25c to 6b504: BT_iSectorTime 20 x 60, compared with elapsed time in seconds"
+ },
+ "tickets": {
+  "Siege of Cairo": [
+   200,
+   100,
+   100,
+   75
+  ],
+  "Empire State": [
+   275,
+   250,
+   100
+  ],
+  "Blackwell Fields": [
+   200,
+   150,
+   100
+  ],
+  "Liberation Peak": [
+   200,
+   50,
+   100,
+   75,
+   50
+  ],
+  "Manhattan Bridge": [
+   250,
+   150,
+   100
+  ],
+  "Eastwood": [
+   250,
+   150,
+   75
+  ],
+  "Operation Firestorm": [
+   200,
+   100,
+   50
+  ],
+  "New Sobek City": [
+   275,
+   100,
+   75
+  ],
+  "Vegas Strip": [
+   200,
+   150,
+   100
+  ],
+  "Cairo Bazaar": [
+   225,
+   175,
+   150
+  ],
+  "Hagental Base": [
+   250,
+   50,
+   75,
+   75
+  ],
+  "Mirak Valley": [
+   200,
+   125,
+   100
+  ],
+  "Contaminated": [
+   250,
+   75,
+   100,
+   75,
+   75
+  ],
+  "Tsuru Reef": [
+   200,
+   100,
+   100,
+   75
+  ],
+  "Railway to Golmud": [
+   200,
+   150,
+   110,
+   100
+  ],
+  "Wake Island": [
+   200,
+   50,
+   100,
+   75,
+   50
+  ],
+  "Area 51": [
+   250,
+   150,
+   100,
+   75
+  ]
+ },
+ "limits": [
+  "Client values; a server can override them.",
+  "Whether a capture adds the value of the next sector or of the one just taken is not read; the next sector is inferred because the first value is already the start.",
+  "Link order as play order is inferred (it agrees with the front line in earlier checks).",
+  "Not checked in a match."
+ ]
+}

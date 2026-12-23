@@ -37,8 +37,8 @@ Decoded with `frosty-ebx-decode.py`; extracted with `scripts/frosty-breakthrough
   on their side of the sector, defenders on the HQ on theirs. `Enum_VehicleSpawnerEnabler` (All / None /
   SingleRandom) and `LinkAlternateSpawn` exist, which would explain sets smaller than a group.
 - **Sector membership is stored as links; team and order are not.** The HQ interface has `Team`/`AltTeam`
-  (defaults 1/2) and the sector interface `SectorValue`, but no instance in any layer overrides them (checked:
-  instance override lists empty, raw slot sizes match the 144-byte layout, companion registries hold nothing).
+  (defaults 1/2), and no instance in any layer overrides them. The sector interface's `SectorValue` is the attackers'
+  ticket value and is wired per sector in the map's `Gameplay` file (L4145).
   The sector logic (`GameModeControlsHQ`, `InvertedHQ`) assigns HQs at runtime. Which HQs, capture points,
   stationary weapons and resupply stations belong to which sector is stored as links in the map's
   `_Layers_Gameplay/Gameplay` file ([Data graph](../frosty/DATA_GRAPH.md#level-layers-where-object-links-are-stored-12-december-2026);
@@ -209,7 +209,7 @@ Full tweakable dump: `breakthrough-reviews-2026-10-19/mut-breakthrough-table.txt
 | Clean-up phase | 15-45 s | `BT_fSectorCleanUpDurationMin/Max`; ends early at threshold 10 (`BT_fSectorCleanUpEndedEarlyThreshold`, range 5-15); the loc string says the faster attackers clear defenders the sooner the next sector starts |
 | Advance phase | 40 s | `BT_fSectorAdvanceDuration` (attackers move up; reminder at 30 s, +15 s increments) |
 | Reinforcements phase | 5 s | `BT_fSectorReinforcementsDuration`; announcement delay 5 s |
-| Sector time | 20 | `BT_iSectorTime`, unit not stated (round logic has `TotalTime`, `StartingTime`, `IsOvertime`, so a per-sector clock with overtime exists) |
+| Sector time | 20 minutes | `BT_iSectorTime`; the round graph multiplies it by 60 and compares it with elapsed seconds (L4145) |
 | Remaining-respawn warnings | 75 / 50 / 25 | `BT_iRemainingRespawnsThreshold1-3`; urgency at 30 respawns or 60 s (`BT_iUrgencyRespawnsThreshold`, `BT_fUrgencyTimeThreshold`) |
 | Score bleed per soldier death | 1 | `BT_iSoldierDeathScoreBleed` (range to 10) |
 | Out of bounds | 10 s to return | `BT_iOutOfBounds_TimeToReturn`; `MUT_Dumbo` sets `MP_Dumbo_VehicleOOBtime` 10 (range 1-15) |
@@ -217,13 +217,32 @@ Full tweakable dump: `breakthrough-reviews-2026-10-19/mut-breakthrough-table.txt
 | Man-down type | 1 | `BT_iSoldierMandownType` (range to 2) |
 | Retreaters | spotted in world, minimap, no occlusion; successful retreat awarded (50 XP) | `RetreatersSpotting_*`, `BT_AwardSuccessfulRetreat` |
 
-Attacker reinforcement count per sector is **not** a tweakable. The round logic names the variables
-(`InitialTickets`, `AttackerStartTickets`, `ReinforcementCount`, `PreviousSectorDeaths`,
-`SectorTeam1Deaths`, `Team2ScoreToBeReset`, `TicketAdded`) and holds unnamed constants (200 with range
-0-1000, 100, 20, 2000, 2), but the decoded graph does not say which constant feeds which variable, so
-the per-sector ticket count stays unread from the client. Loc strings describe the rule: "Earn
-reinforcements after taking each sector", "Take final sector to win the battle", "killing the attackers
-until they run out of reinforcements". "REINFORCEMENTS REMOVED PER KILL" is a Portal setting label.
+**Attacker tickets ([L4145](../../reference-data/provenance/frosty-2026-12-23-L4145-breakthrough-tickets.json), 2.1.3.0).** Attackers start
+with the first sector's `SectorValue`. Taking a sector adds the next sector's value (inferred) to what is left, never
+above the starting count. Each death costs 1. The values are wired in each map's `_Layers_Gameplay/Gameplay` file:
+
+| Map | Start | Added per sector taken |
+|---|---|---|
+| Siege of Cairo | 200 | +100, +100, +75 |
+| Empire State | 275 | +250, +100 |
+| Blackwell Fields | 200 | +150, +100 |
+| Liberation Peak | 200 | +50, +100, +75, +50 |
+| Manhattan Bridge | 250 | +150, +100 |
+| Eastwood | 250 | +150, +75 |
+| Operation Firestorm | 200 | +100, +50 |
+| New Sobek City | 275 | +100, +75 |
+| Vegas Strip | 200 | +150, +100 |
+| Cairo Bazaar | 225 | +175, +150 |
+| Hagental Base | 250 | +50, +75, +75 |
+| Mirak Valley | 200 | +125, +100 |
+| Contaminated | 250 | +75, +100, +75, +75 |
+| Tsuru Reef | 200 | +100, +100, +75 |
+| Railway to Golmud | 200 | +150, +110, +100 |
+| Wake Island | 200 | +50, +100, +75, +50 |
+| Area 51 | 250 | +150, +100, +75 |
+
+Sectors are in link order, read as play order. Not checked in a match. Loc strings: "Earn reinforcements after taking
+each sector". "REINFORCEMENTS REMOVED PER KILL" is a Portal setting label.
 
 XP (same asset): kill 50, headshot +20, takedown 25, pilot kill 50, multi-kill 50, revive 50, being
 revived 15, heal 20, resupply 20, repair 20, spot 5, objective capture 200, neutralise 200, securing 15,

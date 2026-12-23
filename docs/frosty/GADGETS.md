@@ -108,7 +108,7 @@ The Vehicle Supply Crate side of this run is on the [vehicle page](VEHICLES.md#f
 
 | Item | Class | Statement |
 |---|---|---|
-| MP-APS and EIDOS | Stored source value | `VEH_Gadget_MPAPS` object 38 and `VEH_Gadget_EIDOS` object 40 select feature exports; each feature selects the logic SimEx. Named AliveTimer 5.0 / 0.0 / 50.0, MaxIntercepts 3 / 1 / 10 (tuple `Field_42c8b257 / Field_c06d0cbb / Field_3ff76ddb`, default, minimum and maximum roles unassigned), EIDOS Max Intercept Range 5.0 / 0.0 / 20.0 and a Previous Targets state. **Only the serialized association is closed.** Compiled feature boundaries (RIDs `3ca94ebf63445fbd`, `ff4984bf5104a851`), projectile predicates and recharge stay opaque, and neither "3 effective intercepts" nor 5 s or 5 m is claimed. |
+| MP-APS and EIDOS | Stored source value | `VEH_Gadget_MPAPS` object 38 and `VEH_Gadget_EIDOS` object 40 select feature exports; each feature selects the logic SimEx. Named AliveTimer 5.0 / 0.0 / 50.0, MaxIntercepts 3 / 1 / 10 (`Field_42c8b257 / Field_c06d0cbb / Field_3ff76ddb`: DefaultValue, LowerBound and UpperBound, [L4139](FIELD_MAP.md#names-from-older-frostbite-games-l4139-23-december-2026)), EIDOS Max Intercept Range 5.0 / 0.0 / 20.0 and a Previous Targets state. **Only the serialized association is closed.** Compiled feature boundaries (RIDs `3ca94ebf63445fbd`, `ff4984bf5104a851`), projectile predicates and recharge stay opaque, and neither "3 effective intercepts" nor 5 s or 5 m is claimed. |
 | MP-APS and EIDOS | Attributed UI statement | UI `3F62B7B5`: larger projectiles including missiles, mortars and tank shells, up to 3 per activation window after initial detection. UI `67725988` (EIDOS, card-labelled GPDIS): thrown and launched grenades, up to 3 per detection-started window. The UI 3 and stored MaxIntercepts 3 are a correspondence, not a control. |
 | Hemostatic | Stored source value | Affector_AutoRegen_HemostaticSmoke RegenerationRate 12.5, RegenerationDelay 2.5, RegenerationAmount 0.0 (re-read 2 October); enum member 2 qualified but unnamed. |
 | Hemostatic | Attributed UI statement | UI `41BB4EBC`: revival 2.2 s, regeneration 12.5 hp/s after 2.5 s, slower bleedout. The 12.5 and 2.5 match the stored values and 2.2 matches the Support squad-revive time (L232). Units and activation are unproved. |
@@ -565,7 +565,7 @@ Still open, with the test that would settle each:
 
 ## L3340 - Stored blast falloff curves (9 October 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3340-blast-falloff-curves.json). Dataset: `reference-data/frosty/blast-falloff-curves.json`. Six curve files hold the shape of blast damage with distance. The explosion object points at one through `Field_0839b22b`. x is distance as a fraction of the blast radius; y is the fraction of blast damage.
+[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3340-blast-falloff-curves.json). Dataset: `reference-data/frosty/blast-falloff-curves.json`. Six curve files hold the shape of blast damage with distance. The explosion object points at one through `Field_0839b22b` (BlastDamageFalloffCurveAsset). Other explosions hold their curve themselves; those are in [the next section](#l4142---blast-damage-steps-stored-inside-the-explosion-23-december-2026). x is distance as a fraction of the blast radius; y is the fraction of blast damage.
 
 | Curve file | Points (x, y) | Imported by |
 |---|---|---|
@@ -590,7 +590,7 @@ In metres, with straight lines between points:
 
 - **EA's HEAT-MP-T lethal radius comes from the curve.** 0.25 x 5 m = 1.25 m, the figure in [1.3.3.0](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-3-3-0); the `InnerBlastRadius` row holds 1.0 (L3337).
 - 9 of the 10 owners with a non-zero `MinimumBlastDamage` row import a vehicle curve.
-- No curve: `PBNS_ATMine`, `PBNS_AntiTankGrenade`, `PBNS_M720A1`, `PB_AT4`, `PB_ATGM_Homing_Spike`, `PB_Bomb_GBU39`, `PB_Bomb_Mk82AIR`, `PB_M4SLAM`, `PB_MBTLAW`, `PB_Missile_AGM114_Hellfire`, `PB_Missile_MBT_GuidedMunition`, `PB_NS_EODBot_Mines`, `PB_NS_IGLA`, `PB_NS_M320HE`, `PB_NS_M320Thermobaric`, `PB_NS_RPG`, `PB_NS_Stinger`, `PB_PRJ_PTKM1R_EFP`, `PD_M26Mass12Frag`, `PD_Vehicles_IFV_PrimaryWeapon_MPLD`, `PRJ_Missile_AGM65_Maverick`, `PRJ_Missile_APKWS-II`, `PRJ_Missile_Hydra70`, `PRJ_Missile_Zuni`, `WF_Vehicles_AttackHeli_Passenger_PrimaryWeapon_Chaingun`. Their falloff shape is not stored here.
+- No curve in either place: the mines, C-RAM and tandem charges and other explosions not named here or in L4142. They use only the inner and blast radius.
 - Each point also stores a mode and tangents that were not interpreted.
 
 106 raw-offset checks matched.
@@ -599,6 +599,48 @@ Still open, with the test that would settle each:
 
 - HEMP-T full-damage distance (2 m by curve, 2.25 m by inner radius). A shell landing 2.1 m from a full-health soldier without flak: a kill means 2.25.
 - Frag grenade steps. A grenade exploding 3.5 m from a full-health soldier without flak should deal about 50; at 4.5 m, 20.
+
+## L4142 - Blast damage steps stored inside the explosion (23 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-23-L4142-embedded-blast-curves.json), with every point. An explosion holds its falloff curve itself (`Field_0df20cb3` BlastDamageFalloffCurve) or imports a file (L3340). `Field_1e37503e` UseBlastDamageFalloffCurve switches it on: 42 of 332 explosions, each with a curve.
+
+| Explosive | Blast damage | Radius | Damage by distance |
+|---|---|---|---|
+| RPG-7V2 | 70 | 6 m | 70 to 3.6 m, 56 to 4.2, 42 to 4.8, 28 to 5.4, 14 to 6 |
+| MBT LAW | 80 | 4 m | 80 to 2.4 m, 64 to 2.8, 48 to 3.2, 32 to 3.6, 16 to 4 |
+| Panzerfaust 3 | 130 | 5 m | 130 to 0.6 m, 87 to 1.65, 43 beyond |
+| Stinger, IGLA | 100 | 5 m | 100 to 0.6 m, 67 to 1.65, 33 beyond |
+| M320 HE | 120 | 5 m | 120 to 0.7 m, 90 to 1.5, 66 to 2.5, 32 to 3.5, 13 beyond |
+| M320 Thermobaric | 50 | 3 m | 50 to 0.9 m, 34 to 1.5, 17 to 2.1, 8 to 2.8 |
+| Mortar HE shell | 60 | 7.622 m | 60 to 2.4 m, 50 to 4.2, 35 to 5.0, 20 to 6.8, 5 beyond |
+| Anti-tank grenade | 50 | 1.5 m | 50 to 0.3 m, falling to 31 at 0.6 and 19 at 1.2, 19 to 1.5 |
+| Mini frag (V40) | 40 | 5 m | 40 to 1.5 m, falling to 27 at 3.5, then 20 falling to 13 at 4.5 |
+
+- Blast only, before body part, flak and direct hit. Stored values with registry defaults, not measured in game.
+- **The scale is supported twice:** the mortar's inner radius is 0.3206 of its blast radius and its curve steps at 0.32; the frag grenade's is 0.2 and 0.2.
+- **The Glaive stores two different curves.** Its own keeps 155 to 2.4 m and 124 to 2.8 m; the file of L3340 gives 155 to 0.5 m and 104 to 1.3 m. Which one is used is not known.
+- Curves stored but switched off: ground TOW (`PB_Missile_TOW2B`), the EOD bot's cluster submunition and the payload drone.
+- Test: one Glaive at a wall 2 m from a full-health soldier without flak. A kill means the own curve.
+
+## L4143 - Underbarrel launchers in play (23 December 2026)
+
+[Receipt](../../reference-data/provenance/frosty-2026-12-23-L4143-underbarrel-launcher-profile.json). Damage is in L3342 and L4142.
+
+| | M320 (HE, Smoke, Thermobaric) | M26 Dragon's Breath |
+|---|---|---|
+| Launch speed | 63 m/s, no drag | 400 m/s, gone after 0.1 s (about 40 m) |
+| Loaded / spare | 1 / 2 (`NumberOfMagazines`) | 5 / 10 |
+| Reload | 2.28 s | 3.0 s, 3.53 s empty |
+| Shot | Arms after 0.02 s, about 1.3 m | 12 pellets, 5 damage to 5 m falling to 2.5 at 15 m, plus burning |
+| Refill | delay 30 s, passive refill 0 | delay 3 s (x20 for an ammo pickup), passive refill 0 |
+
+- **The grenade flies almost flat at first.** `GravityCurve` holds gravity at 0 for 0.24 s and reaches full strength at 0.40 s. A level shot drops 0.04 m at 25 m, 1.1 m at 50 m, 3.8 m at 75 m and 7.9 m at 100 m. The curve's x values are read as seconds.
+- To hit at the same height: aim up 1.3 degrees at 50 m, 4.6 at 100, 8.1 at 150 and 11.9 at 200. Flight takes 0.8, 1.6, 2.4 and 3.2 s.
+- Unrelenting Reload makes the M320 reload 2.07 s; Extra Grenades adds one grenade.
+- **Which gadgets refill by themselves (inferred).** `AutoReplenishMagazinesForPassiveReplenish` is -1 on the defibrillator, adrenaline shot, supply crate and pouch, ladder, deployable cover, T-UGS and EOD bot, and 0 on grenades, mines, C-4, the M320, the M26 and all launchers but the Panzerfaust 3 (1). The pattern reads as -1 refills alone, 0 needs a resupply.
+- M26 burning is stored as 3 ticks at 5, 2 at 2 and 4 at 1, 0.1 s apart (L3381). If the amount is per tick, that is 23 damage.
+- The M320 AT package exists but its kill switches are off.
+- Test: a level M320 HE shot at a wall 50 m away should land about 1.1 m below the aim point.
 
 ## L3342 - Grenades, 40 mm grenades and the mortar shell against soldiers and vehicles (9 October 2026)
 
@@ -616,7 +658,7 @@ Still open, with the test that would settle each:
 - The anti-tank grenade's blast material has the same values against tanks, helicopters and jets as the Glaive's (L3339): 150 to a tank, of 1200.
 - Mortar HE direct hit: material 167, registry Damage 100 (own 200), value 1 on armour, 7 on aircraft, 4.5 and 11 on light vehicles.
 - The hand and 40 mm grenades' impact objects have a material but no damage field.
-- Falloff with distance: the frag grenade has a stored curve (L3340); the others have none.
+- Falloff with distance: all five have a stored curve (L3340, L4142).
 
 4346 raw-offset checks matched.
 
@@ -1179,7 +1221,7 @@ Card check for the mechanics overview: four Haiku 5.5 readers compared each card
 (about 720 numbers, 25 flagged); every flag was traced by hand: 24 are values from this page that the readers did
 not have, one a miscount (22 `GS_M4SLAM` rows, not "about 25"), corrected.
 
-**2.1.3.0 (8 December 2026)**, `reports\weapon-analyzer-research\2026-12-08-update-2130\O-lists\`: `Lancet_WB` `AutoReplenishDelay` 3 to 25 and `AutoReplenishRounds` 1 to -1, so the file now equals its registry rows (the registry row was renamed `Lancet_Ammo` to "Lancet_WB - Ammo"). `WB_IGLA` and `WB_Stinger` `Field_ae9b5ff5` to 1500 in eight places (unnamed). Assault Ladder `MinLength` 1.3 to 2.0 (registry; the file was restructured). None is in the notes. Follow-up, same day: `Gadget_SupplyCrate_WB` shrank from 15,378 to 7,752 bytes (35 to 18 objects) because the deployable entity it held inside the file was taken out. In 2.1.2.5 one of its three modifier branches pointed at that embedded entity; in 2.1.3.0 that branch has no projectile override, and a new fourth branch (unlock `4102c130`, not in the catalog by GUID) imports `PB_SupplyCrate_FireSupport`, which gained an area block `Class_86c8d676` (two radius values 1.75, seven or more linked assets, `Field_cf9689b1.Field_043d7a08` 5.1). The embedded entity of 2.1.2.5 had the same class with 1.25, two linked assets and 0.1. This is note line 19 (Logistics Expert in the Fire Support path now raises gadget resupply speed). The block is the supply area: `Field_a5344c85` holds its radius pair and `Field_a21a7b29` the effects given to soldiers in range (seven gadget files use it: supply pouch 4.0 m with two effects, vehicle supply crate 6.5 m with one, campaign squad crate 3.5 m). `PB_SupplyCrate` and `PB_SupplyCrate_FireSupport` now have the same radius (1.75) and the same seven effects but one: the ordinary crate lists `Affector_SupplyBase`, the Fire Support crate `Affector_AutoreplenishPlus` (`Common/Gameplay/InRoundProgression/CrateResupplyPlus`). In 2.1.2.5 the Fire Support crate file had no supply-area block and the gadget file did not import it; the embedded entity it used instead had a 1.25 area with two effects (`Affector_Ammunition_AmmoBox`, `Affector_GadgetsAndThrown_AmmoBox_Instant`). `Affector_AutoreplenishPlus` also gained `Field_492c22c3` = 3, the value `Affector_SupplyBase` and `Affector_AutoReplenish_AmmoCrate` already had. So the fix is the wiring: the path now selects a crate that applies the plus effect. How much faster the plus effect is, is not stored in these three effect files (same two integers, different class).
+**2.1.3.0 (8 December 2026)**, `reports\weapon-analyzer-research\2026-12-08-update-2130\O-lists\`: `Lancet_WB` `AutoReplenishDelay` 3 to 25 and `AutoReplenishRounds` 1 to -1, so the file now equals its registry rows (the registry row was renamed `Lancet_Ammo` to "Lancet_WB - Ammo"). `WB_IGLA` and `WB_Stinger` `Field_ae9b5ff5` from 800, 750 or 1000 to 1500 in eight places: `CheckVisibilityLength` of the locking controller, next to its lock range `RayLength` ([L4141](../../reference-data/provenance/frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates.json)). By its name it is the distance over which line of sight to the target is checked. Assault Ladder `MinLength` 1.3 to 2.0 (registry; the file was restructured). None is in the notes. Follow-up, same day: `Gadget_SupplyCrate_WB` shrank from 15,378 to 7,752 bytes (35 to 18 objects) because the deployable entity it held inside the file was taken out. In 2.1.2.5 one of its three modifier branches pointed at that embedded entity; in 2.1.3.0 that branch has no projectile override, and a new fourth branch (unlock `4102c130`, not in the catalog by GUID) imports `PB_SupplyCrate_FireSupport`, which gained an area block `Class_86c8d676` (two radius values 1.75, seven or more linked assets, `Field_cf9689b1.Field_043d7a08` 5.1). The embedded entity of 2.1.2.5 had the same class with 1.25, two linked assets and 0.1. This is note line 19 (Logistics Expert in the Fire Support path now raises gadget resupply speed). The block is the supply area: `Field_a5344c85` holds its radius pair and `Field_a21a7b29` the effects given to soldiers in range (seven gadget files use it: supply pouch 4.0 m with two effects, vehicle supply crate 6.5 m with one, campaign squad crate 3.5 m). `PB_SupplyCrate` and `PB_SupplyCrate_FireSupport` now have the same radius (1.75) and the same seven effects but one: the ordinary crate lists `Affector_SupplyBase`, the Fire Support crate `Affector_AutoreplenishPlus` (`Common/Gameplay/InRoundProgression/CrateResupplyPlus`). In 2.1.2.5 the Fire Support crate file had no supply-area block and the gadget file did not import it; the embedded entity it used instead had a 1.25 area with two effects (`Affector_Ammunition_AmmoBox`, `Affector_GadgetsAndThrown_AmmoBox_Instant`). `Affector_AutoreplenishPlus` also gained `Field_492c22c3` = 3, the value `Affector_SupplyBase` and `Affector_AutoReplenish_AmmoCrate` already had. So the fix is the wiring: the path now selects a crate that applies the plus effect. How much faster the plus effect is, is not stored in these three effect files (same two integers, different class).
 
 ## L4105 - Gadget graphs: mines, Claymore, throwables, drones, call-ins (29 November 2026)
 

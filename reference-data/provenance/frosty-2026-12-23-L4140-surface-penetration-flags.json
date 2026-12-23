@@ -1,0 +1,394 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-23",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4140",
+    "title": "Which surfaces the material grid says bullets never penetrate",
+    "status": "finding",
+    "summary": "The grid stores a NeverPenetrate flag per bullet and surface material. 34 surface materials carry it for every infantry bullet read, including rock and asphalt, sandbags, cinder block and plaster; cardboard, chain-link with tarp, curtains, bottles and corrugated sheet do not. Weapon and ammunition make no difference on world surfaces. No flag is not proof that a bullet passes.",
+    "reopenWhen": "A firing-range or live test shoots a target behind a flagged and an unflagged surface, or the thickness rule is found in the physics material properties."
+   },
+   {
+    "id": "L4078",
+    "title": "Census: ricochet and cover penetration",
+    "status": "finding",
+    "summary": "Class_7d765f18 is MaterialRelationPenetrationData with one flag, NeverPenetrate, and Class_d4177d69 is MaterialRelationDamageData. L4140 reads the flag per surface. Bullet classes hold no ricochet value that has been read.",
+    "reopenWhen": "An in-game penetration test, or the ricochet fields of the bullet class are named."
+   }
+  ],
+  "assets": [
+   {
+    "path": "game/glaciermp/levels/mp_abbasid/mp_abbasid/materialgrid_win32",
+    "format": "raw-ebx",
+    "sha256": "7771c974395b4c9e8887df17b72d1222dbba8ae0cc6488af8fc4b55e84264bd5",
+    "question": "Which surfaces carry NeverPenetrate per bullet material",
+    "result": "useful",
+    "conclusion": "34 surfaces for each of 15 bullet materials; 35 for 290, 351 and 784 (adds 238)."
+   },
+   {
+    "path": "game/glaciermp/levels/mp_badlands/mp_badlands/materialgrid_win32",
+    "format": "raw-ebx",
+    "sha256": "558a8b63fa6ce427e717cbfdcf99fc63e75a3c5580eb224b23bba5cfc753d067",
+    "question": "Does a second map agree",
+    "result": "useful",
+    "conclusion": "8,414 of 9,250 cells read are identical; the flag list was taken from Abbasid."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\"
+  }
+ },
+ "lead": "L4140",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Which world surfaces can infantry bullets penetrate according to the material grid?",
+ "control": "Rifle bullets against soldier materials 24, 25, 26 and 115 have no penetration record, and collateral hits through soldiers are operator confirmed. So a missing record is not a block.",
+ "method": "Bounded grid reader (scripts/frosty-material-grid-inventory.py) over 19 bullet materials; surface ids are the upper 12 bits of MaterialPair.Packed in 331 world physics assets captured to reports/surface-physics-2026-12-23.",
+ "neverPenetrate": {
+  "allInfantryBullets": [
+   19,
+   109,
+   110,
+   188,
+   231,
+   268,
+   269,
+   270,
+   293,
+   294,
+   295,
+   297,
+   298,
+   354,
+   360,
+   393,
+   412,
+   416,
+   462,
+   482,
+   483,
+   509,
+   511,
+   514,
+   519,
+   520,
+   579,
+   594,
+   595,
+   609,
+   625,
+   649,
+   686,
+   689
+  ],
+  "only290_351_784": [
+   238
+  ],
+  "material781": "2 surfaces only (207, 428); its owner was not checked"
+ },
+ "explicitlyFalse": {
+  "most bullets": [
+   20,
+   107,
+   108,
+   189,
+   350,
+   477,
+   478
+  ],
+  "290, 351 and 784": "the same seven plus 20 more, among them soldier materials 24, 25, 26, 115 and 580"
+ },
+ "surfaces": {
+  "0": {
+   "flag": "none",
+   "objects": 22,
+   "examples": [
+    "ACP_CineBlanketCloth_01",
+    "ACP_Paperfolder_01",
+    "BD_CAS_TerrainCapstone_06_Near",
+    "DC_CAS_HouseRuralSmallPlasterRoof_02_B_part0",
+    "DC_IND_FenceConstructionWoodPlank_01",
+    "DC_VEH_Motorcycle_DirtBike01_WheelFront"
+   ]
+  },
+  "19": {
+   "flag": "never",
+   "objects": 78,
+   "examples": [
+    "BR_IND_ConstructionSetWallCinderblock_A_01_512x384",
+    "BR_SEU_RoofGable_01_640x1280",
+    "BR_SEU_StoneFoundationWall_02_768x384_A",
+    "COM_ConcreteDebris_01",
+    "COM_ConcreteHangarDoor_A",
+    "COM_ValvePipe_01"
+   ]
+  },
+  "20": {
+   "flag": "false",
+   "objects": 78,
+   "examples": [
+    "COM_PoliceSpotlight_01",
+    "DC_COM_BarrelOil_01_Redbull",
+    "DC_COM_BedMattress_A",
+    "DC_COM_BedWornMattress_01",
+    "DC_COM_BedWornMattress_01_A",
+    "DC_COM_BedWornMattress_01_B"
+   ]
+  },
+  "144": {
+   "flag": "none",
+   "objects": 2,
+   "examples": [
+    "OB_GAD_Throwable_Proximity_Projectile",
+    "OB_GAD_Throwable_SmokeGrenade_Projectile_Red_Temp"
+   ]
+  },
+  "188": {
+   "flag": "never",
+   "objects": 11,
+   "examples": [
+    "COM_BrickPileLarge_01",
+    "EAS_RockLarge_05",
+    "EAS_RockMedium_03",
+    "Mesh_MP_Paradise_KaratFoundain_RockFormation_WaterFall_Step_A_03b",
+    "Mesh_MP_Paradise_KaratFoundain_RockFormation_WaterFall_Step_B_02",
+    "Mesh_MP_Paradise_KaratFoundain_RockFormation_WaterFall_Step_B_04b"
+   ]
+  },
+  "266": {
+   "flag": "none",
+   "objects": 16,
+   "examples": [
+    "COM_Bottle_02",
+    "COM_ComputerMonitorCurved_01",
+    "COM_ComputerMonitor_01",
+    "COM_ComputerMonitor_02",
+    "COM_CurvedMonitor_01_A",
+    "COM_DoorGlassSlideDoubleFrame_512x256_01"
+   ]
+  },
+  "267": {
+   "flag": "none",
+   "objects": 53,
+   "examples": [
+    "BA_COM_CastIronTable_01",
+    "BA_COM_SidewalkSign_01",
+    "COM_BarCounterCabinet_03_256",
+    "COM_BarrelOil_01_A",
+    "COM_BeachLoungeChair_01",
+    "COM_BuildingVentSmall_01_A"
+   ]
+  },
+  "268": {
+   "flag": "never",
+   "objects": 7,
+   "examples": [
+    "BR_IND_ConstructionSetWallCinderblock_A_01_512x384",
+    "EUU_Panorama_01_RailingGlass_w256_h120_A",
+    "IND_FencePlasticNetting_01_A_768",
+    "IND_Pipeline_02_128_S_Water",
+    "IND_Pipeline_02_CV90_128x256x256_Water",
+    "NAF_WallWoodenShelf_04"
+   ]
+  },
+  "269": {
+   "flag": "never",
+   "objects": 2,
+   "examples": [
+    "BR_SEU_RoofGable_01_640x1280",
+    "BR_SEU_StoneFoundationWall_02_768x384_A"
+   ]
+  },
+  "285": {
+   "flag": "none",
+   "objects": 7,
+   "examples": [
+    "COM_CardboardPaper_01",
+    "COM_CardboardPaper_02",
+    "COM_TVRural_01",
+    "COM_WineBottleCluster_01",
+    "COM_WineBottleSingle_01",
+    "COM_WineBottleSingle_01_C"
+   ]
+  },
+  "293": {
+   "flag": "never",
+   "objects": 1,
+   "examples": [
+    "COM_ConcreteHangarDoor_A"
+   ]
+  },
+  "295": {
+   "flag": "never",
+   "objects": 1,
+   "examples": [
+    "WUU_AftermathDebrisPileDrywall_Ramp_210_01_A"
+   ]
+  },
+  "296": {
+   "flag": "none",
+   "objects": 15,
+   "examples": [
+    "BS_COM_BushPine_01_M_A",
+    "BS_COM_DeadBush_01_L_A",
+    "BS_COM_DeadBush_01_S_A",
+    "BS_COM_UmbrellaDwarf_01_M_A",
+    "BS_WUM_Goldenbush_01_S_A",
+    "CAS_SofaRural_01"
+   ]
+  },
+  "297": {
+   "flag": "never",
+   "objects": 6,
+   "examples": [
+    "DEC_COM_PlasterCeiling_B_All_128x64",
+    "EM_COM_RoofTilesWood_02_A_Side_256x96x16",
+    "EM_COM_WallDrywall_01_A_Bottom_64x32x32",
+    "EM_COM_WallDrywall_01_A_Side_64x32x32",
+    "EM_COM_WallDrywall_01_C_Diagonal_128x32x32",
+    "EM_COM_WallPlasterConcrete_01_B_Diagonal_64x32x64"
+   ]
+  },
+  "298": {
+   "flag": "never",
+   "objects": 17,
+   "examples": [
+    "BR_IND_ConstructionSetWallCinderblock_A_01_512x384",
+    "CAS_BarnWoodBlocker_01",
+    "COM_BarCounterCabinet_01_B",
+    "COM_BuildingVentSmall_01_A",
+    "COM_CardboardTrashPile_01_B",
+    "COM_DoorGlassSlideDoubleFrame_512x256_01"
+   ]
+  },
+  "299": {
+   "flag": "none",
+   "objects": 5,
+   "examples": [
+    "COM_SP_DoorWoodDouble_160_NonInteractable",
+    "EUU_TownhouseFrontDoor_R_01",
+    "MIL_HescoWallCollapseMissileContainer_02",
+    "MIL_HescoWallCollapseWeaponsCache_01_Crate",
+    "MIL_HescoWallCollapseWeaponsCache_01_Lock"
+   ]
+  },
+  "354": {
+   "flag": "never",
+   "objects": 27,
+   "examples": [
+    "COM_BarrelOilFire_01",
+    "COM_BedMattress_02",
+    "COM_DoorGlassSlideDoubleFrame_512x256_01",
+    "COM_ExteriorClubSofa_01",
+    "COM_ExteriorClubSofa_02",
+    "COM_ExteriorClubSofa_03"
+   ]
+  },
+  "360": {
+   "flag": "never",
+   "objects": 11,
+   "examples": [
+    "COM_GypsumStack_01",
+    "COM_GypsumStack_01_256_A",
+    "IND_DestructableWalkwayGrate_128x256_B",
+    "LF_COM_StreetLamp_Round_02_IES",
+    "LF_NAF_StreetLamp_Rect_01",
+    "MIL_HescoBastionStructure_01"
+   ]
+  },
+  "363": {
+   "flag": "none",
+   "objects": 2,
+   "examples": [
+    "COM_DiningChair_01",
+    "PB_COM_ChairPlastic_01"
+   ]
+  },
+  "376": {
+   "flag": "none",
+   "objects": 5,
+   "examples": [
+    "COM_BorderFenceTarp_01_512",
+    "COM_ChainLinkFenceTarp_01_313",
+    "COM_ChainLinkFence_01_1024",
+    "COM_ChainLinkFence_01_313",
+    "COM_ChainLinkFence_01_512"
+   ]
+  },
+  "380": {
+   "flag": "none",
+   "objects": 2,
+   "examples": [
+    "DC_VEH_Car_HIMARS_VSE5251_locDressingZ3",
+    "OB_VEH_Car_HIMARS_Base"
+   ]
+  },
+  "416": {
+   "flag": "never",
+   "objects": 2,
+   "examples": [
+    "COM_NewspaperMachine_01",
+    "IND_CinderblockWall_01_B_256x120x64"
+   ]
+  },
+  "424": {
+   "flag": "none",
+   "objects": 9,
+   "examples": [
+    "COM_BarCounterCabinet_03_128",
+    "COM_BedMattress_02",
+    "COM_NewspaperMachine_01",
+    "COM_TVStand_01",
+    "IND_MetalSheetCorrugated_01_A",
+    "IND_MetalSheetCorrugated_01_C"
+   ]
+  },
+  "456": {
+   "flag": "none",
+   "objects": 4,
+   "examples": [
+    "COM_SquarePatioUmbrella_01",
+    "COM_WindowShutterOpenSideLow_128x192_01_A",
+    "EUU_BlockBuildingAttWindowSingle_01_A",
+    "NAF_AwningPlastic_01_512_Plaza"
+   ]
+  },
+  "463": {
+   "flag": "none",
+   "objects": 5,
+   "examples": [
+    "COM_BoxesCardboardStack_01_A",
+    "COM_BoxesCardboardStack_01_C",
+    "COM_BoxesCardboardStack_02_B",
+    "COM_CardboardBox_02_C",
+    "COM_CardboardTrashPile_01_B"
+   ]
+  },
+  "519": {
+   "flag": "never",
+   "objects": 2,
+   "examples": [
+    "COM_BarrelOilExplosive_01_cluster_B",
+    "IND_BarrelLabratory_01_cluster_B_2x3x2"
+   ]
+  },
+  "595": {
+   "flag": "never",
+   "objects": 1,
+   "examples": [
+    "NAF_OutskirtsBuildingDoorwayBlocker_01"
+   ]
+  }
+ },
+ "limits": [
+  "Many objects hold several materials, so an example object is not proof of what a material is.",
+  "The pattern is not simply solid against light: material 267 (a brick row, oil barrels, wooden doorways, camo netting) has no flag, 354 (sofas, bamboo fence, a drywall pile) does.",
+  "DamagePenetrationMultiplier is 1.0 on every surface read here.",
+  "Object thickness and any other rule are not covered."
+ ]
+}

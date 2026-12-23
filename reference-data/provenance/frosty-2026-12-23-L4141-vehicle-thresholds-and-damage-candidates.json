@@ -1,0 +1,99 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-23",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4141",
+    "title": "Vehicle health thresholds and lock-on fields named",
+    "status": "finding",
+    "summary": "A vehicle stores DisabledDamageThreshold (Field_fcca922b) and ClearDisabledDamageThreshold (Field_1a7c18f1), equal on 51 of 52 roots, and a separate inherited LowHealthThreshold (Field_6497ebc7). Tanks store 200, 200 and 400 (Abrams, Leopard). The IGLA and Stinger value raised to 1500 in 2.1.3.0 is CheckVisibilityLength of the locking controller.",
+    "reopenWhen": "An in-game reading of the health at which a tank enters the critical state (400 or 200)."
+   },
+   {
+    "id": "L3347",
+    "title": "Vehicle disabled (critical health) thresholds are stored on the vehicle root",
+    "status": "finding",
+    "summary": "The disabled pair is Field_fcca922b and Field_1a7c18f1, equal on 51 of 52 vehicle roots; Field_6497ebc7 is LowHealthThreshold, a separate inherited field (L4141).",
+    "reopenWhen": "An in-game reading of the health at which the critical state starts and ends."
+   },
+   {
+    "id": "L3325",
+    "title": "Stored carriers of the hit-quality factor and the anti-air factor 2",
+    "status": "exhausted",
+    "searched": [
+     "every numeric field of 24 projectile objects",
+     "material-grid damage cells",
+     "registry rows of the anti-air rounds",
+     "field names from older Frostbite games (L4139)"
+    ],
+    "summary": "None of the four candidate fields is a damage factor by name: Field_7fa53094 is DamageProtectionThreshold, Field_be8c8762 is HitReactionWeaponType, Field_84b71f89 fits StopTrailEffectOnUnspawnFrameDelay and Field_58d24a64 fits MaxAttachableInclination. Both factors stay untraced.",
+    "reopenWhen": "Damage readings per hit direction, or a consumer of HitTypeAngles and DamageModifierCurve is read."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Vehicles/Tank/Abrams/VB_VEH_Tank_Abrams",
+    "format": "raw-ebx",
+    "sha256": "d41158b8b1cb8f66c0aae6f8c58d99a58cdc5a4d907c73be513b7969512f78a7",
+    "question": "What do the three health threshold fields store",
+    "result": "useful",
+    "conclusion": "Disabled 200, ClearDisabled 200, LowHealth 400, MaxHealth 1200."
+   },
+   {
+    "path": "Common/Hardware/Vehicles/Airplane/F16/VB_VEH_Airplane_F16",
+    "format": "raw-ebx",
+    "sha256": "2c3ffb8ebc6d5136b01ecc3f9be000053f3d5283cd35c221ceb79bb30d59172c",
+    "question": "What do the three health threshold fields store",
+    "result": "useful",
+    "conclusion": "Disabled 200, ClearDisabled 200, LowHealth 300, MaxHealth 1000."
+   },
+   {
+    "path": "Common/Hardware/Vehicles/Airplane/MQ9/VB_VEH_Airplane_MQ9",
+    "format": "raw-ebx",
+    "sha256": "bd5872d579add4e1f00f8c83bb56d56c61acd1971bd83b07d2c17a2b91c3d40a",
+    "question": "What do the three health threshold fields store",
+    "result": "useful",
+    "conclusion": "Disabled 140, ClearDisabled 140, LowHealth 70, MaxHealth 1000."
+   },
+   {
+    "path": "Common/Hardware/Vehicles/Boat/CB90/VB_VEH_Boat_CB90",
+    "format": "raw-ebx",
+    "sha256": "1af853b7fda76b8e98348cd30d0642a5eb025c8f91b4c117e432ddf11a60ccb4",
+    "question": "What do the three health threshold fields store",
+    "result": "useful",
+    "conclusion": "All three 400, MaxHealth 1000."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\"
+  },
+  "supersedes": [
+   "frosty-2026-10-09-L3347-vehicle-disabled-thresholds.json",
+   "frosty-2026-10-09-L3325-vehicle-damage-factor-candidates.json"
+  ]
+ },
+ "lead": "L4141",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Which vehicle and projectile conclusions change once the fields are named (L4139)?",
+ "thresholds": {
+  "vehicleRootsRead": 52,
+  "disabledEqualsClearDisabled": 51,
+  "exception": "Drone_TRV150 (100 / 0)",
+  "why": "VehicleEntityData keeps its GUID from Battlefield 2042 and stores the two thresholds side by side before PreDestructionDamageThreshold and MaxHealth; LowHealthThreshold belongs to the parent class ControllableEntityData."
+ },
+ "projectileCandidates": {
+  "7fa53094": "DamageProtectionThreshold; MaterialRelationDamageData keeps its GUID and its six floats and two booleans match 2042 in number and order",
+  "be8c8762": "HitReactionWeaponType (moved rule)",
+  "84b71f89": "the only signed integer in the bullet class; 2042 and Battlefield V have one, StopTrailEffectOnUnspawnFrameDelay. Fit, not aligned",
+  "58d24a64": "in the mesh-projectile parent class, 0.75 on every projectile; MaxAttachableInclination fits. Fit, not aligned"
+ },
+ "lockOn": "Class_9a3efaa2 fields 1 to 8 follow LockingControllerData of Battlefield V in order and type: LockTime, UnLockTime, ReleaseTime, ReleaseOnNewTargetTime, SampleRate, HoldStillThreshold, CheckVisibilityLength (Field_ae9b5ff5), RayLength.",
+ "limits": [
+  "Registry rows for the disabled pair hold 400 on tanks while the own fields hold 200; which one the game uses is not known."
+ ]
+}

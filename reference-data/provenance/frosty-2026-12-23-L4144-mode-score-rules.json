@@ -1,0 +1,83 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-23",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4144",
+    "title": "Score rules of Conquest, Domination and King of the Hill, read from the round graphs",
+    "status": "finding",
+    "summary": "Conquest: each bleed tick costs the team with fewer flags as many tickets as the leading team holds flags; level flags cost nothing. The tick is 5 s, moved between 2 and 8 s by comparing flag losses with twice the deaths. King of the Hill pays 1 point per 1 s tick to the holder while uncontested. Domination ticks every 4 s and adds a per-team count, read as flags held.",
+    "reopenWhen": "A match recording disagrees with a tick size or interval, or a server playlist value is found."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Game/GlacierMP/Gamemodes/Conquest/Round/GME_Sim_Conquest_Round",
+    "format": "raw-ebx",
+    "sha256": "080311e1c6f8c3dffb798d3969d4006b984a405544e999f6d0aa5abbbaf08956",
+    "question": "How many tickets does a bleed tick cost, and how often",
+    "result": "useful",
+    "conclusion": "Leader flag count per tick; interval 5 s plus or minus up to 3 s."
+   },
+   {
+    "path": "Game/GlacierMP/Gamemodes/KOTH/Round/GME_Sim_KOTH_Round",
+    "format": "raw-ebx",
+    "sha256": "855849ac25a3665c4f9d05950de057d18f034a268ae2915b45d7f7b12b393f38",
+    "question": "How many points per tick",
+    "result": "useful",
+    "conclusion": "1 per 1 s."
+   },
+   {
+    "path": "Game/GlacierMP/Gamemodes/Domination/Round/GME_Sim_Domination_Round",
+    "format": "raw-ebx",
+    "sha256": "a4c75d3289df58021a623e17ce038615431561c611e21ac11436a0c2301d689c",
+    "question": "How many points per tick",
+    "result": "useful",
+    "conclusion": "Per-team count every 4 s."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\mode-graphs"
+  }
+ },
+ "lead": "L4144",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "How do the score modes add points or take tickets?",
+ "method": "Three compiled round graphs captured and listed with the L4019 reader, pointed at the 2.1.3.0 descriptors and catalog. Offsets below are code offsets in the listings.",
+ "resources": {
+  "5f22541ef6b2c549": "Conquest",
+  "a49bd59a1c09d113": "Domination",
+  "01a25a3f43b50847": "King of the Hill"
+ },
+ "conquest": {
+  "tickAmount": "2ccf0 to 2d234: loop over teams, neutral skipped, keeps the highest and second flag count; a tie clears the leader and the amount is 0; otherwise the amount is the highest count. CQ_bUseDeltaBleed (5b5ec) would use the difference; it is false.",
+  "interval": "32f84 to 334a8: for the team with the larger total loss, x = bleed + captured flags, y = deaths x CQ_fDeathRatioMultiplier 2.0. x = y: 5 s. x > y: 5 + 3 x min(x - y, 100) / 100. x < y: 5 - 3 x min(y - x, 100) / 100.",
+  "loss": "370b0 to 371c0: deaths x ScorePerKillMultiplier + bleed + enemy captures x CQ_iBleedAmountOnCapture 1, taken from 1200.",
+  "fullMajority": "2ae98 to 2afa8, 2d484: holding every flag starts a 60 s countdown that ends the round (CQ_bEndGameOnFullMajority true)."
+ },
+ "kingOfTheHill": {
+  "code": "2a5ec to 2a77c",
+  "rule": "When the seconds counter divides evenly by KOTH_fScoreDelay 1.0, the hill has an owner and a flag read as contested is false, 1.0 is added to the owner. Target 250."
+ },
+ "domination": {
+  "code": "26358 to 279f4",
+  "rule": "Timer DOM_fScoreDelay 4.0; for team 1 and 2 the integer held for that team in the capture point state is added to its score. Read as flags held. DOM_fScoreDelays 0/3.5/2.5/1.5 is not read by this graph. Target 200."
+ },
+ "matchXp": {
+  "All - MatchPlayed_XPpM": 250,
+  "MP - WinBonus_XPpM - 2Teams": 250,
+  "MP - WinBonus_XPpM - MultiTeams": 250,
+  "perModeRows": "all 0"
+ },
+ "limits": [
+  "Client defaults; a server playlist can override them.",
+  "Function names ending in ? and the counter names are read from use, not stored.",
+  "The contested flag and the Domination count are inferred.",
+  "Not checked in a match."
+ ]
+}

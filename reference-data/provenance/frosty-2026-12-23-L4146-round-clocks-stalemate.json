@@ -1,0 +1,62 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-23",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4146",
+    "title": "Round clocks of Rush and Sabotage, and the Escalation stalemate timer",
+    "status": "finding",
+    "summary": "Rush sectors last 15 minutes and Sabotage rounds 6 minutes (both stored numbers are multiplied by 60); Sabotage overtime is 15.4 seconds. Escalation's stalemate timer is 180 s in the first phase, 120 s at the start of later ones, then 60 s, 10 s shorter each time it runs out, 30 s at least.",
+    "reopenWhen": "A match shows a different clock, or the effect of the stalemate timer is wanted."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Game/GlacierMP/Gamemodes/Rush/Round/GME_Sim_Rush_Round",
+    "format": "raw-ebx",
+    "sha256": "0e7320505d241d0bfeb2e8be93c3ead1637acac0e82b43376bdf8fbd233fddf5",
+    "question": "What unit is the sector time",
+    "result": "useful",
+    "conclusion": "Minutes: 15 x 60."
+   },
+   {
+    "path": "Game/GlacierMP/Gamemodes/Sabotage/Round/GME_Sim_Sabotage_Round",
+    "format": "raw-ebx",
+    "sha256": "e3f76ec0fb27ce99849e712b702db99fa8147e8d196cb4fa4cec2f0cb900ba99",
+    "question": "What unit are the round and overtime lengths",
+    "result": "useful",
+    "conclusion": "Round 6 x 60; overtime 15.4 with the seconds factor."
+   },
+   {
+    "path": "Game/GlacierMP/Gamemodes/Escalation/Round/GME_Sim_Escalation_Round",
+    "format": "raw-ebx",
+    "sha256": "e94288d5ece799d3be223b96568e99c7cd3aac0dbc61d464894a3049c3925853",
+    "question": "How does the stalemate delay work",
+    "result": "useful",
+    "conclusion": "60 - 10 x expiries, clamped to 30 to 360; 180 and 120 at phase start."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\mode-graphs"
+  }
+ },
+ "lead": "L4146",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "What are the units of the round times, and how does the Escalation stalemate timer run?",
+ "evidence": {
+  "rush": "2eee4 to 2ef18: R_iSectorTime 15 x 60",
+  "sabotage": "486e4 to 48740: SAB_fInitialRoundDuration 6.0 x 60; 2b600 to 2b700: SAB_fOvertimeDuration 15.4 x 1 (the 60 factor is switched off)",
+  "escalation": "49a54 to 49b78 for the delay; 4bc54 to 4bcd4 adds 1 to the counter when a delay that is not a phase start ends; 2ec40 sets it to 0"
+ },
+ "limits": [
+  "Client defaults, not checked in a match.",
+  "What a run-out stalemate timer does is not read.",
+  "Strikepoint's round time 3 is stored in the same kind of field as Rush's and Conquest's minutes; read as minutes (inferred).",
+  "Whether Rush attackers go back to 75 tickets at each sector is not settled."
+ ]
+}

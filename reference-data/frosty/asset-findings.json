@@ -2164,6 +2164,38 @@
     "frosty-2026-12-21-L4138-laser-visibility": {
       "path": "reference-data/provenance/frosty-2026-12-21-L4138-laser-visibility.json",
       "reportSha256": "d828dda2125bba95fcd9d9cacd9a814f0bc4eedaa5890b7510a500209107f4a0"
+    },
+    "frosty-2026-12-23-L4139-cross-game-field-names": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4139-cross-game-field-names.json",
+      "reportSha256": "7cfc655a5ade2704d3db131476147be8bd79ea365b807be1e400fb64206dabeb"
+    },
+    "frosty-2026-12-23-L4140-surface-penetration-flags": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4140-surface-penetration-flags.json",
+      "reportSha256": "e5889414f7d27b1f35d3d9a1341d218f58200607bfc919c131185f86fb267adc"
+    },
+    "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates.json",
+      "reportSha256": "c67b01a28312e340bbed5a98ec6829e83dcb789d89d7e8eb01a1e1d90a0042b4"
+    },
+    "frosty-2026-12-23-L4142-embedded-blast-curves": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4142-embedded-blast-curves.json",
+      "reportSha256": "9d2837851f2c37b97fefc3df0e727ef018d0a04e6f2e375705cddaeed9993797"
+    },
+    "frosty-2026-12-23-L4143-underbarrel-launcher-profile": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4143-underbarrel-launcher-profile.json",
+      "reportSha256": "7b6ad967a28a13a366bfbab599f341845f68dbf09e72fa3163ecba02d853e9d7"
+    },
+    "frosty-2026-12-23-L4144-mode-score-rules": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4144-mode-score-rules.json",
+      "reportSha256": "0595805572737c8bdefa8e194c8b6d1dd6472b1f30a0301a3376db9ff8d65c60"
+    },
+    "frosty-2026-12-23-L4145-breakthrough-tickets": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4145-breakthrough-tickets.json",
+      "reportSha256": "98992d994c0f2085ee1f082028dbd28e1eba7e75ac57630e8bb681a98adb93c4"
+    },
+    "frosty-2026-12-23-L4146-round-clocks-stalemate": {
+      "path": "reference-data/provenance/frosty-2026-12-23-L4146-round-clocks-stalemate.json",
+      "reportSha256": "8bf334d510137b120bb78849c72f4177ed8d630cca71e3a8b5d0cff66ef96a9a"
     }
   },
   "assets": {
@@ -10303,6 +10335,35 @@
             "The research question requires fields or methods outside the inspected scope.",
             "A registry row or descriptor names a Class_d4177d69/Class_7d765f18 field, an asset names grid target material IDs, or an expression graph/delegate takes a penetration-, cover- or ricochet-named input."
           ]
+        },
+        {
+          "question": "Which surfaces carry NeverPenetrate per bullet material",
+          "result": "useful",
+          "conclusion": "34 surfaces for each of 15 bullet materials; 35 for 290, 351 and 784 (adds 238).",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4140-surface-penetration-flags",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "7771c974395b4c9e8887df17b72d1222dbba8ae0cc6488af8fc4b55e84264bd5"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A firing-range or live test shoots a target behind a flagged and an unflagged surface, or the thickness rule is found in the physics material properties. An in-game penetration test, or the ricochet fields of the bullet class are named."
+          ]
         }
       ]
     },
@@ -10747,6 +10808,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "A registry row or descriptor names a Class_d4177d69/Class_7d765f18 field, an asset names grid target material IDs, or an expression graph/delegate takes a penetration-, cover- or ricochet-named input."
+          ]
+        },
+        {
+          "question": "Does a second map agree",
+          "result": "useful",
+          "conclusion": "8,414 of 9,250 cells read are identical; the flag list was taken from Abbasid.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4140-surface-penetration-flags",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "558a8b63fa6ce427e717cbfdcf99fc63e75a3c5580eb224b23bba5cfc753d067"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A firing-range or live test shoots a target behind a flagged and an unflagged surface, or the thickness rule is found in the physics material properties. An in-game penetration test, or the ricochet fields of the bullet class are named."
           ]
         }
       ]
@@ -16169,6 +16259,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "A recording of one pair swapped five times (frames from key press to first possible shot) or a native swap/readiness consumer is found."
+          ]
+        },
+        {
+          "question": "Does the enum type and value under WeaponClass fit the weapon",
+          "result": "useful",
+          "conclusion": "Field_5d05d9dc = 8, enum member wc556x45mmNATO of WeaponClassEnum.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4139-cross-game-field-names",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "2f5de400364954ad72ff69129cf72e29f3ecdc35478e1f4b45a234a5f1d4dc0f"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A newer Frostbite game with readable names is available (skate. stores each name beside its hash in RFL2 EBX), or the BF6 name-hash seed is found."
           ]
         }
       ]
@@ -38858,6 +38977,35 @@
             "The research question requires fields or methods outside the inspected scope.",
             "Configured source counts for optional secondary display context only; the current Analyzer has no secondary selector. Nested Ammo layouts remain ambiguous. No loaded/chamber/reserve interpretation, multiplication, native application, primary-count defect, or site change is established."
           ]
+        },
+        {
+          "question": "How does the M320 fire",
+          "result": "useful",
+          "conclusion": "InitialSpeed z 63, ReloadTime 2.28, capacity 1, NumberOfMagazines 2, AutoReplenishDelay 30.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4143-underbarrel-launcher-profile",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "631745f647810e931c34a57d65c482dfaad3d00f156eb9e5b2e9eb8b9e61f2a8"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A range or drop reading for the M320, or the burn damage of the M26 is decoded."
+          ]
         }
       ]
     },
@@ -39007,6 +39155,64 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "This is a bounded local naming result only. Owner GUIDs are null and layouts remain ambiguous; no global name absence, directly paired registry value, extra damage/addition/equation, precedence, activation, composition or runtime meaning follows. The existing TB part/effect hop has no independent raw-pointer check. Optional secondary source inputs only; no primary correction, numeric proposal, site value, or capture."
+          ]
+        },
+        {
+          "question": "Which falloff curve does the explosion use",
+          "result": "useful",
+          "conclusion": "Own curve, switched on.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4142-embedded-blast-curves",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "947b99346e39140b72b2dd592369819c9bda7d6b16b1b13ff7a78234fb60bb7d"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A measured blast reading disagrees with a step, or the Glaive is tested at 2 m (it stores two curves). An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
+          ]
+        },
+        {
+          "question": "How does the HE grenade fly",
+          "result": "useful",
+          "conclusion": "Gravity -9.81, Drag 0, GravityCurve (0, 0) (0.238, 0) (0.397, -9.82), TimeToLive 15.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4143-underbarrel-launcher-profile",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "947b99346e39140b72b2dd592369819c9bda7d6b16b1b13ff7a78234fb60bb7d"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A range or drop reading for the M320, or the burn damage of the M26 is decoded."
           ]
         }
       ]
@@ -39878,6 +40084,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "Possible optional secondary trajectory inputs only; no rifle-primary defect is shown. Names use the listed control/descriptor basis. Both projectile decoder layouts and the WPM firing-object layout remain ambiguous. Native activation, effective launch-speed composition, units, trajectory, range and expiry are unresolved. No numeric implementation or capture is proposed."
+          ]
+        },
+        {
+          "question": "What does the M26 option fire",
+          "result": "useful",
+          "conclusion": "StartDamage 5, EndDamage 2.5, falloff 5 to 15, TimeToLive 0.1.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4143-underbarrel-launcher-profile",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "4b68bfaf5a51b15d098569ea7c3dbd64d975edf318425733219182d5a95eb0d3"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A range or drop reading for the M320, or the burn damage of the M26 is decoded."
           ]
         }
       ]
@@ -54403,6 +54638,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4142-embedded-blast-curves"
           ]
         },
         {
@@ -54495,6 +54733,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4142-embedded-blast-curves"
           ]
         }
       ]
@@ -55455,6 +55696,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4142-embedded-blast-curves"
           ]
         }
       ]
@@ -55489,6 +55733,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "Resolve projectile scalar names, blast units and effective damage composition before implementing launcher projectile gameplay stats."
+          ]
+        },
+        {
+          "question": "Which falloff curve does the explosion use",
+          "result": "useful",
+          "conclusion": "Own curve, switched on.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4142-embedded-blast-curves",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "934e0fa41ba0bd750973c83c94825e95053d4bae11dbe17a56bfbc709d1af578"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A measured blast reading disagrees with a step, or the Glaive is tested at 2 m (it stores two curves). An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
           ]
         }
       ]
@@ -58491,6 +58764,35 @@
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game reading for either item that differs."
           ]
+        },
+        {
+          "question": "Which falloff curve does the explosion use",
+          "result": "useful",
+          "conclusion": "Own curve and an imported file, switched on; the two differ.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4142-embedded-blast-curves",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "eefd6967556f22acbdf0c4cea61c55cba732ba995fe83f068635e99392a49b65"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A measured blast reading disagrees with a step, or the Glaive is tested at 2 m (it stores two curves). An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
+          ]
         }
       ]
     },
@@ -58587,6 +58889,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4142-embedded-blast-curves"
           ]
         }
       ]
@@ -59099,6 +59404,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game reading for any of these items."
+          ]
+        },
+        {
+          "question": "Which falloff curve does the explosion use",
+          "result": "useful",
+          "conclusion": "Own curve, switched on; first step at 0.32 of the radius, the stored inner radius 2.444 of 7.622.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4142-embedded-blast-curves",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "33d93cfbeb1c0af0284ccce445b7f85d434ace46ee35775bad87251be396082a"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A measured blast reading disagrees with a step, or the Glaive is tested at 2 m (it stores two curves). An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
           ]
         }
       ]
@@ -70211,6 +70545,38 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game reading of the health at which the critical state starts and ends."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates"
+          ]
+        },
+        {
+          "question": "What do the three health threshold fields store",
+          "result": "useful",
+          "conclusion": "All three 400, MaxHealth 1000.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "1af853b7fda76b8e98348cd30d0642a5eb025c8f91b4c117e432ddf11a60ccb4"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "An in-game reading of the health at which a tank enters the critical state (400 or 200). An in-game reading of the health at which the critical state starts and ends. Damage readings per hit direction, or a consumer of HitTypeAngles and DamageModifierCurve is read."
           ]
         }
       ]
@@ -70424,6 +70790,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game bomb damage reading from either jet class."
+          ]
+        },
+        {
+          "question": "What do the three health threshold fields store",
+          "result": "useful",
+          "conclusion": "Disabled 200, ClearDisabled 200, LowHealth 300, MaxHealth 1000.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "2c3ffb8ebc6d5136b01ecc3f9be000053f3d5283cd35c221ceb79bb30d59172c"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "An in-game reading of the health at which a tank enters the critical state (400 or 200). An in-game reading of the health at which the critical state starts and ends. Damage readings per hit direction, or a consumer of HitTypeAngles and DamageModifierCurve is read."
           ]
         }
       ]
@@ -70947,6 +71342,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "Find exact current entry role, archetype, permission and activation controls; do not infer native usability or MH47 card counts."
+          ]
+        },
+        {
+          "question": "What do the three health threshold fields store",
+          "result": "useful",
+          "conclusion": "Disabled 140, ClearDisabled 140, LowHealth 70, MaxHealth 1000.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "bd5872d579add4e1f00f8c83bb56d56c61acd1971bd83b07d2c17a2b91c3d40a"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "An in-game reading of the health at which a tank enters the critical state (400 or 200). An in-game reading of the health at which the critical state starts and ends. Damage readings per hit direction, or a consumer of HitTypeAngles and DamageModifierCurve is read."
           ]
         }
       ]
@@ -71581,6 +72005,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game reading of the health at which the critical state starts and ends."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates"
           ]
         },
         {
@@ -71610,6 +72037,35 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game reading of the health at which a vehicle's critical state starts."
+          ]
+        },
+        {
+          "question": "What do the three health threshold fields store",
+          "result": "useful",
+          "conclusion": "Disabled 200, ClearDisabled 200, LowHealth 400, MaxHealth 1200.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "d41158b8b1cb8f66c0aae6f8c58d99a58cdc5a4d907c73be513b7969512f78a7"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "An in-game reading of the health at which a tank enters the critical state (400 or 200). An in-game reading of the health at which the critical state starts and ends. Damage readings per hit direction, or a consumer of HitTypeAngles and DamageModifierCurve is read."
           ]
         }
       ]
@@ -90167,6 +90623,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game reading per hit direction, a build in which one of these values changes together with an official figure, or a name for Field_84b71f89."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates"
           ]
         }
       ]
@@ -95225,6 +95684,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game reading per hit direction, a build in which one of these values changes together with an official figure, or a name for Field_84b71f89."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4141-vehicle-thresholds-and-damage-candidates"
           ]
         }
       ]
@@ -96497,6 +96959,9 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "An in-game blast reading at a measured distance, or a decoded meaning for the point modes and tangents."
+          ],
+          "supersededBy": [
+            "frosty-2026-12-23-L4142-embedded-blast-curves"
           ]
         }
       ]
@@ -106423,6 +106888,346 @@
             "New evidence identifies a consumer or changes the interpretation.",
             "The research question requires fields or methods outside the inspected scope.",
             "A laser is seen in game against its stored value."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Gamemodes/Conquest/Round/GME_Sim_Conquest_Round": {
+      "contents": "Traced by frosty-2026-12-23-L4144-mode-score-rules.",
+      "findings": [
+        {
+          "question": "How many tickets does a bleed tick cost, and how often",
+          "result": "useful",
+          "conclusion": "Leader flag count per tick; interval 5 s plus or minus up to 3 s.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4144-mode-score-rules",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "080311e1c6f8c3dffb798d3969d4006b984a405544e999f6d0aa5abbbaf08956"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match recording disagrees with a tick size or interval, or a server playlist value is found."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Gamemodes/KOTH/Round/GME_Sim_KOTH_Round": {
+      "contents": "Traced by frosty-2026-12-23-L4144-mode-score-rules.",
+      "findings": [
+        {
+          "question": "How many points per tick",
+          "result": "useful",
+          "conclusion": "1 per 1 s.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4144-mode-score-rules",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "855849ac25a3665c4f9d05950de057d18f034a268ae2915b45d7f7b12b393f38"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match recording disagrees with a tick size or interval, or a server playlist value is found."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Gamemodes/Domination/Round/GME_Sim_Domination_Round": {
+      "contents": "Traced by frosty-2026-12-23-L4144-mode-score-rules.",
+      "findings": [
+        {
+          "question": "How many points per tick",
+          "result": "useful",
+          "conclusion": "Per-team count every 4 s.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4144-mode-score-rules",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "a4c75d3289df58021a623e17ce038615431561c611e21ac11436a0c2301d689c"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match recording disagrees with a tick size or interval, or a server playlist value is found."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Gamemodes/Breakthrough/Round/GME_Sim_Breakthrough_Round": {
+      "contents": "Traced by frosty-2026-12-23-L4145-breakthrough-tickets.",
+      "findings": [
+        {
+          "question": "How are the attackers' tickets set and refilled",
+          "result": "useful",
+          "conclusion": "Start is the first sector's SectorValue; a captured sector adds a SectorValue, capped at the start.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4145-breakthrough-tickets",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "5f915316a7becd3c284f40a1545a643318fccb889c62c62c39431e1e30246cdc"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match shows a different start or a gain that does not fit, or a map's Gameplay file changes."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Levels/MP_Capstone/_Layers_Gameplay/Gameplay": {
+      "contents": "Traced by frosty-2026-12-23-L4145-breakthrough-tickets.",
+      "findings": [
+        {
+          "question": "SectorValue per Breakthrough sector",
+          "result": "useful",
+          "conclusion": "In link order: 200, 50, 100, 75, 50.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4145-breakthrough-tickets",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "9a93e58cca8591835d4f7be96d3593c0337f0cc00ffc9fb18fa0ef1b170f43a7"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match shows a different start or a gain that does not fit, or a map's Gameplay file changes."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Levels/MP_Contaminated/_Layers_Gameplay/Gameplay": {
+      "contents": "Traced by frosty-2026-12-23-L4145-breakthrough-tickets.",
+      "findings": [
+        {
+          "question": "SectorValue per Breakthrough sector",
+          "result": "useful",
+          "conclusion": "In link order: 250, 75, 100, 75, 75.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4145-breakthrough-tickets",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "20fddd0c97637b341d73f9bcb4f52f33117e80cefd009b9d0331a4685f6ebcf4"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match shows a different start or a gain that does not fit, or a map's Gameplay file changes."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Levels/mp_atoll/_Layers_Gameplay/Gameplay": {
+      "contents": "Traced by frosty-2026-12-23-L4145-breakthrough-tickets.",
+      "findings": [
+        {
+          "question": "SectorValue per Breakthrough sector",
+          "result": "useful",
+          "conclusion": "In link order: 200, 50, 100, 75, 50.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4145-breakthrough-tickets",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "01ea409536581c3ce18b76c2fb2147693bedb9a7d06fbf72fee24bf1daba5966"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match shows a different start or a gain that does not fit, or a map's Gameplay file changes."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Gamemodes/Rush/Round/GME_Sim_Rush_Round": {
+      "contents": "Traced by frosty-2026-12-23-L4146-round-clocks-stalemate.",
+      "findings": [
+        {
+          "question": "What unit is the sector time",
+          "result": "useful",
+          "conclusion": "Minutes: 15 x 60.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4146-round-clocks-stalemate",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "0e7320505d241d0bfeb2e8be93c3ead1637acac0e82b43376bdf8fbd233fddf5"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match shows a different clock, or the effect of the stalemate timer is wanted."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Gamemodes/Sabotage/Round/GME_Sim_Sabotage_Round": {
+      "contents": "Traced by frosty-2026-12-23-L4146-round-clocks-stalemate.",
+      "findings": [
+        {
+          "question": "What unit are the round and overtime lengths",
+          "result": "useful",
+          "conclusion": "Round 6 x 60; overtime 15.4 with the seconds factor.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4146-round-clocks-stalemate",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "e3f76ec0fb27ce99849e712b702db99fa8147e8d196cb4fa4cec2f0cb900ba99"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match shows a different clock, or the effect of the stalemate timer is wanted."
+          ]
+        }
+      ]
+    },
+    "Game/GlacierMP/Gamemodes/Escalation/Round/GME_Sim_Escalation_Round": {
+      "contents": "Traced by frosty-2026-12-23-L4146-round-clocks-stalemate.",
+      "findings": [
+        {
+          "question": "How does the stalemate delay work",
+          "result": "useful",
+          "conclusion": "60 - 10 x expiries, clamped to 30 to 360; 180 and 120 at phase start.",
+          "buildInspected": {
+            "label": "2.1.3.0 (8 December 2026)",
+            "exactBuildVerified": true,
+            "basis": "record.build 2.1.3.0; Head 1114766"
+          },
+          "evidence": [
+            {
+              "source": "frosty-2026-12-23-L4146-round-clocks-stalemate",
+              "pointer": "/record"
+            }
+          ],
+          "assetHashesAtInspection": [
+            {
+              "format": "raw-ebx",
+              "sha256": "e94288d5ece799d3be223b96568e99c7cd3aac0dbc61d464894a3049c3925853"
+            }
+          ],
+          "inspectionDate": "2026-12-23",
+          "revisitWhen": [
+            "Asset content or relevant dependency changes.",
+            "New evidence identifies a consumer or changes the interpretation.",
+            "The research question requires fields or methods outside the inspected scope.",
+            "A match shows a different clock, or the effect of the stalemate timer is wanted."
           ]
         }
       ]

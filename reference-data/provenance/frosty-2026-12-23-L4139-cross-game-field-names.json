@@ -1,0 +1,72 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-23",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4139",
+    "title": "Field, type and enum names from 12 older Frostbite games",
+    "status": "finding",
+    "summary": "33,674 BF6 hashes have a likely name: 13,847 of 36,647 field hashes, the rest types and enum members. A type keeps its GUID between Frostbite games and a name hash depends only on the name, so shared types name fields by table order and enum members by value. Every rule was scored on held-out names. Names are hypotheses and do not show how the game uses a value.",
+    "reopenWhen": "A newer Frostbite game with readable names is available (skate. stores each name beside its hash in RFL2 EBX), or the BF6 name-hash seed is found."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Weapons/Carbine/M4A1/M4A1_WB",
+    "format": "raw-ebx",
+    "sha256": "2f5de400364954ad72ff69129cf72e29f3ecdc35478e1f4b45a234a5f1d4dc0f",
+    "question": "Does the enum type and value under WeaponClass fit the weapon",
+    "result": "useful",
+    "conclusion": "Field_5d05d9dc = 8, enum member wc556x45mmNATO of WeaponClassEnum."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\"
+  }
+ },
+ "lead": "L4139",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Can older Frostbite games name BF6 fields without the hash algorithm?",
+ "method": [
+  "BF6 types from HarGabt BF6SDK.dll of 10 December 2026 (stamp 1114766, sha256 5bf2a3ec2f79a3c1d5c8b5cf9ed6cb1257764decb52071a7dea1c48298fb8d2e), older types from the SDKs in FrostySdk/Profiles, read as metadata only.",
+  "known: the 259 pairs of l4117-ground-truth.json.",
+  "aligned: type name by GUID, enum members by equal value sets, class fields where field count and type order are equal.",
+  "gap: equal, type-matching runs between two named fields.",
+  "unique: a type that occurs once on both sides between two named fields. Weakest rule.",
+  "moved: the same gap rule on classes whose GUID changed, matched by at least three named fields in the same order.",
+  "Battlefield 2042 hashed names were first recovered with its known scheme (last 4 bytes of SHA-256 of the lower-case name plus 1030): 33,204 of 33,204 readable 2042 field names reproduce, 3,934 missing names recovered from a word list, about 3 expected by chance."
+ ],
+ "accuracy": {
+  "aligned (known names not used as input)": "46 of 46",
+  "gap, 4-fold with known names held out": "48 of 48",
+  "unique, 4-fold": "15 of 16",
+  "moved, 8-fold on names in those classes": "492 of 493",
+  "agreement with 7 December unique proposals": "3,556 of 3,564"
+ },
+ "counts": {
+  "aligned": 30977,
+  "known": 259,
+  "gap": 1589,
+  "unique": 495,
+  "moved": 354
+ },
+ "nameList": {
+  "path": "reference-data/frosty/field-names.tsv",
+  "sha256": "7c98bb93e927fbe1cc07c80797100fbf082c9c60e1b4dae31a8ba3e1fa020988"
+ },
+ "valueChecks": {
+  "NameHash (c124c7d8) equals the djb2-xor hash of the name beside it": "13,604 of 13,667 objects",
+  "LowerBound <= DefaultValue <= UpperBound where UpperBound is not 0": "3,097 of 3,115",
+  "WeaponClass values against the enum labels": "shotguns 17 wcShotgun, SMGs 18 wcSmg, most LMGs 19 wcLmg, snipers 20 wcSniper, 6P67 and AK-205 7 wc545x45mmWP",
+  "link and element types": "EventConnections, LinkConnections and PropertyConnections hold those connection types; SvgIcon is typed SvgImage; Bone imports bone-definition assets; DamageModifierCurve imports AngleDamageCurve assets"
+ },
+ "limits": [
+  "Only 46 to 50 of the 259 known names are reachable by these rules, so the accuracy figures rest on small samples except for the moved rule, whose test names are themselves aligned names.",
+  "Most recoil-model names are new in BF6 and cannot be named this way."
+ ]
+}

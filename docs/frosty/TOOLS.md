@@ -163,6 +163,8 @@ Build only FrostyCmd, so the existing FrostySdk and FrostyHash builds stay uncha
 4. **Check for decoding gaps.** Count `<!-- Object could not be loaded (unknown type) -->`
    in the new XML before you trust a diff. Decode those routes with
    `site-scripts/frosty-ebx-decode.py` (see [SDK and decoding](#sdk-and-decoding)).
+   The marker count misses fields the SDK does not know: Frosty leaves those out of the
+   XML with no marker.
 5. **Strings.** Export `fs_us_loc` with `export-strings`.
 6. **Raw EBX.** Capture material grids and other raw assets with the scripts below.
 
@@ -193,6 +195,7 @@ Build only FrostyCmd, so the existing FrostySdk and FrostyHash builds stay uncha
 | `scripts/frosty-update-run.py hotfix --check <folder> --label --label-source --why [--dry-run]` | **After a hotfix is decided (21 December 2026).** Records the client in `BUILD.json` from the Stage 1 check folder's files and makes that capture the baseline of the next update: loaded-cache catalog, graph bodies, sight files when needed, toolchain, strings, multiplayer copies, `record`, `verify`. Needs the game closed. First run on the 17 December client (2.1.3.1). |
 | `scripts/frosty-update-run.py newbuild --check <folder> --label --label-source --why [--patch-notes] [--run] [--dry-run]` | **After a new build is decided (22 December 2026).** Creates the build folder with its descriptors and `BUILD.json` (client entry written from the check folder's files), the run folder and the update record. Stops when the installed game is not the one that was checked. `window` seals the old build after it has printed that the game can start |
 | `scripts/frosty-update-scans.py --old-build <old> --new-build <new> --run <run folder>` / `--selftest` | **Consistency scans on both builds (21 December 2026; `stage3` runs it, about 40 s, no Frosty).** Descriptions against stored effects, magazines, ammunition and barrels against the weapon's default, table bounds of every loadout, Precision fallback rows, and every changed in-game text; `update-scans.md` lists what is new and gone. |
+| `scripts/frosty-names.py <hash> [...]` / `--annotate <file>` | **Likely names of hashes (L4139, 23 December 2026).** Looks a hash up in `reference-data/frosty/field-names.tsv`, or prints a file with names after its hashes: `Field_42c8b257(DefaultValue)`; `?` marks the weakest rule. For reading only: scripts look fields up by the bare hash. `frosty-update-assign.py` writes `to-read.md` this way. |
 | `scripts/frosty-graph-diff.py --old-build <old> --new-build <new> --run <run folder>` / `--selftest` | **Game logic of two builds (21 December 2026; `stage3` runs it, about 35 s, no Frosty).** Reads every changed compiled expression graph of `scripts/update-graph-sources.txt` as a list of operations and compares what it does, so a re-bake does not show ([method](#l4057---expression-graph-diff-per-build-30-october-2026)). On 2.1.2.5 to 2.1.3.0: 13 of 321 to read, the 11 the update's review found by hand among them. |
 | `scripts/frosty-update-record.py new` / `fill` / `check` / `selftest` | **The update record (21 December 2026).** `docs/updates/<version>.md`, one page per update in place of a checklist and a report. `fill` writes the builds, steps, times and counts from the check and run folders; `check` fails while a hand-written part is open, a patch-note line is unplaced or a change is unjudged. It also searches each update for the announced changes still waiting in `reference-data/patch-notes/announced-not-in-files.md`, and fails until every hit is looked at. The gate runs `check`. |
 | `scripts/frosty-update-ledger.py --run <run folder> [--acks <json>]` | **Route ledger (8 December 2026).** Every changed, added and removed file ends as decoded (a reader's `routes-read-*.tsv`), out of scope by class (`scripts/update-scope-rules.json`), hash-listed (the build's `docs/updates/<build>-route-acks.json`, each group with a reason) or unclaimed; any unclaimed route is exit 1. |
@@ -397,8 +400,41 @@ Frosty, including every attachment `AD_*` (`Class_535682be`) and every `Aim_*_Pi
 **Do not patch Frosty to fall back to the type name.** For the changed layouts, the stale
 SDK offsets then give plausible wrong values with no error.
 
-**The SDK cannot be regenerated.** Generation reads the running game process, and EA
-anticheat blocks it. Treat `BF6SDK.dll` as frozen.
+**We cannot regenerate the SDK.** Generation reads the running game process, and EA
+anticheat blocks it. The installed `BF6SDK.dll` (30 August 2026, version stamp 4414275)
+stays as it is. HarGabt's `battlefield6` branch sometimes publishes a newer one.
+
+**An SDK drops fields it does not know.** Frosty takes offsets from the build's
+descriptors for the layout the file names, but skips any field missing from the SDK class,
+with no marker in the XML. Some SDK types list two layout GUIDs with one field set, so a
+type can resolve and still lose fields.
+
+**HarGabt's 10 December 2026 SDK is not installed.** It is stamped 1114766, the same head
+as the 17 December 2.1.3.0 client (branch commit `299ac5ab`, SHA-256 `5bf2a3ec…8d2e`).
+Both SDKs were compared with that client's descriptors over the 43,805 raw assets in
+`builds\2.1.3.0\capture\collection\raw` on 23 December 2026. The counts cover top-level
+objects only, not nested structures, and come from type tables, not a Frosty export:
+
+| Assets with | Installed SDK | 10 December SDK |
+|---|---|---|
+| An object that does not resolve | 4,874 | 2,761 |
+| A resolved object with fields missing from the SDK | 8,251 | 103 |
+| Either problem | 12,327 | 2,863 |
+| Either problem, `Common/Hardware/Weapons` (26,763 assets) | 7,387 | 747 |
+| An unresolved object, `AD_*` (1,107 assets) | 345 | 762 |
+| An unresolved object, `Aim_*` (59 assets) | 56 | 3 |
+
+- 6,198 of the 8,251 assets with missing fields use one type, `Class_a9b2eb87`.
+- The new SDK has one layout per type, and the game still ships files in older layouts, so
+  2,173 assets that fully resolve with the installed SDK do not with the new one.
+- It adds no readable type or field names.
+- Merging the two is not worthwhile: 985 assets have a problem under both, and the
+  descriptors already hold every type key these assets use, which the decoder below reads.
+- It is useful only for browsing in the Frosty Editor, in a separate copy of the runtime.
+
+The official Frosty 1.0.6.4 beta 1 (CadeEvs, 23 December 2026) has no BF6 profile. Do not
+merge HarGabt's December code changes wholesale: one drops an asset from the list when two
+share a GUID, which would break catalog comparisons with older builds.
 
 **Use `site-scripts/frosty-ebx-decode.py`.** It decodes RIFF EBX with the build's own
 descriptors and writes a JSON tree with the same `Class_`/`Field_` names as the XML.
