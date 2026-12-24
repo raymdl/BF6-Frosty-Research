@@ -25,7 +25,8 @@ summariser, wording as returned).
   plus Gauntlet and the four Battle Royale sizes (Granite). Every live map's `UILevelDescriptionMetadata`
   imports loading-screen tips for Breakthrough, Conquest, Domination, Escalation, KOTH, Payload, Rush,
   SDM, Strikepoint and TDM (all ten on all 19 maps, Sabotage has no tip set), so the tips do not say
-  which modes a map really offers.
+  which modes a map really offers. A UI entry does not show that a mode has been playable either: see
+  [Payload](#payload).
 - **Modes with rule assets but no UI entry**: Obliteration, Squad Obliteration, Carrier Strike,
   Operations, Raid, Shutdown, Spooky Rush (Halloween event, layer on Area 51), Tank Hunt, Squad
   Shootout, Free Roam. See the last section.
@@ -269,6 +270,26 @@ extraction does not decode. The objective unlock delay is not a named tweakable.
 Mirak Valley); they hold no gameplay instances in this capture.
 
 ## Payload
+
+**Status: built into the game files, with no sign of an official release.** The files hold a full
+developer-made mode (rules, UI entry, tips and map layers), but none of the 23 EA update notes checked
+on 21 October 2026 mentions it, and a web search on 23 December 2026 found no official playlist. The
+Payload that players can play is a separate community Portal experience by andy6170 and TheOzzy
+([GRYOnline, 28 April 2026](https://www.gry-online.pl/newsroom/samodzielnie-stworzyli-calkowicie-nowy-tryb-do-battlefield-6-dzie/zc30bbe)).
+The rules and layouts here describe the unreleased mode and should not be applied to the Portal one.
+
+**It is unfinished in the shipped files, and nothing shows work on it since September 2026.** The mode's
+folder has presentation, HUD, a rules registry and one layout, and the moving objective itself exists
+(`_Shared/GEMS/Payload`), but there is no `GM_Payload` mode definition and no `Payload_Round` logic. Every
+released mode has round logic. Between 1.4.2.5 and 2.1.3.0 no Payload file was added or removed and its rules
+and HUD files kept the same hash; its gameplay layers changed only in 2.1.1.0 and 2.1.2.0, when King of the Hill's
+map layers changed too, and one map's layer in 2.1.3.0. Newer maps got Strikepoint layers but no Payload
+layer. EA may hold newer work that is not shipped, so this does not show whether the mode is paused or
+cancelled.
+
+A player screenshot posted to r/LowSodiumBattlefield about March 2026 shows a locked in-game assignment
+("Complete matches of Payload", "Payload escort duration", unlocked through "Small Modes Challenge 3"), so
+EA had planned challenges for it as well.
 
 Ten maps have Payload instances; Railway to Golmud has a schematic only; Empire State, Area 51,
 Eastwood, Operation Firestorm, Tsuru Reef, Saints Quarter, Vegas Strip and Mirak Valley have no layer.
@@ -527,8 +548,7 @@ The files cannot settle these; each is one match or one deploy screen.
   data that the extractor does not decode (it reads position, key and interface overrides only).
 - The `Flag` layer folders (Strikepoint-named shells) and `Winter_Domination` on Empire State were not
   decoded beyond asset names.
-- The Strikepoint unlock delay, Payload round time and push radii,
-  and the Sabotage round count live in unnamed round-graph constants, as the Breakthrough ticket count
-  does.
+- The Strikepoint unlock delay and the Sabotage round count live in unnamed round-graph constants, as the
+  Breakthrough ticket count does. Payload has no round graph, so its round time is not in the files.
 - No mode but Breakthrough and Operations names its XP values; the shared progression data was not
   captured.
