@@ -1676,7 +1676,7 @@ Still open, with the test that would settle each:
 
 The rule, with `DamageProtectionMultiplier` (`Field_674633de`) of the level material grid as the grid value:
 
-- Tanks (target 119): registry direct damage x grid value x a hit-quality factor from 0.75 to 2. EA's low figure is the product x 0.75 rounded up; the high figure is the product x 2. Which stored value supplies that factor is not known (L3325).
+- Tanks (target 119): registry direct damage x grid value x a hit-quality factor from 0.75 to 2. EA's low figure is the product x 0.75 rounded up; the high figure is the product x 2. The factor comes from the stored angle curves of L3341, which since 2.1.1.0 go up to 2.5 for a square rear hit.
 - Helicopters (target 121) and jets (target 120): registry direct damage x grid value, plus registry blast damage x the blast material's grid value. No hit-quality factor. EA caps jets at 1000.
 - Mines (L3321): blast damage x grid value only.
 
@@ -1756,7 +1756,7 @@ What this adds to the rule:
 - **Blast against tanks.** The MBT-LAW, the SLM-93A, the IGLA and C-4 deal no direct damage to tanks (grid value 0 or no direct damage field); their whole tank figure is blast damage times the blast material's grid value, with no range. For the bombs the tank range is the direct part times 0.75 to 2 plus a fixed blast part (GBU-39 file: 60 to 160 plus 240).
 - **Asset values where no registry row exists.** The M136 AT, MBT-LAW, SLM-93A, IGLA and C-4 projectiles have no registry damage row; their own stored values give EA's figures.
 - **One more disputed property follows the registry.** `PB_Bomb_GBU39` BlastDamage is 240 in the registry and 200 in the asset. 240 gives 300 to 400 / 1080; 200 would give 260 to 360 / 960. That makes 26 of 73 (see L3324 in `docs/working/ROSTER_VALUES.md`).
-- **The factor steps are EA's own.** The same notes state that turret hits deal 75%, the body at least 100%, a favourable side angle 150% and a favourable rear angle 200%. The rule's range 0.75 to 2 is these steps; the in-game RPG rear reading of L3326 (500) is the 200% step.
+- **The factor steps are EA's own.** The same notes state that turret hits deal 75%, the body at least 100%, a favourable side angle 150% and a favourable rear angle 200%. The rule's range 0.75 to 2 is these steps; the in-game RPG rear reading of L3326 (500) is the 200% step. Patch 2.1.1.0 added a 250% step for a square rear hit (L3341, L4158).
 
 Three things do not fit or are not settled:
 
@@ -1769,7 +1769,6 @@ A registry row `PB_C4...BlastDamage` stores 180. No saved file has that name and
 Still open, with the test that would settle each:
 
 - Bomb identity. Drop one bomb from the fighter jet on a full-health tank's body: about 320 means the GBU-39 file's values, about 435 the Mk82 file's.
-- C-4 value. One C-4 pack on a full-health tank: 350 (asset 100) or 630 (registry row 180).
 - HEI-T low figure. One IFV HEI-T hit on a tank's turret: 10 or 12.
 - SLAM. One SLAM against a full-health tank's side, front and underside, three readings.
 - Current values. EA's figures are from update 1.3.1.0. One M136 AT hit on a tank's rear should read 550; one MBT-LAW hit 240.
@@ -1820,7 +1819,7 @@ So the IFVs (Bradley, CV90), the AAV7A1, the Gepard and the two armoured cars us
 
 Against the light materials, blast damage counts much more than against armour: the RPG's explosion (material 164) reads 0 against 119 but 8.5 against 187 and 0.3 against 122.
 
-Limits: the material shows which grid column a vehicle uses. It does not show that the 0.75 to 2 hit-quality steps, which EA describes for tanks, apply to the other vehicles on material 119. No value could be read for target 313 (CB90).
+Limits: the material shows which grid column a vehicle uses. The hit-quality steps also apply to the IFVs and the Gepard (stored, L3341; seen in game, L4158), but not to the JLTV and Marauder. No value could be read for target 313 (CB90); in game C-4 does 350 to it, a multiplier of 3.5 ([L4159](../../reference-data/provenance/frosty-2026-12-24-L4159-c4-on-eleven-vehicles.json)).
 
 Still open, with the test that would settle each:
 
@@ -1836,8 +1835,9 @@ Still open, with the test that would settle each:
 How each number is formed:
 
 - Damage per hit is stored direct damage times the grid value, plus stored blast damage times the blast material's grid value, at close range with the full blast.
-- Health is the stored root value (`Class_f2a56983.Field_9040392c`), shown in the column heads, and it is the health in use (L3330 below). The Abrams and Leopard have 1200; EA's and creators' figures treat a tank as 1000, and the dataset's `hitsIfHealth1000` counts for those two do not apply.
-- For vehicles on target material 119 the four counts are turret (75%) / body (100%) / side (150%) / rear (200%). One count means the angle makes no difference. That these steps apply to the Bradley and JLTV as they do to tanks is an assumption (L3328).
+- Health is the stored root value (`Class_f2a56983.Field_9040392c`), shown in the column heads. Confirmed in game: RPG hits on the Abrams and Leopard add up to 1200, and on the Bradley, CV90 and Gepard to 1000 ([L4158](../../reference-data/provenance/frosty-2026-12-24-L4158-rear-hit-250-percent.json)). A kill shows the health that was left.
+- **A square rear hit does more than the rear figure here.** Within 4 degrees of square it does 250% (RPG 625), not 200% (500), so two such RPG hits destroy a tank.
+- For vehicles on target material 119 the four counts are turret (75%) / body (100%) / side (150%) / rear (200%). One count means the angle makes no difference. The steps apply to the Bradley as to tanks (L3341, L4158). The JLTV stores none, so its body count is the one to use at every angle.
 - Mobile anti-air rounds against aircraft are doubled to agree with EA's figures (L3322).
 - Not included: repair, active protection, upgrades, range falloff, partial blast.
 
@@ -1863,14 +1863,16 @@ Selected rows:
 | Attack Helicopter Heavy Rocket | 10 / 8 / 5 / 4 | 9 / 7 / 5 / 4 | 7 / 5 / 4 / 3 | 2 | 2 | 3 | 2 | 5 | 2 |
 | Mobile AA High Velocity | 352 / 264 / 176 / 132 | 294 / 220 / 147 / 110 | 235 / 176 / 118 / 88 | 62 | 30 | 20 | 14 | 29 | 16 |
 
-Checks against what is known: EA's and the creator figures for the RPG against a tank (188, 375, 500) are the turret, side and rear damage behind the first row, and the user-reported rear reading of L3326 is 500.
+Checks in game:
+
+- **RPG** ([L4158](../../reference-data/provenance/frosty-2026-12-24-L4158-rear-hit-250-percent.json)): 188 to the turret, 500 to the rear and 625 to a square rear, as in the first row's damage. The operator reports 375 to the side.
+- **C-4 is confirmed in game** ([L4159](../../reference-data/provenance/frosty-2026-12-24-L4159-c4-on-eleven-vehicles.json)): 350 to the Bradley, CV90, Gepard, JLTV and Marauder, 450 to the Flyer, 850 to the quad and dirt bike. The CB90 also takes 350, so three packs destroy it. Totals match the stored 1000, and 800 for the JLTV and Marauder. One pack showed 1000 on the golf cart, not the stored 850; not explained.
+- **A tank takes four C-4** ([L4160](../../reference-data/provenance/frosty-2026-12-24-L4160-c4-on-tanks.json)): 350 + 350 + 350 + 150 on the Leopard and the Abrams. Both burn after the third with 150 left, and lost nothing to the fire in the next 2.5 to 3 seconds. The operator confirms 350 to helicopters and the charges to kill that stored health gives: attack helicopters 3, UH-60 5, AH-6M 2, jets 1.
 
 Still open, with the test that would settle each:
 
-- Tank health. Count RPG rear hits (500 each) needed to destroy a full-health Abrams with no repair: 2 means 1000, 3 means 1200.
 - Light vehicles. One RPG on a full-health PTV should destroy it (1220); two on a Vector.
 - Helicopters. One M136 AT hit on an AH-64E should destroy it (1000 against 1000); one on a UH-60 should leave 500.
-- IFV steps. Count M136 AT rear hits on a Bradley: 2 if the 200% step applies.
 
 ## L3331 - Which jet carries which bomb (9 October 2026)
 
@@ -1913,7 +1915,7 @@ Still open, with the test that would settle each:
 
 This settles two open items from stored data plus an official statement:
 
-- **Health (L3330).** The stored root health is the health in use; tanks have 1200. In the hits-to-kill dataset the counts for stored health are the ones to read; the `hitsIfHealth1000` figures for the two tanks do not apply.
+- **Health (L3330).** The stored root health matches EA's figure and is confirmed in game: tanks 1200, IFVs and the Gepard 1000 ([L4158](../../reference-data/provenance/frosty-2026-12-24-L4158-rear-hit-250-percent.json)). The dataset's `hitsIfHealth1000` figures for the two tanks do not apply.
 - **Shared damage (L3328).** The vehicles EA names all store target material 119, so one hit deals the same damage to each and removes a larger share of an IFV (1000) or an armoured transport (800) than of a tank (1200).
 
 IFV and anti-air health (1000) is stored but not stated by EA. 65 raw-offset checks matched.
@@ -2071,7 +2073,7 @@ Still open, with the test that would settle each:
 | MAS 148 Glaive | own Damage 150 (grid value 0), BlastDamage 125 | 375 / 812.5 / 1000 | not stated | not EA: own values |
 
 - **The shell shows registry over own again.** Own Damage 125 reproduces the older update, registry 130 the newer one. The registry default is current.
-- **The Glaive damages vehicles by blast only.** Its direct material has grid value 0, so there is no angle step: 155 x 3 = 465 on any part of a tank. With tank health 1200 (L3334) that is three hits.
+- **The Glaive damages vehicles by blast only.** Its direct material has grid value 0, so there is no angle step: 155 x 3 = 465 on any part of a tank. That is three hits on a tank.
 - EA prints 1007.5 against helicopters, so only its jet figures are capped at 1000.
 
 834 raw-offset checks matched.
@@ -2088,14 +2090,14 @@ Tests that would confirm the current build:
 | Curve file | Points (angle in degrees, multiplier) | Used for |
 |---|---|---|
 | `AngleDamageCurve_SimplifiedTank_Turret` | (90, 0.75) | turret zones: four side faces and the bottom |
-| `AngleDamageCurve_SimplifiedTank_Top` | (90, 1) (2.1.1.0: first angle 50) | top face of body and turret |
+| `AngleDamageCurve_SimplifiedTank_Top` | (50, 1) (0, 0) (49.999, 1) (50, 1.5) (89, 1.5) (91, 1.5) (130, 1.5) (130.001, 1) | top face of body and turret |
 | `AngleDamageCurve_SimplifiedTank_Front` | no curve object (null) | body front face |
 | `AngleDamageCurve_SimplifiedTank_Sides` | (70, 1) (70.001, 1.5) (109.999, 1.5) (110, 1) | body left and right faces |
-| `AngleDamageCurve_SimplifiedTank_Rear` | (55, 1) (55.001, 2) (124.999, 2) (125, 1) | body rear face |
+| `AngleDamageCurve_SimplifiedTank_Rear` | (55, 1) (55.001, 2) (85.999, 2) (86, 2.5) (93.999, 2.5) (94, 2) (124.999, 2) (125, 1) | body rear face |
 | `AngleDamageCurve_SimplifiedTank_Bottom` | (90, 2) | body bottom face |
 
-- **Side and rear are gated by angle.** Rear gives 2.0 only between 55 and 125 degrees and sides 1.5 only between 70 and 110 degrees; outside the window the factor is 1.0. Reading 90 as square-on, that is up to 35 degrees off square at the rear and 20 at the side.
-- **Check against known numbers.** RPG direct product 250 x 0.75 / 1.5 / 2 = 188 / 375 / 500: EA's range ends and the 375 side reading recorded earlier on this page.
+- **Side, rear and top are gated by angle.** Rear gives 2.5 between 86 and 94 degrees, 2.0 out to 55 and 125, and 1.0 beyond. Sides give 1.5 only between 70 and 110 degrees, the top between 50 and 130. Reading 90 as square-on, the rear does 2.5 up to 4 degrees off square and 2.0 up to 35; the sides 1.5 up to 20. The 2.5 band and the top 1.5 came with 2.1.1.0.
+- **Check against known numbers.** RPG direct product 250 x 0.75 / 1.5 / 2 / 2.5 = 188 / 375 / 500 / 625. All but the 375 were seen in one clip ([L4158](../../reference-data/provenance/frosty-2026-12-24-L4158-rear-hit-250-percent.json)); the operator reports 375 to the side (L4157). EA's range top of 500 predates the 2.5 band.
 - **Which vehicles.** A byte search of all 31,503 saved files finds the schematic's file GUID in the damage-zone files of the Abrams, Leopard, Bradley, CV90 and Gepard. So the same steps are selected for both tanks, both IFVs and the anti-air vehicle (the open item of L3334).
 - **Armoured transports have no step.** The JLTV and Marauder import `AngleDamageCurve_ArmoredTransport_Shared`, one point (90, 1.0).
 - The older `Tank_*_Shared` and `IFV_*_Shared` curves (1.0 to 3.2, L3201) are still imported by the Abrams and CV90 files but do not reproduce EA's figures.
@@ -2107,7 +2109,6 @@ Still open, with the test that would settle each:
 
 - Face sets. An RPG square on a tank's side: 375 if the first list applies, 250 if the second.
 - Angle window. An RPG on a tank's rear about 45 degrees off square: 250, not 500.
-- IFVs. One RPG square on a Bradley's rear: 500 of 1000.
 
 ## L3344 - Helicopter rocket radii, Aim-Guided Shell timers and smoke cooldown against registry rows (9 October 2026)
 

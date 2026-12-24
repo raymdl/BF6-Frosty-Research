@@ -761,7 +761,7 @@ Test: one rifle bullet to the chest of an armored enemy, reading health and armo
 - Defibrillator: 50 to 100 in six steps (the registry holds the same rows).
 - Gas: 24 per second at a 0.5 interval. Thermal Smoke against infantry: registry 25 initial, 12 per second, 0.5 interval.
 - Collision: steps 0, 25, 50, 75, 100, 999; thresholds not in this file.
-- Stage lists (Dragon's Breath, afterburner, fire) remain unnamed.
+- Stage lists (Dragon's Breath, afterburner, fire) are ticks / damage per tick ([L4147](GADGETS.md#l3379---fire-damage-affectors-and-their-stages-9-october-2026)). Standing in a jet's afterburner deals 100 in 1.8 s.
 
 75 raw-offset checks matched.
 

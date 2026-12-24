@@ -1,0 +1,108 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-24",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4147",
+    "title": "Fire damage is a tick count and a damage per tick: incendiary, thermobaric, airburst and Dragon's Breath",
+    "status": "finding",
+    "summary": "Each burn step holds a number of ticks (Field_5a3e0df7 Ticks) and a damage per tick (Field_5cc15360, unnamed). The incendiary grenade kills a full-health soldier in 2.6 s (rank 0) or 3.2 s (rank 1), in line with the operator's recollection of about 2.5 s; the per-second reading needs 11.7 to 15.2 s. Thermobaric fire adds about 17, Dragon's Breath burning 23 within 15 m and 8 to 20 m.",
+    "reopenWhen": "A measured health reading in fire, or the damage after leaving an incendiary fire."
+   },
+   {
+    "id": "L3379",
+    "title": "Fire damage is stored as staged affectors: ticks and damage per tick",
+    "status": "finding",
+    "summary": "Six affector files hold fire damage as staged lists. L4147 reads each stage as a tick count and a damage per tick.",
+    "reopenWhen": "A measured health reading in fire."
+   }
+  ],
+  "assets": [
+   {
+    "path": "Common/Hardware/Gadgets/Throwables/Incendiary/Affector_Damage_IncendiaryGrenade",
+    "format": "raw-ebx",
+    "sha256": "11bde8b66f392ff41b5d4eea53593ba3f22c8d58413b891890e58dadb2a615e1",
+    "question": "How much damage does each burn tick deal",
+    "result": "useful",
+    "conclusion": "0.1 s ticks. Rank 0: 2 x 0, 15 x 2.5, 10 x 7, 5 x 10. Rank 1: 5 x 0, 15 x 2.5, 10 x 5, 5 x 7.5."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/Launchers/M320Thermobaric/Affector_Damage_Thermobaric",
+    "format": "raw-ebx",
+    "sha256": "d7cdd8bba21873d2b54e42fa3c5a0ce7ad7021d03a14a75999efaf6ce930ca8e",
+    "question": "How much damage does each burn tick deal",
+    "result": "useful",
+    "conclusion": "Rank 0: 5 at once, then 8 x 2, 5 x 1.5 every 0.4 s."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/Launchers/AirburstIncendiary/Affector_Damage_AirburstIncendiary",
+    "format": "raw-ebx",
+    "sha256": "be7c1c2c3547c420c6b17ca5a89d6cfbadd5bca894cbba360e4f9d15009ba528",
+    "question": "How much damage does each burn tick deal",
+    "result": "useful",
+    "conclusion": "Rank 2: 12.5 at once, then 10 x 8 every 0.3 s."
+   },
+   {
+    "path": "Common/Hardware/Gadgets/Underbarrels/M26MassDragonbreath/Affector_Damage_M26Dragonbreath",
+    "format": "raw-ebx",
+    "sha256": "fc162b5738437d9b648b58ab019c196d12769b2598fdb1eca69c8b331a6c1abf",
+    "question": "How much damage does each burn tick deal",
+    "result": "useful",
+    "conclusion": "0.1 s ticks. Rank 0: 3 x 5, 2 x 2, 4 x 1 (23). Rank 1: 3 x 2, 2 x 1 (8)."
+   }
+  ],
+  "run": {
+   "root": "C:\\Users\\royal\\Documents\\BF6 Datamining\\reports\\weapon-analyzer-research\\2026-12-23-multi-game-names\\"
+  },
+  "supersedes": [
+   "frosty-2026-10-09-L3379-fire-damage-affector-stages.json"
+  ]
+ },
+ "lead": "L4147",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Is a stored burn amount per tick or per second?",
+ "operatorStatement": {
+  "date": "2026-12-24",
+  "asked": "Incendiary grenade: standing in the middle, do you die in about 2.5 seconds, or lose only a little health?",
+  "answer": "2.5s sounds about right",
+  "kind": "recollection, not a measurement"
+ },
+ "readings": {
+  "note": "Seconds to deal 100 damage from the incendiary lists; after the last step the last amount is held.",
+  "ticksTimesDamagePerTick": {
+   "rank0": 2.6,
+   "rank1": 3.2,
+   "rank2": 1.0,
+   "rank3": 1.2
+  },
+  "amountPerSecond": {
+   "rank0": 11.7,
+   "rank1": 15.2
+  },
+  "integerIsDamageFloatIsEndTime_rank0": {
+   "perTick": 0.7,
+   "perSecond": "97.5 in 10 s"
+  }
+ },
+ "supportingEvidence": [
+  "field-names.tsv names Field_5a3e0df7 Ticks (basis aligned, 6)",
+  "The operator's 2.5 s fits only the reading of ticks times damage per tick"
+ ],
+ "ranks": {
+  "incendiaryOnFoot": "SimEx_IncendiaryFireRadius applies rank 'Incendiary_Non Open Seat No Protection' (1) or 'Incendiary_Non Open Seat Protection' (0); what protection means is not shown",
+  "thermobaric": "'Fire damage rank' 0, 'Fire damage duration' 2.5",
+  "airburst": "'AirburstIncendiary_Fire Damage Rank' 2",
+  "dragonsBreath": "SimEx_DamageReceived applies rank 0 below M26Dragon_MaxDistanceAffectorsHighdamage 15 and rank 1 below M26Dragon_MaxDistanceAffectorsLowDamage 20, for 1 s"
+ },
+ "limits": [
+  "Damage per tick rests on a recollection and a table name, not on a measured reading.",
+  "The rank logic was read from the 2.1.2.5 graph bodies; the rank rows, distances and damage lists were re-read on 2.1.3.0.",
+  "What happens after the last listed tick is not known, which matters for the 4 s burn after leaving the fire (3 or 8 damage as listed, 20 or 40 if the last amount is held).",
+  "Whether several Dragon's Breath pellets stack their burning is not known."
+ ]
+}

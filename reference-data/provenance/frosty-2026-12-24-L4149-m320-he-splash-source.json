@@ -1,0 +1,93 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-24",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4149",
+    "title": "No stored source for the M320 HE splash damage seen in game",
+    "status": "finding",
+    "summary": "The range numbers 100, 51 and 20 (L4148) do not come from cluster bomblets, the registry, an older or campaign curve, one scaling factor, or any other explosion's curve. A search of 43,805 captured files found no curve with the implied fractions. The installed game is the captured client. A value set outside the captured files is possible but not shown.",
+    "reopenWhen": "Near misses with a second explosive are recorded, or a new build changes the M320 HE curve."
+   }
+  ],
+  "assets": []
+ },
+ "lead": "L4149",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Where do the M320 HE splash numbers 100, 51 and 20 come from?",
+ "displayRule": "Kill numbers round up, other numbers round to nearest (UI_TEXT). 33 on a kill therefore fits the stored 32.4.",
+ "impliedFractionsOf120": {
+  "100 (kill)": [
+   0.825,
+   0.8333
+  ],
+  "51": [
+   0.4208,
+   0.4292
+  ],
+  "33 (kill)": [
+   0.2667,
+   0.275
+  ],
+  "20": [
+   0.1625,
+   0.1708
+  ],
+  "stored": [
+   1,
+   0.75,
+   0.55,
+   0.27,
+   0.1064
+  ]
+ },
+ "checks": [
+  {
+   "candidate": "Cluster bomblets (PB_NS_M320_BR_Submunition, three, 20 damage to 0.3 m, radius 1.5 m)",
+   "result": "Ruled out. Frame strips of 10 near misses show one blast, and each number appears whole at once."
+  },
+  {
+   "candidate": "Registry override in GRX_Gadgets_Glacier",
+   "result": "Ruled out. The M320 HE rows hold only blast damage 120 and multiplier 1."
+  },
+  {
+   "candidate": "Curve switched off",
+   "result": "Ruled out. UseBlastDamageFalloffCurve is true."
+  },
+  {
+   "candidate": "Older multiplayer curve",
+   "result": "Ruled out. The 2.1.1.0 capture's file (same bytes as 1.4.2.5) holds the same curve."
+  },
+  {
+   "candidate": "Campaign curves (PB_NS_SP_Player_M320HE, PB_NS_SP_Squad_Assault_M320HE)",
+   "result": "Ruled out. 1, 0.80, 0.56, 0.37."
+  },
+  {
+   "candidate": "One scaling factor on the stored steps",
+   "result": "Ruled out. No factor from 0.5 to 2 fits three of the five numbers."
+  },
+  {
+   "candidate": "Another explosion's curve at any base damage",
+   "result": "Ruled out for 6 curve files and 34 embedded curves. None fits more than two of the five numbers."
+  },
+  {
+   "candidate": "Any captured file with the implied fractions, or 100, 51 and 20, within 60 floats of each other",
+   "result": "None in 43,805 EBX files that is a damage curve."
+  },
+  {
+   "candidate": "Installed game newer than the capture",
+   "result": "Ruled out. bf6.exe sha256 ea83a310... is the recorded 17 December client."
+  }
+ ],
+ "limits": [
+  "Files outside the capture were not searched.",
+  "The five numbers come from firing-range dummies only.",
+  "The blast distances are not known."
+ ],
+ "stills": "BF6 Weapon Analyzer/reference-data/Recordings/_stills/12242026/m320-he/near-miss-frames-1.jpg and -2.jpg (local only)"
+}

@@ -1,0 +1,103 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-24",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4154",
+    "title": "Explosive splash is stored damage times 1.5625, held to the target's remaining health but never below the stored value",
+    "status": "finding",
+    "summary": "Frag grenade clip on Portal bots. Non-kill numbers are only 94, 62 and 31: stored 60, 40 and 20 times 1.5625 (1.25 x 1.25). Together with the RPG-7V2 and M320 HE numbers the factor is 1.5625, not 1.57. Kills show the larger of the stored damage and the health left, which explains the frag's 81, 40 and 20 and the M320 HE's 120 and 33. The factor's source is not found.",
+    "reopenWhen": "The source of 1.5625 is traced, or an explosive that does not follow the rule is recorded."
+   }
+  ],
+  "assets": []
+ },
+ "lead": "L4154",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Does the launcher splash factor (L4151) apply to the frag grenade, and what sets the numbers shown on kills?",
+ "clip": {
+  "name": "Battlefield 6 2026.12.24 - 11.02.06.10.mp4",
+  "sha256": "5e7c0ad33b3795238410bb3071a9e28a7349f9a23a1f76059605fab3373d1cdf",
+  "video": "2560x1440, 60 fps, 120.8 s"
+ },
+ "method": "Damage-number area sampled twice a second; times are seconds into the clip.",
+ "nonKill": {
+  "94": [
+   84.5
+  ],
+  "62": [
+   7.5,
+   16.0,
+   55.0,
+   63.0,
+   69.5,
+   93.5,
+   100.0
+  ],
+  "31": [
+   34.5,
+   47.5,
+   59.0,
+   104.0,
+   112.0,
+   119.0
+  ]
+ },
+ "kill": {
+  "100": [
+   3.5,
+   11.5,
+   25.5,
+   30.0,
+   39.5,
+   43.0,
+   73.5,
+   77.0,
+   81.0
+  ],
+  "81": [
+   20.5
+  ],
+  "40": [
+   66.0,
+   90.0,
+   97.0
+  ],
+  "20": [
+   108.0
+  ]
+ },
+ "factor": {
+  "value": 1.5625,
+  "check": "Rounded to nearest, halves to even: frag 60/40/20 gives 94/62/31; RPG 56/42/28/14 gives 88/66/44/22; M320 HE 32.4/12.77 gives 51/20. 1.57 would give 63 for the frag's 40 step."
+ },
+ "killRule": {
+  "text": "Shown = max(stored, health left), rounded up, when stored x 1.5625 is at least the health left.",
+  "replay": [
+   "frag 62 (37.5 left) then 40",
+   "frag 94 (6.25 left) then 40",
+   "frag 62, 31 (6.25 left) then 20",
+   "M320 HE 51, 20 (29.4 left) then 33, stored 32.4",
+   "M320 HE 120 from full health, stored 120",
+   "RPG 100 from full health, stored 70"
+  ],
+  "note": "81 fits a stored step of 80 a hair above 80, rounded up. The rule is inferred from the numbers, not read from code."
+ },
+ "steps": "Only multiples of 20 were seen; the straight slopes between the stored curve points (80 to 100, 40 to 60) were not.",
+ "source": {
+  "DamageMultiplier rows in GRX_Gadgets_Glacier": "1 for PB_NS_RPG, PB_NS_M320HE and PBNS_FragGrenade",
+  "exact float 1.5625": "Searched in 43,805 captured EBX files; no explosive or damage owner identified. The match in the gadget registry is not a decoded value."
+ },
+ "limits": [
+  "Blast distances were not measured, so radii are the stored ones.",
+  "That hits in a row landed on the same bot is read from the picture and the timing.",
+  "RPG kills showing 100 were on a different bot from the hit before, or long enough after for health to return; the RPG clips are deleted, so this rests on the stills.",
+  "The Portal server's damage settings were not recorded. A server-wide explosive setting would look the same."
+ ],
+ "stills": "BF6 Weapon Analyzer/reference-data/Recordings/_stills/12242026/frag (local only)"
+}

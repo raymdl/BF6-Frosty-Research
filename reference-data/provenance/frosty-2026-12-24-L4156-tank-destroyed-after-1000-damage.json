@@ -1,0 +1,77 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-24",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4156",
+    "title": "A tank is destroyed after about 1000 damage, not its stored 1200; C-4 does 350 anywhere",
+    "status": "finding",
+    "summary": "Operator answers, 24 December 2026: C-4 does 350 to a tank wherever it is placed and three destroy it. With the answers of 1 October 2026 (two rear RPGs destroy a tank, one side plus one rear do not) the damage needed is above 875 and at most 1000. The stored root health of 1200 (EA 1.3.1.0 also says 1200) is not the damage needed. The splash factor 1.5625 does not apply to tanks.",
+    "reopenWhen": "The cause is traced, or a kill count on an IFV separates the two candidate causes."
+   }
+  ],
+  "assets": []
+ },
+ "lead": "L4156",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "How much damage destroys a tank, and does the splash factor of L4154 apply to vehicles?",
+ "operator": [
+  {
+   "date": "2026-12-24",
+   "says": "C-4: 350 anywhere on the tank. Tank health 1000; three C-4 is a kill.",
+   "recording": "none"
+  },
+  {
+   "date": "2026-12-24",
+   "says": "RPG is 500 to the rear, confirmed.",
+   "recording": "none"
+  },
+  {
+   "date": "2026-10-01",
+   "says": "Two rear RPGs destroy a tank; one side plus one rear does not.",
+   "source": "docs/working/VEHICLE_SITE_ADDITIONS.md, tank weak-spot checks"
+  }
+ ],
+ "bounds": {
+  "kills": [
+   {
+    "hits": "3 x C-4",
+    "damage": 1050
+   },
+   {
+    "hits": "2 x RPG rear",
+    "damage": 1000
+   }
+  ],
+  "survives": [
+   {
+    "hits": "RPG side + rear",
+    "damage": 875
+   }
+  ],
+  "range": "above 875, at most 1000"
+ },
+ "splashFactor": "100 x 3.5 x 1.5625 would show 547; 350 is seen.",
+ "candidates": [
+  {
+   "cause": "The tank is destroyed at its own DisabledDamageThreshold",
+   "stored": "1200 - 200 = 1000 (L3347, L4141)",
+   "predictsForIFV": "1000 - 200 = 800"
+  },
+  {
+   "cause": "The hit part's own health decides",
+   "stored": "six of eight parts hold 1000 (L3034, L3201)",
+   "predictsForIFV": "1000"
+  }
+ ],
+ "test": "One side and one rear RPG (875) on a full-health Bradley or CV90: a kill supports the threshold, survival the part health.",
+ "limits": [
+  "No recording. The answers are the operator's knowledge from play.",
+  "Neither candidate is traced to code."
+ ]
+}

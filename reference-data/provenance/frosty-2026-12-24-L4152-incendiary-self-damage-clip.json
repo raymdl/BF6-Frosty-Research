@@ -1,0 +1,59 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-24",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4152",
+    "title": "Incendiary grenade fire measured: stored damage per tick, ticks every 0.133 s",
+    "status": "finding",
+    "summary": "The operator stood in their own incendiary fire from full health. The health bar drops in 15 steps of 2.5 and then 9 steps of 7, the stored steps of rank 0. Ticks come every 0.133 s and not the stored 0.1 s. Death came about 3.4 s after the first flames and 3.1 s after the first damage.",
+    "reopenWhen": "Another fire, or the same fire on a live match server, is recorded."
+   }
+  ],
+  "assets": []
+ },
+ "lead": "L4152",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Is stored fire damage per tick, which rank applies on foot, and how long does the incendiary grenade take to kill?",
+ "clips": [
+  {
+   "name": "Battlefield 6 2026.12.24 - 10.54.14.08.mp4",
+   "sha256": "8aa510073162c37771bfdcf512eca902541e7aad14dbd1fc61c8c396ca732b78",
+   "video": "2560x1440, 60 fps, 7.9 s, 475 frames"
+  }
+ ],
+ "method": "Health bar (240 px for 100 health) stacked frame by frame from 2.17 s to 5.83 s and the steps read from the picture. Reading error about 0.4 health and one frame.",
+ "measured": {
+  "firstFlames": 2.28,
+  "firstDamage": 2.65,
+  "smallSteps": {
+   "count": 15,
+   "totalHealth": 37.1,
+   "stored": "15 x 2.5 = 37.5"
+  },
+  "largeSteps": {
+   "count": 9,
+   "healthEach": 7.0,
+   "stored": "up to 10 x 7",
+   "firstAt": 4.67,
+   "last": "5.73, death"
+  },
+  "tickSeconds": 0.133,
+  "storedTickSeconds": 0.1
+ },
+ "notes": [
+  "Rank 1 (5 per tick after the first 15) does not fit.",
+  "0.133 s is one 1/30 s step longer than the stored 0.1 s. The range's own readout shows a 30 Hz simulation (L4148 clips); that the wait is rounded up by one step is an inference."
+ ],
+ "limits": [
+  "One run, self-inflicted, on the firing range.",
+  "Whether an enemy's fire uses the same rank is not shown.",
+  "A server running faster than 30 Hz could tick closer to 0.1 s."
+ ],
+ "stills": "BF6 Weapon Analyzer/reference-data/Recordings/_stills/12242026/incendiary-self (local only)"
+}

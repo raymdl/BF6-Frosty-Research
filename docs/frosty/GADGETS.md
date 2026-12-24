@@ -560,7 +560,7 @@ So the `PB_C4` rows are leftovers bound to no saved file, and C-4's stored damag
 
 Still open, with the test that would settle each:
 
-- One C-4 pack on a full-health tank: 350 expected; 630 would mean the orphan row is used.
+- C-4 does 350 to a tank wherever it is placed ([L4160](../../reference-data/provenance/frosty-2026-12-24-L4160-c4-on-tanks.json)), so the unused 180 row plays no part.
 - Other orphan registry owners were not surveyed.
 
 ## L3340 - Stored blast falloff curves (9 October 2026)
@@ -582,7 +582,7 @@ In metres, with straight lines between points:
 
 | Explosive | Blast damage | Radius | Damage by distance |
 |---|---|---|---|
-| Frag grenade | 100 | 5 m | 100 to 1 m; falls to 80 at 3 m; 60 at 3 m falling to 40 at 4 m; 20 from 4 m to 5 m |
+| Frag grenade | 100 | 5 m | 100 to 1 m; 80 to 3 m; 60 near 3 m; 40 to 4 m; 20 to 5 m |
 | C-4 | 100 | 3 m | 100 to 1.8 m; 80 to 2.27 m; about 40 to 2.71 m; 20 to 3 m |
 | MAS 148 Glaive | 155 (registry) | 4 m | full to 0.5 m; 67% to 1.32 m; 33% beyond |
 | HEAT-MP-T shell | 100 | 5 m (registry) | full to 1.25 m; falls to 20 at 4.5 m; 20 to 5 m |
@@ -598,7 +598,7 @@ In metres, with straight lines between points:
 Still open, with the test that would settle each:
 
 - HEMP-T full-damage distance (2 m by curve, 2.25 m by inner radius). A shell landing 2.1 m from a full-health soldier without flak: a kill means 2.25.
-- Frag grenade steps. A grenade exploding 3.5 m from a full-health soldier without flak should deal about 50; at 4.5 m, 20.
+- Where the frag grenade changes from 60 to 40. In game it deals only 100, 80, 60, 40 or 20 before the splash factor, with no slope between ([L4154](../../reference-data/provenance/frosty-2026-12-24-L4154-frag-splash-factor.json)).
 
 ## L4142 - Blast damage steps stored inside the explosion (23 December 2026)
 
@@ -616,7 +616,13 @@ Still open, with the test that would settle each:
 | Anti-tank grenade | 50 | 1.5 m | 50 to 0.3 m, falling to 31 at 0.6 and 19 at 1.2, 19 to 1.5 |
 | Mini frag (V40) | 40 | 5 m | 40 to 1.5 m, falling to 27 at 3.5, then 20 falling to 13 at 4.5 |
 
-- Blast only, before body part, flak and direct hit. Stored values with registry defaults, not measured in game.
+- Blast only, before body part, flak and direct hit. Stored values with registry defaults.
+- **In game, splash is 1.5625 times these steps (1.25 x 1.25)** ([L4154](../../reference-data/provenance/frosty-2026-12-24-L4154-frag-splash-factor.json), 24 December 2026, bots, which take damage as players do, on a Portal server set to match normal multiplayer). Seen on the RPG-7V2 (88, 66, 44, 22 from 56, 42, 28, 14; [L4151](../../reference-data/provenance/frosty-2026-12-24-L4151-rpg-splash-range-test.json)), the M320 HE (51, 20 from 32.4, 12.77; [L4148](../../reference-data/provenance/frosty-2026-12-24-L4148-m320-he-range-test.json)) the frag grenade (94, 62, 31 from 60, 40, 20) and C-4 (63, 31 from 40, 20; [L4155](../../reference-data/provenance/frosty-2026-12-24-L4155-c4-splash-factor.json)).
+- **The boost stops at the health the target has left, but never goes below the stored damage.** So a splash kill shows the larger of the two: 100 from full health, 40 or 20 on a hurt target. From full health any stored step of 64 or more kills. This is inferred from the numbers and fits every splash hit in the clips.
+- **The factor's source is not known.** The material grids hold 1 for these blasts on chest and abdomen and nothing for head and limbs ([L4150](../../reference-data/provenance/frosty-2026-12-24-L4150-m320-he-body-part-check.json)). It is not the registry, an older or campaign curve, or the M320's cluster bomblets ([L4149](../../reference-data/provenance/frosty-2026-12-24-L4149-m320-he-splash-source.json)). `DamageMultiplier` is 1 for the RPG, the M320 HE and the frag. 1.57, a near match, is in the bullet headshot list, but the RPG's fire setting picks no entry from it (index -1) and the blast cells hold no such list ([L4153](../../reference-data/provenance/frosty-2026-12-24-L4153-splash-factor-head-list-check.json)). One unnamed cell field differs by damage type, `Field_7fa53094`: 2 on explosives, 1 on bullets, 0 on incendiary fire. The RPG's direct hit also holds 2 without showing the factor, so it is a lead and not an answer.
+- **Direct hits** show 126 with the RPG (registry direct damage 125) and 142 or 146 with the M320 HE.
+- **The factor does not apply to vehicles:** C-4 does its stored 350 to tanks, IFVs and boats, 450 to the Flyer and 850 to the quad and dirt bike ([L4159](../../reference-data/provenance/frosty-2026-12-24-L4159-c4-on-eleven-vehicles.json), [L4160](../../reference-data/provenance/frosty-2026-12-24-L4160-c4-on-tanks.json)). The golf cart is the one exception seen: 1000, not 850.
+- Not measured in game: every other explosive in the table. The same factor on a launcher, an underbarrel grenade, a hand grenade and C-4 makes it likely for all.
 - **The scale is supported twice:** the mortar's inner radius is 0.3206 of its blast radius and its curve steps at 0.32; the frag grenade's is 0.2 and 0.2.
 - **The Glaive stores two different curves.** Its own keeps 155 to 2.4 m and 124 to 2.8 m; the file of L3340 gives 155 to 0.5 m and 104 to 1.3 m. Which one is used is not known.
 - Curves stored but switched off: ground TOW (`PB_Missile_TOW2B`), the EOD bot's cluster submunition and the payload drone.
@@ -632,15 +638,18 @@ Still open, with the test that would settle each:
 | Loaded / spare | 1 / 2 (`NumberOfMagazines`) | 5 / 10 |
 | Reload | 2.28 s | 3.0 s, 3.53 s empty |
 | Shot | Arms after 0.02 s, about 1.3 m | 12 pellets, 5 damage to 5 m falling to 2.5 at 15 m, plus burning |
-| Refill | delay 30 s, passive refill 0 | delay 3 s (x20 for an ammo pickup), passive refill 0 |
+| Refill | delay 30 s, passive refill 0 | delay 3 s (x20 for an ammo pickup, probably REDSEC only), passive refill 0 |
 
 - **The grenade flies almost flat at first.** `GravityCurve` holds gravity at 0 for 0.24 s and reaches full strength at 0.40 s. A level shot drops 0.04 m at 25 m, 1.1 m at 50 m, 3.8 m at 75 m and 7.9 m at 100 m. The curve's x values are read as seconds.
 - To hit at the same height: aim up 1.3 degrees at 50 m, 4.6 at 100, 8.1 at 150 and 11.9 at 200. Flight takes 0.8, 1.6, 2.4 and 3.2 s.
 - Unrelenting Reload makes the M320 reload 2.07 s; Extra Grenades adds one grenade.
-- **Which gadgets refill by themselves (inferred).** `AutoReplenishMagazinesForPassiveReplenish` is -1 on the defibrillator, adrenaline shot, supply crate and pouch, ladder, deployable cover, T-UGS and EOD bot, and 0 on grenades, mines, C-4, the M320, the M26 and all launchers but the Panzerfaust 3 (1). The pattern reads as -1 refills alone, 0 needs a resupply.
-- M26 burning is stored as 3 ticks at 5, 2 at 2 and 4 at 1, 0.1 s apart (L3381). If the amount is per tick, that is 23 damage.
+- **Spare rounds come back only from a supply crate** (operator, 24 December 2026); a supply pouch does nothing for launchers. The operator believes ammo pickups exist only in REDSEC.
+- **Which gadgets refill by themselves.** `AutoReplenishMagazinesForPassiveReplenish` is -1 on the defibrillator, adrenaline shot, supply crate and pouch, ladder, deployable cover, T-UGS and EOD bot, and 0 on grenades, mines, C-4, the M320, the M26 and all launchers but the Panzerfaust 3 (1). 0 needs a resupply, which the operator's answer confirms for launchers; -1 refilling alone is inferred, and the Panzerfaust 3's 1 is unexplained.
+- M26 burning adds about 23 damage over 0.9 s within 15 m and 8 out to 20 m ([L3379 table](#l3379---fire-damage-affectors-and-their-stages-9-october-2026)). Whether several pellets stack it is not known.
 - The M320 AT package exists but its kill switches are off.
-- Test: a level M320 HE shot at a wall 50 m away should land about 1.1 m below the aim point.
+- **Flight confirmed in game** ([L4148](../../reference-data/provenance/frosty-2026-12-24-L4148-m320-he-range-test.json), 24 December 2026): over 13 aimed shots the blast came a constant 0.19 s (standard deviation 0.011 s) after the predicted time, at flights of 0.7 to 1.5 s. Gravity acting from launch does not fit. The cause of the delay is not known. On screen, 50 m takes about 1.0 s and 100 m about 1.75 s.
+- **Hip fire spreads.** Stored minimum spread is 1.0 degree from the hip and 0.1 aimed (L82/L84); hip blasts landed up to about 1.2 degrees to the side. One degree is 0.9 m at 50 m and 1.7 m at 100 m.
+- A direct hit shows 142 or 146 damage.
 
 ## L3342 - Grenades, 40 mm grenades and the mortar shell against soldiers and vehicles (9 October 2026)
 
@@ -956,24 +965,29 @@ Test: health lost by a tank to one JAGM hit.
 
 ## L3379 - Fire damage affectors and their stages (9 October 2026)
 
-[Receipt](../../reference-data/provenance/frosty-2026-10-09-L3379-fire-damage-affector-stages.json). Dataset: `reference-data/frosty/fire-damage-affectors.json`. Fire damage is not in a blast object. Six affector files (`Class_14965f9f`) each hold an interval and a list of stages (integer, float, material 169):
+Receipts: [L4147](../../reference-data/provenance/frosty-2026-12-24-L4147-fire-damage-per-tick.json) (meaning, ranks, 2.1.3.0), [L3379](../../reference-data/provenance/frosty-2026-10-09-L3379-fire-damage-affector-stages.json) (first entries). Dataset: `reference-data/frosty/fire-damage-affectors.json`. Fire damage is not in a blast object. Each affector file (`Class_14965f9f`) holds ranks; a rank is an instant amount, a tick interval and steps. **A step is a number of ticks (`Field_5a3e0df7` Ticks) and a damage per tick (`Field_5cc15360`, unnamed).**
 
-| Affector file | Interval (`ce8df685`) | `72380a66` | `093fdee2` | Stages: integer / float |
-|---|---|---|---|---|
-| `Affector_FireFizzleOut` | 0.2 | 0 | 100 | 2 / 2, 50 / 1 |
-| `Affector_Damage_AirburstIncendiary` | 0.3 | 15 | 1 | 10 / 15 |
-| `Affector_Damage_Thermobaric` | 0.4 | 5 | 1 | 8 / 2, 5 / 1.5 |
-| `Affector_Damage_Exit_IncendiaryGrenade` | 0.2 | 0 | 1 | 3 / 1 |
-| `Affector_Damage_InOpenVehicle_IncendiaryGrenade` | 0.1 | 1 | 1 | 8 / 2, 6 / 3.5, 4 / 5 |
-| `Affector_Damage_IncendiaryGrenade` | 0.1 | 0 | 1 | 2 / 0, 15 / 2.5, 10 / 7, 5 / 10 |
+| Fire | Rank used | Instant | Tick | Steps: ticks x damage | Full-health soldier |
+|---|---|---|---|---|---|
+| Incendiary grenade, on foot, "no protection" | 1 | 0 | 0.1 s | 5 x 0, 15 x 2.5, 10 x 5, 5 x 7.5 | dies in 3.2 s |
+| Incendiary grenade, on foot, "protection" | 0 | 0 | 0.1 s | 2 x 0, 15 x 2.5, 10 x 7, 5 x 10 | dies in 2.6 s; 3.4 s measured |
+| Incendiary grenade, open vehicle seat | 0 | 1 | 0.1 s | 8 x 2, 6 x 3.5, 4 x 5 | dies in 2.7 s |
+| The same, "protection" | 1 | 1 | 0.1 s | 8 x 1.34, 6 x 2.345, 4 x 3.35 | dies in 3.7 s |
+| After leaving the grenade fire (4 s) | 0 or 1 | 0 | 0.2 s | 3 x 1, or 4 x 2 | see below |
+| Airburst incendiary | 2 | 12.5 | 0.3 s | 10 x 8 | dies in 3.3 s |
+| M320 thermobaric (2.5 s) | 0 | 5 | 0.4 s | 8 x 2, 5 x 1.5 | loses about 17 |
+| Dragon's Breath, within 15 m (1 s) | 0 | 0 | 0.1 s | 3 x 5, 2 x 2, 4 x 1 | loses about 23 |
+| Dragon's Breath, 15 to 20 m (1 s) | 1 | 0 | 0.1 s | 3 x 2, 2 x 1 | loses about 8 |
+| `Affector_FireFizzleOut` | - | 0 | 0.2 s | 2 x 2, 50 x 1 | - |
 
-- Candidate reading: integer = damage, float = time. For the incendiary grenade the integers fall as the floats rise (15 to 2.5 s, 10 to 7 s, 5 to 10 s), and the projectile lives 10 s. The thermobaric list does not fit the same reading of the float.
-- Field names are hashes; units (per interval or per second) are not shown.
-- Material 169 against the soldier: head scalar -; neck / chest scalar 1; stomach scalar 1; limb scalar -.
+- **Measured in game** ([L4152](../../reference-data/provenance/frosty-2026-12-24-L4152-incendiary-self-damage-clip.json), 24 December 2026): the operator's health bar in their own incendiary fire dropped in 15 steps of 2.5 and then 9 steps of 7. That is damage per tick, rank 0. Whether an enemy's fire uses the same rank is not shown.
+- **Ticks came every 0.133 s, not 0.1 s.** That is one 1/30 s step longer. If the other fires wait the same way, the times in the table are too short; they are worked out from the stored tick.
+- **Fire starts gently.** Measured: no damage for the first 0.4 s after the flames appear, 37.5 over the next 2 s, then 7 per tick, about 52 a second.
+- Times hold the last amount once the steps run out, which is assumed. It matters most after leaving the fire: 3 or 8 damage as listed, 20 or 40 if held.
+- The ranks come from the graphs (L4105, L4109, read on 2.1.2.5); the rank rows and damage lists were re-read on 2.1.3.0. What "protection" means is not shown.
+- Material 169 against the soldier: neck / chest and stomach scalar 1; head and limb store none.
 
-58 raw-offset checks matched.
-
-Test: health lost in the first and in the eighth second inside an incendiary grenade fire.
+Test: health lost after stepping out of an incendiary fire.
 
 ## L3385, L3386 - Repair Tool and EOD Bot: affectors, vehicle damage and the stacking table (9 October 2026)
 

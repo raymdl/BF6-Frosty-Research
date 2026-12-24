@@ -1,0 +1,49 @@
+{
+ "record": {
+  "v": 1,
+  "kind": "lead",
+  "date": "2026-12-24",
+  "build": "2.1.3.0",
+  "binding": "research",
+  "leads": [
+   {
+    "id": "L4153",
+    "title": "Launcher splash factor 1.57 against the bullet body-part lists",
+    "status": "finding",
+    "summary": "Operator's idea, 24 December 2026. 1.57 is in the bullet headshot list, but no stored link to the launchers' blasts was found: the RPG-7V2 fire setting picks no entry (index -1) and the blast cells hold no such list. Also from the operator: the targets in the clips of L4148 and L4151 were bots on a custom Portal server, which take damage as players do, not range dummies.",
+    "reopenWhen": "The use of Field_7fa53094 (2 on explosives, 1 on bullets, 0 on fire) is traced, or non-kill splash of a grenade or C-4 is recorded."
+   }
+  ],
+  "assets": []
+ },
+ "lead": "L4153",
+ "status": "finding",
+ "build": "2.1.3.0",
+ "question": "Does the 1.57 of L4151 come from the bullet head or limb multipliers?",
+ "checks": [
+  {
+   "what": "DamageProtectionMultiplierIndex (picks the headshot entry)",
+   "result": "-1 in WB_RPG7V2, WB_AT4, WB_MBTLAW, WB_Javelin and WB_Stinger. WB_M320 stores no such field."
+  },
+  {
+   "what": "Blast cells (RPG 164, M320 HE 357, frag 209, C-4 95) against head 24, chest 115, abdomen 25, limb 26",
+   "result": "Chest and abdomen hold only Class_d4177d69 with Field_674633de 1. Head and limb hold nothing. No multiplier list (Class_c180226c)."
+  },
+  {
+   "what": "Material 0 against each body part, as a possible fallback for the empty cells",
+   "result": "Scalar 1. No 1.57."
+  },
+  {
+   "what": "Class_d4177d69.Field_7fa53094 against the abdomen",
+   "result": "2 on 119 of the 129 materials read, all the explosives checked among them, 1 on the six bullet materials read, 0 on materials 100, 150, 169 (incendiary fire) and 591. The RPG's direct hit also holds 2 and shows no 1.57 (126 seen, 125 stored), so the value alone does not give the factor. Meaning not known."
+  }
+ ],
+ "operator": {
+  "date": "2026-12-24",
+  "says": "The clips were recorded on a custom Portal server; the targets are bots and are treated exactly as humans.",
+  "corrects": "The words 'range dummies' and 'firing-range dummies' in L4148 to L4151."
+ },
+ "limits": [
+  "Whether the server had any changed damage settings was not recorded. Bullets on earlier tests matched the stored values."
+ ]
+}
