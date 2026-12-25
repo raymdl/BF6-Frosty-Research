@@ -530,8 +530,8 @@ Records: L4095, L4099, L4105.
   zoom is not active in multiplayer. Each file exists in two versions; the first is treated as multiplayer.
 - **Sensitivity defaults.** Mouse 0.015 on a range of 0 to 0.15; joystick 1.75; Uniform aiming true with
   coefficient 1.78; base and per-zoom sliders 1.0 (0.1 to 2.0).
-- **Hipfire formula.** Degrees per count equals K times (stored option plus 0.001), with K of 2.3149815. K itself is
-  not stored; it fits two confirmed constants.
+- **Hipfire formula.** Degrees per count equals K times (stored option plus 0.001), with K of about 2.3147. K itself is
+  not stored; it is worked out from the 360-degree distances in the game's settings panel.
 - **Zoom (ADS) rule.** Not in any compiled graph. The sensitivity graph only clamps the option. Soldier mouse
   output is clamped to 0 to 0.15 and joystick to 0.25 to 4.0.
 - **Stick curve.** Standard polynomial 0.2, 0, 0.45, 0, 0.35; acceleration option default 0.7.
